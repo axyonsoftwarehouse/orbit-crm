@@ -225,7 +225,7 @@ describe("collectTodaySignals", () => {
 
     const signals = await collect(mock.client)
 
-    expect(signals.map((s) => s.id)).toEqual(["lead:lead-1"])
+    expect(signals.map((s) => s.id)).toEqual(["lead:act-1"])
     expect(
       hasCall(mock.callsFor("lead_activities")[0]!, "eq", "tenant_id", "t1"),
     ).toBe(true)
@@ -253,7 +253,50 @@ describe("collectTodaySignals", () => {
 
     const signals = await collect(mock.client, "owner")
 
-    expect(signals.map((s) => s.id)).toEqual(["lead:lead-1", "lead:lead-2"])
+    expect(signals.map((s) => s.id)).toEqual(["lead:act-1", "lead:act-2"])
+  })
+
+  it("dois próximos passos do mesmo lead geram sinais distintos", async () => {
+    const mock = createSupabaseMock({
+      lead_activities: {
+        data: [
+          leadActivityRow(),
+          leadActivityRow({
+            id: "act-2",
+            next_step_at: "2026-12-01T13:00:00.000Z",
+            next_step_note: "Enviar proposta",
+          }),
+        ],
+        error: null,
+      },
+    })
+
+    const signals = await collect(mock.client)
+
+    expect(signals.map((s) => s.id)).toEqual(["lead:act-1", "lead:act-2"])
+    expect(signals.map((s) => s.url)).toEqual([
+      "/app/leads/lead-1",
+      "/app/leads/lead-1",
+    ])
+  })
+
+  it("não passa de 12 sinais com mais de 20 leads", async () => {
+    const rows = Array.from({ length: 25 }, (_, i) =>
+      leadActivityRow({
+        id: `act-${i}`,
+        lead_id: `lead-${i}`,
+        lead: { name: `Lead ${i}`, assignee_id: "u1", deleted_at: null },
+      }),
+    )
+    const mock = createSupabaseMock({
+      lead_activities: { data: rows, error: null },
+    })
+
+    const signals = await collect(mock.client)
+
+    expect(signals.map((s) => s.id)).toEqual(
+      Array.from({ length: 12 }, (_, i) => `lead:act-${i}`),
+    )
   })
 
   it("monta título, fatos, severidade e URL de cada tipo", async () => {
@@ -318,7 +361,7 @@ describe("collectTodaySignals", () => {
     })
 
     expect(byKind(signals, "lead")).toEqual({
-      id: "lead:lead-1",
+      id: "lead:act-1",
       kind: "lead",
       title: "Próximo passo: Padaria Central",
       facts: [
@@ -447,6 +490,11 @@ describe("collectTodaySignals", () => {
       ),
     ).toBe(true)
     expect(hasCall(ticketCalls, "is", "deleted_at", null)).toBe(true)
+    expect(
+      ticketCalls
+        .filter((call) => call.method === "order")
+        .map((call) => call.args),
+    ).toEqual([["priority", { ascending: false }], ["updated_at"]])
     expect(
       hasCall(ticketCalls, "or", "assignee_id.eq.u1,assignee_id.is.null"),
     ).toBe(false)

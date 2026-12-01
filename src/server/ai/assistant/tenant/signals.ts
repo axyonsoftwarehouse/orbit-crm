@@ -271,10 +271,11 @@ async function collectLeads(
 
   return steps
     .filter((step) => isManager || step.owner_id === userId)
+    .slice(0, SIGNAL_ROW_LIMIT)
     .map((step): TodaySignal => {
       const late = todayIso(new Date(step.next_step_at)) < today
       return {
-        id: `lead:${step.lead_id}`,
+        id: `lead:${step.id}`,
         kind: "lead",
         title: `Próximo passo: ${step.lead_name}`,
         facts: [
@@ -305,6 +306,7 @@ async function collectTickets(
   }
 
   const { data, error } = await query
+    .order("priority", { ascending: false })
     .order("updated_at")
     .limit(SIGNAL_ROW_LIMIT)
   if (error) return []
