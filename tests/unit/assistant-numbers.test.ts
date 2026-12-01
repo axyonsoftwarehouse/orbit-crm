@@ -42,4 +42,48 @@ describe("guarda de números do briefing", () => {
   it("rejeita número quando não há fatos", () => {
     expect(hasNewNumbers("Atrasada em 9 dias", [])).toBe(true)
   })
+
+  it("trata datas como unidades, não como componentes numéricos", () => {
+    expect(hasNewNumbers("Atrasada há 12 dias", ["Vence em 01/12/2026"])).toBe(
+      true,
+    )
+    expect(hasNewNumbers("Vence em 12/01/2026", ["Vence em 01/12/2026"])).toBe(
+      true,
+    )
+    expect(
+      hasNewNumbers("12 itens pedem atenção hoje.", ["Vence em 01/12/2026"]),
+    ).toBe(true)
+  })
+
+  it("aceita a mesma data em formato equivalente", () => {
+    expect(hasNewNumbers("Vence em 01/12/2026", ["Vence em 2026-12-01"])).toBe(
+      false,
+    )
+    expect(hasNewNumbers("Vence em 2026-12-01", ["Vence em 01/12/2026"])).toBe(
+      false,
+    )
+  })
+
+  it("compara data e hora do próximo passo", () => {
+    expect(
+      hasNewNumbers("Para 05/12/2026 às 10:00", ["Para 05/12/2026 às 10:00"]),
+    ).toBe(false)
+    expect(
+      hasNewNumbers("Para 05/12/2026 às 11:00", ["Para 05/12/2026 às 10:00"]),
+    ).toBe(true)
+  })
+
+  it("compara também os horários relativos do próximo passo", () => {
+    expect(hasNewNumbers("Hoje às 14:30", ["Para Hoje às 14:30"])).toBe(false)
+    expect(hasNewNumbers("Amanhã às 09:00", ["Para Hoje às 09:00"])).toBe(true)
+    expect(hasNewNumbers("Atrasada há 30 dias", ["Para Hoje às 14:30"])).toBe(
+      true,
+    )
+  })
+
+  it("falha fechado com token numérico inválido", () => {
+    expect(hasNewNumbers("Total R$ 4.200,00,00", ["Total R$ 4.200,00"])).toBe(
+      true,
+    )
+  })
 })
