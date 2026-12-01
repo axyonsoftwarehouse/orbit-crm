@@ -6,6 +6,7 @@ const KEYS = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  "ASSISTANT_TENANT_ENABLED",
 ] as const
 
 const ORIGINAL = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]))
@@ -15,6 +16,11 @@ async function loadEnv() {
   vi.resetModules()
   const mod = await import("@/lib/env")
   return mod.env
+}
+
+async function loadEnvModule() {
+  vi.resetModules()
+  return import("@/lib/env")
 }
 
 describe("env", () => {
@@ -62,5 +68,17 @@ describe("env", () => {
       EMAIL_FROM: "nao-responda@orbit.test",
       SUPABASE_SERVICE_ROLE_KEY: "service",
     })
+  })
+
+  it("assistantGlobalEnabled é false por padrão", async () => {
+    delete process.env.ASSISTANT_TENANT_ENABLED
+    const { assistantGlobalEnabled } = await loadEnvModule()
+    expect(assistantGlobalEnabled()).toBe(false)
+  })
+
+  it("assistantGlobalEnabled é true com ASSISTANT_TENANT_ENABLED=true", async () => {
+    process.env.ASSISTANT_TENANT_ENABLED = "true"
+    const { assistantGlobalEnabled } = await loadEnvModule()
+    expect(assistantGlobalEnabled()).toBe(true)
   })
 })

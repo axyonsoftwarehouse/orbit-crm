@@ -55,6 +55,8 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - `OPENROUTER_API_KEY` (server-only; sem ela a IA fica desligada), `OPENROUTER_MODEL`
   (padrão `anthropic/claude-haiku-5.5`). Toda chamada de IA passa por `getChatModel()` em
   `src/server/ai/model.ts`, que força provedores sem retenção de dados.
+- `ASSISTANT_TENANT_ENABLED` (flag global do assistente do tenant; padrão `false`; o flag
+  por tenant fica em `assistant_settings`)
 
 ## Arquitetura e regras
 
