@@ -121,6 +121,44 @@ describe("TodayCardClient", () => {
     )
   })
 
+  it("mantém a dispensa feita durante a busca e a regrava com o briefingId", async () => {
+    let resolveFetch: (response: Response) => void = () => {}
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveFetch = resolve
+          }),
+      ),
+    )
+
+    render(<TodayCardClient initial={fallbackBriefing} />)
+
+    expect(screen.getByText("Fatura INV-104")).toBeInTheDocument()
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "Dispensar" })[0]!,
+    )
+    expect(screen.queryByText("Fatura INV-104")).not.toBeInTheDocument()
+    expect(recordMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ action: "dismissed", briefingId: null }),
+    )
+
+    resolveFetch(Response.json(briefingWithTwoItems))
+
+    await waitFor(() =>
+      expect(recordMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          briefingId: "b1",
+          itemKey: "signal-1",
+          action: "dismissed",
+        }),
+      ),
+    )
+    expect(screen.queryByText("Fatura INV-104")).not.toBeInTheDocument()
+    expect(screen.getByText("Tarefa urgente")).toBeInTheDocument()
+  })
+
   it("Atualizar pede a regeneração da rota", async () => {
     const updated: TodayBriefingResponse = {
       ...briefingWithTwoItems,
@@ -198,5 +236,30 @@ describe("TodayCardClient", () => {
         itemKey: "signal-1",
       }),
     )
+  })
+
+  it("remonta com outro key e reseta o estado do briefing", async () => {
+    const { rerender } = render(
+      <TodayCardClient key="t1:2026-12-01" initial={briefingWithTwoItems} />,
+    )
+
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "Dispensar" })[0]!,
+    )
+    expect(screen.queryByText("Fatura INV-104")).not.toBeInTheDocument()
+
+    rerender(
+      <TodayCardClient
+        key="t2:2026-12-01"
+        initial={{
+          ...briefingWithTwoItems,
+          briefingId: "b2",
+          summary: "Resumo do outro tenant",
+        }}
+      />,
+    )
+
+    expect(screen.getByText("Resumo do outro tenant")).toBeInTheDocument()
+    expect(screen.getByText("Fatura INV-104")).toBeInTheDocument()
   })
 })

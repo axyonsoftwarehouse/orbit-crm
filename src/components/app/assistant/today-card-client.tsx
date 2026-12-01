@@ -65,6 +65,8 @@ export function TodayCardClient({
   const [error, setError] = useState(false)
   const autoLoaded = useRef(false)
   const viewedBriefingId = useRef<string | null>(null)
+  const dismissedKeys = useRef(new Set<string>())
+  const pendingDismissals = useRef(new Set<string>())
 
   const load = useCallback(async (regenerate: boolean) => {
     setLoading(true)
@@ -80,7 +82,12 @@ export function TodayCardClient({
       }
       const next = parseBriefingResponse(await response.json())
       if (!next) throw new Error("Resposta inválida ao carregar o Hoje.")
-      setBriefing(next)
+      setBriefing({
+        ...next,
+        items: next.items.filter(
+          (item) => !dismissedKeys.current.has(item.signalId),
+        ),
+      })
     } catch {
       setError(true)
     } finally {
@@ -105,7 +112,23 @@ export function TodayCardClient({
     void recordBriefingFeedbackAction({ briefingId, action: "viewed" })
   }, [briefingId])
 
+  // Uma dispensa feita antes de o briefing existir não tem id para gravar. Ela
+  // fica na fila e é reenviada assim que a rota devolve o id do briefing.
+  useEffect(() => {
+    if (!briefingId || pendingDismissals.current.size === 0) return
+    const itemKeys = [...pendingDismissals.current]
+    pendingDismissals.current.clear()
+    for (const itemKey of itemKeys) {
+      void recordBriefingFeedbackAction({
+        briefingId,
+        itemKey,
+        action: "dismissed",
+      })
+    }
+  }, [briefingId])
+
   function dismiss(item: TodayBriefingItem) {
+    dismissedKeys.current.add(item.signalId)
     setBriefing((current) =>
       current
         ? {
@@ -116,11 +139,15 @@ export function TodayCardClient({
           }
         : current,
     )
-    void recordBriefingFeedbackAction({
-      briefingId,
-      itemKey: item.signalId,
-      action: "dismissed",
-    })
+    if (briefingId) {
+      void recordBriefingFeedbackAction({
+        briefingId,
+        itemKey: item.signalId,
+        action: "dismissed",
+      })
+      return
+    }
+    pendingDismissals.current.add(item.signalId)
   }
 
   function registerClick(item: TodayBriefingItem) {

@@ -42,7 +42,12 @@ export async function TodayCard({
       briefingId: cached.id,
       client: supabase,
     })
-    return <TodayCardClient initial={toBriefingResponse(cached, dismissed)} />
+    return (
+      <TodayCardClient
+        key={`${tenantId}:${today}`}
+        initial={toBriefingResponse(cached, dismissed)}
+      />
+    )
   }
 
   let initial: TodayBriefingResponse | null = null
@@ -66,5 +71,5 @@ export async function TodayCard({
     })
   }
 
-  return <TodayCardClient initial={initial} />
+  return <TodayCardClient key={`${tenantId}:${today}`} initial={initial} />
 }
