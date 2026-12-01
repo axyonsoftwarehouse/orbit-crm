@@ -36,13 +36,14 @@ export function buildFallbackBriefing(signals: TodaySignal[]): TodayBriefing {
     url: signal.url,
   }))
 
-  return {
-    summary:
-      items.length > 0
-        ? `${items.length} itens pedem atenção hoje.`
-        : EMPTY_SUMMARY,
-    items,
+  let summary = EMPTY_SUMMARY
+  if (items.length === 1) {
+    summary = "1 item pede atenção hoje."
+  } else if (items.length > 1) {
+    summary = `${items.length} itens pedem atenção hoje.`
   }
+
+  return { summary, items }
 }
 
 /**

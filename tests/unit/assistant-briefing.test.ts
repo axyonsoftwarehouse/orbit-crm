@@ -93,6 +93,20 @@ describe("briefing do dia", () => {
     expect(modelState.calls).toBe(0)
   })
 
+  it("fallback usa singular para um item", () => {
+    const briefing = buildFallbackBriefing(signals(1))
+
+    expect(briefing.items).toHaveLength(1)
+    expect(briefing.summary).toBe("1 item pede atenção hoje.")
+  })
+
+  it("fallback usa plural para dois itens", () => {
+    const briefing = buildFallbackBriefing(signals(2))
+
+    expect(briefing.items).toHaveLength(2)
+    expect(briefing.summary).toBe("2 itens pedem atenção hoje.")
+  })
+
   it("sanitiza item desconhecido e número inventado", () => {
     const model = {
       summary: "Resumo",
