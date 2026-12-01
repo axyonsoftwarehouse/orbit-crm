@@ -276,6 +276,22 @@ describe("POST /api/ai/hoje", () => {
     await expect(res.json()).resolves.toMatchObject({ source: "fallback" })
   })
 
+  it("sem chave de IA com cache de IA → preserva o cache sem upsert", async () => {
+    getCachedBriefingMock.mockResolvedValue(cachedRow({ source: "ai" }))
+    state.configured = false
+
+    const res = await POST(request({ regenerate: true }))
+
+    expect(res.status).toBe(200)
+    expect(generateMock).not.toHaveBeenCalled()
+    expect(upsertBriefingMock).not.toHaveBeenCalled()
+    expect(feedbackMock).not.toHaveBeenCalled()
+    await expect(res.json()).resolves.toMatchObject({
+      briefingId: "b1",
+      source: "ai",
+    })
+  })
+
   it("erro da IA sem cache → fallback e log", async () => {
     generateMock.mockRejectedValue(new Error("boom"))
 

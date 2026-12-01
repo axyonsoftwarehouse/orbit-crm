@@ -95,9 +95,10 @@ export async function POST(request: Request): Promise<Response> {
     return response ? NextResponse.json(response) : null
   }
 
+  const aiConfigured = isAiConfigured()
   const fallbackIsStale =
     cached?.source === "fallback" &&
-    isAiConfigured() &&
+    aiConfigured &&
     Date.now() - Date.parse(cached.generatedAt) > FALLBACK_STALE_MS
 
   if (cached && !regenerate && !fallbackIsStale) {
@@ -114,6 +115,13 @@ export async function POST(request: Request): Promise<Response> {
     return rateLimit === "limited"
       ? fail(429, "Limite de atualizações do dia atingido.")
       : fail(503, "Assistente temporariamente indisponível.")
+  }
+
+  // Sem chave, um briefing de IA já existente não deve ser sobrescrito pelo
+  // fallback: o card de IA do dia continua sendo a melhor versão.
+  if (!aiConfigured && cached?.source === "ai") {
+    const response = await cachedResponse(cached)
+    if (response) return response
   }
 
   const profile = await getProfile()
@@ -141,7 +149,7 @@ export async function POST(request: Request): Promise<Response> {
   let inputTokens = 0
   let outputTokens = 0
 
-  if (signals.length > 0 && isAiConfigured()) {
+  if (signals.length > 0 && aiConfigured) {
     try {
       const generated = await generateAiBriefing({
         signals,
