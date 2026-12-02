@@ -40,23 +40,24 @@ com ❓ não puderam ser conferidos daqui.
 
 ## 2. Variáveis de ambiente na Vercel (_Production_)
 
-| Variável                                              | Estado | Observação                                                                          |
-| ----------------------------------------------------- | ------ | ----------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL` / `_ANON_KEY`              | ✅     |                                                                                     |
-| `SUPABASE_SERVICE_ROLE_KEY`                           | ✅     | Só no servidor; ignora RLS.                                                         |
-| `NEXT_PUBLIC_SITE_URL`                                | ✅     | Conferir se é o domínio final (links de e-mail e de documentos usam este valor).    |
-| `NEXT_PUBLIC_APP_NAME`                                | ✅     |                                                                                     |
-| `CRON_SECRET`                                         | ✅     | Mesmo valor no `configure_social_publish_cron`, se a publicação nativa for ligada.  |
-| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL`             | ✅     | IA usa só provedores sem retenção de dados.                                         |
-| `ASSISTANT_TENANT_ENABLED`                            | —      | Ausente equivale a desligado; ligar por tenant em Configurações → Assistente.       |
-| `NEXT_PUBLIC_SENTRY_DSN`                              | ✅     |                                                                                     |
-| `RESEND_API_KEY` / `EMAIL_FROM`                       | ❌     | Bloqueador (seção 1).                                                               |
-| `SUPER_ADMIN_EMAILS`                                  | ❌     | Sem ela ninguém acessa `/plataforma` (criar empresas, trocar plano).                |
-| `SUPPORT_EMAIL`                                       | ❌     | Contato de upgrade nos avisos de limite. Sem ela, o aviso diz "fale com o suporte". |
-| `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | ❌     | Opcional: source maps legíveis nos erros do Sentry.                                 |
-| `NEXT_PUBLIC_ROOT_DOMAIN`                             | —      | Só se for usar subdomínio por empresa.                                              |
-| `NEXT_PUBLIC_DEMO_LOGIN`                              | ✅     | Ausente equivale a desligado (só aparece com `"true"`). **Manter assim.**           |
-| `SOCIAL_NATIVE_ENABLED` e chaves Meta/LinkedIn        | —      | Ausente equivale a desligado: o Social funciona em modo manual. Ver a seção 5.      |
+| Variável                                                   | Estado | Observação                                                                                                                                       |
+| ---------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL` / `_ANON_KEY`                   | ✅     |                                                                                                                                                  |
+| `SUPABASE_SERVICE_ROLE_KEY`                                | ✅     | Só no servidor; ignora RLS.                                                                                                                      |
+| `NEXT_PUBLIC_SITE_URL`                                     | ✅     | Conferir se é o domínio final (links de e-mail e de documentos usam este valor).                                                                 |
+| `NEXT_PUBLIC_APP_NAME`                                     | ✅     |                                                                                                                                                  |
+| `CRON_SECRET`                                              | ✅     | Mesmo valor no `configure_social_publish_cron`, se a publicação nativa for ligada.                                                               |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL`                  | ✅     | IA usa só provedores sem retenção de dados.                                                                                                      |
+| `OPENROUTER_BRIEFING_MODEL` / `OPENROUTER_ASSISTANT_MODEL` | —      | Opcionais; defaults `deepseek/deepseek-v4.1-flash-1017` (Hoje) e `anthropic/claude-opus-5.5` (assistentes). Mudar exige redeploy e provedor ZDR. |
+| `ASSISTANT_TENANT_ENABLED`                                 | —      | Ausente equivale a desligado; ligar por tenant em Configurações → Assistente.                                                                    |
+| `NEXT_PUBLIC_SENTRY_DSN`                                   | ✅     |                                                                                                                                                  |
+| `RESEND_API_KEY` / `EMAIL_FROM`                            | ❌     | Bloqueador (seção 1).                                                                                                                            |
+| `SUPER_ADMIN_EMAILS`                                       | ❌     | Sem ela ninguém acessa `/plataforma` (criar empresas, trocar plano).                                                                             |
+| `SUPPORT_EMAIL`                                            | ❌     | Contato de upgrade nos avisos de limite. Sem ela, o aviso diz "fale com o suporte".                                                              |
+| `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN`      | ❌     | Opcional: source maps legíveis nos erros do Sentry.                                                                                              |
+| `NEXT_PUBLIC_ROOT_DOMAIN`                                  | —      | Só se for usar subdomínio por empresa.                                                                                                           |
+| `NEXT_PUBLIC_DEMO_LOGIN`                                   | ✅     | Ausente equivale a desligado (só aparece com `"true"`). **Manter assim.**                                                                        |
+| `SOCIAL_NATIVE_ENABLED` e chaves Meta/LinkedIn             | —      | Ausente equivale a desligado: o Social funciona em modo manual. Ver a seção 5.                                                                   |
 
 Toda variável nova exige **redeploy** para valer.
 
