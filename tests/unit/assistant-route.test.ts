@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   configured: true,
   rateLimit: "allowed" as "allowed" | "limited" | "unavailable",
   model: null as unknown,
+  modelCalls: [] as unknown[][],
 }))
 
 const { loggerError, getCompanyMock, buildToolsMock } = vi.hoisted(() => ({
@@ -33,7 +34,10 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }))
 vi.mock("@/server/queries/companies", () => ({ getCompany: getCompanyMock }))
 vi.mock("@/server/ai/model", () => ({
   isAiConfigured: () => state.configured,
-  getChatModel: () => state.model,
+  getChatModel: (...args: unknown[]) => {
+    state.modelCalls.push(args)
+    return state.model
+  },
 }))
 vi.mock("@/server/rate-limit", () => ({
   checkAiRateLimit: async () => state.rateLimit,
@@ -90,6 +94,7 @@ describe("POST /api/ai/cliente", () => {
     state.configured = true
     state.rateLimit = "allowed"
     state.model = textStreamModel("Olá do assistente")
+    state.modelCalls = []
     getCompanyMock.mockReset()
     getCompanyMock.mockResolvedValue({ id: COMPANY, name: "Padaria" })
     loggerError.mockReset()
@@ -240,5 +245,28 @@ describe("POST /api/ai/cliente", () => {
       "ai.assistant_failed",
       expect.anything(),
     )
+  })
+
+  it("repassa o modelo escolhido ao provedor", async () => {
+    const res = await POST(
+      request({
+        ...validBody,
+        model: "anthropic/claude-opus-5.5",
+      }),
+    )
+
+    expect(res.status).toBe(200)
+    expect(state.modelCalls.at(-1)).toEqual([
+      "assistant",
+      "anthropic/claude-opus-5.5",
+    ])
+  })
+
+  it("rejeita modelo fora da allowlist sem chamar a IA", async () => {
+    const model = state.model as MockLanguageModelV4
+    const res = await POST(request({ ...validBody, model: "vendor/evil" }))
+
+    expect(res.status).toBe(400)
+    expect(model.doStreamCalls).toHaveLength(0)
   })
 })

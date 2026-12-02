@@ -16,13 +16,16 @@ const originalEnv = Object.fromEntries(
 const modelState = vi.hoisted(() => ({
   model: null as unknown,
   calls: 0,
+  purposes: [] as (string | undefined)[],
 }))
 
 vi.mock("@/server/ai/model", () => {
   class AiError extends Error {}
   return {
     AiError,
-    getChatModel: () => {
+    getBriefingModelId: () => "deepseek/deepseek-v4.1-flash-1017",
+    getChatModel: (purpose?: string) => {
+      modelState.purposes.push(purpose)
       modelState.calls += 1
       return modelState.model
     },
@@ -67,6 +70,7 @@ function signals(count: number): TodaySignal[] {
 describe("briefing do dia", () => {
   beforeEach(() => {
     modelState.calls = 0
+    modelState.purposes = []
     modelState.model = new MockLanguageModelV4({
       doGenerate: textResult("{}"),
     })
@@ -205,7 +209,8 @@ describe("briefing do dia", () => {
 
     expect(result.briefing.items[0]?.title).toBe("Tarefa: Revisar")
     expect(result.briefing.items[0]?.url).toBe("/app/tarefas/task-1")
-    expect(result.model).toBe("anthropic/claude-haiku-5.5")
+    expect(result.model).toBe("deepseek/deepseek-v4.1-flash-1017")
+    expect(modelState.purposes).toContain("briefing")
     expect(result.inputTokens).toBe(10)
     expect(result.outputTokens).toBe(5)
   })

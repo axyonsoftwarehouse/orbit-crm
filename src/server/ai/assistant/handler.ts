@@ -12,6 +12,7 @@ import { getProfile, getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
 import { logger } from "@/lib/logger"
+import { ASSISTANT_MODEL_IDS } from "@/lib/ai/models"
 import { getChatModel, isAiConfigured } from "@/server/ai/model"
 import { checkAiRateLimit } from "@/server/rate-limit"
 import { todayIso } from "@/lib/format"
@@ -78,7 +79,11 @@ export async function handleAssistantRequest(
     body = null
   }
   const parsed = z
-    .object({ [options.idField]: z.string().uuid(), messages: messagesSchema })
+    .object({
+      [options.idField]: z.string().uuid(),
+      messages: messagesSchema,
+      model: z.enum(ASSISTANT_MODEL_IDS).optional(),
+    })
     .safeParse(body)
   if (!parsed.success) return fail(400, "Requisição inválida.")
 
@@ -124,7 +129,7 @@ export async function handleAssistantRequest(
   }
 
   const result = streamText({
-    model: getChatModel(),
+    model: getChatModel("assistant", parsed.data.model),
     system: setup.system,
     messages: modelMessages,
     tools: setup.tools,

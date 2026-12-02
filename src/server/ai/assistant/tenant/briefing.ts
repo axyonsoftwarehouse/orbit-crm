@@ -6,8 +6,7 @@ import {
   type TodayModel,
 } from "@/lib/ai/today"
 import type { Role } from "@/lib/constants"
-import { env } from "@/lib/env"
-import { getChatModel } from "@/server/ai/model"
+import { getBriefingModelId, getChatModel } from "@/server/ai/model"
 import { hasNewNumbers } from "./numbers"
 import { buildTodaySystemPrompt, buildTodayUserPrompt } from "./prompt"
 import type { TodaySignal } from "./signals"
@@ -123,7 +122,7 @@ export async function generateAiBriefing(input: {
   outputTokens: number
 }> {
   const result = await generateText({
-    model: getChatModel(),
+    model: getChatModel("briefing"),
     system: buildTodaySystemPrompt({
       userName: input.userName,
       today: input.today,
@@ -144,7 +143,7 @@ export async function generateAiBriefing(input: {
 
   return {
     briefing: sanitizeModelBriefing(result.output, input.signals),
-    model: env().OPENROUTER_MODEL,
+    model: getBriefingModelId(),
     inputTokens: result.usage.inputTokens ?? 0,
     outputTokens: result.usage.outputTokens ?? 0,
   }

@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   ticket: null as Record<string, unknown> | null,
   model: null as unknown,
   prompts: [] as string[],
+  modelCalls: [] as unknown[][],
 }))
 
 vi.mock("@/lib/auth", () => ({
@@ -33,7 +34,10 @@ vi.mock("@/server/queries/tickets", () => ({
 }))
 vi.mock("@/server/ai/model", () => ({
   isAiConfigured: () => true,
-  getChatModel: () => state.model,
+  getChatModel: (...args: unknown[]) => {
+    state.modelCalls.push(args)
+    return state.model
+  },
 }))
 vi.mock("@/server/rate-limit", () => ({
   checkAiRateLimit: async () => "allowed",
@@ -68,10 +72,11 @@ function model() {
   })
 }
 
-function request(field: string, id = ID) {
+function request(field: string, id = ID, extra: Record<string, unknown> = {}) {
   return new Request("http://localhost/api/ai", {
     method: "POST",
     body: JSON.stringify({
+      ...extra,
       [field]: id,
       messages: [
         { id: "m1", role: "user", parts: [{ type: "text", text: "oi" }] },
@@ -114,6 +119,7 @@ describe.each(cases)(
       state.ticket = { id: ID, formatted_number: "TK-7", subject: "Sem acesso" }
       state.model = model()
       state.prompts = []
+      state.modelCalls = []
     })
 
     it("entidade de outro tenant → 404 sem chamar o modelo", async () => {
@@ -137,6 +143,18 @@ describe.each(cases)(
       expect(await res.text()).toContain("ok")
       expect(state.prompts).toHaveLength(1)
     })
+
+    it("repassa o modelo escolhido ao provedor", async () => {
+      const res = await POST(
+        request(field, ID, { model: "anthropic/claude-sonnet-5.5" }),
+      )
+
+      expect(res.status).toBe(200)
+      expect(state.modelCalls.at(-1)).toEqual([
+        "assistant",
+        "anthropic/claude-sonnet-5.5",
+      ])
+    })
   },
 )
 
@@ -148,6 +166,7 @@ describe("prompts por entidade", () => {
     state.ticket = { id: ID, formatted_number: "TK-7", subject: "Sem acesso" }
     state.model = model()
     state.prompts = []
+    state.modelCalls = []
   })
 
   it("projeto com cliente leva o ID para proposeTask", async () => {
