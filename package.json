@@ -68,6 +68,7 @@
   },
   "overrides": {
     "postcss": "^8.5.28",
-    "braces": "^3.0.3"
+    "braces": "^3.0.3",
+    "cross-spawn": "^7.1.2"
   }
 }

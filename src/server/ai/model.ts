@@ -1,5 +1,11 @@
 import { createOpenRouter } from "@openrouter/ai-sdk-provider"
 import type { LanguageModel } from "ai"
+import {
+  DEFAULT_ASSISTANT_MODEL,
+  DEFAULT_BRIEFING_MODEL,
+  isAssistantModelId,
+  type AssistantModelId,
+} from "@/lib/ai/models"
 import { env } from "@/lib/env"
 
 export class AiError extends Error {}
@@ -14,17 +20,40 @@ export const PRIVACY_ROUTING = {
   zdr: true,
 } as const
 
+export type ChatPurpose = "assistant" | "briefing" | "seo"
+
 export function isAiConfigured(): boolean {
   return Boolean(env().OPENROUTER_API_KEY)
 }
 
-export function getChatModel(): LanguageModel {
-  const { OPENROUTER_API_KEY: apiKey, OPENROUTER_MODEL: model } = env()
+/** Default dos assistentes de entidade, validado contra a allowlist. */
+export function getAssistantModelId(): AssistantModelId {
+  const configured = env().OPENROUTER_ASSISTANT_MODEL
+  return isAssistantModelId(configured) ? configured : DEFAULT_ASSISTANT_MODEL
+}
+
+/** Modelo do cartão Hoje. */
+export function getBriefingModelId(): string {
+  return env().OPENROUTER_BRIEFING_MODEL ?? DEFAULT_BRIEFING_MODEL
+}
+
+export function getChatModel(
+  purpose: ChatPurpose = "seo",
+  model?: string,
+): LanguageModel {
+  const { OPENROUTER_API_KEY: apiKey, OPENROUTER_MODEL: defaultModel } = env()
   if (!apiKey) {
     throw new AiError("OPENROUTER_API_KEY não configurada.")
   }
 
-  return createOpenRouter({ apiKey }).chat(model, {
+  const slug =
+    purpose === "assistant"
+      ? (model ?? getAssistantModelId())
+      : purpose === "briefing"
+        ? getBriefingModelId()
+        : defaultModel
+
+  return createOpenRouter({ apiKey }).chat(slug, {
     provider: PRIVACY_ROUTING,
   })
 }

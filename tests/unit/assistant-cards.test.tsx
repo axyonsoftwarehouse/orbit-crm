@@ -154,6 +154,7 @@ describe("ClientAssistant", () => {
     projects: [],
     members: [],
     currentUserId: USER,
+    defaultModel: "anthropic/claude-opus-5.5" as const,
   }
 
   beforeEach(() => {

@@ -35,6 +35,8 @@ const serverEnvSchema = z.object({
   SUPPORT_EMAIL: optionalEnv,
   OPENROUTER_API_KEY: optionalEnv,
   OPENROUTER_MODEL: versionEnv("anthropic/claude-haiku-5.5"),
+  OPENROUTER_ASSISTANT_MODEL: optionalEnv,
+  OPENROUTER_BRIEFING_MODEL: optionalEnv,
   ASSISTANT_TENANT_ENABLED: booleanEnv,
   SOCIAL_NATIVE_ENABLED: booleanEnv,
   SOCIAL_PUBLISH_BATCH_SIZE: batchSizeEnv,

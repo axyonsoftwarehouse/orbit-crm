@@ -38,7 +38,7 @@ import {
   listTenantMembers,
 } from "@/server/queries/projects"
 import { isManager } from "@/server/permissions"
-import { isAiConfigured } from "@/server/ai/model"
+import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
 import { EntityAssistant } from "@/components/app/assistant/entity-assistant"
 import {
   listMilestoneOptions,
@@ -462,6 +462,7 @@ export default async function ProjectDetailPage({
           api="/api/ai/projeto"
           body={{ projectId: project.id }}
           enabled={isAiConfigured()}
+          defaultModel={getAssistantModelId()}
           intro="Peça um resumo do status, os riscos do projeto, uma tarefa nova ou um e-mail de atualização para o cliente."
           placeholder="Ex.: como está o projeto e o que está atrasado?"
           tasks={
