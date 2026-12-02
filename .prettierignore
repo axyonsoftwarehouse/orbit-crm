@@ -14,3 +14,6 @@ src/lib/database.types.ts
 # mapa do projeto (gerado)
 docs/MAPA_DO_PROJETO.md
 docs/mapa
+
+# artefatos do fluxo SDD (git-ignored)
+.superpowers
