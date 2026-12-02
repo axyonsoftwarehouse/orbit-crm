@@ -15,7 +15,7 @@ import { TICKET_STATUSES } from "@/lib/constants"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
-import { isAiConfigured } from "@/server/ai/model"
+import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
 import { EntityAssistant } from "@/components/app/assistant/entity-assistant"
 import { TICKET_REPLY_FIELD_ID } from "@/components/app/assistant/constants"
 import { createClient } from "@/lib/supabase/server"
@@ -239,6 +239,7 @@ export default async function TicketDetailPage({
             api="/api/ai/ticket"
             body={{ ticketId: ticket.id }}
             enabled={isAiConfigured()}
+            defaultModel={getAssistantModelId()}
             intro="Peça um resumo do ticket, procure a solução na base de conhecimento ou gere um rascunho de resposta."
             placeholder="Ex.: sugira uma resposta para o cliente"
           />

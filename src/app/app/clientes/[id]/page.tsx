@@ -16,7 +16,7 @@ import { ContactShortcuts } from "@/components/app/contact-shortcuts"
 import { CustomFieldsCard } from "@/components/app/custom-fields-view"
 import { getMemberships, getUser } from "@/lib/auth"
 import { ClientAssistant } from "@/components/app/assistant/client-assistant"
-import { isAiConfigured } from "@/server/ai/model"
+import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
 import { listTeamMembers } from "@/server/queries/team"
 import { getActiveTenant } from "@/lib/tenant"
 import { getCompany, listContacts } from "@/server/queries/companies"
@@ -335,6 +335,7 @@ export default async function CompanyDetailPage({
             label: member.full_name || member.email || "Membro",
           }))}
           currentUserId={user.id}
+          defaultModel={getAssistantModelId()}
         />
       )}
     </div>

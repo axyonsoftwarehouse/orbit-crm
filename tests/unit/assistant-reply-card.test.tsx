@@ -54,6 +54,7 @@ describe("EntityAssistant", () => {
     enabled: true,
     intro: "Peça um rascunho de resposta.",
     placeholder: "Ex.: responda",
+    defaultModel: "anthropic/claude-opus-5.5" as const,
   }
 
   it("mostra o texto de introdução da tela", () => {

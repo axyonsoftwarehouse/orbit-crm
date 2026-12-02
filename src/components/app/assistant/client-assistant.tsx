@@ -1,6 +1,7 @@
 "use client"
 
 import { EntityAssistant } from "./entity-assistant"
+import type { AssistantModelId } from "@/lib/ai/models"
 import type { AssistantMember, AssistantProject } from "./task-proposal-card"
 
 export function ClientAssistant({
@@ -9,12 +10,14 @@ export function ClientAssistant({
   projects,
   members,
   currentUserId,
+  defaultModel,
 }: {
   companyId: string
   enabled: boolean
   projects: AssistantProject[]
   members: AssistantMember[]
   currentUserId: string
+  defaultModel: AssistantModelId
 }) {
   return (
     <EntityAssistant
@@ -24,6 +27,7 @@ export function ClientAssistant({
       intro="Pergunte sobre este cliente, peça uma tarefa ou um rascunho de e-mail."
       placeholder="Ex.: quais faturas estão em aberto?"
       tasks={{ companyId, projects, members, currentUserId }}
+      defaultModel={defaultModel}
     />
   )
 }

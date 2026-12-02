@@ -129,7 +129,7 @@ export async function handleAssistantRequest(
   }
 
   const result = streamText({
-    model: getChatModel("assistant", parsed.data.model),
+    model: getChatModel("assistant", parsed.data.model as string | undefined),
     system: setup.system,
     messages: modelMessages,
     tools: setup.tools,

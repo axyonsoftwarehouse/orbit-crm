@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import type { ProposeTaskOutput } from "@/lib/ai/assistant-schemas"
+import { ASSISTANT_MODELS, type AssistantModelId } from "@/lib/ai/models"
 import type { AssistantUIMessage } from "@/server/ai/assistant/common"
 import { EmailDraftCard } from "./email-draft-card"
 import { ReplyDraftCard } from "./reply-draft-card"
@@ -58,6 +59,7 @@ export function EntityAssistant({
   intro,
   placeholder,
   tasks,
+  defaultModel,
 }: {
   api: string
   body: Record<string, string>
@@ -66,18 +68,26 @@ export function EntityAssistant({
   placeholder: string
   /** Sem isto, propostas de tarefa não são exibidas. */
   tasks?: AssistantTaskContext
+  defaultModel: AssistantModelId
 }) {
   const [input, setInput] = useState("")
+  const [model, setModel] = useState<AssistantModelId>(defaultModel)
+  const modelRef = useRef<AssistantModelId>(defaultModel)
   const { messages, status, error, sendMessage, addToolOutput, regenerate } =
     useChat<AssistantUIMessage>({
       transport: new DefaultChatTransport({
         api,
-        body,
+        body: () => ({ ...body, model: modelRef.current }),
       }),
       sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     })
 
   const busy = status === "submitted" || status === "streaming"
+
+  function changeModel(next: AssistantModelId) {
+    modelRef.current = next
+    setModel(next)
+  }
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -89,11 +99,31 @@ export function EntityAssistant({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex-row items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="size-4" />
           Assistente
         </CardTitle>
+        {enabled ? (
+          <label className="flex items-center gap-2 text-xs">
+            <span className="text-muted-foreground">Modelo</span>
+            <select
+              aria-label="Modelo"
+              value={model}
+              disabled={busy}
+              onChange={(event) =>
+                changeModel(event.target.value as AssistantModelId)
+              }
+              className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+            >
+              {ASSISTANT_MODELS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-3">
         {!enabled ? (

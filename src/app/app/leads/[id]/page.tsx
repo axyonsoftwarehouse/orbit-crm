@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
-import { isAiConfigured } from "@/server/ai/model"
+import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
 import { EntityAssistant } from "@/components/app/assistant/entity-assistant"
 import { listTenantMembers } from "@/server/queries/projects"
 import {
@@ -221,6 +221,7 @@ export default async function LeadDetailPage({
             api="/api/ai/lead"
             body={{ leadId: lead.id }}
             enabled={isAiConfigured()}
+            defaultModel={getAssistantModelId()}
             intro="Peça um resumo da negociação, o próximo passo recomendado ou um e-mail de follow-up."
             placeholder="Ex.: escreva um follow-up para este lead"
           />
