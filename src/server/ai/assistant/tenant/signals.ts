@@ -235,6 +235,7 @@ async function collectContracts({
     .select("id, title, status, value, end_date")
     .eq("tenant_id", tenantId)
     .eq("status", 1)
+    .gte("end_date", addDaysIso(today, -7))
     .lte("end_date", addDaysIso(today, CONTRACT_SOON_DAYS))
     .is("deleted_at", null)
     .order("end_date")
@@ -250,10 +251,15 @@ async function collectContracts({
         kind: "contract",
         title: `Contrato: ${row.title}`,
         facts: [
-          `Termina em ${formatDate(row.end_date)}`,
+          days < 0
+            ? `Venceu em ${formatDate(row.end_date)}`
+            : `Termina em ${formatDate(row.end_date)}`,
           `Valor: ${formatMoney(row.value)}`,
         ],
-        severity: 70 - Math.floor(days / 2),
+        // Vencido é urgente, mas com teto: muitos contratos antigos não podem
+        // empurrar as renovações que estão chegando.
+        severity:
+          days < 0 ? 70 + Math.min(-days, 30) / 2 : 70 - Math.floor(days / 2),
         url: `/app/contratos/${row.id}`,
       }
     })

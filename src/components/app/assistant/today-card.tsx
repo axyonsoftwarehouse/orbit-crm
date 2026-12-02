@@ -3,7 +3,10 @@ import type { Role } from "@/lib/constants"
 import { todayIso } from "@/lib/format"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
-import { buildFallbackBriefing } from "@/server/ai/assistant/tenant/briefing"
+import {
+  buildFallbackBriefing,
+  limitBriefingForRole,
+} from "@/server/ai/assistant/tenant/briefing"
 import { collectTodaySignals } from "@/server/ai/assistant/tenant/signals"
 import {
   getCachedBriefing,
@@ -28,6 +31,7 @@ export async function TodayCard({
 }) {
   const today = todayIso()
   const supabase = await createClient()
+  const key = `${tenantId}:${today}:${role}`
   const cached = await getCachedBriefing({
     tenantId,
     userId,
@@ -35,19 +39,24 @@ export async function TodayCard({
     client: supabase,
   })
 
-  if (cached) {
+  // Papel diferente invalida o cache: ele foi gerado para outro recorte e pode
+  // conter finanças que o member atual não pode ver.
+  if (cached && cached.role === role) {
     const dismissed = await listDismissedItemKeys({
       tenantId,
       userId,
       briefingId: cached.id,
       client: supabase,
     })
-    return (
-      <TodayCardClient
-        key={`${tenantId}:${today}`}
-        initial={toBriefingResponse(cached, dismissed)}
-      />
-    )
+    const response = toBriefingResponse(cached, dismissed)
+    if (response) {
+      return (
+        <TodayCardClient
+          key={key}
+          initial={limitBriefingForRole(response, role)}
+        />
+      )
+    }
   }
 
   let initial: TodayBriefingResponse | null = null
@@ -71,5 +80,5 @@ export async function TodayCard({
     })
   }
 
-  return <TodayCardClient key={`${tenantId}:${today}`} initial={initial} />
+  return <TodayCardClient key={key} initial={initial} />
 }

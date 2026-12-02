@@ -407,6 +407,48 @@ describe("collectTodaySignals", () => {
     ])
   })
 
+  it("contrato vencido avisa 'Venceu em' e tem severidade com teto", async () => {
+    const mock = createSupabaseMock({
+      contracts: {
+        data: [
+          contractRow({ id: "c-vencido", end_date: addDaysIso(TODAY, -6) }),
+          contractRow({ id: "c-antigo", end_date: addDaysIso(TODAY, -90) }),
+          contractRow({ id: "c-renovacao", end_date: addDaysIso(TODAY, 20) }),
+        ],
+        error: null,
+      },
+    })
+
+    const signals = await collect(mock.client, "owner")
+    const contracts = signals.filter((signal) => signal.kind === "contract")
+
+    expect(
+      hasCall(
+        mock.callsFor("contracts")[0]!,
+        "gte",
+        "end_date",
+        addDaysIso(TODAY, -7),
+      ),
+    ).toBe(true)
+    expect(contracts).toEqual([
+      expect.objectContaining({
+        id: "contract:c-antigo",
+        facts: expect.arrayContaining(["Venceu em 02/09/2026"]),
+        severity: 85,
+      }),
+      expect.objectContaining({
+        id: "contract:c-vencido",
+        facts: expect.arrayContaining(["Venceu em 25/11/2026"]),
+        severity: 73,
+      }),
+      expect.objectContaining({
+        id: "contract:c-renovacao",
+        facts: expect.arrayContaining(["Termina em 21/12/2026"]),
+        severity: 60,
+      }),
+    ])
+  })
+
   it("aplica os filtros de tenant, data e status", async () => {
     const mock = createSupabaseMock({})
 
@@ -466,6 +508,9 @@ describe("collectTodaySignals", () => {
     ).toBe(true)
     expect(hasCall(contractCalls, "eq", "tenant_id", "t1")).toBe(true)
     expect(hasCall(contractCalls, "eq", "status", 1)).toBe(true)
+    expect(
+      hasCall(contractCalls, "gte", "end_date", addDaysIso(TODAY, -7)),
+    ).toBe(true)
     expect(
       hasCall(contractCalls, "lte", "end_date", addDaysIso(TODAY, 30)),
     ).toBe(true)

@@ -8,6 +8,7 @@ import { getActiveMembership } from "@/lib/tenant"
 import {
   buildFallbackBriefing,
   generateAiBriefing,
+  limitBriefingForRole,
 } from "@/server/ai/assistant/tenant/briefing"
 import {
   collectTodaySignals,
@@ -57,6 +58,7 @@ export async function POST(request: Request): Promise<Response> {
   const active = await getActiveMembership()
   if (!active) return fail(403, "Nenhuma empresa ativa.")
   const tenantId = active.tenantId
+  const role = active.role
 
   const supabase = await createClient()
   if (!(await isAssistantEnabled(tenantId, supabase))) {
@@ -92,7 +94,9 @@ export async function POST(request: Request): Promise<Response> {
       client: supabase,
     })
     const response = toBriefingResponse(row, dismissed)
-    return response ? NextResponse.json(response) : null
+    return response
+      ? NextResponse.json(limitBriefingForRole(response, role))
+      : null
   }
 
   const aiConfigured = isAiConfigured()
@@ -100,8 +104,9 @@ export async function POST(request: Request): Promise<Response> {
     cached?.source === "fallback" &&
     aiConfigured &&
     Date.now() - Date.parse(cached.generatedAt) > FALLBACK_STALE_MS
+  const cacheMatchesRole = cached?.role === role
 
-  if (cached && !regenerate && !fallbackIsStale) {
+  if (cached && cacheMatchesRole && !regenerate && !fallbackIsStale) {
     const response = await cachedResponse(cached)
     if (response) return response
   }
@@ -132,7 +137,7 @@ export async function POST(request: Request): Promise<Response> {
       supabase,
       tenantId,
       userId,
-      role: active.role,
+      role,
       today,
     })
   } catch (error) {
@@ -177,6 +182,10 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
+  // Os sinais já vêm recortados por papel, mas a resposta e o cache passam
+  // pelo mesmo filtro: um member nunca vê finanças, nem por engano de geração.
+  briefing = limitBriefingForRole(briefing, role)
+
   let row: AssistantBriefingRow | null = null
   try {
     row = await upsertBriefing({
@@ -184,6 +193,7 @@ export async function POST(request: Request): Promise<Response> {
       userId,
       date: today,
       payload: briefing,
+      role,
       source,
       model,
       inputTokens,
@@ -234,7 +244,7 @@ export async function POST(request: Request): Promise<Response> {
 
   return NextResponse.json({
     briefingId,
-    ...filterDismissed(briefing, dismissed),
+    ...limitBriefingForRole(filterDismissed(briefing, dismissed), role),
     source,
     generatedAt,
   })

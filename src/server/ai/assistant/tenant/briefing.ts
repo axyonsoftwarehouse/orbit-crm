@@ -5,6 +5,7 @@ import {
   type TodayBriefing,
   type TodayModel,
 } from "@/lib/ai/today"
+import type { Role } from "@/lib/constants"
 import { env } from "@/lib/env"
 import { getChatModel } from "@/server/ai/model"
 import { hasNewNumbers } from "./numbers"
@@ -19,6 +20,12 @@ const EMPTY_SUMMARY = "Nada urgente por aqui hoje."
 
 function canonicalTexts(signal: TodaySignal): string[] {
   return [signal.title, ...signal.facts]
+}
+
+function summaryForItemCount(count: number): string {
+  if (count === 0) return EMPTY_SUMMARY
+  if (count === 1) return "1 item pede atenção hoje."
+  return `${count} itens pedem atenção hoje.`
 }
 
 /**
@@ -36,14 +43,28 @@ export function buildFallbackBriefing(signals: TodaySignal[]): TodayBriefing {
     url: signal.url,
   }))
 
-  let summary = EMPTY_SUMMARY
-  if (items.length === 1) {
-    summary = "1 item pede atenção hoje."
-  } else if (items.length > 1) {
-    summary = `${items.length} itens pedem atenção hoje.`
-  }
+  return { summary: summaryForItemCount(items.length), items }
+}
 
-  return { summary, items }
+/**
+ * Recorte de papel na leitura: member não recebe itens financeiros, mesmo que
+ * o cache tenha sido gerado quando ele era owner/admin. O resumo também é
+ * genérico porque o texto antigo pode citar faturas ou contratos.
+ */
+export function limitBriefingForRole<T extends TodayBriefing>(
+  briefing: T,
+  role: Role,
+): T {
+  if (role !== "member") return briefing
+
+  const items = briefing.items.filter(
+    (item) => item.kind !== "invoice" && item.kind !== "contract",
+  )
+  return {
+    ...briefing,
+    summary: summaryForItemCount(items.length),
+    items,
+  } as T
 }
 
 /**

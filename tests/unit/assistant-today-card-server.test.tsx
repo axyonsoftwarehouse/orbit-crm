@@ -37,9 +37,13 @@ vi.mock("@/server/queries/assistant-briefings", async (importOriginal) => {
 vi.mock("@/server/ai/assistant/tenant/signals", () => ({
   collectTodaySignals: collectTodaySignalsMock,
 }))
-vi.mock("@/server/ai/assistant/tenant/briefing", () => ({
-  buildFallbackBriefing: buildFallbackBriefingMock,
-}))
+vi.mock("@/server/ai/assistant/tenant/briefing", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("@/server/ai/assistant/tenant/briefing")
+    >()
+  return { ...actual, buildFallbackBriefing: buildFallbackBriefingMock }
+})
 vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: loggerWarn, error: vi.fn() },
 }))
@@ -76,6 +80,7 @@ const cachedBriefing: TodayBriefing = {
 const cachedRow: AssistantBriefingRow = {
   id: "b1",
   payload: cachedBriefing,
+  role: "member",
   source: "ai",
   generatedAt: "2026-12-01T12:00:00.000Z",
 }
@@ -134,11 +139,28 @@ describe("TodayCard", () => {
     expect(initial).toMatchObject({
       briefingId: "b1",
       source: "ai",
-      summary: "Resumo do dia",
+      summary: "1 item pede atenção hoje.",
     })
     expect(initial?.items.map((item) => item.signalId)).toEqual(["signal-2"])
     expect(collectTodaySignalsMock).not.toHaveBeenCalled()
-    expect(element.key).toBe(`t1:${todayIso()}`)
+    expect(element.key).toBe(`t1:${todayIso()}:member`)
+  })
+
+  it("cache de outro papel não é usado e cai no fallback dos sinais", async () => {
+    getCachedBriefingMock.mockResolvedValue({ ...cachedRow, role: "owner" })
+    collectTodaySignalsMock.mockResolvedValue([signal])
+
+    const { element, initial } = await renderCard()
+
+    expect(listDismissedItemKeysMock).not.toHaveBeenCalled()
+    expect(buildFallbackBriefingMock).toHaveBeenCalledWith([signal])
+    expect(initial).toMatchObject({
+      briefingId: null,
+      source: "fallback",
+      summary: fallbackBriefing.summary,
+      items: fallbackBriefing.items,
+    })
+    expect(element.key).toBe(`t1:${todayIso()}:member`)
   })
 
   it("sem cache entrega o fallback determinístico sem briefingId", async () => {
@@ -155,7 +177,7 @@ describe("TodayCard", () => {
       items: fallbackBriefing.items,
       generatedAt: expect.any(String),
     })
-    expect(element.key).toBe(`t1:${todayIso()}`)
+    expect(element.key).toBe(`t1:${todayIso()}:member`)
   })
 
   it("falha na coleta entrega initial nulo e registra o erro", async () => {

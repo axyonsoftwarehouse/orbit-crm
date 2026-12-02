@@ -57,8 +57,8 @@ export function AssistantSettingsForm({
       <div>
         <h2 className="font-heading text-sm font-semibold">Assistente</h2>
         <p className="text-muted-foreground text-xs">
-          O assistente resume tarefas, faturas, contratos, leads e tickets do
-          tenant.
+          O assistente resume tarefas, projetos, faturas, contratos, leads e
+          tickets do tenant.
         </p>
       </div>
 

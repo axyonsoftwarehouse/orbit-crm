@@ -404,6 +404,7 @@ Convenções do projeto: `uuid` como PK, `tenant_id` com cascade, `created_at`,
 | `id`            | uuid        | PK                          |
 | `tenant_id`     | uuid        | FK tenants, cascade         |
 | `user_id`       | uuid        | FK profiles, cascade        |
+| `role`          | text        | papel usado na geração      |
 | `briefing_date` | date        | dia do briefing             |
 | `payload`       | jsonb       | `TodayBriefing` enriquecido |
 | `source`        | text        | `ai` ou `fallback`          |
@@ -414,7 +415,9 @@ Convenções do projeto: `uuid` como PK, `tenant_id` com cascade, `created_at`,
 | `created_at`    | timestamptz |                             |
 
 Unique `(tenant_id, user_id, briefing_date)`. Índice em
-`(tenant_id, user_id, briefing_date)`.
+`(tenant_id, user_id, briefing_date)`. O papel usado na geração fica gravado; se
+o papel atual divergir do cache, o briefing é tratado como inválido e gerado de
+novo ou, sem nova geração, re-filtrado para o papel atual.
 
 `assistant_feedback`
 

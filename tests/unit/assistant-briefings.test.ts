@@ -61,6 +61,7 @@ describe("briefings do assistente", () => {
         data: {
           id: "b1",
           payload: { summary: "Resumo", items: [] },
+          role: "owner",
           source: "ai",
           generated_at: "2026-12-01T12:00:00.000Z",
         },
@@ -77,6 +78,7 @@ describe("briefings do assistente", () => {
 
     expect(row).toMatchObject({
       id: "b1",
+      role: "owner",
       source: "ai",
       generatedAt: "2026-12-01T12:00:00.000Z",
     })
@@ -84,6 +86,33 @@ describe("briefings do assistente", () => {
     expect(hasCall(calls, "eq", "tenant_id", "t1")).toBe(true)
     expect(hasCall(calls, "eq", "user_id", "u1")).toBe(true)
     expect(hasCall(calls, "eq", "briefing_date", "2026-12-01")).toBe(true)
+    expect(
+      hasCall(calls, "select", "id, payload, role, source, generated_at"),
+    ).toBe(true)
+  })
+
+  it("papel desconhecido no cache cai em member", async () => {
+    const mock = createSupabaseMock({
+      assistant_briefings: {
+        data: {
+          id: "b1",
+          payload: { summary: "Resumo", items: [] },
+          role: "super-admin",
+          source: "ai",
+          generated_at: "2026-12-01T12:00:00.000Z",
+        },
+        error: null,
+      },
+    })
+
+    await expect(
+      getCachedBriefing({
+        tenantId: "t1",
+        userId: "u1",
+        date: "2026-12-01",
+        client: clientOf(mock),
+      }),
+    ).resolves.toMatchObject({ role: "member" })
   })
 
   it("payload inválido vira null e loga", async () => {
@@ -123,12 +152,13 @@ describe("briefings do assistente", () => {
     ).resolves.toBeNull()
   })
 
-  it("upsert usa a chave do dia", async () => {
+  it("upsert usa a chave do dia e grava o papel", async () => {
     const mock = createSupabaseMock({
       assistant_briefings: {
         data: {
           id: "b1",
           payload: { summary: "x", items: [] },
+          role: "admin",
           source: "ai",
           generated_at: "...",
         },
@@ -141,6 +171,7 @@ describe("briefings do assistente", () => {
       userId: "u1",
       date: "2026-12-01",
       payload: { summary: "x", items: [] },
+      role: "admin",
       source: "ai",
       model: "m",
       inputTokens: 1,
@@ -148,12 +179,20 @@ describe("briefings do assistente", () => {
       client: clientOf(mock),
     })
 
-    const upsert = mock
-      .callsFor("assistant_briefings")[0]!
-      .find((call) => call.method === "upsert")
+    const calls = mock.callsFor("assistant_briefings")[0]!
+    const upsert = calls.find((call) => call.method === "upsert")
     expect(upsert?.args[1]).toEqual({
       onConflict: "tenant_id,user_id,briefing_date",
     })
+    expect(upsert?.args[0]).toMatchObject({
+      tenant_id: "t1",
+      user_id: "u1",
+      briefing_date: "2026-12-01",
+      role: "admin",
+    })
+    expect(
+      hasCall(calls, "select", "id, payload, role, source, generated_at"),
+    ).toBe(true)
   })
 
   it("upsert devolve null quando o banco falha", async () => {
@@ -167,6 +206,7 @@ describe("briefings do assistente", () => {
         userId: "u1",
         date: "2026-12-01",
         payload: { summary: "x", items: [] },
+        role: "member",
         source: "fallback",
         model: null,
         inputTokens: 0,
@@ -251,6 +291,7 @@ describe("briefings do assistente", () => {
         {
           id: "b1",
           payload: briefingWithTwoItems,
+          role: "member",
           source: "ai",
           generatedAt: "2026-12-01T12:00:00.000Z",
         },

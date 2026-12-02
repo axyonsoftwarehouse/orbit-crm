@@ -129,12 +129,38 @@ const briefing: TodayBriefing = {
   ],
 }
 
+const financeBriefing: TodayBriefing = {
+  summary: "Uma fatura vence hoje e uma tarefa está atrasada.",
+  items: [
+    {
+      signalId: "invoice:1",
+      kind: "invoice",
+      title: "Fatura INV-1",
+      facts: ["Vence hoje"],
+      why: "Está em aberto.",
+      nextStep: "Cobrar o cliente.",
+      url: "/app/faturas/1",
+    },
+    {
+      signalId: "contract:1",
+      kind: "contract",
+      title: "Contrato: Suporte anual",
+      facts: ["Termina em 20/12/2026"],
+      why: "A renovação está perto.",
+      nextStep: "Falar com o cliente.",
+      url: "/app/contratos/1",
+    },
+    briefing.items[0]!,
+  ],
+}
+
 function cachedRow(
   overrides: Partial<AssistantBriefingRow> = {},
 ): AssistantBriefingRow {
   return {
     id: "b1",
     payload: briefing,
+    role: "member",
     source: "ai",
     generatedAt: new Date().toISOString(),
     ...overrides,
@@ -235,6 +261,62 @@ describe("POST /api/ai/hoje", () => {
     await expect(res.json()).resolves.toMatchObject({ briefingId: "b1" })
   })
 
+  it("cache de owner com member e rate limit → 200 sem finanças", async () => {
+    getCachedBriefingMock.mockResolvedValue(
+      cachedRow({ role: "owner", payload: financeBriefing }),
+    )
+    state.membership = { tenantId: "t1", role: "member" }
+    state.rateLimit = "limited"
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    expect(generateMock).not.toHaveBeenCalled()
+    const body = (await res.json()) as {
+      summary: string
+      items: { kind: string }[]
+    }
+    expect(body.items.map((item) => item.kind)).toEqual(["task"])
+    expect(body.summary).toBe("1 item pede atenção hoje.")
+  })
+
+  it("cache de papel diferente com geração liberada → regenera", async () => {
+    getCachedBriefingMock.mockResolvedValue(
+      cachedRow({ role: "owner", payload: financeBriefing }),
+    )
+    state.membership = { tenantId: "t1", role: "member" }
+    state.rateLimit = "allowed"
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    expect(generateMock).toHaveBeenCalled()
+    expect(upsertBriefingMock).toHaveBeenCalledWith(
+      expect.objectContaining({ role: "member" }),
+    )
+    const body = (await res.json()) as { items: { kind: string }[] }
+    expect(body.items.every((item) => item.kind !== "invoice")).toBe(true)
+    expect(body.items.every((item) => item.kind !== "contract")).toBe(true)
+  })
+
+  it("owner mantém os itens financeiros do próprio cache", async () => {
+    getCachedBriefingMock.mockResolvedValue(
+      cachedRow({ role: "owner", payload: financeBriefing }),
+    )
+    state.membership = { tenantId: "t1", role: "owner" }
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    expect(generateMock).not.toHaveBeenCalled()
+    const body = (await res.json()) as { items: { kind: string }[] }
+    expect(body.items.map((item) => item.kind)).toEqual([
+      "invoice",
+      "contract",
+      "task",
+    ])
+  })
+
   it("regenerar chama IA, grava source=ai e registra regenerated", async () => {
     const res = await POST(request({ regenerate: true }))
 
@@ -243,7 +325,7 @@ describe("POST /api/ai/hoje", () => {
       expect.objectContaining({ userName: "Ana" }),
     )
     expect(upsertBriefingMock).toHaveBeenCalledWith(
-      expect.objectContaining({ source: "ai" }),
+      expect.objectContaining({ role: "member", source: "ai" }),
     )
     expect(feedbackMock).toHaveBeenCalledWith(
       expect.objectContaining({ action: "regenerated" }),

@@ -94,6 +94,7 @@ export type Database = {
           model: string | null
           output_tokens: number
           payload: Json
+          role: string
           source: string
           tenant_id: string
           user_id: string
@@ -107,6 +108,7 @@ export type Database = {
           model?: string | null
           output_tokens?: number
           payload: Json
+          role?: string
           source: string
           tenant_id: string
           user_id: string
@@ -120,6 +122,7 @@ export type Database = {
           model?: string | null
           output_tokens?: number
           payload?: Json
+          role?: string
           source?: string
           tenant_id?: string
           user_id?: string

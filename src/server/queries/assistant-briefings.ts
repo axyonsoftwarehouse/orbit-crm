@@ -5,6 +5,7 @@ import {
   type TodayBriefingResponse,
   type TodayBriefingSource,
 } from "@/lib/ai/today"
+import { ROLES, type Role } from "@/lib/constants"
 import type { Database, Json } from "@/lib/database.types"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
@@ -15,6 +16,7 @@ export type BriefingFeedbackAction =
 export type AssistantBriefingRow = {
   id: string
   payload: TodayBriefing
+  role: Role
   source: TodayBriefingSource
   generatedAt: string
 }
@@ -22,8 +24,14 @@ export type AssistantBriefingRow = {
 type AssistantBriefingDbRow = {
   id: string
   payload: Json
+  role?: string
   source: string
   generated_at: string
+}
+
+/** Papel desconhecido cai em member: um cache antigo não pode expor finanças. */
+function toRole(value: string | undefined): Role {
+  return ROLES.includes(value as Role) ? (value as Role) : "member"
 }
 
 /** Valida o payload guardado: cache antigo ou corrompido não derruba o cartão. */
@@ -39,6 +47,7 @@ function toBriefingRow(
   return {
     id: row.id,
     payload: payload.data,
+    role: toRole(row.role),
     source: row.source === "fallback" ? "fallback" : "ai",
     generatedAt: row.generated_at,
   }
@@ -53,7 +62,7 @@ export async function getCachedBriefing(input: {
   const supabase = input.client ?? (await createClient())
   const { data, error } = await supabase
     .from("assistant_briefings")
-    .select("id, payload, source, generated_at")
+    .select("id, payload, role, source, generated_at")
     .eq("tenant_id", input.tenantId)
     .eq("user_id", input.userId)
     .eq("briefing_date", input.date)
@@ -68,6 +77,7 @@ export async function upsertBriefing(input: {
   userId: string
   date: string
   payload: TodayBriefing
+  role: Role
   source: TodayBriefingSource
   model: string | null
   inputTokens: number
@@ -83,6 +93,7 @@ export async function upsertBriefing(input: {
         user_id: input.userId,
         briefing_date: input.date,
         payload: input.payload,
+        role: input.role,
         source: input.source,
         model: input.model,
         input_tokens: input.inputTokens,
@@ -91,7 +102,7 @@ export async function upsertBriefing(input: {
       },
       { onConflict: "tenant_id,user_id,briefing_date" },
     )
-    .select("id, payload, source, generated_at")
+    .select("id, payload, role, source, generated_at")
     .single()
 
   if (error || !data) {
