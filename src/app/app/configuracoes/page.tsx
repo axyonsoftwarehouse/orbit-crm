@@ -1,12 +1,14 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { getMemberships, getProfile } from "@/lib/auth"
+import { assistantGlobalEnabled } from "@/lib/env"
 import { getActiveTenant } from "@/lib/tenant"
 import { listTags } from "@/server/queries/tags"
 import { listCustomFieldDefinitionsAll } from "@/server/queries/custom-fields"
 import { listEmailLog, listEmailTemplates } from "@/server/queries/email"
 import { listLeadSources } from "@/server/queries/leads"
 import { listPendingInvitations, listTeamMembers } from "@/server/queries/team"
+import { getAssistantSettings } from "@/server/queries/assistant-settings"
 import { TagsSection } from "./tags-section"
 import { CustomFieldsSection } from "./custom-fields-section"
 import { CompanySettingsForm } from "./company-settings-form"
@@ -14,6 +16,7 @@ import { TeamSection } from "./team-section"
 import { NotificationPrefsForm } from "./notification-prefs-form"
 import { EmailSection } from "./email-section"
 import { WebToLeadForm } from "./web-to-lead-form"
+import { AssistantSettingsForm } from "./assistant-settings-form"
 
 const TABS = [
   { key: "empresa", label: "Empresa" },
@@ -23,6 +26,7 @@ const TABS = [
   { key: "notificacoes", label: "Notificações" },
   { key: "email", label: "E-mail" },
   { key: "captacao", label: "Captação" },
+  { key: "assistente", label: "Assistente" },
 ]
 
 export default async function ConfiguracoesPage({
@@ -82,6 +86,8 @@ export default async function ConfiguracoesPage({
           sourceId={active.tenant.webToLeadSourceId}
           canManage={canManage}
         />
+      ) : tab === "assistente" ? (
+        <AssistantContent tenantId={active.tenant.id} canManage={canManage} />
       ) : (
         <CompanySettingsForm
           name={active.tenant.name}
@@ -162,6 +168,23 @@ async function WebToLeadContent({
         name: source.name,
       }))}
       canManage={canManage}
+    />
+  )
+}
+
+async function AssistantContent({
+  tenantId,
+  canManage,
+}: {
+  tenantId: string
+  canManage: boolean
+}) {
+  const settings = await getAssistantSettings(tenantId)
+  return (
+    <AssistantSettingsForm
+      enabled={settings?.enabled ?? false}
+      canManage={canManage}
+      globalEnabled={assistantGlobalEnabled()}
     />
   )
 }

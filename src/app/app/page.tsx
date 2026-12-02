@@ -25,8 +25,10 @@ import { getMemberships, getUser } from "@/lib/auth"
 import { endOfTodayUtc } from "@/lib/lead-activity"
 import { listOpenNextSteps } from "@/server/queries/lead-next-steps"
 import { NextStepsCard } from "@/components/app/next-steps-card"
+import { TodayCard } from "@/components/app/assistant/today-card"
 import { getActiveTenant } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
+import { isAssistantEnabled } from "@/server/queries/assistant-settings"
 import { listProjects } from "@/server/queries/projects"
 import { listTasks } from "@/server/queries/tasks"
 
@@ -58,12 +60,13 @@ export default async function DashboardPage() {
   const today = todayIso()
   const monthStartIso = `${today.slice(0, 8)}01`
 
-  const [user, openNextSteps] = await Promise.all([
+  const [user, openNextSteps, assistantEnabled] = await Promise.all([
     getUser(),
     listOpenNextSteps(tenantId, {
       untilIso: endOfTodayUtc(),
       client: supabase,
     }),
+    isAssistantEnabled(tenantId, supabase),
   ])
   const myNextSteps = openNextSteps.filter((step) => step.owner_id === user?.id)
 
@@ -291,6 +294,10 @@ export default async function DashboardPage() {
           tone="green"
         />
       </div>
+
+      {assistantEnabled && user ? (
+        <TodayCard tenantId={tenantId} userId={user.id} role={active.role} />
+      ) : null}
 
       <NextStepsCard steps={myNextSteps} />
 

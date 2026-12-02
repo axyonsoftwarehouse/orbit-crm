@@ -35,6 +35,7 @@ const serverEnvSchema = z.object({
   SUPPORT_EMAIL: optionalEnv,
   OPENROUTER_API_KEY: optionalEnv,
   OPENROUTER_MODEL: versionEnv("anthropic/claude-haiku-5.5"),
+  ASSISTANT_TENANT_ENABLED: booleanEnv,
   SOCIAL_NATIVE_ENABLED: booleanEnv,
   SOCIAL_PUBLISH_BATCH_SIZE: batchSizeEnv,
   INSTAGRAM_APP_ID: optionalEnv,
@@ -63,6 +64,10 @@ export function env(): ServerEnv {
 
   cached = parsed.data
   return cached
+}
+
+export function assistantGlobalEnabled(): boolean {
+  return env().ASSISTANT_TENANT_ENABLED === "true"
 }
 
 export function socialNativeEnabled(): boolean {

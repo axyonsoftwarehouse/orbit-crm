@@ -84,6 +84,175 @@ export type Database = {
           },
         ]
       }
+      assistant_briefings: {
+        Row: {
+          briefing_date: string
+          created_at: string
+          generated_at: string
+          id: string
+          input_tokens: number
+          model: string | null
+          output_tokens: number
+          payload: Json
+          role: string
+          source: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          briefing_date: string
+          created_at?: string
+          generated_at?: string
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          payload: Json
+          role?: string
+          source: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          briefing_date?: string
+          created_at?: string
+          generated_at?: string
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          payload?: Json
+          role?: string
+          source?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_briefings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_briefings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_feedback: {
+        Row: {
+          action: string
+          briefing_id: string | null
+          created_at: string
+          id: string
+          item_key: string | null
+          metadata: Json | null
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          briefing_id?: string | null
+          created_at?: string
+          id?: string
+          item_key?: string | null
+          metadata?: Json | null
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          briefing_id?: string | null
+          created_at?: string
+          id?: string
+          item_key?: string | null
+          metadata?: Json | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_feedback_briefing_id_fkey"
+            columns: ["briefing_id"]
+            isOneToOne: false
+            referencedRelation: "assistant_briefings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_feedback_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_feedback_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_settings: {
+        Row: {
+          autonomy_enabled: boolean
+          briefing_enabled: boolean
+          chat_enabled: boolean
+          daily_action_cap: number
+          enabled: boolean
+          monthly_token_budget: number | null
+          quiet_hours: string | null
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          autonomy_enabled?: boolean
+          briefing_enabled?: boolean
+          chat_enabled?: boolean
+          daily_action_cap?: number
+          enabled?: boolean
+          monthly_token_budget?: number | null
+          quiet_hours?: string | null
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          autonomy_enabled?: boolean
+          briefing_enabled?: boolean
+          chat_enabled?: boolean
+          daily_action_cap?: number
+          enabled?: boolean
+          monthly_token_budget?: number | null
+          quiet_hours?: string | null
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attachments: {
         Row: {
           created_at: string

@@ -48,6 +48,7 @@ com ❓ não puderam ser conferidos daqui.
 | `NEXT_PUBLIC_APP_NAME`                                | ✅     |                                                                                     |
 | `CRON_SECRET`                                         | ✅     | Mesmo valor no `configure_social_publish_cron`, se a publicação nativa for ligada.  |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL`             | ✅     | IA usa só provedores sem retenção de dados.                                         |
+| `ASSISTANT_TENANT_ENABLED`                            | —      | Ausente equivale a desligado; ligar por tenant em Configurações → Assistente.       |
 | `NEXT_PUBLIC_SENTRY_DSN`                              | ✅     |                                                                                     |
 | `RESEND_API_KEY` / `EMAIL_FROM`                       | ❌     | Bloqueador (seção 1).                                                               |
 | `SUPER_ADMIN_EMAILS`                                  | ❌     | Sem ela ninguém acessa `/plataforma` (criar empresas, trocar plano).                |

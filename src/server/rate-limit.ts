@@ -95,3 +95,22 @@ export async function checkAiRateLimit(
   if (allowed === null) return "unavailable"
   return allowed ? "allowed" : "limited"
 }
+
+const BRIEFING_DAILY_LIMIT = 5
+const BRIEFING_WINDOW_SECONDS = 86_400
+
+/**
+ * Limite diário de gerações do briefing. Falha fechado: cada geração custa
+ * uma chamada de IA, então erro no controle recusa a atualização.
+ */
+export async function checkBriefingRateLimit(
+  userId: string,
+): Promise<AiRateLimitStatus> {
+  const allowed = await callRateLimit(
+    `ai:briefing:${userId}`,
+    BRIEFING_DAILY_LIMIT,
+    BRIEFING_WINDOW_SECONDS,
+  )
+  if (allowed === null) return "unavailable"
+  return allowed ? "allowed" : "limited"
+}
