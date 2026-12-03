@@ -1437,6 +1437,88 @@ export type Database = {
           },
         ]
       }
+      integration_events: {
+        Row: {
+          event_id: string
+          processed_at: string | null
+          received_at: string
+          result: Json | null
+          source: string
+          status: string
+          tenant_id: string
+          type: string
+        }
+        Insert: {
+          event_id: string
+          processed_at?: string | null
+          received_at?: string
+          result?: Json | null
+          source: string
+          status?: string
+          tenant_id: string
+          type: string
+        }
+        Update: {
+          event_id?: string
+          processed_at?: string | null
+          received_at?: string
+          result?: Json | null
+          source?: string
+          status?: string
+          tenant_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          scopes: string[]
+          tenant_id: string
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          scopes: string[]
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_tokens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           accepted_at: string | null

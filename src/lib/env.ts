@@ -47,6 +47,10 @@ const serverEnvSchema = z.object({
   LINKEDIN_CLIENT_SECRET: optionalEnv,
   LINKEDIN_API_VERSION: versionEnv("202601"),
   LINKEDIN_ORGANIZATION_URN: optionalEnv,
+  // Integração Easy Prospect: tenant que recebe os eventos e segredo HMAC
+  // compartilhado com o agencycrm. Sem os dois, o endpoint responde 503.
+  EASYPROSPECT_TENANT_ID: optionalEnv,
+  EASYPROSPECT_WEBHOOK_SECRET: optionalEnv,
 })
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
