@@ -14,13 +14,23 @@ import type { CopilotContext } from "@/server/ai/assistant/copilot/context"
 type Mock = ReturnType<typeof createSupabaseMock>
 const ID = "11111111-1111-4111-8111-111111111111"
 
-async function run(mock: Mock, name: string, input: unknown = {}) {
+async function run(
+  mock: Mock,
+  name: string,
+  input: unknown = {},
+  zone?: { timeZone: string; locale: string },
+) {
   const ctx = {
     supabase: mock.client as unknown as SupabaseClient<Database>,
     tenantId: "t1",
     userId: "u1",
     role: "owner",
-    prefs: { locale: "de-DE", timeZone: "Europe/Berlin", textScale: 100 },
+    prefs: {
+      locale: "de-DE",
+      timeZone: "Europe/Berlin",
+      textScale: 100,
+      ...zone,
+    },
   } as CopilotContext
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tools = buildCopilotFinanceTools(ctx) as Record<string, any>
@@ -171,11 +181,67 @@ describe("ferramentas financeiras", () => {
     expect(hasCall(billed, "eq", "tenant_id", "t1")).toBe(true)
     expect(hasCall(billed, "gte", "date", "2026-12-01")).toBe(true)
     expect(hasCall(billed, "lte", "date", "2026-12-04")).toBe(true)
-    expect(result).toMatchObject({
+    expect(result.period).toMatchObject({
       invoiced: { EUR: 150 },
       received: { EUR: 70 },
+    })
+    expect(result.asOfToday).toMatchObject({
       outstanding: { EUR: 230 },
       overdue: { EUR: 150 },
+    })
+    expect(result).not.toHaveProperty("outstanding")
+    expect(result.truncated).toBe(false)
+    const received = mock.callsFor("payments")[0]!
+    expect(hasCall(received, "is", "invoice.deleted_at", null)).toBe(true)
+  })
+
+  it("getFinancialSummary marca truncated quando os pagamentos estouram o limite", async () => {
+    const many = Array.from({ length: 5000 }, () => ({
+      invoice_id: "i1",
+      amount: 1,
+    }))
+    const mock = createSupabaseMock({
+      invoices: (calls) =>
+        calls.some((c) => c.method === "gte")
+          ? { data: [], error: null }
+          : {
+              data: [
+                { id: "i1", total: 9000, currency: "EUR", due_date: null },
+              ],
+              error: null,
+            },
+      payments: (calls) =>
+        calls.some((c) => c.method === "gte")
+          ? { data: [], error: null }
+          : { data: many, error: null },
+    })
+    const result = await run(mock, "getFinancialSummary")
+    expect(result.truncated).toBe(true)
+  })
+
+  it("listUnbilledTime mostra o dia local perto da meia-noite", async () => {
+    const mock = createSupabaseMock({
+      time_entries: {
+        data: [
+          {
+            id: "t2",
+            // 22:00 em São Paulo = 01:00 UTC do dia seguinte
+            started_at: "2026-12-02T01:00:00Z",
+            duration_seconds: 3600,
+            rate: null,
+            note: null,
+            project: { id: "p1", name: "Site", company: null },
+          },
+        ],
+        error: null,
+      },
+    })
+    const ctxTz = { timeZone: "America/Sao_Paulo", locale: "pt-BR" }
+    // reaproveita run() trocando só o fuso
+    const result = await run(mock, "listUnbilledTime", {}, ctxTz)
+    expect(result.entries[0].started).toEqual({
+      at: "2026-12-02T01:00:00Z",
+      local: "01/12/2026, 22:00",
     })
   })
 

@@ -9,6 +9,7 @@ import { addDaysIso, todayInZone } from "@/lib/timezone"
 import { failTool as fail, label, ROW_LIMIT } from "../common"
 import {
   DAY_INPUT_PATTERN,
+  dateTimeOut,
   dayOut,
   resolveDay,
   type CopilotContext,
@@ -168,7 +169,7 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
 
     getFinancialSummary: tool({
       description:
-        "Resumo financeiro (owner/admin) de um período (padrão: mês atual): faturado, recebido, em aberto e vencido, por moeda.",
+        "Resumo financeiro (owner/admin), por moeda. `period` (padrão: mês atual) traz só faturado e recebido DENTRO do período. `asOfToday` traz em aberto e vencido de TODAS as faturas, na data de hoje, independente do período; não diga que são do período.",
       inputSchema: z.object({
         from: dayInput.optional(),
         to: dayInput.optional(),
@@ -190,8 +191,9 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
             .limit(SUM_LIMIT),
           supabase
             .from("payments")
-            .select("amount, invoice:invoices(currency)")
+            .select("amount, invoice:invoices!inner(currency, deleted_at)")
             .eq("tenant_id", tenantId)
+            .is("invoice.deleted_at", null)
             .gte("payment_date", first)
             .lte("payment_date", last)
             .limit(SUM_LIMIT),
@@ -208,6 +210,7 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
         }
 
         // Saldo em aberto = total menos o que já foi pago de cada fatura.
+        let paymentsTruncated = false
         const openIds = (open.data ?? []).map((i) => i.id)
         const paid = new Map<string, number>()
         if (openIds.length > 0) {
@@ -218,6 +221,7 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
             .in("invoice_id", openIds)
             .limit(SUM_LIMIT * 5)
           if (payments.error) return fail("getFinancialSummary", payments.error)
+          paymentsTruncated = (payments.data?.length ?? 0) >= SUM_LIMIT * 5
           for (const p of payments.data ?? []) {
             paid.set(p.invoice_id, (paid.get(p.invoice_id) ?? 0) + p.amount)
           }
@@ -240,12 +244,19 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
             addTo(overdue, i.currency, balance)
         }
         return {
-          period: { from: dayOut(first, ctx), to: dayOut(last, ctx) },
-          invoiced,
-          received: receivedBy,
-          outstanding,
-          overdue,
+          period: {
+            from: dayOut(first, ctx),
+            to: dayOut(last, ctx),
+            invoiced,
+            received: receivedBy,
+          },
+          asOfToday: {
+            date: dayOut(today, ctx),
+            outstanding,
+            overdue,
+          },
           truncated:
+            paymentsTruncated ||
             (billed.data?.length ?? 0) >= SUM_LIMIT ||
             (received.data?.length ?? 0) >= SUM_LIMIT ||
             (open.data?.length ?? 0) >= SUM_LIMIT,
@@ -296,7 +307,7 @@ export function buildCopilotFinanceTools(ctx: CopilotContext): ToolSet {
               note: e.note,
               hours,
               rate: e.rate,
-              started: dayOut(e.started_at.slice(0, 10), ctx),
+              started: dateTimeOut(e.started_at, ctx),
             }
           }),
           // Total só das linhas devolvidas (limite de 20): não é o saldo geral.
