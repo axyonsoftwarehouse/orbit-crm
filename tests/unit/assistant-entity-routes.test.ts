@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test"
 import { mockUsage } from "./ai-test-utils"
+import { BUDGET_BLOCKED_MESSAGE } from "@/server/ai/usage"
 
 const ID = "33333333-3333-4333-8333-333333333333"
 
@@ -13,6 +14,11 @@ const state = vi.hoisted(() => ({
   prompts: [] as string[],
   modelCalls: [] as unknown[][],
 }))
+
+const usageState = vi.hoisted(() => ({
+  budget: "ok" as "ok" | "warn" | "blocked",
+}))
+const { recordUsageMock } = vi.hoisted(() => ({ recordUsageMock: vi.fn() }))
 
 vi.mock("@/lib/auth", () => ({
   getUser: async () => ({ id: "u1" }),
@@ -32,8 +38,21 @@ vi.mock("@/server/queries/leads", () => ({ getLead: async () => state.lead }))
 vi.mock("@/server/queries/tickets", () => ({
   getTicket: async () => state.ticket,
 }))
+vi.mock("@/server/ai/usage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/ai/usage")>()
+  return {
+    ...actual,
+    checkAiBudget: async () => ({
+      state: usageState.budget,
+      spentUsd: 0,
+      budgetUsd: 30,
+    }),
+    recordAiUsage: recordUsageMock,
+  }
+})
 vi.mock("@/server/ai/model", () => ({
   isAiConfigured: () => true,
+  getAssistantModelId: () => "anthropic/claude-opus-5.5",
   getChatModel: (...args: unknown[]) => {
     state.modelCalls.push(args)
     return state.model
@@ -120,6 +139,36 @@ describe.each(cases)(
       state.model = model()
       state.prompts = []
       state.modelCalls = []
+      usageState.budget = "ok"
+      recordUsageMock.mockReset()
+    })
+
+    it("teto mensal atingido → 402 sem chamar o modelo", async () => {
+      usageState.budget = "blocked"
+
+      const res = await POST(request(field))
+
+      expect(res.status).toBe(402)
+      expect(await res.text()).toBe(BUDGET_BLOCKED_MESSAGE)
+      expect(state.prompts).toEqual([])
+      expect(recordUsageMock).not.toHaveBeenCalled()
+    })
+
+    it("registra o uso como entity_assistant ao fim do stream", async () => {
+      const res = await POST(request(field))
+      await res.text()
+
+      expect(recordUsageMock).toHaveBeenCalledTimes(1)
+      expect(recordUsageMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tenantId: "t1",
+          userId: "u1",
+          purpose: "entity_assistant",
+          model: "anthropic/claude-opus-5.5",
+          inputTokens: 10,
+          outputTokens: 5,
+        }),
+      )
     })
 
     it("entidade de outro tenant → 404 sem chamar o modelo", async () => {
@@ -150,6 +199,7 @@ describe.each(cases)(
       )
 
       expect(res.status).toBe(200)
+      await res.text()
       expect(state.modelCalls.at(-1)).toEqual([
         "assistant",
         "anthropic/claude-sonnet-5.5",

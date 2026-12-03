@@ -1,5 +1,8 @@
 import { generateText } from "ai"
-import { AiError, getChatModel } from "@/server/ai/model"
+import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Database } from "@/lib/database.types"
+import { AiError, getChatModel, getSeoModelId } from "@/server/ai/model"
+import { checkAiBudget, recordAiUsage } from "@/server/ai/usage"
 import type { SeoAuditResult } from "./audit"
 import { UserFacingError } from "@/lib/errors"
 import { logger } from "@/lib/logger"
@@ -9,8 +12,16 @@ export class SeoAiError extends UserFacingError {}
 const SYSTEM_PROMPT =
   "Você é um consultor sênior de SEO técnico e de conteúdo. Responda em português do Brasil, com foco em ações práticas e priorizadas."
 
+/** Contexto do usuário que pediu o resumo (caminho de request, client SSR). */
+export type SeoAiContext = {
+  supabase: SupabaseClient<Database>
+  tenantId: string
+  userId: string
+}
+
 export async function generateSeoAiSummary(
   result: SeoAuditResult,
+  context: SeoAiContext,
 ): Promise<string> {
   let model
   try {
@@ -21,6 +32,14 @@ export async function generateSeoAiSummary(
       throw new SeoAiError("O resumo com IA não está disponível no momento.")
     }
     throw error
+  }
+
+  const budget = await checkAiBudget(context.tenantId, context.supabase)
+  if (budget.state === "blocked") {
+    logger.warn("seo.ai_summary_budget_blocked", {
+      tenant_id: context.tenantId,
+    })
+    throw new SeoAiError("O resumo com IA não está disponível no momento.")
   }
 
   const issues = result.checks
@@ -47,6 +66,8 @@ export async function generateSeoAiSummary(
   ].join("\n")
 
   let text: string
+  let usage: { inputTokens?: number; outputTokens?: number } = {}
+  let providerMetadata: unknown
   try {
     const response = await generateText({
       model,
@@ -58,9 +79,22 @@ export async function generateSeoAiSummary(
       abortSignal: AbortSignal.timeout(8_000),
     })
     text = response.text
+    usage = response.usage
+    providerMetadata = response.providerMetadata
   } catch {
     throw new SeoAiError("O provedor de IA não conseguiu gerar o resumo.")
   }
+
+  await recordAiUsage({
+    supabase: context.supabase,
+    tenantId: context.tenantId,
+    userId: context.userId,
+    purpose: "seo",
+    model: getSeoModelId(),
+    inputTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+    providerMetadata,
+  })
 
   const summary = text.trim()
   if (!summary) {

@@ -4,6 +4,10 @@ import type { TodaySignal } from "@/server/ai/assistant/tenant/signals"
 import type { AssistantBriefingRow } from "@/server/queries/assistant-briefings"
 
 const supabaseClient = vi.hoisted(() => ({ tag: "ssr" }))
+const budgetState = vi.hoisted(() => ({
+  state: "ok" as "ok" | "warn" | "blocked",
+}))
+const { recordUsageMock } = vi.hoisted(() => ({ recordUsageMock: vi.fn() }))
 
 const state = vi.hoisted(() => ({
   user: { id: "u1" } as { id: string } | null,
@@ -79,6 +83,18 @@ vi.mock("@/server/ai/assistant/tenant/briefing", async (importOriginal) => {
       typeof import("@/server/ai/assistant/tenant/briefing")
     >()
   return { ...actual, generateAiBriefing: generateMock }
+})
+vi.mock("@/server/ai/usage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/ai/usage")>()
+  return {
+    ...actual,
+    checkAiBudget: async () => ({
+      state: budgetState.state,
+      spentUsd: 0,
+      budgetUsd: 30,
+    }),
+    recordAiUsage: recordUsageMock,
+  }
 })
 vi.mock("@/server/ai/model", () => ({
   isAiConfigured: () => state.configured,
@@ -203,8 +219,46 @@ describe("POST /api/ai/hoje", () => {
     signalsMock.mockReset()
     signalsMock.mockResolvedValue([signal])
     rateLimitMock.mockReset()
+    budgetState.state = "ok"
+    recordUsageMock.mockReset()
     loggerInfo.mockReset()
     loggerError.mockReset()
+  })
+
+  it("teto mensal atingido → fallback sem chamar o modelo", async () => {
+    budgetState.state = "blocked"
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.source).toBe("fallback")
+    expect(generateMock).not.toHaveBeenCalled()
+    expect(recordUsageMock).not.toHaveBeenCalled()
+  })
+
+  it("geração com IA registra o uso como briefing", async () => {
+    generateMock.mockResolvedValue({
+      briefing,
+      model: "deepseek/deepseek-v4.1-flash-1017",
+      inputTokens: 10,
+      outputTokens: 20,
+      providerMetadata: { openrouter: { usage: { cost: 0.001 } } },
+    })
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    expect(recordUsageMock).toHaveBeenCalledWith({
+      supabase: supabaseClient,
+      tenantId: "t1",
+      userId: "u1",
+      purpose: "briefing",
+      model: "deepseek/deepseek-v4.1-flash-1017",
+      inputTokens: 10,
+      outputTokens: 20,
+      providerMetadata: { openrouter: { usage: { cost: 0.001 } } },
+    })
   })
 
   it("sem usuário → 401", async () => {

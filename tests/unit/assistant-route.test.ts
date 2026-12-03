@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test"
 import { mockUsage } from "./ai-test-utils"
+import { BUDGET_BLOCKED_MESSAGE } from "@/server/ai/usage"
 
 const COMPANY = "33333333-3333-4333-8333-333333333333"
 
@@ -15,13 +16,16 @@ const state = vi.hoisted(() => ({
   rateLimit: "allowed" as "allowed" | "limited" | "unavailable",
   model: null as unknown,
   modelCalls: [] as unknown[][],
+  budget: "ok" as "ok" | "warn" | "blocked",
 }))
 
-const { loggerError, getCompanyMock, buildToolsMock } = vi.hoisted(() => ({
-  loggerError: vi.fn(),
-  getCompanyMock: vi.fn(),
-  buildToolsMock: vi.fn(() => ({})),
-}))
+const { loggerError, getCompanyMock, buildToolsMock, recordUsageMock } =
+  vi.hoisted(() => ({
+    recordUsageMock: vi.fn(),
+    loggerError: vi.fn(),
+    getCompanyMock: vi.fn(),
+    buildToolsMock: vi.fn(() => ({})),
+  }))
 
 vi.mock("@/lib/auth", () => ({
   getUser: async () => state.user,
@@ -32,8 +36,21 @@ vi.mock("@/lib/tenant", () => ({
 }))
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }))
 vi.mock("@/server/queries/companies", () => ({ getCompany: getCompanyMock }))
+vi.mock("@/server/ai/usage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/ai/usage")>()
+  return {
+    ...actual,
+    checkAiBudget: async () => ({
+      state: state.budget,
+      spentUsd: 0,
+      budgetUsd: 30,
+    }),
+    recordAiUsage: recordUsageMock,
+  }
+})
 vi.mock("@/server/ai/model", () => ({
   isAiConfigured: () => state.configured,
+  getAssistantModelId: () => "anthropic/claude-opus-5.5",
   getChatModel: (...args: unknown[]) => {
     state.modelCalls.push(args)
     return state.model
@@ -98,6 +115,37 @@ describe("POST /api/ai/cliente", () => {
     getCompanyMock.mockReset()
     getCompanyMock.mockResolvedValue({ id: COMPANY, name: "Padaria" })
     loggerError.mockReset()
+    state.budget = "ok"
+    recordUsageMock.mockReset()
+  })
+
+  it("teto mensal atingido → 402 com a mensagem, sem chamar o modelo", async () => {
+    state.budget = "blocked"
+    const model = state.model as MockLanguageModelV4
+
+    const res = await POST(request(validBody))
+
+    expect(res.status).toBe(402)
+    await expect(res.text()).resolves.toBe(BUDGET_BLOCKED_MESSAGE)
+    expect(model.doStreamCalls).toHaveLength(0)
+    expect(recordUsageMock).not.toHaveBeenCalled()
+  })
+
+  it("registra o uso (entity_assistant) depois do stream", async () => {
+    const res = await POST(request(validBody))
+    await res.text()
+
+    expect(recordUsageMock).toHaveBeenCalledTimes(1)
+    expect(recordUsageMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: "t1",
+        userId: "u1",
+        purpose: "entity_assistant",
+        model: "anthropic/claude-opus-5.5",
+        inputTokens: 10,
+        outputTokens: 5,
+      }),
+    )
   })
 
   it("sem usuário → 401", async () => {

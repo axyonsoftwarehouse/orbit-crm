@@ -13,7 +13,17 @@ import { getActiveMembership } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
 import { logger } from "@/lib/logger"
 import { ASSISTANT_MODEL_IDS } from "@/lib/ai/models"
-import { getChatModel, isAiConfigured } from "@/server/ai/model"
+import {
+  getAssistantModelId,
+  getChatModel,
+  isAiConfigured,
+} from "@/server/ai/model"
+import {
+  BUDGET_BLOCKED_MESSAGE,
+  checkAiBudget,
+  recordAiUsage,
+  sumStepsCost,
+} from "@/server/ai/usage"
 import { checkAiRateLimit } from "@/server/rate-limit"
 import { todayIso } from "@/lib/format"
 
@@ -112,6 +122,9 @@ export async function handleAssistantRequest(
     return fail(429, "Muitas mensagens. Tente novamente em alguns minutos.")
   }
 
+  const budget = await checkAiBudget(active.tenantId, supabase)
+  if (budget.state === "blocked") return fail(402, BUDGET_BLOCKED_MESSAGE)
+
   let modelMessages
   try {
     modelMessages = await convertToModelMessages(
@@ -128,14 +141,28 @@ export async function handleAssistantRequest(
     return fail(400, "Requisição inválida.")
   }
 
+  const modelId =
+    (parsed.data.model as string | undefined) ?? getAssistantModelId()
   const result = streamText({
-    model: getChatModel("assistant", parsed.data.model as string | undefined),
+    model: getChatModel("assistant", modelId),
     system: setup.system,
     messages: modelMessages,
     tools: setup.tools,
     stopWhen: stepCountIs(MAX_STEPS),
     maxRetries: 1,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    onEnd: async (event) => {
+      await recordAiUsage({
+        supabase,
+        tenantId: active.tenantId,
+        userId: user.id,
+        purpose: "entity_assistant",
+        model: modelId,
+        inputTokens: event.usage.inputTokens,
+        outputTokens: event.usage.outputTokens,
+        providerMetadata: sumStepsCost(event.steps),
+      })
+    },
   })
 
   return result.toUIMessageStreamResponse({

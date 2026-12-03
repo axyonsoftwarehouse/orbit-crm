@@ -49,6 +49,7 @@ const ROW = {
   briefing_enabled: true,
   chat_enabled: false,
   autonomy_enabled: true,
+  monthly_budget_usd: 30,
 }
 
 describe("assistant settings", () => {
@@ -70,6 +71,7 @@ describe("assistant settings", () => {
       briefingEnabled: true,
       chatEnabled: false,
       autonomyEnabled: true,
+      monthlyBudgetUsd: 30,
     })
 
     const calls = mock.callsFor("assistant_settings")[0]!
@@ -77,7 +79,7 @@ describe("assistant settings", () => {
       hasCall(
         calls,
         "select",
-        "tenant_id, enabled, briefing_enabled, chat_enabled, autonomy_enabled",
+        "tenant_id, enabled, briefing_enabled, chat_enabled, autonomy_enabled, monthly_budget_usd",
       ),
     ).toBe(true)
     expect(hasCall(calls, "eq", "tenant_id", "t1")).toBe(true)
@@ -152,6 +154,7 @@ describe("assistant settings", () => {
         {
           tenant_id: "t1",
           enabled: true,
+          chat_enabled: false,
           updated_by: "u1",
         },
         { onConflict: "tenant_id" },
@@ -160,6 +163,65 @@ describe("assistant settings", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/app", "layout")
     expect(revalidatePath).toHaveBeenCalledWith("/app/configuracoes")
   })
+
+  it("owner grava chat_enabled e o teto mensal", async () => {
+    const mock = createSupabaseMock({
+      assistant_settings: { data: null, error: null },
+    })
+    state.supabase = mock.client
+
+    const result = await updateAssistantEnabledAction(
+      undefined,
+      form({ enabled: "on", chat_enabled: "on", monthly_budget_usd: "50" }),
+    )
+    expect(result).toEqual({ success: "Assistente ativado." })
+
+    const calls = mock.callsFor("assistant_settings")[0]!
+    expect(
+      hasCall(
+        calls,
+        "upsert",
+        {
+          tenant_id: "t1",
+          enabled: true,
+          chat_enabled: true,
+          monthly_budget_usd: 50,
+          updated_by: "u1",
+        },
+        { onConflict: "tenant_id" },
+      ),
+    ).toBe(true)
+  })
+
+  it("member não altera o teto", async () => {
+    const mock = createSupabaseMock()
+    state.supabase = mock.client
+    state.membership = { tenantId: "t1", role: "member" }
+
+    const result = await updateAssistantEnabledAction(
+      undefined,
+      form({ enabled: "on", monthly_budget_usd: "50" }),
+    )
+    expect(result?.error).toBeDefined()
+    expect(mock.callsFor("assistant_settings")).toHaveLength(0)
+  })
+
+  it.each(["-1", "abc", "10.999", "100000000"])(
+    "recusa teto inválido (%s)",
+    async (value) => {
+      const mock = createSupabaseMock()
+      state.supabase = mock.client
+
+      const result = await updateAssistantEnabledAction(
+        undefined,
+        form({ enabled: "on", monthly_budget_usd: value }),
+      )
+      expect(result).toEqual({
+        error: "Informe um teto mensal válido (US$ 0 a 99999999,99).",
+      })
+      expect(mock.callsFor("assistant_settings")).toHaveLength(0)
+    },
+  )
 
   it("desativa o assistente com sucesso", async () => {
     const mock = createSupabaseMock({
@@ -176,7 +238,12 @@ describe("assistant settings", () => {
       hasCall(
         calls,
         "upsert",
-        { tenant_id: "t1", enabled: false, updated_by: "u1" },
+        {
+          tenant_id: "t1",
+          enabled: false,
+          chat_enabled: false,
+          updated_by: "u1",
+        },
         { onConflict: "tenant_id" },
       ),
     ).toBe(true)

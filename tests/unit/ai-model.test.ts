@@ -47,6 +47,7 @@ describe("AI model (OpenRouter)", () => {
     expect(createOpenRouterMock).toHaveBeenCalledWith({ apiKey: "or-key" })
     expect(chatMock).toHaveBeenCalledWith("vendor/model-test", {
       provider: { data_collection: "deny", zdr: true },
+      usage: { include: true },
     })
     expect(isAiConfigured()).toBe(true)
   })
@@ -62,6 +63,7 @@ describe("AI model (OpenRouter)", () => {
     getChatModel("briefing")
     expect(chatMock).toHaveBeenCalledWith("deepseek/deepseek-v4.1-flash-1017", {
       provider: { data_collection: "deny", zdr: true },
+      usage: { include: true },
     })
   })
 

@@ -21,6 +21,25 @@ export async function updateAssistantEnabledAction(
   }
 
   const enabled = formData.get("enabled") === "on"
+  const chatEnabled = formData.get("chat_enabled") === "on"
+
+  // Teto vazio mantém o valor atual; preenchido precisa caber em numeric(10,2).
+  const rawBudget = String(formData.get("monthly_budget_usd") ?? "")
+    .trim()
+    .replace(",", ".")
+  let monthlyBudget: number | undefined
+  if (rawBudget !== "") {
+    monthlyBudget = Number(rawBudget)
+    const valid =
+      Number.isFinite(monthlyBudget) &&
+      monthlyBudget >= 0 &&
+      monthlyBudget < 100_000_000 &&
+      Math.round(monthlyBudget * 100) / 100 === monthlyBudget
+    if (!valid) {
+      return { error: "Informe um teto mensal válido (US$ 0 a 99999999,99)." }
+    }
+  }
+
   const user = await getUser()
 
   const supabase = await createClient()
@@ -28,6 +47,10 @@ export async function updateAssistantEnabledAction(
     {
       tenant_id: active.tenantId,
       enabled,
+      chat_enabled: chatEnabled,
+      ...(monthlyBudget === undefined
+        ? {}
+        : { monthly_budget_usd: monthlyBudget }),
       updated_by: user?.id ?? null,
     },
     { onConflict: "tenant_id" },

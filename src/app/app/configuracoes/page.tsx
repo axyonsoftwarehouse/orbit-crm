@@ -17,6 +17,7 @@ import { TeamSection } from "./team-section"
 import { NotificationPrefsForm } from "./notification-prefs-form"
 import { EmailSection } from "./email-section"
 import { WebToLeadForm } from "./web-to-lead-form"
+import { checkAiBudget } from "@/server/ai/usage"
 import { AssistantSettingsForm } from "./assistant-settings-form"
 import { AssistantPrefsForm } from "./assistant-prefs-form"
 
@@ -187,14 +188,18 @@ async function AssistantContent({
   userId: string | null
   canManage: boolean
 }) {
-  const [settings, prefs] = await Promise.all([
+  const [settings, prefs, budget] = await Promise.all([
     getAssistantSettings(tenantId),
     userId ? getUserPrefs(userId) : Promise.resolve(null),
+    canManage ? checkAiBudget(tenantId) : Promise.resolve(null),
   ])
   return (
     <div className="space-y-6">
       <AssistantSettingsForm
         enabled={settings?.enabled ?? false}
+        chatEnabled={settings?.chatEnabled ?? false}
+        monthlyBudgetUsd={settings?.monthlyBudgetUsd ?? 30}
+        spentUsd={budget?.spentUsd ?? null}
         canManage={canManage}
         globalEnabled={assistantGlobalEnabled()}
       />

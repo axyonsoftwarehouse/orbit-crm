@@ -26,6 +26,11 @@ import {
 } from "@/server/queries/assistant-briefings"
 import { isAssistantEnabled } from "@/server/queries/assistant-settings"
 import { checkBriefingRateLimit } from "@/server/rate-limit"
+import {
+  BUDGET_BLOCKED_MESSAGE,
+  checkAiBudget,
+  recordAiUsage,
+} from "@/server/ai/usage"
 
 export const maxDuration = 30
 
@@ -156,6 +161,11 @@ export async function POST(request: Request): Promise<Response> {
 
   if (signals.length > 0 && aiConfigured) {
     try {
+      // Teto mensal atingido segue o mesmo caminho de "IA falhou".
+      const budget = await checkAiBudget(tenantId, supabase)
+      if (budget.state === "blocked") {
+        throw new Error(BUDGET_BLOCKED_MESSAGE)
+      }
       const generated = await generateAiBriefing({
         signals,
         userName: profile?.full_name ?? null,
@@ -166,6 +176,16 @@ export async function POST(request: Request): Promise<Response> {
       model = generated.model
       inputTokens = generated.inputTokens
       outputTokens = generated.outputTokens
+      await recordAiUsage({
+        supabase,
+        tenantId,
+        userId,
+        purpose: "briefing",
+        model: generated.model,
+        inputTokens: generated.inputTokens,
+        outputTokens: generated.outputTokens,
+        providerMetadata: generated.providerMetadata,
+      })
     } catch (error) {
       logger.error("assistant.briefing_failed", {
         tenant_id: tenantId,
