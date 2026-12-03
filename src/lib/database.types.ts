@@ -199,6 +199,54 @@ export type Database = {
           },
         ]
       }
+      assistant_messages: {
+        Row: {
+          created_at: string
+          id: string
+          model: string | null
+          parts: Json
+          role: string
+          tenant_id: string
+          thread_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          model?: string | null
+          parts: Json
+          role: string
+          tenant_id: string
+          thread_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          model?: string | null
+          parts?: Json
+          role?: string
+          tenant_id?: string
+          thread_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "assistant_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assistant_settings: {
         Row: {
           autonomy_enabled: boolean
@@ -206,6 +254,7 @@ export type Database = {
           chat_enabled: boolean
           daily_action_cap: number
           enabled: boolean
+          monthly_budget_usd: number
           monthly_token_budget: number | null
           quiet_hours: string | null
           tenant_id: string
@@ -218,6 +267,7 @@ export type Database = {
           chat_enabled?: boolean
           daily_action_cap?: number
           enabled?: boolean
+          monthly_budget_usd?: number
           monthly_token_budget?: number | null
           quiet_hours?: string | null
           tenant_id: string
@@ -230,6 +280,7 @@ export type Database = {
           chat_enabled?: boolean
           daily_action_cap?: number
           enabled?: boolean
+          monthly_budget_usd?: number
           monthly_token_budget?: number | null
           quiet_hours?: string | null
           tenant_id?: string
@@ -247,6 +298,166 @@ export type Database = {
           {
             foreignKeyName: "assistant_settings_updated_by_fkey"
             columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_threads: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          tenant_id: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          tenant_id: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_threads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_threads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_tool_calls: {
+        Row: {
+          created_at: string
+          message_id: string
+          result: Json | null
+          status: string
+          tenant_id: string
+          tool: string
+          tool_call_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          message_id: string
+          result?: Json | null
+          status: string
+          tenant_id: string
+          tool: string
+          tool_call_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          message_id?: string
+          result?: Json | null
+          status?: string
+          tenant_id?: string
+          tool?: string
+          tool_call_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_tool_calls_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "assistant_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_tool_calls_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_tool_calls_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_usage: {
+        Row: {
+          cost_estimated: boolean
+          cost_usd: number
+          created_at: string
+          id: string
+          input_tokens: number
+          model: string | null
+          output_tokens: number
+          purpose: string
+          tenant_id: string
+          thread_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          cost_estimated?: boolean
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          purpose: string
+          tenant_id: string
+          thread_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          cost_estimated?: boolean
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          model?: string | null
+          output_tokens?: number
+          purpose?: string
+          tenant_id?: string
+          thread_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_usage_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_usage_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -2419,33 +2630,42 @@ export type Database = {
       }
       profiles: {
         Row: {
+          assistant_text_scale: number
           avatar_url: string | null
           created_at: string
           email: string | null
           full_name: string | null
           id: string
           is_super_admin: boolean
+          locale: string
           notify_email: boolean
+          time_zone: string
           updated_at: string
         }
         Insert: {
+          assistant_text_scale?: number
           avatar_url?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
           is_super_admin?: boolean
+          locale?: string
           notify_email?: boolean
+          time_zone?: string
           updated_at?: string
         }
         Update: {
+          assistant_text_scale?: number
           avatar_url?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
           is_super_admin?: boolean
+          locale?: string
           notify_email?: boolean
+          time_zone?: string
           updated_at?: string
         }
         Relationships: []
@@ -3830,6 +4050,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assistant_month_cost: { Args: { p_tenant: string }; Returns: number }
       check_rate_limit: {
         Args: { p_bucket: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
@@ -4210,3 +4431,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
