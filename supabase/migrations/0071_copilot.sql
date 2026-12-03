@@ -63,9 +63,9 @@ create table if not exists public.assistant_usage (
     check (purpose in ('copilot', 'entity_assistant', 'briefing', 'seo')),
   thread_id uuid,
   model text,
-  input_tokens integer not null default 0,
-  output_tokens integer not null default 0,
-  cost_usd numeric(10, 6) not null default 0,
+  input_tokens integer not null default 0 check (input_tokens >= 0),
+  output_tokens integer not null default 0 check (output_tokens >= 0),
+  cost_usd numeric(10, 6) not null default 0 check (cost_usd >= 0),
   cost_estimated boolean not null default false,
   created_at timestamptz not null default now()
 );
@@ -109,7 +109,7 @@ begin
       select sum(u.cost_usd)
       from public.assistant_usage u
       where u.tenant_id = p_tenant
-        and u.created_at >= date_trunc('month', now() at time zone 'utc')
+        and u.created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
     ),
     0
   );

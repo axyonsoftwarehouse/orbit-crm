@@ -240,6 +240,22 @@ describe.runIf(hasEnv)("RLS: Copiloto", () => {
     expect(otherTenant.error).not.toBeNull()
   })
 
+  it("uso com custo ou tokens negativos é recusado", async () => {
+    const base = { tenant_id: tenantA, user_id: a1Id, purpose: "copilot" }
+    const cost = await a1
+      .from("assistant_usage")
+      .insert({ ...base, cost_usd: -1 })
+    const input = await a1
+      .from("assistant_usage")
+      .insert({ ...base, cost_usd: 0, input_tokens: -1 })
+    const output = await a1
+      .from("assistant_usage")
+      .insert({ ...base, cost_usd: 0, output_tokens: -1 })
+    expect(cost.error).not.toBeNull()
+    expect(input.error).not.toBeNull()
+    expect(output.error).not.toBeNull()
+  })
+
   it("apagar a thread não muda assistant_month_cost", async () => {
     const t = await a1
       .from("assistant_threads")
