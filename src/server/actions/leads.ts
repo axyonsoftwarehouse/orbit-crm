@@ -18,6 +18,9 @@ import { isLeadActivityType, parseNextStepInput } from "@/lib/lead-activity"
 import { saveCustomFieldValues } from "@/server/custom-fields"
 import { checkPlanLimit } from "@/server/plan-limits"
 import { isManager } from "@/server/permissions"
+import { insertLead } from "@/server/leads/insert-lead"
+import { insertLeadActivity } from "@/server/leads/insert-activity"
+import { setLeadStatus } from "@/server/leads/set-status"
 
 export type LeadFormState = { error?: string; success?: string } | undefined
 
@@ -57,23 +60,19 @@ export async function createLeadAction(
 
   const user = await getUser()
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("leads")
-    .insert({
-      tenant_id: active.tenantId,
-      created_by: user?.id ?? null,
-      ...parsed.data,
-      value: parsed.data.value ?? null,
-    })
-    .select("id")
-    .single()
-  if (error) return dbError("leads", error)
+  const created = await insertLead(
+    supabase,
+    active.tenantId,
+    user?.id ?? null,
+    parsed.data,
+  )
+  if ("error" in created) return created
 
   await saveCustomFieldValues(
     supabase,
     active.tenantId,
     "lead",
-    data.id,
+    created.id,
     formData,
   )
 
@@ -138,11 +137,7 @@ export async function setLeadStatusAction(input: {
   if (!active || !input.id) return
 
   const supabase = await createClient()
-  await supabase
-    .from("leads")
-    .update({ status_id: input.statusId })
-    .eq("id", input.id)
-    .eq("tenant_id", active.tenantId)
+  await setLeadStatus(supabase, active.tenantId, input.id, input.statusId)
 
   revalidatePath("/app/leads")
   revalidatePath(`/app/leads/${input.id}`)
@@ -197,27 +192,15 @@ export async function addLeadActivityAction(
   const user = await getUser()
   const supabase = await createClient()
 
-  // Um próximo passo novo substitui o que estava em aberto.
-  if (nextStep.values.next_step_at) {
-    const { error: closeError } = await supabase
-      .from("lead_activities")
-      .update({ next_step_done_at: new Date().toISOString() })
-      .eq("tenant_id", active.tenantId)
-      .eq("lead_id", lead.id)
-      .not("next_step_at", "is", null)
-      .is("next_step_done_at", null)
-    if (closeError) return dbError("lead_activity.close_next_step", closeError)
-  }
-
-  const { error } = await supabase.from("lead_activities").insert({
-    tenant_id: active.tenantId,
-    lead_id: lead.id,
-    author_id: user?.id ?? null,
+  const saved = await insertLeadActivity(supabase, {
+    tenantId: active.tenantId,
+    leadId: lead.id,
+    authorId: user?.id ?? null,
     type,
     description: parsed.data.description,
-    ...nextStep.values,
+    nextStep: nextStep.values,
   })
-  if (error) return dbError("lead_activity.insert", error)
+  if ("error" in saved) return saved
 
   revalidatePath(`/app/leads/${lead.id}`)
   revalidatePath("/app")

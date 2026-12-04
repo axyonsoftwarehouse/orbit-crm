@@ -90,11 +90,15 @@ describe("buildCopilotTools", () => {
     )
   })
 
-  it("nenhuma ferramenta de leitura tem efeito colateral nem cartão", () => {
-    const names = Object.keys(
-      buildCopilotTools(ctxOf(createSupabaseMock(), { role: "owner" })),
+  it("nenhuma ferramenta de leitura é cartão; cartões não têm execute", () => {
+    const ctx = ctxOf(createSupabaseMock(), { role: "owner" })
+    const readNames = Object.keys(buildCopilotReadTools(ctx))
+    expect(readNames.some((n) => n.startsWith("propose"))).toBe(false)
+    const cards = Object.entries(buildCopilotTools(ctx)).filter(([n]) =>
+      n.startsWith("propose"),
     )
-    expect(names.some((n) => n.startsWith("propose"))).toBe(false)
+    expect(cards.length).toBeGreaterThan(0)
+    for (const [, card] of cards) expect(card).not.toHaveProperty("execute")
   })
 })
 
