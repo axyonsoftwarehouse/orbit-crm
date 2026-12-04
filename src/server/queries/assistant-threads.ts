@@ -18,7 +18,7 @@ const TITLE_MAX = 60
 const LIST_LIMIT = 20
 /**
  * A coluna `assistant_messages.parts` aceita até 64 KB (check da migration
- * 0071, medido no texto do jsonb, que tem espaços a mais): margem de folga.
+ * 0073, medido no texto do jsonb, que tem espaços a mais): margem de folga.
  */
 const MAX_PARTS_BYTES = 60_000
 
