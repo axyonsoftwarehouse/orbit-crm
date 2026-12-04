@@ -59,6 +59,8 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   `src/server/ai/model.ts`, que força provedores sem retenção de dados.
 - `ASSISTANT_TENANT_ENABLED` (flag global do assistente do tenant; padrão `false`; o flag
   por tenant fica em `assistant_settings`)
+- `EASYPROSPECT_TENANT_ID` e `EASYPROSPECT_WEBHOOK_SECRET` (integração Easy Prospect; sem os
+  dois, `POST /api/integrations/easyprospect` responde 503). Ver `docs/integracao-easyprospect.md`.
 
 ## Copiloto (assistente de conversa)
 
