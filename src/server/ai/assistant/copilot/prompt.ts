@@ -64,6 +64,7 @@ export function buildCopilotSystemPrompt(input: {
     ...languageRules(input.prefs),
     "- Linguagem simples, frases curtas, sem jargão. Explique como para alguém que não é da área.",
     "- Respostas curtas; use listas quando houver vários itens.",
+    "- Formate só com negrito e listas simples; sem títulos, tabelas ou blocos de código.",
     "",
     "Dados:",
     "- Toda afirmação factual vem de uma ferramenta. Consulte antes de responder; se não achou, diga que não achou. Nunca invente.",

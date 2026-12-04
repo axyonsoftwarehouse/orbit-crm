@@ -24,6 +24,12 @@ function prompt(
 }
 
 describe("buildCopilotSystemPrompt", () => {
+  it("limita a formatação a negrito e listas simples", () => {
+    expect(prompt()).toContain(
+      "Formate só com negrito e listas simples; sem títulos, tabelas ou blocos de código.",
+    )
+  })
+
   it("manda o draftEmail sozinho, sem ferramenta de cartão junto", () => {
     expect(prompt()).toMatch(/draftEmail vai sozinho/)
   })

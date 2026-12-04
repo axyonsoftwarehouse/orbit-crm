@@ -84,6 +84,64 @@ describe("SafeText", () => {
     render(<SafeText text="[a](//evil.com) [b](/app/../x) [c](javascript:1)" />)
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
+
+  it("negrito vira <strong>, sem mostrar os asteriscos", () => {
+    const { container } = render(<SafeText text="Veja **Kontakt:** Ana" />)
+    expect(container.querySelector("strong")).toHaveTextContent("Kontakt:")
+    expect(container.textContent).not.toContain("**")
+  })
+
+  it("linhas com - ou * viram lista; 1. vira lista numerada", () => {
+    const { container } = render(
+      <SafeText text={"Itens:\n- um\n* dois\n\nPassos:\n1. a\n2. b"} />,
+    )
+    const bullets = container.querySelectorAll("ul > li")
+    expect(Array.from(bullets).map((li) => li.textContent)).toEqual([
+      "um",
+      "dois",
+    ])
+    const steps = container.querySelectorAll("ol > li")
+    expect(Array.from(steps).map((li) => li.textContent)).toEqual(["a", "b"])
+    expect(container.textContent).not.toMatch(/(^|\n)[-*] /)
+  })
+
+  it("link continua clicável dentro de negrito e de item de lista", () => {
+    render(
+      <SafeText
+        text={"**[o lead](/app/leads/1)**\n- veja [a tarefa](/app/tarefas/2)"}
+      />,
+    )
+    const links = screen.getAllByRole("link")
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/app/leads/1",
+      "/app/tarefas/2",
+    ])
+  })
+
+  it("negrito dentro do rótulo do link; link inseguro em negrito segue texto", () => {
+    const { container } = render(
+      <SafeText text="[**Ana**](/app/leads/1) e **[x](https://x.com)**" />,
+    )
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(container.querySelector("a strong")).toHaveTextContent("Ana")
+    expect(container.textContent).toContain("[x](https://x.com)")
+  })
+
+  it("HTML hostil dentro do negrito é só texto", () => {
+    const { container } = render(
+      <SafeText text="**<img src=x onerror=alert(1)>**" />,
+    )
+    expect(container.querySelector("img")).toBeNull()
+    expect(container.querySelector("strong")?.textContent).toBe(
+      "<img src=x onerror=alert(1)>",
+    )
+  })
+
+  it("negrito sem fechar fica como texto", () => {
+    const { container } = render(<SafeText text="abc **sem fim" />)
+    expect(container.querySelector("strong")).toBeNull()
+    expect(container.textContent).toBe("abc **sem fim")
+  })
 })
 
 describe("cartões do Copiloto", () => {
