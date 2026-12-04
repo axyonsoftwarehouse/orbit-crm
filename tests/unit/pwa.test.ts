@@ -14,6 +14,7 @@ function loadSw(opts: { windows?: Record<string, unknown>[] } = {}) {
   const handlers: Record<string, Handler> = {}
   const showNotification = vi.fn(() => Promise.resolve())
   const openWindow = vi.fn(() => Promise.resolve())
+  const claim = vi.fn(() => Promise.resolve())
   const fetchMock = vi.fn(() => Promise.resolve({ ok: true }))
   const self = {
     location: { origin: "https://orbit.test" },
@@ -24,11 +25,12 @@ function loadSw(opts: { windows?: Record<string, unknown>[] } = {}) {
     clients: {
       matchAll: vi.fn(() => Promise.resolve(opts.windows ?? [])),
       openWindow,
+      claim,
     },
     skipWaiting: vi.fn(),
   }
   vm.runInNewContext(swSource(), { self, fetch: fetchMock, URL, JSON })
-  return { handlers, showNotification, openWindow, fetchMock, self }
+  return { handlers, showNotification, openWindow, fetchMock, self, claim }
 }
 
 describe("manifest", () => {
@@ -122,6 +124,79 @@ describe("sw.js", () => {
     await pending
     expect(focus).toHaveBeenCalled()
     expect(navigate).toHaveBeenCalledWith("/app/tarefas")
+    expect(openWindow).not.toHaveBeenCalled()
+  })
+
+  it("activate assume o controle das janelas abertas", async () => {
+    const { handlers, claim } = loadSw()
+    let pending: Promise<unknown> | undefined
+    handlers.activate({
+      waitUntil: (p: Promise<unknown>) => {
+        pending = p
+      },
+    })
+    await pending
+    expect(claim).toHaveBeenCalled()
+  })
+
+  it("o clique abre uma janela nova se navigate rejeitar", async () => {
+    const focus = vi.fn(() => Promise.resolve())
+    const navigate = vi.fn(() => Promise.reject(new TypeError("uncontrolled")))
+    const { handlers, openWindow } = loadSw({
+      windows: [{ url: "https://orbit.test/app/x", focus, navigate }],
+    })
+    let pending: Promise<unknown> | undefined
+    handlers.notificationclick({
+      notification: { close: vi.fn(), data: { url: "/app/tarefas" } },
+      waitUntil: (p: Promise<unknown>) => {
+        pending = p
+      },
+    })
+    await pending
+    expect(navigate).toHaveBeenCalledWith("/app/tarefas")
+    expect(openWindow).toHaveBeenCalledWith("/app/tarefas")
+  })
+
+  it("o clique ignora janelas fora de /app e abre uma nova", async () => {
+    const portal = {
+      url: "https://orbit.test/portal/x",
+      focus: vi.fn(),
+      navigate: vi.fn(),
+    }
+    const { handlers, openWindow } = loadSw({ windows: [portal] })
+    let pending: Promise<unknown> | undefined
+    handlers.notificationclick({
+      notification: { close: vi.fn(), data: { url: "/app/tarefas" } },
+      waitUntil: (p: Promise<unknown>) => {
+        pending = p
+      },
+    })
+    await pending
+    expect(portal.focus).not.toHaveBeenCalled()
+    expect(openWindow).toHaveBeenCalledWith("/app/tarefas")
+  })
+
+  it("o clique prefere a janela /app a uma do portal", async () => {
+    const focus = vi.fn(() => Promise.resolve())
+    const navigate = vi.fn(() => Promise.resolve())
+    const portal = {
+      url: "https://orbit.test/portal",
+      focus: vi.fn(),
+      navigate: vi.fn(),
+    }
+    const { handlers, openWindow } = loadSw({
+      windows: [portal, { url: "https://orbit.test/app", focus, navigate }],
+    })
+    let pending: Promise<unknown> | undefined
+    handlers.notificationclick({
+      notification: { close: vi.fn(), data: { url: "/app/tarefas" } },
+      waitUntil: (p: Promise<unknown>) => {
+        pending = p
+      },
+    })
+    await pending
+    expect(focus).toHaveBeenCalled()
+    expect(portal.focus).not.toHaveBeenCalled()
     expect(openWindow).not.toHaveBeenCalled()
   })
 

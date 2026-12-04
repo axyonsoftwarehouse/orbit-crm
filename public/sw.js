@@ -34,6 +34,10 @@ self.addEventListener("push", (event) => {
   )
 })
 
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
   const url = safeUrl(event.notification.data && event.notification.data.url)
@@ -43,13 +47,20 @@ self.addEventListener("notificationclick", (event) => {
       .then((windows) => {
         const open = windows.find((w) => {
           try {
-            return new URL(w.url).origin === self.location.origin
+            const u = new URL(w.url)
+            return (
+              u.origin === self.location.origin &&
+              (u.pathname === "/app" || u.pathname.startsWith("/app/"))
+            )
           } catch {
             return false
           }
         })
         if (open) {
-          return open.focus().then(() => open.navigate(url))
+          return open
+            .focus()
+            .then(() => open.navigate(url))
+            .catch(() => self.clients.openWindow(url))
         }
         return self.clients.openWindow(url)
       }),
