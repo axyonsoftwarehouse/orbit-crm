@@ -528,6 +528,7 @@ export type Database = {
           end_at: string | null
           id: string
           project_id: string | null
+          reminded_at: string | null
           start_at: string
           tenant_id: string
           title: string
@@ -542,6 +543,7 @@ export type Database = {
           end_at?: string | null
           id?: string
           project_id?: string | null
+          reminded_at?: string | null
           start_at: string
           tenant_id: string
           title: string
@@ -556,6 +558,7 @@ export type Database = {
           end_at?: string | null
           id?: string
           project_id?: string | null
+          reminded_at?: string | null
           start_at?: string
           tenant_id?: string
           title?: string
@@ -2886,6 +2889,108 @@ export type Database = {
           },
         ]
       }
+      push_queue: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          last_error: string | null
+          notification_id: string
+          send_after: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          notification_id: string
+          send_after?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          notification_id?: string
+          send_after?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_queue_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_queue_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_queue_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          failure_count: number
+          id: string
+          last_success_at: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          failure_count?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          failure_count?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rate_limit_hits: {
         Row: {
           bucket: string
@@ -4136,6 +4241,20 @@ export type Database = {
       check_rate_limit: {
         Args: { p_bucket: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
+      }
+      claim_push_queue: {
+        Args: { p_limit?: number; p_user_id?: string }
+        Returns: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          last_error: string | null
+          notification_id: string
+          send_after: string
+          tenant_id: string
+          user_id: string
+        }[]
       }
       claim_social_publish_targets: {
         Args: { p_limit?: number }
