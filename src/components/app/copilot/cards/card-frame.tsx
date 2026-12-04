@@ -32,7 +32,7 @@ export type CardBaseProps = {
 const GENERIC_ERROR = "Não foi possível concluir. Tente novamente."
 
 export const fieldClass =
-  "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3 disabled:opacity-50"
+  "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 min-h-8 w-full rounded-lg border px-2.5 py-1 text-sm outline-none focus-visible:ring-3 disabled:opacity-50"
 
 /** Remove campos vazios antes de mandar à action. */
 export function compact<T extends Record<string, unknown>>(fields: T): T {
@@ -140,6 +140,7 @@ export function CardFrame({
         <Button
           type="button"
           size="sm"
+          className="h-auto min-h-8 py-1 text-[0.9em]"
           disabled={pending}
           onClick={() =>
             run(() =>
@@ -157,6 +158,7 @@ export function CardFrame({
         <Button
           type="button"
           size="sm"
+          className="h-auto min-h-8 py-1 text-[0.9em]"
           variant="outline"
           disabled={pending}
           onClick={() =>

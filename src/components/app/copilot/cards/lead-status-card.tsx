@@ -12,6 +12,7 @@ export function LeadStatusCard({
   const labels = useCardLabels({
     leadId: input.lead_id,
     statusId: input.status_id,
+    enabled: base.state !== "output-available",
   })
   return (
     <CardFrame

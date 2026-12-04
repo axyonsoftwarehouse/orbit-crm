@@ -7,10 +7,16 @@ import {
 } from "@/server/actions/copilot-labels"
 
 /** `undefined` enquanto carrega; `null` quando não encontrado. */
-export function useCardLabels(input: { leadId?: string; statusId?: string }) {
+export function useCardLabels(input: {
+  leadId?: string
+  statusId?: string
+  /** `false` para cartões já resolvidos: não busca rótulos à toa. */
+  enabled?: boolean
+}) {
   const [labels, setLabels] = useState<CardLabels | undefined>()
-  const { leadId, statusId } = input
+  const { leadId, statusId, enabled = true } = input
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     getCardLabelsAction({ leadId, statusId })
       .then((result) => !cancelled && setLabels(result))
@@ -20,7 +26,7 @@ export function useCardLabels(input: { leadId?: string; statusId?: string }) {
     return () => {
       cancelled = true
     }
-  }, [leadId, statusId])
+  }, [leadId, statusId, enabled])
   return labels
 }
 

@@ -24,6 +24,10 @@ function prompt(
 }
 
 describe("buildCopilotSystemPrompt", () => {
+  it("manda o draftEmail sozinho, sem ferramenta de cartão junto", () => {
+    expect(prompt()).toMatch(/draftEmail vai sozinho/)
+  })
+
   it("de-DE manda responder em alemão", () => {
     const text = prompt({ locale: "de-DE" })
     expect(text).toContain("Antworte auf Deutsch")

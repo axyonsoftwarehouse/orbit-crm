@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { CardOutput, CardToolName } from "@/lib/ai/copilot-schemas"
 import { ASSISTANT_MODELS, type AssistantModelId } from "@/lib/ai/models"
-import type { UserPrefs } from "@/lib/user-prefs"
+import type { TextScale, UserPrefs } from "@/lib/user-prefs"
 import type { BudgetStatus } from "@/server/ai/usage"
 import type { CopilotUIMessage } from "@/server/ai/assistant/copilot/tools-cards"
 import { CalendarEventCard } from "./cards/calendar-event-card"
@@ -22,7 +22,11 @@ import { LeadActivityCard } from "./cards/lead-activity-card"
 import { LeadCard } from "./cards/lead-card"
 import { LeadStatusCard } from "./cards/lead-status-card"
 import { TaskCard } from "./cards/task-card"
+import { ListenButton } from "./listen-button"
 import { SafeText } from "./safe-text"
+import { scaleStyle, TextScaleButton } from "./text-scale-button"
+import { TimezoneHint } from "./timezone-hint"
+import { VoiceButton } from "./voice-button"
 
 export type CopilotChatProps = {
   threadId: string | null
@@ -31,6 +35,13 @@ export type CopilotChatProps = {
   prefs: UserPrefs
   budget: BudgetStatus
   canSeeBudget: boolean
+}
+
+function assistantText(message: CopilotUIMessage): string {
+  return message.parts
+    .flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("\n")
+    .trim()
 }
 
 const API = "/api/ai/assistente"
@@ -47,6 +58,7 @@ export function CopilotChat({
 }: CopilotChatProps) {
   const router = useRouter()
   const [input, setInput] = useState("")
+  const [scale, setScale] = useState<TextScale>(prefs.textScale)
   const [model, setModel] = useState<AssistantModelId>(defaultModel)
   const modelRef = useRef<AssistantModelId>(defaultModel)
   const threadIdRef = useRef<string | null>(initialThreadId)
@@ -151,10 +163,13 @@ export function CopilotChat({
 
   return (
     <div
+      data-testid="copilot-root"
       className="flex min-h-0 flex-1 flex-col gap-3"
-      style={{ zoom: prefs.textScale / 100 }}
+      style={scaleStyle(scale)}
     >
-      <div className="flex items-center justify-end">
+      <TimezoneHint timeZone={prefs.timeZone} />
+      <div className="flex items-center justify-end gap-3">
+        <TextScaleButton scale={scale} onChange={setScale} />
         <label className="flex items-center gap-2 text-xs">
           <span className="text-muted-foreground">Modelo</span>
           <select
@@ -164,7 +179,7 @@ export function CopilotChat({
             onChange={(event) =>
               changeModel(event.target.value as AssistantModelId)
             }
-            className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+            className="border-input bg-background min-h-8 rounded-md border px-2 py-1 text-xs"
           >
             {ASSISTANT_MODELS.map((item) => (
               <option key={item.id} value={item.id}>
@@ -195,6 +210,14 @@ export function CopilotChat({
                 : "max-w-[85%] space-y-2 text-sm"
             }
           >
+            {message.role === "assistant" && assistantText(message) && (
+              <div className="-mb-1">
+                <ListenButton
+                  text={assistantText(message)}
+                  locale={prefs.locale}
+                />
+              </div>
+            )}
             {message.parts.map((part, index) => {
               const key = `${message.id}-${index}`
               if (part.type === "text") {
@@ -274,7 +297,7 @@ export function CopilotChat({
         </p>
       )}
 
-      <form onSubmit={submit} className="flex items-end gap-2">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
         <Textarea
           value={input}
           disabled={blocked}
@@ -285,6 +308,13 @@ export function CopilotChat({
           placeholder="Escreva sua mensagem…"
           rows={2}
           aria-label="Mensagem"
+          className="min-w-0 flex-1 text-[1em]"
+        />
+        <VoiceButton
+          locale={prefs.locale}
+          value={input}
+          onChange={setInput}
+          disabled={blocked}
         />
         <Button
           type="submit"

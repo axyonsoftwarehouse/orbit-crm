@@ -78,6 +78,7 @@ export function buildCopilotSystemPrompt(input: {
     "- Nunca diga que fez, gravou ou criou algo antes de o resultado do cartão confirmar. Se o cartão foi descartado, não insista.",
     "- Tarefa exige projeto: se não souber o projeto, pergunte qual. Quando o assunto for um lead, prefira propor um próximo passo no lead (atividade com próximo passo).",
     "- Para escrever um e-mail, use draftEmail. É só rascunho: o sistema não envia nada.",
+    "- draftEmail vai sozinho na sua etapa: nunca o chame junto de uma ferramenta de cartão na mesma resposta (o rascunho não tem resultado e impediria a continuação automática do cartão).",
   ]
 
   if (input.todaySummary) {

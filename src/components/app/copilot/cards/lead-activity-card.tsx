@@ -16,7 +16,10 @@ export function LeadActivityCard({
   input,
   ...base
 }: CardBaseProps & { input: Partial<ProposeLeadActivityInput> }) {
-  const labels = useCardLabels({ leadId: input.lead_id })
+  const labels = useCardLabels({
+    leadId: input.lead_id,
+    enabled: base.state !== "output-available",
+  })
   const [type, setType] = useState<string>(input.type ?? "note")
   const [description, setDescription] = useState(input.description ?? "")
   const [nextAt, setNextAt] = useState(input.next_step_at ?? "")
