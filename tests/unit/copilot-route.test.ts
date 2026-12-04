@@ -309,6 +309,9 @@ describe("POST /api/ai/assistente", () => {
     const res = await POST(request({ message: userMessage("  Oi Copiloto  ") }))
     expect(res.status).toBe(200)
     expect(res.headers.get("x-thread-id")).toBe(NEW_THREAD)
+    expect(decodeURIComponent(res.headers.get("x-thread-title") ?? "")).toBe(
+      "Oi Copiloto",
+    )
     expect(mocks.createThread).toHaveBeenCalledWith(
       {},
       { tenantId: "t1", userId: "u1", title: "Oi Copiloto" },

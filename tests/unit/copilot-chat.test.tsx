@@ -99,7 +99,10 @@ describe("CopilotChat", () => {
     window.history.replaceState(null, "", "/app/assistente/nova")
     fetchMock
       .mockResolvedValueOnce(
-        streamResponse("Primeira.", { "x-thread-id": NEW_THREAD }),
+        streamResponse("Primeira.", {
+          "x-thread-id": NEW_THREAD,
+          "x-thread-title": encodeURIComponent("Olá, tudo bem?"),
+        }),
       )
       .mockResolvedValueOnce(streamResponse("Segunda."))
     renderChat({ threadId: null, initialMessages: [] })
@@ -109,6 +112,7 @@ describe("CopilotChat", () => {
 
     expect(await screen.findByText("Primeira.")).toBeInTheDocument()
     expect(window.location.pathname).toBe(`/app/assistente/${NEW_THREAD}`)
+    expect(document.title).toBe("Olá, tudo bem? · Orbit CRM")
     expect(screen.getByText("Olá")).toBeInTheDocument()
     expect(router.replace).not.toHaveBeenCalled()
     await waitFor(() => expect(router.refresh).toHaveBeenCalled())

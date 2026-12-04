@@ -243,10 +243,12 @@ export async function POST(request: Request): Promise<Response> {
     return fail(400, INVALID)
   }
 
+  let newThreadTitle: string | null = null
   try {
     if (!threadId) {
       const title = titleFromText(textParts.map((p) => p.text).join(" "))
       threadId = (await createThread(supabase, { tenantId, userId, title })).id
+      newThreadTitle = title
     }
     if (userMessage) {
       await insertUserMessage(supabase, {
@@ -351,7 +353,13 @@ export async function POST(request: Request): Promise<Response> {
   })
 
   return result.toUIMessageStreamResponse({
-    headers: { "x-thread-id": savedThreadId },
+    headers: {
+      "x-thread-id": savedThreadId,
+      // Só na conversa nova: o cliente põe o título na aba (URL-encoded).
+      ...(newThreadTitle
+        ? { "x-thread-title": encodeURIComponent(newThreadTitle) }
+        : {}),
+    },
     originalMessages: messages,
     generateMessageId,
     onEnd: async ({ responseMessage, outcome }) => {

@@ -88,6 +88,16 @@ export function CopilotChat({
             // Troca só a URL: navegar de verdade remontaria o chat e perderia
             // a resposta em andamento.
             window.history.replaceState(null, "", `${BASE_PATH}/${created}`)
+            // A aba também passa a mostrar o título da conversa nova.
+            const encoded = response.headers.get("x-thread-title")
+            if (encoded) {
+              try {
+                const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Orbit CRM"
+                document.title = `${decodeURIComponent(encoded)} · ${appName}`
+              } catch {
+                // título malformado: mantém o da aba
+              }
+            }
           }
           return response
         },
