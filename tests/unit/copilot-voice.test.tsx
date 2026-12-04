@@ -18,6 +18,7 @@ class FakeRecognition {
   onerror: Handler = null
   start = vi.fn()
   stop = vi.fn(() => this.onend?.({}))
+  abort = vi.fn()
   constructor() {
     FakeRecognition.last = this
   }
@@ -31,12 +32,25 @@ class FakeRecognition {
   }
 }
 
-function Harness({ locale = "pt-BR" as "pt-BR" | "de-DE", initial = "" }) {
+function Harness({
+  locale = "pt-BR" as "pt-BR" | "de-DE",
+  initial = "",
+  disabled = false,
+}) {
   const [value, setValue] = useState(initial)
   return (
     <>
-      <textarea aria-label="Mensagem" value={value} readOnly />
-      <VoiceButton locale={locale} value={value} onChange={setValue} />
+      <textarea
+        aria-label="Mensagem"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <VoiceButton
+        locale={locale}
+        value={value}
+        onChange={setValue}
+        disabled={disabled}
+      />
     </>
   )
 }
@@ -84,6 +98,41 @@ describe("VoiceButton", () => {
     expect(screen.getByLabelText("Mensagem")).toHaveValue(
       "Já digitei isto e mais isto, trocado",
     )
+  })
+
+  it("mantém o que a pessoa digita durante o ditado", async () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition)
+    render(<Harness initial="Oi" />)
+    await userEvent.click(screen.getByRole("button", { name: /Falar/ }))
+    act(() => FakeRecognition.last!.say("a"))
+    expect(screen.getByLabelText("Mensagem")).toHaveValue("Oi a")
+    await userEvent.type(screen.getByLabelText("Mensagem"), " b")
+    act(() => FakeRecognition.last!.say("a c"))
+    expect(screen.getByLabelText("Mensagem")).toHaveValue("Oi a b c")
+  })
+
+  it("para o microfone ao desmontar", async () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition)
+    const { unmount } = render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: /Falar/ }))
+    unmount()
+    expect(FakeRecognition.last!.abort).toHaveBeenCalled()
+  })
+
+  it("para o microfone quando o campo é desabilitado", async () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition)
+    const { rerender } = render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: /Falar/ }))
+    rerender(<Harness disabled />)
+    expect(FakeRecognition.last!.stop).toHaveBeenCalled()
+  })
+
+  it("avisa quando o microfone não pode ser usado", async () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition)
+    render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: /Falar/ }))
+    act(() => FakeRecognition.last!.onerror?.({ error: "not-allowed" }))
+    expect(screen.getByRole("alert")).toHaveTextContent(/microfone/)
   })
 
   it("funciona pelo teclado e para ao apertar de novo", async () => {
@@ -158,6 +207,22 @@ describe("ListenButton", () => {
     expect(cancel).toHaveBeenCalled()
     expect(speak).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: "Ouvir" })).toBeInTheDocument()
+  })
+
+  it("ao ouvir outra mensagem cancela a anterior e só uma fica falando", async () => {
+    render(
+      <>
+        <ListenButton text="Um" locale="pt-BR" />
+        <ListenButton text="Dois" locale="pt-BR" />
+      </>,
+    )
+    const [first, second] = screen.getAllByRole("button", { name: "Ouvir" })
+    await userEvent.click(first)
+    await userEvent.click(second)
+    expect(cancel).toHaveBeenCalledTimes(2)
+    expect(speak).toHaveBeenCalledTimes(2)
+    expect(screen.getAllByRole("button", { name: "Parar" })).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: "Ouvir" })).toHaveLength(1)
   })
 
   it("fica oculto sem suporte a speechSynthesis", () => {

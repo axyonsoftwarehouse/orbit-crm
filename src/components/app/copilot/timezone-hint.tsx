@@ -42,7 +42,7 @@ export function TimezoneHint({ timeZone }: { timeZone: string }) {
     setClosed(true)
   }
 
-  async function use() {
+  async function adopt() {
     const result = await updateUserPrefsAction({
       timeZone: browserZone!,
     }).catch(() => ({ ok: false as const, error: "Não foi possível salvar." }))
@@ -63,7 +63,7 @@ export function TimezoneHint({ timeZone }: { timeZone: string }) {
       <Button
         type="button"
         size="sm"
-        onClick={use}
+        onClick={adopt}
         className="h-auto min-h-8 text-[0.9em]"
       >
         Usar

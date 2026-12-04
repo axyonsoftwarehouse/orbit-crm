@@ -76,8 +76,12 @@ describe("CopilotChat escala", () => {
     const root = screen.getByTestId("copilot-root")
     expect(root.style.fontSize).toBe("100%")
     expect(root.style.zoom).toBe("")
+    expect(root.dataset.textScale).toBe("100")
+    expect(root.style.getPropertyValue("--chat-scale")).toBe("1")
     await userEvent.click(screen.getByRole("button", { name: /A\+/ }))
     expect(root.style.fontSize).toBe("125%")
+    expect(root.dataset.textScale).toBe("125")
+    expect(root.style.getPropertyValue("--chat-scale")).toBe("1.25")
     expect(action.updateUserPrefsAction).toHaveBeenCalledWith({
       textScale: 125,
     })

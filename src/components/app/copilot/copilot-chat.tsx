@@ -24,7 +24,7 @@ import { LeadStatusCard } from "./cards/lead-status-card"
 import { TaskCard } from "./cards/task-card"
 import { ListenButton } from "./listen-button"
 import { SafeText } from "./safe-text"
-import { scaleStyle, TextScaleButton } from "./text-scale-button"
+import { scaleProps, TextScaleButton } from "./text-scale-button"
 import { TimezoneHint } from "./timezone-hint"
 import { VoiceButton } from "./voice-button"
 
@@ -165,7 +165,7 @@ export function CopilotChat({
     <div
       data-testid="copilot-root"
       className="flex min-h-0 flex-1 flex-col gap-3"
-      style={scaleStyle(scale)}
+      {...scaleProps(scale)}
     >
       <TimezoneHint timeZone={prefs.timeZone} />
       <div className="flex items-center justify-end gap-3">
@@ -308,13 +308,13 @@ export function CopilotChat({
           placeholder="Escreva sua mensagem…"
           rows={2}
           aria-label="Mensagem"
-          className="min-w-0 flex-1 text-[1em]"
+          className="min-w-0 flex-1 text-[1em] md:text-[1em]"
         />
         <VoiceButton
           locale={prefs.locale}
           value={input}
           onChange={setInput}
-          disabled={blocked}
+          disabled={blocked || busy}
         />
         <Button
           type="submit"

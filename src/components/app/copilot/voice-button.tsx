@@ -25,18 +25,45 @@ export function VoiceButton({
   onChange: (value: string) => void
   disabled?: boolean
 }) {
-  const { supported, listening, start, stop, transcript } =
+  const { supported, listening, start, stop, transcript, error } =
     useSpeechRecognition(locale)
-  const base = useRef("")
+  const latest = useRef(value)
+  // O trecho que o ditado escreveu por último e quanto da transcrição já foi
+  // "fixado" (quando a pessoa edita o texto, o que veio antes vira dela).
+  const written = useRef("")
+  const consumed = useRef(0)
+  const seen = useRef(0)
 
   useEffect(() => {
-    if (!listening || !transcript) return
-    const prefix = base.current
-    const joiner = prefix && !/\s$/.test(prefix) ? " " : ""
-    onChange(prefix + joiner + transcript.trimStart())
-    // Só reage ao ditado; `onChange` e `value` mudam a cada tecla.
+    latest.current = value
+  })
+
+  useEffect(() => {
+    if (!listening || !transcript || disabled) return
+    const current = latest.current
+    let base: string
+    if (written.current && current.endsWith(written.current)) {
+      base = current.slice(0, current.length - written.current.length)
+    } else {
+      // A pessoa mexeu no texto durante o ditado: mantém tudo e continua dali.
+      base = current
+      if (written.current) consumed.current = seen.current
+    }
+    const fresh =
+      transcript.length >= consumed.current
+        ? transcript.slice(consumed.current)
+        : transcript
+    const joiner = base && !/\s$/.test(base) ? " " : ""
+    written.current = joiner + fresh.trimStart()
+    seen.current = transcript.length
+    onChange(base + written.current)
+    // Só reage ao ditado; `onChange` e `disabled` não devem reiniciá-lo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transcript])
+
+  useEffect(() => {
+    if (disabled && listening) stop()
+  }, [disabled, listening, stop])
 
   if (!supported) return null
 
@@ -55,7 +82,9 @@ export function VoiceButton({
             if (listening) {
               stop()
             } else {
-              base.current = value
+              written.current = ""
+              consumed.current = 0
+              seen.current = 0
               start()
             }
           }}
@@ -68,6 +97,11 @@ export function VoiceButton({
           </span>
         )}
       </div>
+      {error && (
+        <p role="alert" className="text-destructive order-last basis-full">
+          Não consegui usar o microfone. Verifique a permissão do navegador.
+        </p>
+      )}
       <p className="text-muted-foreground order-last basis-full text-xs">
         {VOICE_HELP}
       </p>

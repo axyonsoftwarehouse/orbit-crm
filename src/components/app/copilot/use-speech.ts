@@ -1,6 +1,12 @@
 "use client"
 
-import { useCallback, useRef, useState, useSyncExternalStore } from "react"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import type { Locale } from "@/lib/user-prefs"
 
 type RecognitionResult = { 0: { transcript: string } }
@@ -11,9 +17,10 @@ type Recognition = {
   continuous: boolean
   onresult: ((event: RecognitionEvent) => void) | null
   onend: (() => void) | null
-  onerror: (() => void) | null
+  onerror: ((event?: { error?: string }) => void) | null
   start(): void
   stop(): void
+  abort?(): void
 }
 type RecognitionCtor = new () => Recognition
 
@@ -37,7 +44,23 @@ export function useSpeechRecognition(locale: Locale) {
   const supported = useBrowserSupport(() => getCtor() !== null)
   const [listening, setListening] = useState(false)
   const [transcript, setTranscript] = useState("")
+  const [error, setError] = useState(false)
   const recognition = useRef<Recognition | null>(null)
+
+  // Sem isto o microfone continuaria aberto depois de sair da página.
+  useEffect(
+    () => () => {
+      const rec = recognition.current
+      if (!rec) return
+      rec.onresult = null
+      rec.onend = null
+      rec.onerror = null
+      recognition.current = null
+      if (rec.abort) rec.abort()
+      else rec.stop()
+    },
+    [],
+  )
 
   const start = useCallback(() => {
     const Ctor = getCtor()
@@ -58,9 +81,15 @@ export function useSpeechRecognition(locale: Locale) {
       setListening(false)
     }
     rec.onend = finish
-    rec.onerror = finish
+    rec.onerror = (event) => {
+      if (event?.error === "not-allowed" || event?.error === "audio-capture") {
+        setError(true)
+      }
+      finish()
+    }
     recognition.current = rec
     setTranscript("")
+    setError(false)
     setListening(true)
     try {
       rec.start()
@@ -73,5 +102,5 @@ export function useSpeechRecognition(locale: Locale) {
     recognition.current?.stop()
   }, [])
 
-  return { supported, listening, start, stop, transcript }
+  return { supported, listening, start, stop, transcript, error }
 }

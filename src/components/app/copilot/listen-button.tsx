@@ -14,6 +14,9 @@ function plain(text: string): string {
     .trim()
 }
 
+// Só uma mensagem fala por vez: quem estiver falando é parado ao iniciar outra.
+let stopCurrent: (() => void) | null = null
+
 export function ListenButton({
   text,
   locale,
@@ -40,10 +43,12 @@ export function ListenButton({
     const synth = window.speechSynthesis
     if (speaking) {
       active.current = false
+      stopCurrent = null
       synth.cancel()
       setSpeaking(false)
       return
     }
+    stopCurrent?.()
     const utterance = new SpeechSynthesisUtterance(plain(text))
     utterance.lang = locale
     const language = locale.split("-")[0].toLowerCase()
@@ -51,14 +56,19 @@ export function ListenButton({
       .getVoices()
       .find((v) => v.lang.toLowerCase().startsWith(language))
     if (voice) utterance.voice = voice
-    const done = () => {
+    const stopMine = () => {
+      if (!active.current) return
       active.current = false
+      if (stopCurrent === stopMine) stopCurrent = null
       setSpeaking(false)
     }
+    const done = stopMine
     utterance.onend = done
     utterance.onerror = done
     active.current = true
+    stopCurrent = stopMine
     setSpeaking(true)
+    synth.cancel()
     synth.speak(utterance)
   }
 

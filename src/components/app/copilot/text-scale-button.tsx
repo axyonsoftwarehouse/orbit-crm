@@ -10,19 +10,18 @@ export function nextScale(scale: TextScale): TextScale {
 }
 
 /**
- * Estilo do contêiner do chat. O `fontSize` em % cobre o texto herdado; as
- * variáveis refazem os tamanhos `text-xs/sm/base` do Tailwind (que são em
- * `rem` e ignorariam o contêiner), então campos, cartões e botões crescem
- * junto.
+ * Atributos do contêiner do chat. O `fontSize` em % cobre o texto sem classe;
+ * `data-text-scale` + `--chat-scale` ativam as regras de globals.css que
+ * escalam `text-xs/sm/base/lg` (o tema é `@theme inline`, com valores fixos).
  */
-export function scaleStyle(scale: TextScale): CSSProperties {
-  const k = scale / 100
+export function scaleProps(scale: TextScale) {
   return {
-    fontSize: `${scale}%`,
-    "--text-xs": `${0.75 * k}rem`,
-    "--text-sm": `${0.875 * k}rem`,
-    "--text-base": `${k}rem`,
-  } as CSSProperties
+    "data-text-scale": scale,
+    style: {
+      fontSize: `${scale}%`,
+      "--chat-scale": String(scale / 100),
+    } as CSSProperties,
+  }
 }
 
 export function TextScaleButton({
