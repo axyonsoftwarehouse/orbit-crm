@@ -55,4 +55,19 @@ describe("CommandPalette", () => {
     await user.keyboard("{Enter}")
     expect(push).toHaveBeenLastCalledWith("/app/leads/l1")
   })
+
+  it("mostra o Assistente só com o Copiloto ligado", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<CommandPalette />)
+    await user.click(screen.getByRole("button", { name: /buscar/i }))
+    await user.type(await screen.findByRole("combobox"), "assist")
+    expect(screen.queryByRole("option", { name: "Assistente" })).toBeNull()
+    unmount()
+
+    render(<CommandPalette copilotEnabled />)
+    await user.click(screen.getByRole("button", { name: /buscar/i }))
+    await user.type(await screen.findByRole("combobox"), "assist")
+    await user.keyboard("{Enter}")
+    expect(push).toHaveBeenLastCalledWith("/app/assistente")
+  })
 })

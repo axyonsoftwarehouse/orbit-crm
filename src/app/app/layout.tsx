@@ -16,6 +16,7 @@ import { listNotifications, unreadCount } from "@/server/queries/notifications"
 import { getActiveTenant } from "@/lib/tenant"
 import { getMemberships, getProfile, requireUser } from "@/lib/auth"
 import { signOutAction } from "@/server/actions/auth"
+import { isCopilotEnabled } from "@/server/queries/copilot-gate"
 
 export default async function AppLayout({
   children,
@@ -29,12 +30,13 @@ export default async function AppLayout({
   ])
   const active = await getActiveTenant(memberships)
 
-  const [notifications, unread] = active
+  const [notifications, unread, copilotEnabled] = active
     ? await Promise.all([
         listNotifications(active.tenant.id, user.id),
         unreadCount(active.tenant.id, user.id),
+        isCopilotEnabled(active.tenant.id),
       ])
-    : [[], 0]
+    : [[], 0, false]
 
   if (!active) {
     return (
@@ -84,6 +86,7 @@ export default async function AppLayout({
         memberships={memberships}
         activeTenantId={active.tenant.id}
         isSuperAdmin={profile?.is_super_admin ?? false}
+        copilotEnabled={copilotEnabled}
       />
       <SidebarInset>
         <header className="bg-background/80 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
@@ -104,7 +107,7 @@ export default async function AppLayout({
             {active.tenant.name}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <CommandPalette />
+            <CommandPalette copilotEnabled={copilotEnabled} />
             <NewMenu />
             <NotificationsBell notifications={notifications} unread={unread} />
             <ThemeToggle />

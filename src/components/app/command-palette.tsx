@@ -6,7 +6,7 @@ import { CornerDownLeft, Plus, Search, type LucideIcon } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { filterCommands } from "@/lib/search"
 import { searchAction, type SearchResult } from "@/server/actions/search"
-import { NAV_ITEMS, NEW_ITEMS } from "./nav-items"
+import { NEW_ITEMS, visibleNavItems } from "./nav-items"
 
 type Item = {
   id: string
@@ -18,26 +18,31 @@ type Item = {
   keywords?: string
 }
 
-const COMMANDS: Item[] = [
-  ...NEW_ITEMS.map((item) => ({
-    id: `new:${item.href}`,
-    label: item.command,
-    hint: null,
-    href: item.href,
-    icon: Plus,
-    group: "Criar",
-    keywords: `criar adicionar ${item.label}`,
-  })),
-  ...NAV_ITEMS.map((item) => ({
-    id: `nav:${item.href}`,
-    label: item.title,
-    hint: null,
-    href: item.href,
-    icon: item.icon,
-    group: "Ir para",
-    keywords: "ir abrir pagina",
-  })),
-]
+function buildCommands(copilotEnabled: boolean): Item[] {
+  return [
+    ...NEW_ITEMS.map((item) => ({
+      id: `new:${item.href}`,
+      label: item.command,
+      hint: null,
+      href: item.href,
+      icon: Plus,
+      group: "Criar",
+      keywords: `criar adicionar ${item.label}`,
+    })),
+    ...visibleNavItems({ copilotEnabled }).map((item) => ({
+      id: `nav:${item.href}`,
+      label: item.title,
+      hint: null,
+      href: item.href,
+      icon: item.icon,
+      group: "Ir para",
+      keywords: "ir abrir pagina",
+    })),
+  ]
+}
+
+const COMMANDS_BASE = buildCommands(false)
+const COMMANDS_COPILOT = buildCommands(true)
 
 const SEARCH_DELAY_MS = 200
 
@@ -52,7 +57,11 @@ function resultItem(result: SearchResult): Item {
   }
 }
 
-export function CommandPalette() {
+export function CommandPalette({
+  copilotEnabled = false,
+}: {
+  copilotEnabled?: boolean
+}) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -92,10 +101,13 @@ export function CommandPalette() {
   }, [query])
 
   const items = useMemo(() => {
-    const commands = filterCommands(COMMANDS, query)
+    const commands = filterCommands(
+      copilotEnabled ? COMMANDS_COPILOT : COMMANDS_BASE,
+      query,
+    )
     const visible = query.trim() ? commands.slice(0, 8) : commands
     return [...results.map(resultItem), ...visible]
-  }, [query, results])
+  }, [query, results, copilotEnabled])
 
   useEffect(() => {
     setActive(0)

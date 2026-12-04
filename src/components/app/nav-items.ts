@@ -15,6 +15,7 @@ import {
   Receipt,
   Search,
   Settings,
+  Sparkles,
   Target,
   Trophy,
   Users,
@@ -50,6 +51,22 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { title: "Configurações", href: "/app/configuracoes", icon: Settings },
 ]
+
+/** Item do Copiloto: só aparece quando o gate do tenant está ligado. */
+export const ASSISTANT_NAV_ITEM: NavItem = {
+  title: "Assistente",
+  href: "/app/assistente",
+  icon: Sparkles,
+}
+
+/** Itens do menu: o Assistente entra logo após a Visão geral, se ligado. */
+export function visibleNavItems(options: {
+  copilotEnabled: boolean
+}): NavItem[] {
+  if (!options.copilotEnabled) return NAV_ITEMS
+  const [first, ...rest] = NAV_ITEMS
+  return [first, ASSISTANT_NAV_ITEM, ...rest]
+}
 
 /** Atalhos "Novo …": levam à lista, onde fica o botão de criar. */
 export const NEW_ITEMS = [
