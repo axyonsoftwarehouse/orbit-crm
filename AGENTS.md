@@ -60,6 +60,25 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - `ASSISTANT_TENANT_ENABLED` (flag global do assistente do tenant; padrão `false`; o flag
   por tenant fica em `assistant_settings`)
 
+## Copiloto (assistente de conversa)
+
+- Página `/app/assistente` (lista de conversas + chat) e rota de streaming
+  `/api/ai/assistente`. Só aparece com `ASSISTANT_TENANT_ENABLED` **e**
+  `assistant_settings.enabled` **e** `assistant_settings.chat_enabled`; desligado → 404.
+- O histórico fica em `assistant_threads` / `assistant_messages`; os cartões de
+  confirmação (ações que gravam dados) são resolvidos via `assistant_tool_calls`
+  (pendente → feito/descartado), o que impede executar duas vezes.
+- Teto mensal em `assistant_settings.monthly_budget_usd` (padrão US$ 30; aviso a 80%,
+  bloqueio a 100%), somado a partir de `assistant_usage` (`assistant_month_cost`).
+- Preferências por pessoa em `profiles` (`locale`, `time_zone`, `assistant_text_scale`),
+  editáveis na aba Assistente de Configurações.
+- Voz usa a Web Speech API do navegador: no Chrome/Edge o áudio é enviado ao
+  Google/Microsoft para transcrição (o Orbit não grava áudio).
+- E2E (`tests/e2e/copilot.spec.ts`) só roda contra o Supabase **local** (pula se
+  `NEXT_PUBLIC_SUPABASE_URL` não for `127.0.0.1`/`localhost`); exporte as variáveis do
+  `npx supabase status -o env`, `ASSISTANT_TENANT_ENABLED=true` e `OPENROUTER_API_KEY=`
+  vazio antes de `npm run test:e2e`.
+
 ## Arquitetura e regras
 
 - **Server actions** em `src/server/actions/` — revalidam autorização e o tenant a cada chamada; nunca confie em IDs vindos do cliente.

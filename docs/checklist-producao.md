@@ -133,6 +133,11 @@ os e-mails. Para virar a versão final:
 - [ ] Decidir como a cobrança da assinatura vai acontecer: hoje não há
       gateway, então a troca de plano é manual em `/plataforma`. O upgrade é
       pedido pelo `SUPPORT_EMAIL`.
+- [ ] Copiloto (chat do assistente): em Configurações → Assistente, ligar o chat
+      no tenant (`chat_enabled`), conferir o teto mensal (`monthly_budget_usd`,
+      padrão US$ 30) e pedir a cada pessoa que ajuste idioma, fuso e tamanho do
+      texto na mesma aba. Lembrar que a voz usa o navegador (Chrome/Edge enviam o
+      áudio ao Google/Microsoft).
 
 ## 8. Teste rápido depois de configurar (produção)
 
