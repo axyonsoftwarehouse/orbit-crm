@@ -49,6 +49,18 @@ describe("nextSendTime", () => {
     expect(nextSendTime(now, "Europe/Berlin")).toBeNull()
   })
 
+  it("21h59 locais ainda pode enviar", () => {
+    const now = new Date("2026-12-04T21:59:00-03:00")
+    expect(nextSendTime(now, "America/Sao_Paulo")).toBeNull()
+  })
+
+  it("22h locais adia para as 7h do dia seguinte", () => {
+    const now = new Date("2026-12-04T22:00:00-03:00")
+    expect(iso(nextSendTime(now, "America/Sao_Paulo"))).toBe(
+      "2026-12-05T10:00:00.000Z",
+    )
+  })
+
   it("fuso inválido ou nulo vira America/Sao_Paulo", () => {
     const now = new Date("2026-12-04T23:30:00-03:00")
     const expected = "2026-12-05T10:00:00.000Z"

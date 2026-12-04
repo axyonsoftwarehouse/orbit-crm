@@ -13,9 +13,12 @@ function localHour(now: Date, timeZone: string): number {
   return Number(parts.find((part) => part.type === "hour")?.value ?? 0)
 }
 
+const FALLBACK_DELAY_MS = 60 * 60_000
+
 /**
  * `null` se agora pode enviar; senão, o instante UTC das 7h locais seguintes.
- * Fuso nulo ou inválido usa o padrão (America/Sao_Paulo).
+ * Fuso nulo ou inválido usa o padrão (America/Sao_Paulo). Se a conversão das
+ * 7h falhar, adia 1 hora: `null` nunca significa "falhou", só "pode enviar".
  */
 export function nextSendTime(
   now: Date,
@@ -30,5 +33,8 @@ export function nextSendTime(
   const today = todayInZone(zone, now)
   const day = hour >= QUIET_HOURS.start ? addDaysIso(today, 1) : today
   const end = String(QUIET_HOURS.end).padStart(2, "0")
-  return zonedTimeToUtc(`${day}T${end}:00`, zone)
+  return (
+    zonedTimeToUtc(`${day}T${end}:00`, zone) ??
+    new Date(now.getTime() + FALLBACK_DELAY_MS)
+  )
 }
