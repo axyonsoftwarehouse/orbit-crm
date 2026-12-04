@@ -6,6 +6,12 @@ import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }))
+vi.mock("@/server/actions/copilot-labels", () => ({
+  getCardLabelsAction: vi.fn(async () => ({
+    leadName: null,
+    statusName: null,
+  })),
+}))
 vi.mock("@/server/actions/copilot-cards", () => ({
   confirmLeadAction: vi.fn(),
   confirmLeadActivityAction: vi.fn(),
@@ -148,5 +154,39 @@ describe("CopilotChat", () => {
     expect(
       await screen.findByText("O limite mensal do assistente foi atingido."),
     ).toBeInTheDocument()
+  })
+
+  it("erro da rota mostra só a mensagem, sem Tentar novamente", async () => {
+    fetchMock.mockResolvedValue(new Response("Falhou.", { status: 500 }))
+    renderChat()
+    await userEvent.type(screen.getByLabelText("Mensagem"), "Oi")
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(await screen.findByText("Falhou.")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /Tentar novamente/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("rascunho de e-mail aparece e não dispara nenhuma requisição", async () => {
+    renderChat({
+      initialMessages: [
+        {
+          id: "d1",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-draftEmail",
+              toolCallId: "tcd",
+              state: "input-available",
+              input: { subject: "Proposta", body: "Segue." },
+            },
+          ],
+        } as CopilotUIMessage,
+      ],
+    })
+    expect(screen.getByText("Proposta")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Copiar/ })).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

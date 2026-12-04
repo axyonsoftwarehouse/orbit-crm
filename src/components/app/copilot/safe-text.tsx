@@ -8,7 +8,8 @@ function isInternalHref(href: string): boolean {
     href.startsWith("/app/") &&
     !href.includes("..") &&
     !href.includes("\\") &&
-    !href.includes("//")
+    !href.includes("//") &&
+    !href.includes("%")
   )
 }
 

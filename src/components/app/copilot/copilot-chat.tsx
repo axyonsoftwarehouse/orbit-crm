@@ -37,24 +37,6 @@ const API = "/api/ai/assistente"
 const BASE_PATH = "/app/assistente"
 const BLOCKED_MESSAGE = "O limite mensal do assistente foi atingido."
 
-/** Avisa uma única vez que o rascunho foi exibido (fecha a chamada da ferramenta). */
-function Shown({
-  children,
-  onShown,
-}: {
-  children: React.ReactNode
-  onShown?: () => void
-}) {
-  const reported = useRef(false)
-  useEffect(() => {
-    if (onShown && !reported.current) {
-      reported.current = true
-      onShown()
-    }
-  }, [onShown])
-  return <>{children}</>
-}
-
 export function CopilotChat({
   threadId: initialThreadId,
   initialMessages,
@@ -100,7 +82,7 @@ export function CopilotChat({
       }),
   )
 
-  const { messages, status, error, sendMessage, addToolOutput, regenerate } =
+  const { messages, status, error, sendMessage, addToolOutput } =
     useChat<CopilotUIMessage>({
       id: initialThreadId ?? "new",
       messages: initialMessages,
@@ -269,29 +251,13 @@ export function CopilotChat({
                   />
                 )
               }
-              if (part.type === "tool-draftEmail") {
-                if (
-                  part.state === "input-available" ||
-                  part.state === "output-available"
-                ) {
-                  return (
-                    <Shown
-                      key={key}
-                      onShown={
-                        part.state === "input-available"
-                          ? () =>
-                              void addToolOutput({
-                                tool: "draftEmail",
-                                toolCallId: part.toolCallId,
-                                output: { status: "shown" },
-                              })
-                          : undefined
-                      }
-                    >
-                      <EmailDraftCard input={part.input} />
-                    </Shown>
-                  )
-                }
+              if (
+                part.type === "tool-draftEmail" &&
+                (part.state === "input-available" ||
+                  part.state === "output-available")
+              ) {
+                // Só mostra o rascunho: sem resultado e sem continuação.
+                return <EmailDraftCard key={key} input={part.input} />
               }
               return null
             })}
@@ -300,19 +266,7 @@ export function CopilotChat({
         {busy && <p className="text-muted-foreground text-sm">Pensando…</p>}
       </div>
 
-      {error && (
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <p className="text-destructive">{error.message}</p>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => regenerate()}
-          >
-            Tentar novamente
-          </Button>
-        </div>
-      )}
+      {error && <p className="text-destructive text-sm">{error.message}</p>}
 
       {blocked && (
         <p role="alert" className="text-destructive text-sm">

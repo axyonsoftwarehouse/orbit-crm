@@ -16,6 +16,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
 }))
 vi.mock("@/server/actions/copilot-cards", () => actions)
+const labels = vi.hoisted(() => ({ getCardLabelsAction: vi.fn() }))
+vi.mock("@/server/actions/copilot-labels", () => labels)
 
 import { CopilotChat } from "@/components/app/copilot/copilot-chat"
 import { SafeText } from "@/components/app/copilot/safe-text"
@@ -73,6 +75,11 @@ describe("SafeText", () => {
     expect(screen.getByText(/\[site\]\(https:\/\/x\.com\)/)).toBeInTheDocument()
   })
 
+  it("rejeita pontos codificados em percent", () => {
+    render(<SafeText text="[x](/app/%2e%2e/login)" />)
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("não aceita href parecido com /app/ mas que escapa", () => {
     render(<SafeText text="[a](//evil.com) [b](/app/../x) [c](javascript:1)" />)
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
@@ -84,6 +91,11 @@ describe("cartões do Copiloto", () => {
 
   beforeEach(() => {
     Object.values(actions).forEach((fn) => fn.mockReset())
+    labels.getCardLabelsAction.mockReset()
+    labels.getCardLabelsAction.mockResolvedValue({
+      leadName: "Ana Souza",
+      statusName: "Proposta enviada",
+    })
     fetchMock.mockReset()
     fetchMock.mockImplementation(async () =>
       createUIMessageStreamResponse({
@@ -260,5 +272,66 @@ describe("cartões do Copiloto", () => {
         }),
       ),
     )
+  })
+
+  it("cartão de etapa mostra o nome do lead e da etapa", async () => {
+    renderWith([
+      {
+        id: "m",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-proposeLeadStatusChange",
+            toolCallId: "tc",
+            state: "input-available",
+            input: { lead_id: LEAD, status_id: PROJECT },
+          },
+        ],
+      } as unknown as CopilotUIMessage,
+    ])
+    expect(screen.getByText(/Lead: …/)).toBeInTheDocument()
+    expect(await screen.findByText("Lead: Ana Souza")).toBeInTheDocument()
+    expect(screen.getByText("Nova etapa: Proposta enviada")).toBeInTheDocument()
+    expect(labels.getCardLabelsAction).toHaveBeenCalledWith({
+      leadId: LEAD,
+      statusId: PROJECT,
+    })
+  })
+
+  it("nome não encontrado mostra aviso e mantém Confirmar", async () => {
+    labels.getCardLabelsAction.mockResolvedValue({
+      leadName: null,
+      statusName: null,
+    })
+    renderWith([activityMessage()])
+    expect(await screen.findByText("Lead: não encontrado")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Confirmar" })).toBeEnabled()
+  })
+
+  it("valor inválido no cartão de lead não vai como NaN", async () => {
+    actions.confirmLeadAction.mockResolvedValue({
+      status: "done",
+      id: "i",
+      url: "/app/x",
+    })
+    renderWith([
+      {
+        id: "m",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-proposeLead",
+            toolCallId: "tc",
+            state: "input-available",
+            input: { name: "Ana" },
+          },
+        ],
+      } as unknown as CopilotUIMessage,
+    ])
+    await userEvent.type(screen.getByLabelText("Valor"), "abc")
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+    await waitFor(() => expect(actions.confirmLeadAction).toHaveBeenCalled())
+    const fields = actions.confirmLeadAction.mock.calls[0][0].fields
+    expect(fields).not.toHaveProperty("value")
   })
 })

@@ -6,6 +6,13 @@ import { confirmLeadAction } from "@/server/actions/copilot-cards"
 import { CardFrame, compact, type CardBaseProps } from "./card-frame"
 import { AreaField, TextField } from "./field"
 
+/** Número do campo (aceita vírgula); inválido ou negativo é descartado. */
+function parseValue(raw: string): number | undefined {
+  if (raw.trim() === "") return undefined
+  const n = Number(raw.replace(",", "."))
+  return Number.isFinite(n) && n >= 0 ? n : undefined
+}
+
 export function LeadCard({
   input,
   ...base
@@ -33,7 +40,7 @@ export function LeadCard({
           email,
           phone,
           city,
-          value: value === "" ? undefined : Number(value.replace(",", ".")),
+          value: parseValue(value),
           description,
         })
       }

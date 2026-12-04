@@ -5,6 +5,7 @@ import { LEAD_ACTIVITY_TYPES } from "@/lib/lead-activity"
 import type { ProposeLeadActivityInput } from "@/lib/ai/copilot-schemas"
 import { confirmLeadActivityAction } from "@/server/actions/copilot-cards"
 import { CardFrame, compact, type CardBaseProps } from "./card-frame"
+import { labelText, useCardLabels } from "./use-card-labels"
 import { AreaField, SelectField, TextField } from "./field"
 
 const TYPE_OPTIONS = Object.entries(LEAD_ACTIVITY_TYPES).map(
@@ -15,6 +16,7 @@ export function LeadActivityCard({
   input,
   ...base
 }: CardBaseProps & { input: Partial<ProposeLeadActivityInput> }) {
+  const labels = useCardLabels({ leadId: input.lead_id })
   const [type, setType] = useState<string>(input.type ?? "note")
   const [description, setDescription] = useState(input.description ?? "")
   const [nextAt, setNextAt] = useState(input.next_step_at ?? "")
@@ -35,6 +37,7 @@ export function LeadActivityCard({
         })
       }
     >
+      <p>Lead: {labelText(labels?.leadName)}</p>
       <SelectField
         label="Tipo"
         value={type}
