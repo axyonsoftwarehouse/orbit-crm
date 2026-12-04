@@ -36,22 +36,30 @@ export function zonedTimeToUtc(value: string, timeZone: string): Date | null {
       minute: "2-digit",
       second: "2-digit",
     })
-    const parts = formatter.formatToParts(new Date(utcGuess))
-    const read = (type: string) => {
-      const part = parts.find((item) => item.type === type)
-      return part ? Number(part.value) : 0
+    /** Diferença (local − UTC) em ms no instante `instant`. */
+    const offsetAt = (instant: number) => {
+      const parts = formatter.formatToParts(new Date(instant))
+      const read = (type: string) => {
+        const part = parts.find((item) => item.type === type)
+        return part ? Number(part.value) : 0
+      }
+      const hourValue = read("hour")
+      const asUtc = Date.UTC(
+        read("year"),
+        read("month") - 1,
+        read("day"),
+        hourValue === 24 ? 0 : hourValue,
+        read("minute"),
+        read("second"),
+      )
+      return asUtc - instant
     }
-    const hourValue = read("hour")
-    const asUtc = Date.UTC(
-      read("year"),
-      read("month") - 1,
-      read("day"),
-      hourValue === 24 ? 0 : hourValue,
-      read("minute"),
-      read("second"),
-    )
-    const offset = asUtc - utcGuess
-    return new Date(utcGuess - offset)
+    // Duas passagens: o deslocamento medido no palpite pode ser o do outro
+    // lado de uma troca de horário; recalcula-o no primeiro resultado.
+    // Hora inexistente (salto da primavera) avança pelo tamanho do salto;
+    // hora repetida (volta do outono) vale a segunda ocorrência.
+    const first = utcGuess - offsetAt(utcGuess)
+    return new Date(utcGuess - offsetAt(first))
   } catch {
     return null
   }
