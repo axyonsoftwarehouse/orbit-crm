@@ -4,6 +4,10 @@ import type { Database, Json } from "@/lib/database.types"
 import { dbError } from "@/lib/db-error"
 import { logger } from "@/lib/logger"
 import {
+  compactAssistantParts,
+  partsSize,
+} from "@/server/assistant/compact-parts"
+import {
   loadToolCallResults,
   overlayToolCallResults,
 } from "@/server/assistant/tool-calls"
@@ -194,7 +198,8 @@ export async function insertUserMessage(
  * Grava a resposta do assistente por id: a continuação depois de um cartão
  * estende a mesma mensagem. Antes do upsert, o resultado dos cartões vem de
  * `assistant_tool_calls`, para nunca regredir um resultado já gravado.
- * Devolve false se não gravou (tamanho acima do limite ou erro do banco).
+ * As partes são compactadas para caber no limite (ver `compactAssistantParts`).
+ * Devolve false se mesmo assim não gravou (tamanho ou erro do banco).
  */
 export async function upsertAssistantMessage(
   supabase: Client,
@@ -207,10 +212,12 @@ export async function upsertAssistantMessage(
   },
 ): Promise<boolean> {
   const results = await loadToolCallResults(supabase, [input.id])
-  const parts = overlayToolCallResults(input.id, input.parts, results)
-  const size = new TextEncoder().encode(JSON.stringify(parts)).length
+  const overlaid = overlayToolCallResults(input.id, input.parts, results)
+  // Nunca perde o turno por tamanho: encolhe leituras e texto antes de gravar.
+  const parts = compactAssistantParts(overlaid, MAX_PARTS_BYTES)
+  const size = partsSize(parts)
   if (size > MAX_PARTS_BYTES) {
-    logger.warn("assistant_messages.too_large", {
+    logger.error("assistant_messages.too_large", {
       thread_id: input.threadId,
       message_id: input.id,
       bytes: size,
@@ -230,7 +237,15 @@ export async function upsertAssistantMessage(
     { onConflict: "id" },
   )
   if (error) {
-    dbError("assistant_messages.upsert_assistant", error)
+    // Só campos seguros: nunca o conteúdo da mensagem.
+    logger.error("assistant_messages.upsert_failed", {
+      thread_id: input.threadId,
+      message_id: input.id,
+      tenant_id: input.tenantId,
+      code: error.code,
+      parts: parts.length,
+      bytes: size,
+    })
     return false
   }
   return true

@@ -285,7 +285,50 @@ describe("mensagens", () => {
     expect(upsert.args[1]).toMatchObject({ onConflict: "id" })
   })
 
-  it("upsertAssistantMessage não grava partes acima de 64 KB", async () => {
+  function savedParts(mock: ReturnType<typeof createSupabaseMock>) {
+    const upsert = mock
+      .callsFor("assistant_messages")[0]!
+      .find((c: Call) => c.method === "upsert")!
+    return (upsert.args[0] as { parts: Record<string, unknown>[] }).parts
+  }
+
+  it("turno grande não se perde: encolhe leituras e preserva texto e cartão", async () => {
+    const mock = createSupabaseMock({
+      assistant_tool_calls: { data: [], error: null },
+    })
+    const ok = await upsertAssistantMessage(client(mock), {
+      id: "m1",
+      threadId: THREAD,
+      tenantId: TENANT,
+      parts: [
+        { type: "reasoning", text: "r".repeat(5_000), state: "done" },
+        {
+          type: "tool-searchLeads",
+          toolCallId: "r1",
+          state: "output-available",
+          input: { q: "a" },
+          output: { rows: "x".repeat(70_000) },
+        },
+        { type: "text", text: "Resposta final" },
+        card("call-a"),
+      ],
+      model: "m",
+    })
+    expect(ok).toBe(true)
+    const parts = savedParts(mock)
+    expect(parts.some((p) => p.type === "reasoning")).toBe(false)
+    expect(parts[0]).toMatchObject({
+      type: "tool-searchLeads",
+      output: { truncated: true },
+    })
+    expect(parts[1]).toEqual({ type: "text", text: "Resposta final" })
+    expect(parts[2]).toMatchObject({
+      type: "tool-proposeLead",
+      toolCallId: "call-a",
+    })
+  })
+
+  it("texto gigante é cortado com aviso, em vez de perder o turno", async () => {
     const mock = createSupabaseMock({
       assistant_tool_calls: { data: [], error: null },
     })
@@ -296,7 +339,51 @@ describe("mensagens", () => {
       parts: [{ type: "text", text: "x".repeat(70_000) }],
       model: "m",
     })
+    expect(ok).toBe(true)
+    const [part] = savedParts(mock)
+    expect(String(part.text)).toMatch(/texto cortado/)
+    expect(JSON.stringify(savedParts(mock)).length).toBeLessThan(60_000)
+  })
+
+  it("descarta ferramenta em input-streaming (fluxo cortado)", async () => {
+    const mock = createSupabaseMock({
+      assistant_tool_calls: { data: [], error: null },
+    })
+    await upsertAssistantMessage(client(mock), {
+      id: "m1",
+      threadId: THREAD,
+      tenantId: TENANT,
+      parts: [
+        { type: "text", text: "ok" },
+        card("call-x", { state: "input-streaming", input: undefined }),
+      ],
+      model: "m",
+    })
+    expect(savedParts(mock)).toEqual([{ type: "text", text: "ok" }])
+  })
+
+  it("falha ao gravar loga só campos seguros e devolve false", async () => {
+    const { logger } = await import("@/lib/logger")
+    vi.mocked(logger.error).mockClear()
+    const mock = createSupabaseMock({
+      assistant_tool_calls: { data: [], error: null },
+      assistant_messages: {
+        data: null,
+        error: { message: "segredo do cliente Ana", code: "23514" },
+      },
+    })
+    const ok = await upsertAssistantMessage(client(mock), {
+      id: "m1",
+      threadId: THREAD,
+      tenantId: TENANT,
+      parts: [{ type: "text", text: "conteúdo privado" }],
+      model: "m",
+    })
     expect(ok).toBe(false)
-    expect(mock.callsFor("assistant_messages")).toHaveLength(0)
+    const logged = JSON.stringify(vi.mocked(logger.error).mock.calls)
+    expect(logged).toContain("assistant_messages.upsert_failed")
+    expect(logged).toContain("23514")
+    expect(logged).not.toContain("segredo")
+    expect(logged).not.toContain("conteúdo privado")
   })
 })
