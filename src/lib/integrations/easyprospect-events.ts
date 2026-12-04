@@ -6,7 +6,8 @@ import { z } from "zod"
  * se repete em todo reenvio; é ele que torna o processamento idempotente.
  *
  * Mapeamento decidido: compra vira cliente com fatura, cadastro vira lead,
- * mensagem de contato vira ticket, amostra baixada vira lead.
+ * mensagem de contato vira ticket, amostra baixada vira lead, compra não
+ * concluída vira lead com a tentativa anotada.
  */
 
 const email = z.string().trim().toLowerCase().email().max(200)
@@ -70,6 +71,27 @@ const purchaseData = z.object({
     .max(100),
 })
 
+/**
+ * Quem clicou em pagar e não terminou: a compra ficou pendente por mais de
+ * meia hora, ou o provedor recusou o pagamento. Vira lead (ou nota no lead
+ * que já existe) para a equipe procurar a pessoa no mesmo dia.
+ */
+const checkoutAbandonedData = z.object({
+  purchaseId: shortText(100),
+  email,
+  name: optionalText(200),
+  status: z.enum(["pending", "failed"]),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/),
+  total: money,
+  provider: optionalText(30),
+  startedAt: z.iso.datetime({ offset: true }),
+  items: z.array(shortText(300)).min(1).max(100),
+})
+
 const base = {
   id: z.string().trim().min(1).max(100),
   occurredAt: z.iso.datetime({ offset: true }),
@@ -88,6 +110,11 @@ export const easyProspectEventSchema = z.discriminatedUnion("type", [
     data: supportMessageData,
   }),
   z.object({ ...base, type: z.literal("purchase"), data: purchaseData }),
+  z.object({
+    ...base,
+    type: z.literal("checkout_abandoned"),
+    data: checkoutAbandonedData,
+  }),
 ])
 
 export type EasyProspectEvent = z.infer<typeof easyProspectEventSchema>
