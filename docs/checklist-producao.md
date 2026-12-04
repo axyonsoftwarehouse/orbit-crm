@@ -57,6 +57,7 @@ com ❓ não puderam ser conferidos daqui.
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN`      | ❌     | Opcional: source maps legíveis nos erros do Sentry.                                                                                              |
 | `NEXT_PUBLIC_ROOT_DOMAIN`                                  | —      | Só se for usar subdomínio por empresa.                                                                                                           |
 | `NEXT_PUBLIC_DEMO_LOGIN`                                   | ✅     | Ausente equivale a desligado (só aparece com `"true"`). **Manter assim.**                                                                        |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | ❌     | Notificações push (seção 9). Sem elas o push fica desligado. `VAPID_SUBJECT` é opcional (padrão `mailto:` + `SUPPORT_EMAIL`).                    |
 | `SOCIAL_NATIVE_ENABLED` e chaves Meta/LinkedIn             | —      | Ausente equivale a desligado: o Social funciona em modo manual. Ver a seção 5.                                                                   |
 
 Toda variável nova exige **redeploy** para valer.
@@ -152,7 +153,25 @@ Fazer com uma empresa e usuários de teste próprios, nunca com dados de cliente
 6. Forçar um erro de teste e ver se ele aparece no Sentry.
 7. No dia seguinte, conferir no log do cron `reminders` que os e-mails saíram.
 
-## 9. Rotina
+## 9. Notificações push
+
+Detalhes em [`AGENTS.md`](../AGENTS.md#notificações-push-app-instalável). Sem
+estes passos o push fica desligado e os avisos continuam só no sininho.
+
+1. **Chaves VAPID.** Gerar com `npx web-push generate-vapid-keys` e cadastrar
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (e, se quiser, `VAPID_SUBJECT`) na
+   Vercel em _Production_. Depois, redeploy.
+2. **Agendador (cron-job.org).** Como a Vercel Hobby só tem cron diário, criar
+   um job `GET https://<domínio>/api/cron/push` a cada 10 minutos, com o header
+   `Authorization: Bearer <CRON_SECRET>` e o alerta de falha por e-mail ligado.
+3. **Em cada aparelho.** Instalar o app (obrigatório no iPhone: Compartilhar →
+   Adicionar à Tela de Início), abrir Configurações → Notificações, ativar e
+   enviar a notificação de teste.
+
+Lembrar: o silêncio é das 22h às 7h no fuso de cada pessoa, e Previews (que usam
+o banco de produção) não enviam push.
+
+## 10. Rotina
 
 - Revisar o Sentry semanalmente.
 - Trocar `CRON_SECRET` e `SUPABASE_SERVICE_ROLE_KEY` se houver suspeita de
