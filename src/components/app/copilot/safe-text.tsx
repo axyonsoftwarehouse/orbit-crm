@@ -4,7 +4,7 @@ import Link from "next/link"
 const INLINE_PATTERN =
   /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*/g
 const BULLET_PATTERN = /^\s*[-*]\s+(.*)$/
-const NUMBERED_PATTERN = /^\s*\d+\.\s+(.*)$/
+const NUMBERED_PATTERN = /^\s*(\d+)\.\s+(.*)$/
 
 /** Só caminhos internos do app; nada de `..`, barras duplas ou outros esquemas. */
 function isInternalHref(href: string): boolean {
@@ -43,24 +43,31 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   return nodes
 }
 
+type Item = { text: string; value?: number }
+
 type Block =
-  { kind: "text"; lines: string[] } | { kind: "ul" | "ol"; items: string[] }
+  { kind: "text"; lines: string[] } | { kind: "ul" | "ol"; items: Item[] }
 
 function toBlocks(text: string): Block[] {
   const blocks: Block[] = []
   for (const line of text.split("\n")) {
     const bullet = BULLET_PATTERN.exec(line)
     const numbered = bullet ? null : NUMBERED_PATTERN.exec(line)
-    const item = bullet ?? numbered
+    // O número do texto é mantido ("5. Dezember" não pode virar "1.").
+    const item: Item | null = bullet
+      ? { text: bullet[1] }
+      : numbered
+        ? { text: numbered[2], value: Number(numbered[1]) }
+        : null
     const kind = bullet ? "ul" : numbered ? "ol" : "text"
     const current = blocks[blocks.length - 1]
     if (kind === "text") {
       if (current?.kind === "text") current.lines.push(line)
       else blocks.push({ kind: "text", lines: [line] })
     } else if (current?.kind === kind) {
-      current.items.push(item![1])
+      current.items.push(item!)
     } else {
-      blocks.push({ kind, items: [item![1]] })
+      blocks.push({ kind, items: [item!] })
     }
   }
   return blocks
@@ -95,8 +102,8 @@ export function SafeText({
             className={`${block.kind === "ul" ? "list-disc" : "list-decimal"} space-y-1 pl-6`}
           >
             {block.items.map((item, itemIndex) => (
-              <li key={itemIndex}>
-                {renderInline(item, `b${index}-${itemIndex}`)}
+              <li key={itemIndex} value={item.value}>
+                {renderInline(item.text, `b${index}-${itemIndex}`)}
               </li>
             ))}
           </Tag>

@@ -105,6 +105,20 @@ describe("SafeText", () => {
     expect(container.textContent).not.toMatch(/(^|\n)[-*] /)
   })
 
+  it("lista numerada mantém o número do texto (não vira 1.)", () => {
+    const { container } = render(
+      <SafeText text={"5. Dezember: Arzttermin\n6. Dezember: Einkauf"} />,
+    )
+    const items = Array.from(container.querySelectorAll("ol > li"))
+    expect(items.map((li) => (li as HTMLLIElement).value)).toEqual([5, 6])
+  })
+
+  it("lista numerada separada por linha em branco continua a contagem", () => {
+    const { container } = render(<SafeText text={"1. a\n\n2. b\n\n3. c"} />)
+    const items = Array.from(container.querySelectorAll("ol > li"))
+    expect(items.map((li) => (li as HTMLLIElement).value)).toEqual([1, 2, 3])
+  })
+
   it("link continua clicável dentro de negrito e de item de lista", () => {
     render(
       <SafeText
