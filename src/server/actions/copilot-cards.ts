@@ -158,7 +158,8 @@ async function runCard<T>(
   } catch (error) {
     logger.error("copilot.card_failed", {
       tool,
-      error: error instanceof Error ? error.message : String(error),
+      // Só o nome: a mensagem pode carregar valores do registro.
+      error_name: error instanceof Error ? error.name : typeof error,
     })
     result = { error: FAILED }
   }

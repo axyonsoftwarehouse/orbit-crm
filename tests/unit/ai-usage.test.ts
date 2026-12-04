@@ -105,12 +105,16 @@ describe("checkAiBudget", () => {
     spent: unknown,
     budget: number | null = 30,
     rpcError: unknown = null,
+    settingsError: unknown = null,
   ) {
     return createSupabaseMock(
       {
         assistant_settings: {
-          data: budget === null ? null : { monthly_budget_usd: budget },
-          error: null,
+          data:
+            budget === null || settingsError
+              ? null
+              : { monthly_budget_usd: budget },
+          error: settingsError,
         },
       },
       {
@@ -156,6 +160,18 @@ describe("checkAiBudget", () => {
     )
     expect(status.state).toBe("blocked")
     expect(loggerError).toHaveBeenCalled()
+  })
+
+  it("erro ao ler os settings bloqueia (não cai no teto padrão) e loga", async () => {
+    const status = await checkAiBudget(
+      "t1",
+      db(budgetMock(1, 30, null, { message: "permission denied" })),
+    )
+    expect(status).toEqual({ state: "blocked", spentUsd: 0, budgetUsd: 0 })
+    expect(loggerError).toHaveBeenCalledWith(
+      "db.assistant_settings.budget",
+      expect.anything(),
+    )
   })
 
   it("consulta a RPC com o tenant", async () => {

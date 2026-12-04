@@ -43,6 +43,7 @@ vi.mock("@/lib/logger", () => ({
 }))
 
 import { revalidatePath } from "next/cache"
+import { logger } from "@/lib/logger"
 import { checkPlanLimit } from "@/server/plan-limits"
 import { insertTask } from "@/server/tasks/insert-task"
 import {
@@ -428,6 +429,25 @@ describe("cartões do Copiloto", () => {
       expect(result.status).toBe("error")
       expect(insertTask).not.toHaveBeenCalled()
       expect(writes(mock, "assistant_tool_calls", "insert")).toHaveLength(0)
+    })
+
+    it("erro lançado no exec loga só o nome, nunca a mensagem", async () => {
+      setup("proposeTask")
+      vi.mocked(logger.error).mockClear()
+      vi.mocked(insertTask).mockRejectedValueOnce(
+        new Error("falha com dado do cliente Ana Souza"),
+      )
+
+      const result = await confirmTaskAction({
+        ...ids,
+        fields: { project_id: PROJECT, name: "Enviar proposta" },
+      })
+
+      expect(result.status).toBe("error")
+      const logged = JSON.stringify(vi.mocked(logger.error).mock.calls)
+      expect(logged).toContain("copilot.card_failed")
+      expect(logged).toContain("error_name")
+      expect(logged).not.toContain("Ana Souza")
     })
 
     it("com projeto do tenant → insertTask e url da tarefa", async () => {

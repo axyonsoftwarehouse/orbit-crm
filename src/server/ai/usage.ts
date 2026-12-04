@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database } from "@/lib/database.types"
 import { MODEL_PRICES_USD_PER_MTOK } from "@/lib/ai/models"
+import { dbError } from "@/lib/db-error"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
 
@@ -144,6 +145,11 @@ export async function checkAiBudget(
         .maybeSingle(),
     ])
     if (spentResult.error) throw new Error(spentResult.error.message)
+    if (settingsResult.error) {
+      // Sem o teto real não dá para medir: falha fechado, não usa o padrão.
+      dbError("assistant_settings.budget", settingsResult.error)
+      return { state: "blocked", spentUsd: 0, budgetUsd: 0 }
+    }
 
     const spentUsd = nonNegative(spentResult.data)
     const configured = settingsResult.data?.monthly_budget_usd
