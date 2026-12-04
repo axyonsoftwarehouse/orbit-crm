@@ -120,6 +120,7 @@ export async function generateAiBriefing(input: {
   model: string
   inputTokens: number
   outputTokens: number
+  providerMetadata: unknown
 }> {
   const result = await generateText({
     model: getChatModel("briefing"),
@@ -146,5 +147,6 @@ export async function generateAiBriefing(input: {
     model: getBriefingModelId(),
     inputTokens: result.usage.inputTokens ?? 0,
     outputTokens: result.usage.outputTokens ?? 0,
+    providerMetadata: result.providerMetadata,
   }
 }

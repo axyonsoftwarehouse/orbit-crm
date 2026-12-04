@@ -9,6 +9,7 @@ export type AssistantSettings = {
   briefingEnabled: boolean
   chatEnabled: boolean
   autonomyEnabled: boolean
+  monthlyBudgetUsd: number
 }
 
 type AssistantSettingsRow = {
@@ -17,6 +18,7 @@ type AssistantSettingsRow = {
   briefing_enabled: boolean
   chat_enabled: boolean
   autonomy_enabled: boolean
+  monthly_budget_usd: number | string
 }
 
 export async function getAssistantSettings(
@@ -27,7 +29,7 @@ export async function getAssistantSettings(
   const { data, error } = await supabase
     .from("assistant_settings")
     .select(
-      "tenant_id, enabled, briefing_enabled, chat_enabled, autonomy_enabled",
+      "tenant_id, enabled, briefing_enabled, chat_enabled, autonomy_enabled, monthly_budget_usd",
     )
     .eq("tenant_id", tenantId)
     .maybeSingle()
@@ -41,6 +43,7 @@ export async function getAssistantSettings(
     briefingEnabled: row.briefing_enabled,
     chatEnabled: row.chat_enabled,
     autonomyEnabled: row.autonomy_enabled,
+    monthlyBudgetUsd: Number(row.monthly_budget_usd),
   }
 }
 

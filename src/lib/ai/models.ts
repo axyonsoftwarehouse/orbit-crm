@@ -22,3 +22,18 @@ export function isAssistantModelId(
     (ASSISTANT_MODEL_IDS as readonly string[]).includes(value!)
   )
 }
+
+/**
+ * Preços de lista em US$ por milhão de tokens, usados só para estimar o custo
+ * quando o OpenRouter não devolve o valor real. Preços de referência em
+ * 2026-12-03; conferir em openrouter.ai/models.
+ */
+export const MODEL_PRICES_USD_PER_MTOK: Record<
+  string,
+  { input: number; output: number }
+> = {
+  "deepseek/deepseek-v4.1-flash-1017": { input: 0.3, output: 1.2 },
+  "anthropic/claude-sonnet-5.5": { input: 3, output: 15 },
+  "anthropic/claude-opus-5.5": { input: 15, output: 75 },
+  "anthropic/claude-haiku-5.5": { input: 1, output: 5 },
+}

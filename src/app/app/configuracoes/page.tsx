@@ -9,6 +9,7 @@ import { listEmailLog, listEmailTemplates } from "@/server/queries/email"
 import { listLeadSources } from "@/server/queries/leads"
 import { listPendingInvitations, listTeamMembers } from "@/server/queries/team"
 import { getAssistantSettings } from "@/server/queries/assistant-settings"
+import { getUserPrefs } from "@/server/queries/user-prefs"
 import { TagsSection } from "./tags-section"
 import { CustomFieldsSection } from "./custom-fields-section"
 import { CompanySettingsForm } from "./company-settings-form"
@@ -16,7 +17,9 @@ import { TeamSection } from "./team-section"
 import { NotificationPrefsForm } from "./notification-prefs-form"
 import { EmailSection } from "./email-section"
 import { WebToLeadForm } from "./web-to-lead-form"
+import { checkAiBudget } from "@/server/ai/usage"
 import { AssistantSettingsForm } from "./assistant-settings-form"
+import { AssistantPrefsForm } from "./assistant-prefs-form"
 
 const TABS = [
   { key: "empresa", label: "Empresa" },
@@ -87,7 +90,11 @@ export default async function ConfiguracoesPage({
           canManage={canManage}
         />
       ) : tab === "assistente" ? (
-        <AssistantContent tenantId={active.tenant.id} canManage={canManage} />
+        <AssistantContent
+          tenantId={active.tenant.id}
+          userId={profile?.id ?? null}
+          canManage={canManage}
+        />
       ) : (
         <CompanySettingsForm
           name={active.tenant.name}
@@ -174,17 +181,34 @@ async function WebToLeadContent({
 
 async function AssistantContent({
   tenantId,
+  userId,
   canManage,
 }: {
   tenantId: string
+  userId: string | null
   canManage: boolean
 }) {
-  const settings = await getAssistantSettings(tenantId)
+  const [settings, prefs, budget] = await Promise.all([
+    getAssistantSettings(tenantId),
+    userId ? getUserPrefs(userId) : Promise.resolve(null),
+    canManage ? checkAiBudget(tenantId) : Promise.resolve(null),
+  ])
   return (
-    <AssistantSettingsForm
-      enabled={settings?.enabled ?? false}
-      canManage={canManage}
-      globalEnabled={assistantGlobalEnabled()}
-    />
+    <div className="space-y-6">
+      <AssistantSettingsForm
+        enabled={settings?.enabled ?? false}
+        chatEnabled={settings?.chatEnabled ?? false}
+        monthlyBudgetUsd={settings?.monthlyBudgetUsd ?? 30}
+        spentUsd={budget?.spentUsd ?? null}
+        canManage={canManage}
+        globalEnabled={assistantGlobalEnabled()}
+      />
+      {prefs ? (
+        <AssistantPrefsForm
+          prefs={prefs}
+          timeZones={Intl.supportedValuesOf("timeZone")}
+        />
+      ) : null}
+    </div>
   )
 }

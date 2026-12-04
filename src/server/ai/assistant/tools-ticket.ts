@@ -3,7 +3,6 @@ import { z } from "zod"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database } from "@/lib/database.types"
 import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/constants"
-import { sanitizeSearchTerm } from "@/lib/search"
 import {
   draftReplyTool,
   failTool as fail,
@@ -11,6 +10,7 @@ import {
   noInput,
   ROW_LIMIT,
 } from "./common"
+import { searchKb } from "./kb-search"
 
 type Ctx = {
   supabase: SupabaseClient<Database>
@@ -18,7 +18,6 @@ type Ctx = {
   ticketId: string
 }
 
-const KB_LIMIT = 5
 const EXCERPT_CHARS = 1500
 
 function clip(text: string | null, size = EXCERPT_CHARS) {
@@ -93,34 +92,14 @@ export function buildTicketTools({ supabase, tenantId, ticketId }: Ctx) {
         "Busca artigos publicados da base de conhecimento e perguntas frequentes por palavra-chave.",
       inputSchema: z.object({ query: z.string().min(2).max(80) }),
       execute: async ({ query }) => {
-        const term = sanitizeSearchTerm(query)
-        if (term.length < 2) return { articles: [], faqs: [] }
-        const like = `%${term}%`
-        const [articles, faqs] = await Promise.all([
-          supabase
-            .from("kb_articles")
-            .select("title, excerpt, content")
-            .eq("tenant_id", tenantId)
-            .eq("is_published", true)
-            .is("deleted_at", null)
-            .or(`title.ilike.${like},content.ilike.${like}`)
-            .limit(KB_LIMIT),
-          supabase
-            .from("faqs")
-            .select("question, answer")
-            .eq("tenant_id", tenantId)
-            .eq("is_published", true)
-            .or(`question.ilike.${like},answer.ilike.${like}`)
-            .limit(KB_LIMIT),
-        ])
-        if (articles.error) return fail("searchKnowledgeBase", articles.error)
-        if (faqs.error) return fail("searchKnowledgeBase", faqs.error)
+        const result = await searchKb(supabase, tenantId, query)
+        if (!result.ok) return fail("searchKnowledgeBase", result.error)
         return {
-          articles: (articles.data ?? []).map((a) => ({
+          articles: result.articles.map((a) => ({
             title: a.title,
             content: clip(a.content ?? a.excerpt),
           })),
-          faqs: (faqs.data ?? []).map((f) => ({
+          faqs: result.faqs.map((f) => ({
             question: f.question,
             answer: clip(f.answer),
           })),

@@ -46,7 +46,13 @@ export function EmailDraftCard({ input }: { input: DraftEmailInput }) {
       </p>
       <p className="whitespace-pre-wrap">{input.body}</p>
       <div className="flex flex-wrap gap-2 pt-1">
-        <Button type="button" size="sm" variant="outline" onClick={copy}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={copy}
+          className="h-auto min-h-8 py-1 text-[0.9em]"
+        >
           {copied ? <Check /> : <Copy />}
           Copiar
         </Button>

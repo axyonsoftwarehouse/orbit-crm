@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { calendarEventSchema } from "@/lib/validations/calendar"
+import { insertCalendarEvent } from "@/server/calendar/insert-event"
 
 export type CalendarFormState = { error?: string; success?: string } | undefined
 
@@ -45,18 +46,20 @@ export async function createCalendarEventAction(
 
   const user = await getUser()
   const supabase = await createClient()
-  const { error } = await supabase.from("calendar_events").insert({
-    tenant_id: active.tenantId,
-    created_by: user?.id ?? null,
-    title: parsed.data.title,
-    description: parsed.data.description ?? null,
-    start_at: startAt,
-    end_at: toIso(parsed.data.end_at),
-    company_id: parsed.data.company_id ?? null,
-    project_id: parsed.data.project_id ?? null,
-  })
-
-  if (error) return dbError("calendar", error)
+  const created = await insertCalendarEvent(
+    supabase,
+    active.tenantId,
+    user?.id ?? null,
+    {
+      title: parsed.data.title,
+      description: parsed.data.description ?? null,
+      startAt,
+      endAt: toIso(parsed.data.end_at),
+      companyId: parsed.data.company_id ?? null,
+      projectId: parsed.data.project_id ?? null,
+    },
+  )
+  if ("error" in created) return created
 
   revalidatePath("/app/calendario")
   return { success: "Evento criado." }

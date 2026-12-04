@@ -150,3 +150,20 @@
     @apply font-heading;
   }
 }
+
+/* Escala de texto do Copiloto (A+): o tema usa valores fixos, então as
+   classes de tamanho são refeitas aqui, multiplicadas por --chat-scale. */
+[data-text-scale] .text-xs {
+  font-size: calc(0.8125rem * var(--chat-scale, 1));
+  line-height: calc(1.15rem * var(--chat-scale, 1));
+}
+[data-text-scale] .text-sm {
+  font-size: calc(0.9375rem * var(--chat-scale, 1));
+  line-height: calc(1.4rem * var(--chat-scale, 1));
+}
+[data-text-scale] .text-base {
+  font-size: calc(1rem * var(--chat-scale, 1));
+}
+[data-text-scale] .text-lg {
+  font-size: calc(1.125rem * var(--chat-scale, 1));
+}

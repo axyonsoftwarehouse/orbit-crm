@@ -15,24 +15,27 @@ import {
 } from "@/components/ui/sidebar"
 import { TenantSwitcher } from "./tenant-switcher"
 import type { Membership } from "@/lib/auth"
-import { NAV_ITEMS } from "./nav-items"
+import { visibleNavItems } from "./nav-items"
 
 export function AppSidebar({
   memberships,
   activeTenantId,
   isSuperAdmin = false,
+  copilotEnabled = false,
 }: {
   memberships: Membership[]
   activeTenantId?: string
   isSuperAdmin?: boolean
+  copilotEnabled?: boolean
 }) {
   const pathname = usePathname()
+  const navItems = visibleNavItems({ copilotEnabled })
   const items = isSuperAdmin
     ? [
-        ...NAV_ITEMS,
+        ...navItems,
         { title: "Plataforma", href: "/plataforma", icon: ShieldCheck },
       ]
-    : NAV_ITEMS
+    : navItems
 
   return (
     <Sidebar collapsible="icon">
@@ -53,7 +56,11 @@ export function AppSidebar({
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     render={<Link href={item.href} />}
-                    isActive={pathname === item.href}
+                    isActive={
+                      pathname === item.href ||
+                      (item.href !== "/app" &&
+                        pathname.startsWith(`${item.href}/`))
+                    }
                     tooltip={item.title}
                     className="font-heading h-10 text-sm font-medium"
                   >

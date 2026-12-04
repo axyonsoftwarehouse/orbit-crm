@@ -193,8 +193,11 @@ export async function generateSeoAiSummaryAction(
   }
 
   try {
+    const user = await getUser()
+    if (!user) return { error: "Não autenticado." }
     const summary = await generateSeoAiSummary(
       audit.result as unknown as SeoAuditResult,
+      { supabase, tenantId: active.tenantId, userId: user.id },
     )
     const { error } = await supabase
       .from("seo_audits")

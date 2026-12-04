@@ -37,11 +37,16 @@ export function getBriefingModelId(): string {
   return env().OPENROUTER_BRIEFING_MODEL ?? DEFAULT_BRIEFING_MODEL
 }
 
+/** Modelo do resumo de SEO (OPENROUTER_MODEL). */
+export function getSeoModelId(): string {
+  return env().OPENROUTER_MODEL
+}
+
 export function getChatModel(
   purpose: ChatPurpose = "seo",
   model?: string,
 ): LanguageModel {
-  const { OPENROUTER_API_KEY: apiKey, OPENROUTER_MODEL: defaultModel } = env()
+  const { OPENROUTER_API_KEY: apiKey } = env()
   if (!apiKey) {
     throw new AiError("OPENROUTER_API_KEY não configurada.")
   }
@@ -51,9 +56,10 @@ export function getChatModel(
       ? (model ?? getAssistantModelId())
       : purpose === "briefing"
         ? getBriefingModelId()
-        : defaultModel
+        : getSeoModelId()
 
   return createOpenRouter({ apiKey }).chat(slug, {
     provider: PRIVACY_ROUTING,
+    usage: { include: true },
   })
 }

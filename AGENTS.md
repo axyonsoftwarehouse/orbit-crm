@@ -62,6 +62,25 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - `EASYPROSPECT_TENANT_ID` e `EASYPROSPECT_WEBHOOK_SECRET` (integração Easy Prospect; sem os
   dois, `POST /api/integrations/easyprospect` responde 503). Ver `docs/integracao-easyprospect.md`.
 
+## Copiloto (assistente de conversa)
+
+- Página `/app/assistente` (lista de conversas + chat) e rota de streaming
+  `/api/ai/assistente`. Só aparece com `ASSISTANT_TENANT_ENABLED` **e**
+  `assistant_settings.enabled` **e** `assistant_settings.chat_enabled`; desligado → 404.
+- O histórico fica em `assistant_threads` / `assistant_messages`; os cartões de
+  confirmação (ações que gravam dados) são resolvidos via `assistant_tool_calls`
+  (pendente → feito/descartado), o que impede executar duas vezes.
+- Teto mensal em `assistant_settings.monthly_budget_usd` (padrão US$ 30; aviso a 80%,
+  bloqueio a 100%), somado a partir de `assistant_usage` (`assistant_month_cost`).
+- Preferências por pessoa em `profiles` (`locale`, `time_zone`, `assistant_text_scale`),
+  editáveis na aba Assistente de Configurações.
+- Voz usa a Web Speech API do navegador: no Chrome/Edge o áudio é enviado ao
+  Google/Microsoft para transcrição (o Orbit não grava áudio).
+- E2E (`tests/e2e/copilot.spec.ts`) só roda contra o Supabase **local** (pula se
+  `NEXT_PUBLIC_SUPABASE_URL` não for `127.0.0.1`/`localhost`); exporte as variáveis do
+  `npx supabase status -o env`, `ASSISTANT_TENANT_ENABLED=true` e `OPENROUTER_API_KEY=`
+  vazio antes de `npm run test:e2e`.
+
 ## Arquitetura e regras
 
 - **Server actions** em `src/server/actions/` — revalidam autorização e o tenant a cada chamada; nunca confie em IDs vindos do cliente.
@@ -87,6 +106,11 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 
   Variáveis já exportadas têm precedência sobre o `.env.local`. Sem elas, o
   teste lê o `.env.local` e roda contra o projeto **remoto** (produção).
+
+- `tests/rls/copilot.test.ts` só roda contra um Supabase **local**
+  (`NEXT_PUBLIC_SUPABASE_URL` começando com `http://127.0.0.1` ou
+  `http://localhost`); com o `.env.local` (produção) ele se pula com o motivo.
+  Para rodar de propósito contra o remoto, exporte `RLS_ALLOW_REMOTE=1`.
 
 - O CI (`ci.yml`) roda format/lint/typecheck/unit/build; o `rls.yml` roda o
   `test:rls` contra um Supabase local no runner.
