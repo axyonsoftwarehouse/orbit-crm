@@ -16,7 +16,21 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 const hasEnv = Boolean(url && anonKey && serviceKey)
 
-describe.runIf(hasEnv)("RLS: Copiloto", () => {
+// O .env.local aponta para a produção e este teste cria tenants e usuários:
+// só roda contra o Supabase local, ou com RLS_ALLOW_REMOTE=1 (opt-in explícito).
+const isLocal =
+  Boolean(url?.startsWith("http://127.0.0.1")) ||
+  Boolean(url?.startsWith("http://localhost"))
+const allowRemote = process.env.RLS_ALLOW_REMOTE === "1"
+const canRun = hasEnv && (isLocal || allowRemote)
+
+if (hasEnv && !canRun) {
+  describe("RLS: Copiloto", () => {
+    it.skip("pulado: NEXT_PUBLIC_SUPABASE_URL não é local (127.0.0.1/localhost); exporte as variáveis do `npx supabase status -o env` ou use RLS_ALLOW_REMOTE=1 para rodar de propósito contra o remoto", () => {})
+  })
+}
+
+describe.runIf(canRun)("RLS: Copiloto", () => {
   const admin = createClient(url!, serviceKey!, {
     auth: { autoRefreshToken: false, persistSession: false },
   })

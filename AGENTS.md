@@ -105,6 +105,11 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   Variáveis já exportadas têm precedência sobre o `.env.local`. Sem elas, o
   teste lê o `.env.local` e roda contra o projeto **remoto** (produção).
 
+- `tests/rls/copilot.test.ts` só roda contra um Supabase **local**
+  (`NEXT_PUBLIC_SUPABASE_URL` começando com `http://127.0.0.1` ou
+  `http://localhost`); com o `.env.local` (produção) ele se pula com o motivo.
+  Para rodar de propósito contra o remoto, exporte `RLS_ALLOW_REMOTE=1`.
+
 - O CI (`ci.yml`) roda format/lint/typecheck/unit/build; o `rls.yml` roda o
   `test:rls` contra um Supabase local no runner.
 
