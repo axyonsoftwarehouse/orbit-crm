@@ -1,0 +1,264 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
+
+const actions = vi.hoisted(() => ({
+  confirmLeadAction: vi.fn(),
+  confirmLeadActivityAction: vi.fn(),
+  confirmLeadStatusAction: vi.fn(),
+  confirmTaskAction: vi.fn(),
+  confirmCalendarEventAction: vi.fn(),
+  discardCardAction: vi.fn(),
+}))
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+}))
+vi.mock("@/server/actions/copilot-cards", () => actions)
+
+import { CopilotChat } from "@/components/app/copilot/copilot-chat"
+import { SafeText } from "@/components/app/copilot/safe-text"
+import { DEFAULT_PREFS } from "@/lib/user-prefs"
+import type { CopilotUIMessage } from "@/server/ai/assistant/copilot/tools-cards"
+
+const THREAD = "11111111-1111-4111-8111-111111111111"
+const LEAD = "33333333-3333-4333-8333-333333333333"
+const PROJECT = "44444444-4444-4444-8444-444444444444"
+
+function renderWith(messages: CopilotUIMessage[]) {
+  return render(
+    <CopilotChat
+      threadId={THREAD}
+      initialMessages={messages}
+      defaultModel="anthropic/claude-opus-5.5"
+      prefs={DEFAULT_PREFS}
+      budget={{ state: "ok", spentUsd: 0, budgetUsd: 30 }}
+      canSeeBudget={false}
+    />,
+  )
+}
+
+function activityMessage(
+  overrides: Record<string, unknown> = {},
+): CopilotUIMessage {
+  return {
+    id: "a1",
+    role: "assistant",
+    parts: [
+      {
+        type: "tool-proposeLeadActivity",
+        toolCallId: "tc1",
+        state: "input-available",
+        input: { lead_id: LEAD, type: "call", description: "Liguei hoje" },
+        ...overrides,
+      },
+    ],
+  } as CopilotUIMessage
+}
+
+describe("SafeText", () => {
+  it("links https não viram link; links /app/ viram", () => {
+    render(
+      <SafeText
+        text={
+          "Veja [site](https://x.com) e [o lead](/app/leads/1).\nSegunda linha"
+        }
+      />,
+    )
+    const links = screen.getAllByRole("link")
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAttribute("href", "/app/leads/1")
+    expect(links[0]).toHaveTextContent("o lead")
+    expect(screen.getByText(/\[site\]\(https:\/\/x\.com\)/)).toBeInTheDocument()
+  })
+
+  it("não aceita href parecido com /app/ mas que escapa", () => {
+    render(<SafeText text="[a](//evil.com) [b](/app/../x) [c](javascript:1)" />)
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+})
+
+describe("cartões do Copiloto", () => {
+  const fetchMock = vi.fn()
+
+  beforeEach(() => {
+    Object.values(actions).forEach((fn) => fn.mockReset())
+    fetchMock.mockReset()
+    fetchMock.mockImplementation(async () =>
+      createUIMessageStreamResponse({
+        stream: createUIMessageStream({
+          execute: ({ writer }) => {
+            writer.write({ type: "start-step" })
+            writer.write({ type: "text-start", id: "t" })
+            writer.write({ type: "text-delta", id: "t", delta: "Pronto." })
+            writer.write({ type: "text-end", id: "t" })
+            writer.write({ type: "finish-step" })
+          },
+        }),
+      }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("confirma a atividade com os ids e mostra Feito", async () => {
+    actions.confirmLeadActivityAction.mockResolvedValue({
+      status: "done",
+      id: "act1",
+      url: `/app/leads/${LEAD}`,
+    })
+    renderWith([activityMessage()])
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+
+    await waitFor(() =>
+      expect(actions.confirmLeadActivityAction).toHaveBeenCalledWith({
+        threadId: THREAD,
+        messageId: "a1",
+        toolCallId: "tc1",
+        fields: expect.objectContaining({
+          lead_id: LEAD,
+          type: "call",
+          description: "Liguei hoje",
+        }),
+      }),
+    )
+    const link = await screen.findByRole("link", { name: /Feito/ })
+    expect(link).toHaveAttribute("href", `/app/leads/${LEAD}`)
+    // o resultado volta ao modelo (continuação automática)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string)
+    expect(body.message.role).toBe("assistant")
+  })
+
+  it("envia os campos editados", async () => {
+    actions.confirmLeadActivityAction.mockResolvedValue({
+      status: "done",
+      id: "x",
+      url: "/app/leads/1",
+    })
+    renderWith([activityMessage()])
+
+    const field = screen.getByLabelText("Descrição")
+    await userEvent.clear(field)
+    await userEvent.type(field, "Editado")
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+
+    await waitFor(() =>
+      expect(actions.confirmLeadActivityAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: expect.objectContaining({ description: "Editado" }),
+        }),
+      ),
+    )
+  })
+
+  it("erro da action mostra a mensagem, mantém o botão e não responde ao modelo", async () => {
+    actions.confirmLeadActivityAction.mockResolvedValue({
+      status: "error",
+      message: "Lead não encontrado.",
+    })
+    renderWith([activityMessage()])
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+
+    expect(await screen.findByText("Lead não encontrado.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Confirmar" })).toBeEnabled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("descartar chama discardCardAction e mostra Descartado", async () => {
+    actions.discardCardAction.mockResolvedValue({ status: "discarded" })
+    renderWith([activityMessage()])
+
+    await userEvent.click(screen.getByRole("button", { name: "Descartar" }))
+
+    await waitFor(() =>
+      expect(actions.discardCardAction).toHaveBeenCalledWith({
+        threadId: THREAD,
+        messageId: "a1",
+        toolCallId: "tc1",
+        tool: "proposeLeadActivity",
+      }),
+    )
+    expect(await screen.findByText("Descartado")).toBeInTheDocument()
+  })
+
+  it("cartão já resolvido (done) mostra o link; descartado mostra Descartado", () => {
+    renderWith([
+      activityMessage({
+        state: "output-available",
+        output: { status: "done", id: "i", url: "/app/leads/9" },
+      }),
+      {
+        id: "a2",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-proposeLead",
+            toolCallId: "tc2",
+            state: "output-available",
+            input: { name: "Ana" },
+            output: { status: "discarded" },
+          },
+        ],
+      } as CopilotUIMessage,
+    ])
+    expect(screen.getByRole("link", { name: /Feito/ })).toHaveAttribute(
+      "href",
+      "/app/leads/9",
+    )
+    expect(screen.getByText("Descartado")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Confirmar" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["tool-proposeLead", { name: "Ana Souza" }, "confirmLeadAction", "Nome"],
+    [
+      "tool-proposeLeadStatusChange",
+      { lead_id: LEAD, status_id: PROJECT },
+      "confirmLeadStatusAction",
+      null,
+    ],
+    [
+      "tool-proposeTask",
+      { project_id: PROJECT, name: "Ligar", priority: 2 },
+      "confirmTaskAction",
+      "Título",
+    ],
+    [
+      "tool-proposeCalendarEvent",
+      { title: "Reunião", start_at: "2026-12-10T14:00" },
+      "confirmCalendarEventAction",
+      "Título",
+    ],
+  ])("%s confirma pela action certa", async (type, input, action, label) => {
+    ;(actions as Record<string, ReturnType<typeof vi.fn>>)[
+      action
+    ].mockResolvedValue({ status: "done", id: "i", url: "/app/x" })
+    renderWith([
+      {
+        id: "m",
+        role: "assistant",
+        parts: [{ type, toolCallId: "tc", state: "input-available", input }],
+      } as unknown as CopilotUIMessage,
+    ])
+    if (label) expect(screen.getByLabelText(label)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+    await waitFor(() =>
+      expect(
+        (actions as Record<string, ReturnType<typeof vi.fn>>)[action],
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          threadId: THREAD,
+          messageId: "m",
+          toolCallId: "tc",
+          fields: expect.objectContaining(input),
+        }),
+      ),
+    )
+  })
+})
