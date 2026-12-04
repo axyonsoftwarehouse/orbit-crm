@@ -35,6 +35,9 @@ const mocks = vi.hoisted(() => ({
   findMessageRole: vi.fn(),
   recordAiUsage: vi.fn(),
   getChatModel: vi.fn(),
+  loggerInfo: vi.fn(),
+  loggerWarn: vi.fn(),
+  loggerError: vi.fn(),
 }))
 
 vi.mock("@/lib/auth", () => ({
@@ -112,7 +115,11 @@ vi.mock("@/server/ai/assistant/copilot", async () => {
   }
 })
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: {
+    info: mocks.loggerInfo,
+    warn: mocks.loggerWarn,
+    error: mocks.loggerError,
+  },
 }))
 
 import { POST } from "@/app/api/ai/assistente/route"
@@ -404,6 +411,40 @@ describe("POST /api/ai/assistente", () => {
     expect((state.model as MockLanguageModelV4).doStreamCalls).toHaveLength(1)
     expect(lastPrompt()).toContain("crie lead")
     expect(lastPrompt()).toContain("Quais leads estão parados?")
+  })
+
+  it("histórico inválido → 400 sem registrar o conteúdo da conversa no log", async () => {
+    state.history = [
+      {
+        id: "h1",
+        role: "user",
+        parts: [{ type: "text", text: "TEXTO-SECRETO-DO-USUARIO" }],
+      },
+      {
+        id: "h2",
+        role: "assistant",
+        parts: [card({ input: { name: "", description: "DADO-DO-LEAD-42" } })],
+      },
+    ]
+    const res = await POST(
+      request({ threadId: THREAD, message: userMessage() }),
+    )
+    expect(res.status).toBe(400)
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      "ai.copilot_invalid_history",
+      expect.objectContaining({
+        code: "validate_ui_messages",
+        thread_id: THREAD,
+      }),
+    )
+    const logged = JSON.stringify([
+      mocks.loggerInfo.mock.calls,
+      mocks.loggerWarn.mock.calls,
+      mocks.loggerError.mock.calls,
+    ])
+    expect(logged).not.toContain("TEXTO-SECRETO-DO-USUARIO")
+    expect(logged).not.toContain("DADO-DO-LEAD-42")
+    expect(logged).not.toContain("Quais leads estão parados?")
   })
 
   describe("mensagem de assistente do cliente (continuação)", () => {

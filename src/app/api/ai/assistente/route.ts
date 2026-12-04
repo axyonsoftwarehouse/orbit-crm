@@ -1,4 +1,6 @@
 import {
+  APICallError,
+  TypeValidationError,
   convertToModelMessages,
   createIdGenerator,
   safeValidateUIMessages,
@@ -92,8 +94,25 @@ type StepLike = {
   toolCalls: ReadonlyArray<{ toolName: string }>
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+/**
+ * Campos de erro sem conteúdo para o log. A mensagem dos erros do SDK pode
+ * trazer o valor validado (`TypeValidationError` inclui `Value: <json>`) ou a
+ * entrada de uma ferramenta, ou seja, texto da conversa e dados do CRM: nunca
+ * é registrada.
+ */
+function safeErrorFields(code: string, error: unknown) {
+  const fields: Record<string, string | number> = {
+    code,
+    error_name: error instanceof Error ? error.name : typeof error,
+  }
+  if (TypeValidationError.isInstance(error)) {
+    if (error.context?.field) fields.field = error.context.field
+    if (error.context?.entityId) fields.entity_id = error.context.entityId
+  }
+  if (APICallError.isInstance(error) && error.statusCode !== undefined) {
+    fields.status_code = error.statusCode
+  }
+  return fields
 }
 
 /**
@@ -202,7 +221,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!validated.success) {
     logger.warn("ai.copilot_invalid_history", {
       ...logContext,
-      error: errorMessage(validated.error),
+      ...safeErrorFields("validate_ui_messages", validated.error),
     })
     return fail(400, INVALID)
   }
@@ -219,7 +238,7 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     logger.warn("ai.copilot_invalid_history", {
       ...logContext,
-      error: errorMessage(error),
+      ...safeErrorFields("convert_to_model_messages", error),
     })
     return fail(400, INVALID)
   }
@@ -360,7 +379,7 @@ export async function POST(request: Request): Promise<Response> {
         user_id: userId,
         thread_id: savedThreadId,
         model: modelId,
-        error: errorMessage(error),
+        ...safeErrorFields("stream", error),
       })
       return COPILOT_ERROR
     },
