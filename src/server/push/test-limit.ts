@@ -7,6 +7,10 @@ const hits = new Map<string, number[]>()
 
 /** 3 testes por minuto (janela deslizante) por usuário. */
 export function allowPushTest(userId: string, now = Date.now()): boolean {
+  // Remove quem não tem mais nenhum envio dentro da janela (evita crescer).
+  for (const [id, times] of hits) {
+    if (times.every((at) => now - at >= WINDOW_MS)) hits.delete(id)
+  }
   const recent = (hits.get(userId) ?? []).filter((at) => now - at < WINDOW_MS)
   if (recent.length >= LIMIT) {
     hits.set(userId, recent)

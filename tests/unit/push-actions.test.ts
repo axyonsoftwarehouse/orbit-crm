@@ -46,6 +46,7 @@ vi.mock("@/lib/supabase/server", () => ({
     }),
   }),
 }))
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/server/push/config", () => ({ getVapidConfig: () => state.vapid }))
 vi.mock("@/server/push/deliver", () => ({
   sendPushToUser: (...args: unknown[]) => state.send(...args),

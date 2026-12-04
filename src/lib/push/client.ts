@@ -15,6 +15,14 @@ export function urlBase64ToUint8Array(value: string): Uint8Array<ArrayBuffer> {
  * Engole qualquer erro para nunca travar o logout.
  */
 export async function unsubscribeCurrentDevice(): Promise<void> {
+  // No máximo ~2s: um unsubscribe travado não pode atrasar o logout.
+  await Promise.race([
+    doUnsubscribe(),
+    new Promise<void>((resolve) => setTimeout(resolve, 2000)),
+  ])
+}
+
+async function doUnsubscribe(): Promise<void> {
   try {
     if (!("serviceWorker" in navigator)) return
     const registration = await navigator.serviceWorker.getRegistration()

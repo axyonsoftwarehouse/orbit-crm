@@ -11,7 +11,12 @@ import {
   unsubscribePushAction,
 } from "@/server/actions/push"
 
-type Device = { id: string; label: string; createdAt: string }
+type Device = {
+  id: string
+  endpoint: string
+  label: string
+  createdAt: string
+}
 
 type Status =
   | "checking"
@@ -51,29 +56,34 @@ function formatDate(iso: string, timeZone: string): string {
   }
 }
 
-async function detect(vapidPublicKey: string | null): Promise<Status> {
+async function detect(
+  vapidPublicKey: string | null,
+): Promise<{ status: Status; endpoint: string | null }> {
   // No iOS Safari fora da tela inicial o PushManager nem existe.
-  if (isIos() && !isStandalone()) return "ios-install"
+  if (isIos() && !isStandalone())
+    return { status: "ios-install", endpoint: null }
   if (
     !("serviceWorker" in navigator) ||
     typeof window === "undefined" ||
     !("PushManager" in window) ||
     typeof Notification === "undefined"
   ) {
-    return "unsupported"
+    return { status: "unsupported", endpoint: null }
   }
-  if (!vapidPublicKey) return "unavailable"
-  if (Notification.permission === "denied") return "denied"
+  if (!vapidPublicKey) return { status: "unavailable", endpoint: null }
+  if (Notification.permission === "denied") {
+    return { status: "denied", endpoint: null }
+  }
   if (Notification.permission === "granted") {
     try {
       const registration = await navigator.serviceWorker.getRegistration()
       const subscription = await registration?.pushManager.getSubscription()
-      if (subscription) return "on"
+      if (subscription) return { status: "on", endpoint: subscription.endpoint }
     } catch {
       // cai em "off"
     }
   }
-  return "off"
+  return { status: "off", endpoint: null }
 }
 
 const MESSAGES = {
@@ -94,14 +104,19 @@ export function PushSection({
   devices: Device[]
   timeZone: string
 }) {
-  const [status, setStatus] = useState<Status>("checking")
+  const [detected, setStatus] = useState<Status>("checking")
+  // Endpoint da inscrição deste navegador e o último confirmado pelo servidor.
+  const [localEndpoint, setLocalEndpoint] = useState<string | null>(null)
+  const [confirmed, setConfirmed] = useState<string | null>(null)
   const [devices, setDevices] = useState(initialDevices)
   const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
     let cancelled = false
     void detect(vapidPublicKey).then((next) => {
-      if (!cancelled) setStatus(next)
+      if (cancelled) return
+      setStatus(next.status)
+      setLocalEndpoint(next.endpoint)
     })
     return () => {
       cancelled = true
@@ -110,9 +125,22 @@ export function PushSection({
 
   useEffect(() => setDevices(initialDevices), [initialDevices])
 
+  // "Ativado" exige a inscrição local E uma linha do servidor com o mesmo
+  // endpoint (outra conta pode ter assumido este navegador).
+  const status: Status =
+    detected === "on" &&
+    !(
+      localEndpoint &&
+      (confirmed === localEndpoint ||
+        devices.some((d) => d.endpoint === localEndpoint))
+    )
+      ? "off"
+      : detected
+
   function enable() {
     if (!vapidPublicKey) return
     startTransition(async () => {
+      let subscription: PushSubscription | null = null
       try {
         const permission = await Notification.requestPermission()
         if (permission === "denied") {
@@ -122,7 +150,7 @@ export function PushSection({
         if (permission !== "granted") return
 
         const registration = await navigator.serviceWorker.ready
-        const subscription = await registration.pushManager.subscribe({
+        subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
         })
@@ -141,8 +169,12 @@ export function PushSection({
           return
         }
         setStatus("on")
+        setLocalEndpoint(subscription.endpoint)
+        setConfirmed(subscription.endpoint)
         toast.success("Notificações ativadas neste aparelho.")
       } catch {
+        // A action pode ter falhado (rede) depois de o navegador assinar.
+        await subscription?.unsubscribe().catch(() => false)
         toast.error("Não foi possível ativar as notificações.")
       }
     })
@@ -159,6 +191,8 @@ export function PushSection({
           await unsubscribePushAction({ endpoint })
         }
         setStatus("off")
+        setLocalEndpoint(null)
+        setConfirmed(null)
         toast.success("Notificações desativadas neste aparelho.")
       } catch {
         toast.error("Não foi possível desativar as notificações.")
@@ -176,11 +210,27 @@ export function PushSection({
     })
   }
 
-  function remove(id: string) {
+  function remove(device: Device) {
     startTransition(async () => {
-      const result = await removeDeviceAction({ id })
-      if ("error" in result) toast.error(result.error)
-      else setDevices((current) => current.filter((d) => d.id !== id))
+      const result = await removeDeviceAction({ id: device.id })
+      if ("error" in result) {
+        toast.error(result.error)
+        return
+      }
+      setDevices((current) => current.filter((d) => d.id !== device.id))
+      if (device.endpoint === localEndpoint) {
+        // Era este navegador: cancela também a inscrição local.
+        try {
+          const registration = await navigator.serviceWorker.getRegistration()
+          const local = await registration?.pushManager.getSubscription()
+          await local?.unsubscribe()
+        } catch {
+          // ignora
+        }
+        setLocalEndpoint(null)
+        setConfirmed(null)
+        setStatus("off")
+      }
     })
   }
 
@@ -240,7 +290,7 @@ export function PushSection({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => remove(device.id)}
+                  onClick={() => remove(device)}
                   disabled={isPending}
                 >
                   Remover

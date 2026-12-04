@@ -15,7 +15,12 @@ import { PushSection } from "@/app/app/configuracoes/push-section"
 
 const KEY = "BNc-_abc"
 const devices = [
-  { id: "d1", label: "Chrome · Windows", createdAt: "2026-03-05T12:00:00Z" },
+  {
+    id: "d1",
+    endpoint: "https://push.example/abc",
+    label: "Chrome · Windows",
+    createdAt: "2026-03-05T12:00:00Z",
+  },
 ]
 
 const subscribe = vi.fn()
@@ -69,11 +74,14 @@ function setup(opts: {
   }
 }
 
-function renderSection(vapid: string | null = KEY) {
+function renderSection(
+  vapid: string | null = KEY,
+  list: typeof devices = devices,
+) {
   return render(
     <PushSection
       vapidPublicKey={vapid}
-      devices={devices}
+      devices={list}
       timeZone="America/Sao_Paulo"
     />,
   )
@@ -189,5 +197,50 @@ describe("PushSection", () => {
     await waitFor(() =>
       expect(screen.queryByText(/Chrome · Windows/)).not.toBeInTheDocument(),
     )
+  })
+
+  it("inscrição local sem linha no servidor mostra o estado não ativado", async () => {
+    setup({ permission: "granted" })
+    existing = { endpoint: "https://push.example/outro" }
+    renderSection()
+    expect(
+      await screen.findByRole("button", {
+        name: "Ativar notificações neste aparelho",
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Ativado ✓")).not.toBeInTheDocument()
+  })
+
+  it("se a action lançar erro, cancela a inscrição do navegador", async () => {
+    setup({})
+    const unsubscribe = vi.fn(async () => true)
+    subscribe.mockResolvedValue({
+      endpoint: "https://push.example/abc",
+      toJSON: () => ({ keys: { p256dh: "pk", auth: "ak" } }),
+      unsubscribe,
+    })
+    actions.subscribePushAction.mockRejectedValueOnce(new Error("rede"))
+    renderSection()
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Ativar notificações neste aparelho",
+      }),
+    )
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalled())
+  })
+
+  it("remover o aparelho atual cancela a inscrição local", async () => {
+    setup({ permission: "granted" })
+    const unsubscribe = vi.fn(async () => true)
+    existing = { endpoint: "https://push.example/abc", unsubscribe }
+    renderSection()
+    await screen.findByText("Ativado ✓")
+    await userEvent.click(screen.getByRole("button", { name: "Remover" }))
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalled())
+    expect(
+      await screen.findByRole("button", {
+        name: "Ativar notificações neste aparelho",
+      }),
+    ).toBeInTheDocument()
   })
 })

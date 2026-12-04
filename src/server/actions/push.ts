@@ -1,8 +1,10 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { getUser } from "@/lib/auth"
 import { dbError } from "@/lib/db-error"
+import { httpsEndpoint, pushKeys } from "@/lib/push/schema"
 import { buildPushPayload } from "@/lib/push/payload"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
@@ -13,24 +15,9 @@ import { allowPushTest } from "@/server/push/test-limit"
 
 type Result = { ok: true } | { error: string }
 
-const base64url = z
-  .string()
-  .min(1)
-  .max(200)
-  .regex(/^[A-Za-z0-9_-]+={0,2}$/)
-
 const subscribeSchema = z.object({
-  endpoint: z
-    .string()
-    .max(1000)
-    .refine((value) => {
-      try {
-        return new URL(value).protocol === "https:"
-      } catch {
-        return false
-      }
-    }),
-  keys: z.object({ p256dh: base64url, auth: base64url }),
+  endpoint: httpsEndpoint,
+  keys: pushKeys,
   userAgent: z
     .string()
     .optional()
@@ -65,6 +52,7 @@ export async function subscribePushAction(
     { onConflict: "endpoint" },
   )
   if (error) return dbError("push.subscribe", error)
+  revalidatePath("/app/configuracoes")
   return { ok: true }
 }
 
@@ -84,6 +72,7 @@ export async function unsubscribePushAction(input: {
     .eq("endpoint", input.endpoint)
     .eq("user_id", user.id)
   if (error) return dbError("push.unsubscribe", error)
+  revalidatePath("/app/configuracoes")
   return { ok: true }
 }
 
@@ -103,6 +92,7 @@ export async function removeDeviceAction(input: {
     .eq("id", input.id)
     .eq("user_id", user.id)
   if (error) return dbError("push.remove_device", error)
+  revalidatePath("/app/configuracoes")
   return { ok: true }
 }
 

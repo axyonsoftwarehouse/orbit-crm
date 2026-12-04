@@ -1,42 +1,17 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getUser } from "@/lib/auth"
+import { httpsEndpoint, pushKeys } from "@/lib/push/schema"
 import { dbError } from "@/lib/db-error"
 import { createAdminClient } from "@/lib/supabase/admin"
 
-const base64url = z
-  .string()
-  .min(1)
-  .max(200)
-  .regex(/^[A-Za-z0-9_-]+={0,2}$/)
-const httpsEndpoint = z
-  .string()
-  .max(1000)
-  .refine((value) => {
-    try {
-      return new URL(value).protocol === "https:"
-    } catch {
-      return false
-    }
+// Corpo enviado por `public/sw.js`: `{ old, new }` (toJSON das inscrições).
+const bodySchema = z
+  .object({
+    old: z.object({ endpoint: httpsEndpoint }),
+    new: z.object({ endpoint: httpsEndpoint, keys: pushKeys }),
   })
-
-// Corpo enviado por `public/sw.js` (`{ old, new }` com `toJSON()` das
-// inscrições) ou, equivalentemente, `{ oldEndpoint, subscription }`.
-const subscription = z.object({
-  endpoint: httpsEndpoint,
-  keys: z.object({ p256dh: base64url, auth: base64url }),
-})
-const bodySchema = z.union([
-  z
-    .object({
-      old: z.object({ endpoint: httpsEndpoint }),
-      new: subscription,
-    })
-    .transform((b) => ({ oldEndpoint: b.old.endpoint, next: b.new })),
-  z
-    .object({ oldEndpoint: httpsEndpoint, subscription })
-    .transform((b) => ({ oldEndpoint: b.oldEndpoint, next: b.subscription })),
-])
+  .transform((b) => ({ oldEndpoint: b.old.endpoint, next: b.new }))
 
 /**
  * `pushsubscriptionchange`: troca a inscrição antiga da própria pessoa pela
@@ -91,6 +66,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true })
   }
 
+  // Não atômico (upsert e depois delete): se o delete falhar sobra a linha antiga, que o serviço de push responde 410 e é limpa no próximo envio.
   // Endpoint novo: a linha nova (reatribuída a este usuário) substitui a antiga.
   const { error: upsertError } = await admin.from("push_subscriptions").upsert(
     {
