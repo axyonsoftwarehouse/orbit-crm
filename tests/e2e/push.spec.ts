@@ -60,7 +60,10 @@ test.describe("Push e app instalável", () => {
       const { error } = await admin.from("tenants").delete().eq("id", tenantId)
       if (error) console.warn("E2E push: tenant não apagado:", error.message)
     }
-    if (userId) await admin.auth.admin.deleteUser(userId)
+    if (userId) {
+      const { error } = await admin.auth.admin.deleteUser(userId)
+      if (error) console.warn("E2E push: usuário não apagado:", error.message)
+    }
   })
 
   test("manifest e service worker são servidos", async ({ request }) => {
@@ -87,6 +90,10 @@ test.describe("Push e app instalável", () => {
       waitUntil: "networkidle",
     })
     await expect(page.getByText(/Silêncio: 22h–7h/)).toBeVisible()
+    test.skip(
+      !!process.env.VAPID_PUBLIC_KEY,
+      "Exporte VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY vazias para testar a indisponibilidade",
+    )
     // Depende de VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY vazias no servidor de
     // desenvolvimento: a execução do E2E as exporta vazias.
     await expect(

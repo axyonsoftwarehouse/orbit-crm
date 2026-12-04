@@ -57,8 +57,9 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   `anthropic/claude-opus-5.5`) e `OPENROUTER_BRIEFING_MODEL` (padrão
   `deepseek/deepseek-v4.1-flash-1017`). Toda chamada de IA passa por `getChatModel()` em
   `src/server/ai/model.ts`, que força provedores sem retenção de dados.
-- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (server-only) e `VAPID_SUBJECT` (padrão
-  `mailto:` + `SUPPORT_EMAIL`): chaves do Web Push; sem elas o push fica desligado
+- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (server-only) e `VAPID_SUBJECT` (formato
+  `mailto:...`; obrigatório se `SUPPORT_EMAIL` não estiver definida, que serve de
+  padrão): chaves do Web Push; sem as três (ou o e-mail de suporte) o push fica desligado
   sem erro e os avisos seguem só no sininho. Geradas uma vez com
   `npx web-push generate-vapid-keys`.
 - `ASSISTANT_TENANT_ENABLED` (flag global do assistente do tenant; padrão `false`; o flag
