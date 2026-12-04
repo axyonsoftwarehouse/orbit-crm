@@ -4,6 +4,7 @@ import { dbError } from "@/lib/db-error"
 import {
   cardOutputSchema,
   type CardOutput,
+  isCardToolName,
   type CardToolName,
 } from "@/lib/ai/copilot-schemas"
 
@@ -192,4 +193,73 @@ export async function finishToolCall(
     .update({ parts: parts as Json })
     .eq("id", input.messageId)
   if (updateError) dbError("assistant_tool_calls.finish_part", updateError)
+}
+
+export type ToolCallResultRow = {
+  message_id: string
+  tool_call_id: string
+  status: string
+  result: unknown
+}
+
+/**
+ * Resultados gravados em `assistant_tool_calls` (a fonte da verdade dos
+ * cartões) para as mensagens informadas. Só linhas resolvidas; `pending`
+ * fica de fora. Falha de leitura vira lista vazia (é logada).
+ */
+export async function loadToolCallResults(
+  supabase: SupabaseClient<Database>,
+  messageIds: string[],
+): Promise<ToolCallResultRow[]> {
+  if (messageIds.length === 0) return []
+  const { data, error } = await supabase
+    .from("assistant_tool_calls")
+    .select("message_id, tool_call_id, status, result")
+    .in("message_id", messageIds)
+  if (error) {
+    dbError("assistant_tool_calls.load", error)
+    return []
+  }
+  return (data ?? []) as ToolCallResultRow[]
+}
+
+/**
+ * Sobrepõe às partes de cartão de uma mensagem o resultado de
+ * `assistant_tool_calls`. Impede que um upsert com a parte antiga (ou dois
+ * cartões irmãos confirmados ao mesmo tempo) apague um resultado já gravado.
+ */
+export function overlayToolCallResults(
+  messageId: string,
+  parts: unknown[],
+  rows: ToolCallResultRow[],
+): unknown[] {
+  const byCall = new Map<string, ToolCallResultRow>()
+  for (const row of rows) {
+    if (row.message_id === messageId) byCall.set(row.tool_call_id, row)
+  }
+  if (byCall.size === 0) return parts
+
+  return parts.map((part) => {
+    if (!isToolPart(part) || !isCardToolName(part.type.slice(5))) return part
+    const row = byCall.get(part.toolCallId)
+    if (
+      !row ||
+      (row.status !== "done" &&
+        row.status !== "discarded" &&
+        row.status !== "error")
+    ) {
+      return part
+    }
+    const result = cardOutputSchema.safeParse(row.result)
+    if (row.status === "error") {
+      return resolvePart(
+        part,
+        "error",
+        result.success
+          ? result.data
+          : { status: "error", message: "Não foi possível concluir." },
+      )
+    }
+    return result.success ? resolvePart(part, row.status, result.data) : part
+  })
 }

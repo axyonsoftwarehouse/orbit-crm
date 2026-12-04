@@ -24,7 +24,7 @@ import {
   recordAiUsage,
   sumStepsCost,
 } from "@/server/ai/usage"
-import { checkAiRateLimit } from "@/server/rate-limit"
+import { fail, rateLimitResponse, readJsonBody } from "./http"
 import { todayIso } from "@/lib/format"
 
 const MAX_HISTORY = 20
@@ -56,14 +56,6 @@ export type AssistantResolver = (input: {
   today: string
 }) => Promise<AssistantSetup | null>
 
-/** Texto puro: o `useChat` mostra o corpo da resposta como mensagem de erro. */
-function fail(status: number, message: string) {
-  return new Response(message, {
-    status,
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
-  })
-}
-
 /**
  * Fluxo comum das rotas do assistente: autenticação, tenant ativo, tamanho e
  * formato do corpo, entidade do tenant (`resolve` devolve null → 404), chave
@@ -79,22 +71,16 @@ export async function handleAssistantRequest(
   const active = await getActiveMembership()
   if (!active) return fail(403, "Nenhuma empresa ativa.")
 
-  const raw = await request.text().catch(() => "")
-  if (raw.length > MAX_BODY_CHARS) return fail(413, "Mensagem muito longa.")
+  const read = await readJsonBody(request, MAX_BODY_CHARS)
+  if ("response" in read) return read.response
 
-  let body: unknown = null
-  try {
-    body = JSON.parse(raw)
-  } catch {
-    body = null
-  }
   const parsed = z
     .object({
       [options.idField]: z.string().uuid(),
       messages: messagesSchema,
       model: z.enum(ASSISTANT_MODEL_IDS).optional(),
     })
-    .safeParse(body)
+    .safeParse(read.body)
   if (!parsed.success) return fail(400, "Requisição inválida.")
 
   const entityId = parsed.data[options.idField] as string
@@ -114,13 +100,8 @@ export async function handleAssistantRequest(
 
   if (!isAiConfigured()) return fail(503, "Assistente indisponível.")
 
-  const rateLimit = await checkAiRateLimit(user.id)
-  if (rateLimit === "unavailable") {
-    return fail(503, "Assistente temporariamente indisponível.")
-  }
-  if (rateLimit === "limited") {
-    return fail(429, "Muitas mensagens. Tente novamente em alguns minutos.")
-  }
+  const limited = await rateLimitResponse(user.id)
+  if (limited) return limited
 
   const budget = await checkAiBudget(active.tenantId, supabase)
   if (budget.state === "blocked") return fail(402, BUDGET_BLOCKED_MESSAGE)
