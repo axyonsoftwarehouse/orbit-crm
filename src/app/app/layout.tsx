@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { AppSidebar } from "@/components/app/app-sidebar"
 import { ThemeToggle } from "@/components/app/theme-toggle"
 import { CommandPalette } from "@/components/app/command-palette"
+import { ServiceWorkerRegister } from "@/components/app/service-worker-register"
 import { NewMenu } from "@/components/app/new-menu"
 import { UserMenu } from "@/components/app/user-menu"
 import { NotificationsBell } from "@/components/app/notifications-bell"
@@ -82,6 +83,7 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider style={brandingStyle}>
+      <ServiceWorkerRegister />
       <AppSidebar
         memberships={memberships}
         activeTenantId={active.tenant.id}
