@@ -38,6 +38,7 @@ export type NextStepValues = {
 export function parseNextStepInput(
   input: { at: unknown; note: unknown },
   timeZone: string = APP_TIME_ZONE,
+  errors?: { invalidDate?: string; noteTooLong?: string },
 ): { values: NextStepValues } | { error: string } {
   const at = typeof input.at === "string" ? input.at.trim() : ""
   const note = typeof input.note === "string" ? input.note.trim() : ""
@@ -45,10 +46,14 @@ export function parseNextStepInput(
 
   const instant = zonedTimeToUtc(at, timeZone)
   if (!instant || Number.isNaN(instant.getTime())) {
-    return { error: "Data do próximo passo inválida." }
+    return { error: errors?.invalidDate ?? "Data do próximo passo inválida." }
   }
   if (note.length > 500) {
-    return { error: "A nota do próximo passo deve ter até 500 caracteres." }
+    return {
+      error:
+        errors?.noteTooLong ??
+        "A nota do próximo passo deve ter até 500 caracteres.",
+    }
   }
   return {
     values: {

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Target } from "lucide-react"
 import {
   Table,
@@ -15,6 +16,7 @@ import { ExportButton } from "@/components/app/export-button"
 import { ImportCsvDialog } from "@/components/app/import-csv-dialog"
 import { cn } from "@/lib/utils"
 import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
@@ -55,6 +57,13 @@ export default async function LeadsPage({
     ? await entityIdsByTag(active.tenantId, "lead", tag)
     : undefined
 
+  const [t, localeName, timeZone] = await Promise.all([
+    getTranslations("leads"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+
   const [statuses, sources, members, tags, customFields] = await Promise.all([
     listLeadStatuses(active.tenantId),
     listLeadSources(active.tenantId),
@@ -84,9 +93,9 @@ export default async function LeadsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Leads</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} lead(s) · pipeline comercial.
+            {t("subtitle", { count: total })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -98,7 +107,7 @@ export default async function LeadsPage({
                 !kanban && "bg-card font-medium shadow-sm",
               )}
             >
-              Lista
+              {t("viewList")}
             </Link>
             <Link
               href="/app/leads?view=kanban"
@@ -107,7 +116,7 @@ export default async function LeadsPage({
                 kanban && "bg-card font-medium shadow-sm",
               )}
             >
-              Kanban
+              {t("viewKanban")}
             </Link>
           </div>
           <ExportButton
@@ -117,17 +126,14 @@ export default async function LeadsPage({
                 : "/app/exportar/leads"
             }
           />
-          <ImportCsvDialog
-            action={importLeadsAction}
-            hint="Colunas: Nome; Empresa; E-mail; Valor (cabeçalho opcional)."
-          />
+          <ImportCsvDialog action={importLeadsAction} hint={t("importHint")} />
           <LeadSettingsDialog statuses={statuses} sources={sources} />
           <LeadFormDialog
             statuses={statuses}
             sources={sources}
             members={members}
             customFields={customFields}
-            label="Novo lead"
+            label={t("new")}
           />
         </div>
       </div>
@@ -160,7 +166,7 @@ export default async function LeadsPage({
                     : "text-muted-foreground",
                 )}
               >
-                Todos
+                {t("allStatuses")}
               </Link>
               {statuses.map((item) => (
                 <Link
@@ -187,13 +193,15 @@ export default async function LeadsPage({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Empresa</TableHead>
-                  <TableHead>Origem</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Responsável</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
-                  <TableHead>Atualizado</TableHead>
+                  <TableHead>{t("columns.name")}</TableHead>
+                  <TableHead>{t("columns.company")}</TableHead>
+                  <TableHead>{t("columns.source")}</TableHead>
+                  <TableHead>{t("columns.status")}</TableHead>
+                  <TableHead>{t("columns.assignee")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("columns.value")}
+                  </TableHead>
+                  <TableHead>{t("columns.updated")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -202,7 +210,7 @@ export default async function LeadsPage({
                     <TableCell colSpan={7} className="h-24 text-center">
                       <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                         <Target className="size-5" />
-                        Nenhum lead cadastrado ainda.
+                        {t("empty")}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -243,11 +251,11 @@ export default async function LeadsPage({
                       </TableCell>
                       <TableCell className="text-right">
                         {lead.value !== null
-                          ? formatMoney(Number(lead.value))
+                          ? formatMoney(Number(lead.value), "BRL", locale)
                           : "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {formatDate(lead.updated_at)}
+                        {formatDate(lead.updated_at, timeZone, locale)}
                       </TableCell>
                     </TableRow>
                   ))

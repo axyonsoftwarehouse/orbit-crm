@@ -6,11 +6,11 @@ import {
 } from "@/lib/validations/fields"
 
 export const leadSchema = z.object({
-  name: z.string().trim().min(1, "Informe o nome").max(191),
+  name: z.string().trim().min(1).max(191),
   company: optionalText,
   title: optionalText,
   email: z
-    .union([z.string().trim().email("E-mail inválido"), z.literal("")])
+    .union([z.string().trim().email(), z.literal("")])
     .optional()
     .transform((value) => (value ? value : undefined)),
   phone: optionalText,
@@ -28,16 +28,16 @@ export const leadSchema = z.object({
 export type LeadInput = z.infer<typeof leadSchema>
 
 export const leadStatusSchema = z.object({
-  name: z.string().trim().min(1, "Informe o nome").max(50),
+  name: z.string().trim().min(1).max(50),
   color: optionalText,
   is_won: z.boolean().default(false),
   is_lost: z.boolean().default(false),
 })
 
 export const leadSourceSchema = z.object({
-  name: z.string().trim().min(1, "Informe o nome").max(150),
+  name: z.string().trim().min(1).max(150),
 })
 
 export const leadActivitySchema = z.object({
-  description: z.string().trim().min(1, "Escreva algo").max(2000),
+  description: z.string().trim().min(1).max(2000),
 })

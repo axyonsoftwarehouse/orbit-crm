@@ -27,6 +27,20 @@ vi.mock("@/server/plan-limits", () => ({ checkPlanLimit: vi.fn() }))
 vi.mock("@/server/custom-fields", () => ({ saveCustomFieldValues: vi.fn() }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const ptBR = (await import("@/messages/pt-BR.json")).default
+  return {
+    getLocale: async () => "pt-BR",
+    getTimeZone: async () => "America/Sao_Paulo",
+    getTranslations: async (namespace?: string) =>
+      createTranslator({
+        locale: "pt-BR",
+        messages: ptBR,
+        namespace: namespace as never,
+      }),
+  }
+})
 vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))

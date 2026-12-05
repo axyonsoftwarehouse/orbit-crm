@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -44,6 +45,8 @@ export function LeadFormDialog({
   customValues?: Record<string, string>
   label: string
 }) {
+  const t = useTranslations("leads.form")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = lead ? updateLeadAction : createLeadAction
   const [state, formAction, isPending] = useActionState<
@@ -75,14 +78,14 @@ export function LeadFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{lead ? "Editar lead" : "Novo lead"}</DialogTitle>
+          <DialogTitle>{lead ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {lead ? <input type="hidden" name="id" value={lead.id} /> : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="lead-name">Nome *</Label>
+              <Label htmlFor="lead-name">{t("name")}</Label>
               <Input
                 id="lead-name"
                 name="name"
@@ -91,7 +94,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-company">Empresa</Label>
+              <Label htmlFor="lead-company">{t("company")}</Label>
               <Input
                 id="lead-company"
                 name="company"
@@ -99,7 +102,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-title">Cargo</Label>
+              <Label htmlFor="lead-title">{t("title")}</Label>
               <Input
                 id="lead-title"
                 name="title"
@@ -107,7 +110,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-email">E-mail</Label>
+              <Label htmlFor="lead-email">{t("email")}</Label>
               <Input
                 id="lead-email"
                 name="email"
@@ -116,7 +119,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-phone">Telefone</Label>
+              <Label htmlFor="lead-phone">{t("phone")}</Label>
               <Input
                 id="lead-phone"
                 name="phone"
@@ -124,7 +127,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-website">Site</Label>
+              <Label htmlFor="lead-website">{t("website")}</Label>
               <Input
                 id="lead-website"
                 name="website"
@@ -132,14 +135,14 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-status">Status</Label>
+              <Label htmlFor="lead-status">{t("status")}</Label>
               <select
                 id="lead-status"
                 name="status_id"
                 defaultValue={lead?.status_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{t("noStatus")}</option>
                 {statuses.map((status) => (
                   <option key={status.id} value={status.id}>
                     {status.name}
@@ -148,14 +151,14 @@ export function LeadFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-source">Origem</Label>
+              <Label htmlFor="lead-source">{t("source")}</Label>
               <select
                 id="lead-source"
                 name="source_id"
                 defaultValue={lead?.source_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhuma —</option>
+                <option value="">{t("noSource")}</option>
                 {sources.map((source) => (
                   <option key={source.id} value={source.id}>
                     {source.name}
@@ -164,7 +167,7 @@ export function LeadFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-value">Valor</Label>
+              <Label htmlFor="lead-value">{t("value")}</Label>
               <Input
                 id="lead-value"
                 name="value"
@@ -175,14 +178,14 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-assignee">Responsável</Label>
+              <Label htmlFor="lead-assignee">{t("assignee")}</Label>
               <select
                 id="lead-assignee"
                 name="assignee_id"
                 defaultValue={lead?.assignee_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Ninguém —</option>
+                <option value="">{t("noAssignee")}</option>
                 {members.map((member) => (
                   <option key={member.user_id} value={member.user_id}>
                     {member.full_name ?? member.user_id}
@@ -191,7 +194,7 @@ export function LeadFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-city">Cidade</Label>
+              <Label htmlFor="lead-city">{t("city")}</Label>
               <Input
                 id="lead-city"
                 name="city"
@@ -199,7 +202,7 @@ export function LeadFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lead-country">País</Label>
+              <Label htmlFor="lead-country">{t("country")}</Label>
               <Input
                 id="lead-country"
                 name="country"
@@ -209,7 +212,7 @@ export function LeadFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="lead-description">Descrição</Label>
+            <Label htmlFor="lead-description">{t("description")}</Label>
             <Textarea
               id="lead-description"
               name="description"
@@ -229,10 +232,10 @@ export function LeadFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? t("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

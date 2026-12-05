@@ -2,6 +2,7 @@
 
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { updateLeadStatusAction } from "@/server/actions/leads"
 
 const fieldClass =
@@ -16,6 +17,7 @@ export function LeadStatusSelect({
   statusId: string | null
   statuses: { id: string; name: string }[]
 }) {
+  const t = useTranslations("leads.statusSelect")
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
@@ -34,7 +36,7 @@ export function LeadStatusSelect({
       }}
       className={fieldClass}
     >
-      <option value="">— Sem status —</option>
+      <option value="">{t("none")}</option>
       {statuses.map((status) => (
         <option key={status.id} value={status.id}>
           {status.name}
