@@ -1,10 +1,13 @@
+import type { Locale } from "@/lib/user-prefs"
+
 export function formatMoney(
   value: number | null | undefined,
   currency = "BRL",
+  locale: Locale = "pt-BR",
 ) {
   if (value === null || value === undefined) return "—"
   try {
-    return new Intl.NumberFormat("pt-BR", {
+    return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
     }).format(Number(value))
@@ -22,18 +25,31 @@ export const APP_TIME_ZONE = "America/Sao_Paulo"
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
 
 /**
- * Data para exibição (dd/mm/aaaa). Data pura (`YYYY-MM-DD`, colunas `date`)
+ * Data para exibição (dd/mm/aaaa em pt-BR; 05.12.2026 em de-DE; 12/5/2026 em en). Data pura (`YYYY-MM-DD`, colunas `date`)
  * sai como foi gravada, sem conversão de fuso; timestamps são convertidos
  * para `timeZone` (padrão: Brasil).
  */
 export function formatDate(
   value: string | null | undefined,
   timeZone: string = APP_TIME_ZONE,
+  locale: Locale = "pt-BR",
 ) {
   if (!value) return "—"
   const dateOnly = DATE_ONLY.exec(value)
-  if (dateOnly) return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`
-  return new Date(value).toLocaleDateString("pt-BR", { timeZone })
+  if (dateOnly) {
+    const [, year, month, day] = dateOnly
+    if (locale === "pt-BR") return `${day}/${month}/${year}`
+    // Data pura não passa por fuso: formata em UTC o mesmo dia gravado.
+    return new Date(
+      Date.UTC(Number(year), Number(month) - 1, Number(day)),
+    ).toLocaleDateString(locale, {
+      timeZone: "UTC",
+      ...(locale === "de-DE"
+        ? { day: "2-digit", month: "2-digit", year: "numeric" }
+        : {}),
+    })
+  }
+  return new Date(value).toLocaleDateString(locale, { timeZone })
 }
 
 /** Data e hora para exibição, no fuso do Brasil por padrão. */
@@ -44,9 +60,10 @@ export function formatDateTime(
     timeStyle: "short",
   },
   timeZone: string = APP_TIME_ZONE,
+  locale: Locale = "pt-BR",
 ) {
   if (!value) return "—"
-  return new Date(value).toLocaleString("pt-BR", { ...options, timeZone })
+  return new Date(value).toLocaleString(locale, { ...options, timeZone })
 }
 
 /** Dia de hoje (`YYYY-MM-DD`) no fuso informado, para defaults e comparações. */

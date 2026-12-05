@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-export const LOCALES = ["pt-BR", "de-DE"] as const
+export const LOCALES = ["pt-BR", "de-DE", "en"] as const
 export type Locale = (typeof LOCALES)[number]
 
 export const TEXT_SCALES = [100, 125, 150] as const

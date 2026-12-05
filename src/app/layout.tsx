@@ -3,6 +3,8 @@ import localFont from "next/font/local"
 import { Roboto_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getNow, getTimeZone } from "next-intl/server"
 import "./globals.css"
 import { Providers } from "@/components/providers"
 
@@ -68,19 +70,33 @@ export const metadata: Metadata = {
     "CRM SaaS multi-tenant para gestão de clientes, projetos e tarefas.",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const [locale, messages, timeZone, now] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    getTimeZone(),
+    getNow(),
+  ])
+
   return (
     <html
-      lang="pt-BR"
+      lang={locale}
       suppressHydrationWarning
       className={`${poppins.variable} ${roboto.variable} ${robotoMono.variable}`}
     >
       <body className="antialiased">
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone={timeZone}
+          now={now}
+        >
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
         <Analytics />
         <SpeedInsights />
       </body>

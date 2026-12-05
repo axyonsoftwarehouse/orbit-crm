@@ -1741,6 +1741,7 @@ export type Database = {
           expires_at: string
           id: string
           invited_by: string | null
+          locale: string
           role: string
           tenant_id: string
           token: string
@@ -1752,6 +1753,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          locale?: string
           role?: string
           tenant_id: string
           token?: string
@@ -1763,6 +1765,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          locale?: string
           role?: string
           tenant_id?: string
           token?: string

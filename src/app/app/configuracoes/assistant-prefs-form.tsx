@@ -15,6 +15,7 @@ import {
 const LOCALE_LABELS: Record<Locale, string> = {
   "pt-BR": "Português (Brasil)",
   "de-DE": "Deutsch (Deutschland)",
+  en: "English",
 }
 
 const SELECT_CLASS =

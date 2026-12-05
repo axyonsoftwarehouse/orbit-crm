@@ -1,0 +1,59 @@
+import { cookies, headers } from "next/headers"
+import { getRequestConfig } from "next-intl/server"
+import {
+  DEFAULT_TIME_ZONE,
+  LOCALE_COOKIE,
+  getMessagesFor,
+  messageFallback,
+  type Locale,
+} from "@/i18n/config"
+import { resolveLocale } from "@/i18n/resolve-locale"
+import { getUser } from "@/lib/auth"
+import { logger } from "@/lib/logger"
+import { getUserPrefs } from "@/server/queries/user-prefs"
+
+async function sessionPrefs(): Promise<{
+  locale: Locale
+  timeZone: string
+} | null> {
+  try {
+    const user = await getUser()
+    if (!user) return null
+    const prefs = await getUserPrefs(user.id)
+    return { locale: prefs.locale, timeZone: prefs.timeZone }
+  } catch {
+    // Supabase fora do ar: segue como visitante.
+    return null
+  }
+}
+
+export default getRequestConfig(async () => {
+  const prefs = await sessionPrefs()
+
+  let locale: Locale
+  if (prefs) {
+    locale = prefs.locale
+  } else {
+    const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
+    locale = resolveLocale({
+      cookie: cookieStore.get(LOCALE_COOKIE)?.value,
+      acceptLanguage: headerStore.get("accept-language"),
+    })
+  }
+
+  const [messages, pt] = await Promise.all([
+    getMessagesFor(locale),
+    getMessagesFor("pt-BR"),
+  ])
+
+  return {
+    locale,
+    messages,
+    timeZone: prefs?.timeZone ?? DEFAULT_TIME_ZONE,
+    now: new Date(),
+    getMessageFallback: (info) => messageFallback(info, pt),
+    onError: (error) => {
+      logger.error("i18n.missing", { key: error.message, locale })
+    },
+  }
+})

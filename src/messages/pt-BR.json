@@ -1,0 +1,17 @@
+{
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "loading": "Carregando...",
+    "noResults": "Nenhum resultado"
+  },
+  "validation": {
+    "required": "Campo obrigatório.",
+    "tooShort": "Informe pelo menos {min} caracteres.",
+    "tooLong": "Use no máximo {max} caracteres.",
+    "invalidEmail": "E-mail inválido.",
+    "invalidUrl": "Endereço inválido."
+  }
+}
