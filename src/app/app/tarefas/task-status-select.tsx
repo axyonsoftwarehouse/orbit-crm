@@ -2,6 +2,8 @@
 
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { TASK_STATUSES } from "@/lib/constants"
 import { updateTaskStatusAction } from "@/server/actions/tasks"
 
@@ -15,6 +17,7 @@ export function TaskStatusSelect({
   id: string
   status: number
 }) {
+  const ts = useTranslations("status")
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
@@ -31,9 +34,9 @@ export function TaskStatusSelect({
       }}
       className={fieldClass}
     >
-      {Object.entries(TASK_STATUSES).map(([value, config]) => (
+      {Object.keys(TASK_STATUSES).map((value) => (
         <option key={value} value={value}>
-          {config.label}
+          {statusLabel(ts, "task", value)}
         </option>
       ))}
     </select>

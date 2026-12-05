@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render as rtlRender, screen, waitFor } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
 import userEvent from "@testing-library/user-event"
 
 const push = vi.hoisted(() => vi.fn())
@@ -12,6 +13,20 @@ import { CommandPalette } from "@/components/app/command-palette"
 
 // jsdom não implementa scrollIntoView.
 Element.prototype.scrollIntoView = vi.fn()
+
+import ptBR from "@/messages/pt-BR.json"
+
+function PtProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+      {children}
+    </NextIntlClientProvider>
+  )
+}
+
+function render(ui: React.ReactElement) {
+  return rtlRender(ui, { wrapper: PtProvider })
+}
 
 describe("CommandPalette", () => {
   it("abre com Ctrl+K, filtra comandos e navega com Enter", async () => {

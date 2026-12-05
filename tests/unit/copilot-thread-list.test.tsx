@@ -93,9 +93,7 @@ describe("menu", () => {
       ),
     ).toBe(false)
     const on = visibleNavItems({ copilotEnabled: true })
-    expect(on.find((i) => i.href === "/app/assistente")?.title).toBe(
-      "Assistente",
-    )
+    expect(on.find((i) => i.href === "/app/assistente")?.key).toBe("assistant")
     expect(NAV_ITEMS.some((i) => i.href === "/app/assistente")).toBe(false)
   })
 })

@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { TASK_STATUSES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { TagFilter } from "@/components/app/tag-filter"
@@ -19,9 +21,10 @@ import { TaskFormDialog } from "./task-form-dialog"
 import { TaskDetailDialog } from "./task-detail-dialog"
 
 function KanbanBoard({ tasks }: { tasks: TaskListRow[] }) {
+  const ts = useTranslations("status")
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-      {Object.entries(TASK_STATUSES).map(([key, config]) => {
+      {Object.keys(TASK_STATUSES).map((key) => {
         const status = Number(key)
         const items = tasks.filter((task) => task.status === status)
         return (
@@ -31,7 +34,7 @@ function KanbanBoard({ tasks }: { tasks: TaskListRow[] }) {
           >
             <div className="flex items-center justify-between px-1">
               <span className="font-heading text-sm font-semibold">
-                {config.label}
+                {statusLabel(ts, "task", key)}
               </span>
               <span className="text-muted-foreground text-xs">
                 {items.length}
@@ -50,11 +53,12 @@ function KanbanBoard({ tasks }: { tasks: TaskListRow[] }) {
 }
 
 function TaskList({ tasks }: { tasks: TaskListRow[] }) {
-  const statuses = Object.entries(TASK_STATUSES)
+  const ts = useTranslations("status")
+  const statuses = Object.keys(TASK_STATUSES)
 
   return (
     <div className="space-y-6">
-      {statuses.map(([key, config]) => {
+      {statuses.map((key) => {
         const status = Number(key)
         const items = tasks.filter((task) => task.status === status)
         if (items.length === 0) return null
@@ -65,7 +69,7 @@ function TaskList({ tasks }: { tasks: TaskListRow[] }) {
           >
             <div className="flex items-center justify-between border-b px-5 py-3">
               <h2 className="font-heading text-sm font-semibold">
-                {config.label}
+                {statusLabel(ts, "task", key)}
               </h2>
               <span className="text-muted-foreground text-xs">
                 {items.length}

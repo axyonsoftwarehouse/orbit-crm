@@ -15,6 +15,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/constants"
 import {
   createPortalTicketAction,
@@ -25,6 +27,7 @@ const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
 
 export function PortalTicketDialog() {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
     PortalTicketState,
@@ -59,9 +62,9 @@ export function PortalTicketDialog() {
                 defaultValue="2"
                 className={fieldClass}
               >
-                {Object.entries(TICKET_PRIORITIES).map(([value, config]) => (
+                {Object.keys(TICKET_PRIORITIES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "ticketPriority", value)}
                   </option>
                 ))}
               </select>

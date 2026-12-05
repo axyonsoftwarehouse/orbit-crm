@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { CustomFieldInputs } from "@/components/app/custom-field-inputs"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/constants"
 import {
   createTaskAction,
@@ -48,6 +50,7 @@ export function TaskFormDialog({
   defaultProjectId?: string
   label: string
 }) {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [projectId, setProjectId] = useState(
     task?.project_id ?? defaultProjectId ?? "",
@@ -164,9 +167,9 @@ export function TaskFormDialog({
                 defaultValue={String(task?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(TASK_STATUSES).map(([value, config]) => (
+                {Object.keys(TASK_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "task", value)}
                   </option>
                 ))}
               </select>
@@ -179,9 +182,9 @@ export function TaskFormDialog({
                 defaultValue={String(task?.priority ?? 2)}
                 className={fieldClass}
               >
-                {Object.entries(TASK_PRIORITIES).map(([value, config]) => (
+                {Object.keys(TASK_PRIORITIES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "taskPriority", value)}
                   </option>
                 ))}
               </select>

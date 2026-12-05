@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import {
   SidebarInset,
   SidebarProvider,
@@ -25,6 +26,7 @@ export default async function AppLayout({
   children: React.ReactNode
 }) {
   const user = await requireUser()
+  const t = await getTranslations("nav.noTenant")
   const [profile, memberships] = await Promise.all([
     getProfile(),
     getMemberships(),
@@ -43,14 +45,11 @@ export default async function AppLayout({
     return (
       <div className="flex min-h-svh items-center justify-center p-4">
         <div className="max-w-sm space-y-4 text-center">
-          <h1 className="text-lg font-semibold">Nenhuma empresa vinculada</h1>
-          <p className="text-muted-foreground text-sm">
-            Sua conta ainda não está associada a uma empresa. Peça ao
-            administrador da plataforma para convidá-lo.
-          </p>
+          <h1 className="text-lg font-semibold">{t("title")}</h1>
+          <p className="text-muted-foreground text-sm">{t("description")}</p>
           {profile?.is_super_admin ? (
             <Button nativeButton={false} render={<Link href="/plataforma" />}>
-              Ir para a plataforma
+              {t("goPlatform")}
             </Button>
           ) : null}
           <SignOutButton />

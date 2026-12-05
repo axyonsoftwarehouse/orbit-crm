@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { useTranslations } from "next-intl"
 import { Paperclip } from "lucide-react"
 import { uploadWithSignedUrl } from "@/lib/upload-client"
 import { registerAttachmentAction } from "@/server/actions/attachments"
@@ -15,6 +16,7 @@ export function AttachmentUploader({
   entityType: string
   entityId: string
 }) {
+  const t = useTranslations("common.attachments")
   const [isUploading, setIsUploading] = useState(false)
   const router = useRouter()
 
@@ -39,12 +41,10 @@ export function AttachmentUploader({
       })
       if (result?.error) throw new UserFacingError(result.error)
 
-      toast.success("Anexo enviado.")
+      toast.success(t("uploaded"))
       router.refresh()
     } catch (error) {
-      toast.error(
-        userMessage(error, "Não foi possível enviar o anexo. Tente novamente."),
-      )
+      toast.error(userMessage(error, t("uploadFailed")))
     } finally {
       setIsUploading(false)
       event.target.value = ""
@@ -54,7 +54,7 @@ export function AttachmentUploader({
   return (
     <label className="hover:bg-accent inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium">
       <Paperclip className="size-3.5" />
-      {isUploading ? "Enviando..." : "Anexar"}
+      {isUploading ? t("uploading") : t("attach")}
       <input
         type="file"
         className="hidden"

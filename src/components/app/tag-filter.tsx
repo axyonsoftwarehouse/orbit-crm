@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { Tag } from "@/server/queries/tags"
 
@@ -11,6 +12,7 @@ export function TagFilter({
   active?: string
   hrefFor: (tagId: string | null) => string
 }) {
+  const t = useTranslations("common.tags")
   if (tags.length === 0) return null
 
   return (
@@ -24,7 +26,7 @@ export function TagFilter({
             : "text-muted-foreground",
         )}
       >
-        Todas as tags
+        {t("all")}
       </Link>
       {tags.map((tag) => (
         <Link

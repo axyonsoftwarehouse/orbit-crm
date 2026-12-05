@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { EstimateStatusBadge } from "@/components/app/document-status-badge"
+import { getTranslations } from "next-intl/server"
+import { statusLabel } from "@/lib/i18n/status"
 import { ESTIMATE_STATUSES } from "@/lib/constants"
 import { formatDate, formatMoney } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
@@ -42,6 +44,7 @@ export default async function EstimateDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const ts = await getTranslations("status")
   const { id } = await params
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
@@ -248,9 +251,9 @@ export default async function EstimateDetailPage({
               defaultValue={String(estimate.status)}
               className={fieldClass}
             >
-              {Object.entries(ESTIMATE_STATUSES).map(([value, config]) => (
+              {Object.keys(ESTIMATE_STATUSES).map((value) => (
                 <option key={value} value={value}>
-                  {config.label}
+                  {statusLabel(ts, "estimate", value)}
                 </option>
               ))}
             </select>

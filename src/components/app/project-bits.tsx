@@ -1,7 +1,10 @@
+import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/constants"
+import { statusLabel } from "@/lib/i18n/status"
 
 export function ProjectStatusBadge({ status }: { status: number }) {
+  const t = useTranslations("status")
   const config = PROJECT_STATUSES[status as ProjectStatus]
   if (!config) return null
 
@@ -11,7 +14,7 @@ export function ProjectStatusBadge({ status }: { status: number }) {
         className="size-2 rounded-full"
         style={{ backgroundColor: config.color }}
       />
-      {config.label}
+      {statusLabel(t, "project", status)}
     </Badge>
   )
 }

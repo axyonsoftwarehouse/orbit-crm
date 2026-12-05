@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import {
   ESTIMATE_STATUSES,
@@ -5,6 +6,7 @@ import {
   type EstimateStatus,
   type InvoiceStatus,
 } from "@/lib/constants"
+import { statusLabel } from "@/lib/i18n/status"
 
 function StatusPill({ label, color }: { label: string; color: string }) {
   return (
@@ -19,9 +21,15 @@ function StatusPill({ label, color }: { label: string; color: string }) {
 }
 
 export function EstimateStatusBadge({ status }: { status: number }) {
+  const t = useTranslations("status")
   const config = ESTIMATE_STATUSES[status as EstimateStatus]
   if (!config) return null
-  return <StatusPill label={config.label} color={config.color} />
+  return (
+    <StatusPill
+      label={statusLabel(t, "estimate", status)}
+      color={config.color}
+    />
+  )
 }
 
 export function InvoiceStatusBadge({
@@ -31,16 +39,27 @@ export function InvoiceStatusBadge({
   status: number
   dueDate: string | null
 }) {
+  const t = useTranslations("status")
   const isOverdue =
     (status === 1 || status === 3) &&
     dueDate !== null &&
     new Date(dueDate) < new Date(new Date().toDateString())
 
   if (isOverdue) {
-    return <StatusPill label="Vencida" color="#ef4444" />
+    return (
+      <StatusPill
+        label={statusLabel(t, "invoice", "overdue")}
+        color="#ef4444"
+      />
+    )
   }
 
   const config = INVOICE_STATUSES[status as InvoiceStatus]
   if (!config) return null
-  return <StatusPill label={config.label} color={config.color} />
+  return (
+    <StatusPill
+      label={statusLabel(t, "invoice", status)}
+      color={config.color}
+    />
+  )
 }

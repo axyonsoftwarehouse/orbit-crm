@@ -5,7 +5,200 @@
     "delete": "Delete",
     "edit": "Edit",
     "loading": "Loading...",
-    "noResults": "No results"
+    "noResults": "No results",
+    "exportCsv": "Export CSV",
+    "importCsv": "Import CSV",
+    "previous": "Previous",
+    "next": "Next",
+    "pageSummary": "Page {page} of {totalPages} · {total} record(s)",
+    "user": "User",
+    "someone": "Someone",
+    "yes": "Yes",
+    "no": "No",
+    "remove": "Remove",
+    "signOut": "Sign out",
+    "importing": "Importing...",
+    "import": "Import",
+    "create": "Create",
+    "creating": "Creating...",
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "placeholder": "Write a comment...",
+      "submit": "Comment",
+      "confirmRemove": "Remove this comment?"
+    },
+    "attachments": {
+      "title": "Attachments",
+      "empty": "No attachments yet.",
+      "attach": "Attach",
+      "uploading": "Uploading...",
+      "uploaded": "Attachment uploaded.",
+      "uploadFailed": "Could not upload the attachment. Please try again.",
+      "confirmRemove": "Remove this attachment?",
+      "removeLabel": "Remove attachment"
+    },
+    "tags": {
+      "all": "All tags",
+      "label": "Tags",
+      "removeTag": "Remove {name}",
+      "none": "No tags created.",
+      "newTag": "New tag…",
+      "newTagTitle": "New tag",
+      "name": "Name *",
+      "color": "Color"
+    },
+    "csv": {
+      "file": "CSV file *"
+    },
+    "customFields": {
+      "title": "Custom fields"
+    },
+    "nextSteps": {
+      "title": "My next steps",
+      "overdue": "{count} overdue",
+      "empty": "Nothing for today. Schedule the next step when you log an activity on the lead.",
+      "noNote": "No description",
+      "done": "Done",
+      "today": "Today at {time}",
+      "tomorrow": "Tomorrow at {time}",
+      "yesterday": "Yesterday at {time}",
+      "dateAt": "{date} at {time}"
+    }
+  },
+  "nav": {
+    "organizations": "Companies",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Administrator",
+      "member": "Member"
+    },
+    "items": {
+      "overview": "Overview",
+      "assistant": "Assistant",
+      "clients": "Clients",
+      "leads": "Leads",
+      "seo": "SEO",
+      "social": "Social",
+      "projects": "Projects",
+      "tasks": "Tasks",
+      "timesheet": "Timesheet",
+      "calendar": "Calendar",
+      "estimates": "Estimates",
+      "invoices": "Invoices",
+      "items": "Items",
+      "expenses": "Expenses",
+      "contracts": "Contracts",
+      "reports": "Reports",
+      "activities": "Activities",
+      "goals": "Goals",
+      "tickets": "Tickets",
+      "knowledge": "Knowledge base",
+      "settings": "Settings",
+      "platform": "Platform"
+    },
+    "new": {
+      "button": "New",
+      "client": "Client",
+      "lead": "Lead",
+      "project": "Project",
+      "task": "Task",
+      "estimate": "Estimate",
+      "invoice": "Invoice",
+      "item": "Item",
+      "ticket": "Ticket"
+    },
+    "commands": {
+      "client": "New client",
+      "lead": "New lead",
+      "project": "New project",
+      "task": "New task",
+      "estimate": "New estimate",
+      "invoice": "New invoice",
+      "item": "New item",
+      "ticket": "New ticket",
+      "groupCreate": "Create",
+      "groupGo": "Go to",
+      "createKeywords": "create add new",
+      "goKeywords": "go open page"
+    },
+    "search": {
+      "button": "Search",
+      "title": "Search and navigate",
+      "placeholder": "Search clients, leads, tasks… or type a command",
+      "label": "Search",
+      "searching": "Searching…",
+      "empty": "Nothing found.",
+      "types": {
+        "cliente": "client",
+        "contato": "contact",
+        "lead": "lead",
+        "projeto": "project",
+        "tarefa": "task",
+        "ticket": "ticket",
+        "fatura": "invoice",
+        "orcamento": "estimate",
+        "seo": "seo"
+      }
+    },
+    "userMenu": {
+      "label": "User menu"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "title": "Notifications",
+      "markAllRead": "Mark all read",
+      "empty": "Nothing here."
+    },
+    "theme": {
+      "toggle": "Toggle theme"
+    },
+    "noTenant": {
+      "title": "No company linked",
+      "description": "Your account is not linked to a company yet. Ask the platform administrator to invite you.",
+      "goPlatform": "Go to the platform"
+    }
+  },
+  "home": {
+    "title": "Overview",
+    "subtitle": "Summary of {name}.",
+    "stats": {
+      "clients": "Clients",
+      "projects": "Projects",
+      "openTasks": "Open tasks",
+      "hours": "Hours logged"
+    },
+    "hoursChart": "Hours in the last 14 days",
+    "tasksByStatus": "Tasks by status",
+    "tasksUnit": "tasks",
+    "revenue": "Revenue (6 months)",
+    "recentActivity": "Recent activity",
+    "noActivity": "No activity yet.",
+    "feed": {
+      "commented": "{name} commented: {content}",
+      "loggedTime": "{name} logged {duration} on {project}",
+      "aProject": "a project"
+    },
+    "recentProjects": "Recent projects",
+    "viewAll": "View all",
+    "noProjects": "No projects yet.",
+    "internal": "Internal",
+    "finance": "Finance",
+    "viewInvoices": "View invoices",
+    "receivable": "Receivable",
+    "received": "Received",
+    "monthExpenses": "Expenses (month)",
+    "today": {
+      "title": "Today",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "loadError": "Could not load Today right now.",
+      "retry": "Try again",
+      "loading": "Loading Today...",
+      "fallbackNote": "Automatic summary unavailable; showing the priority items.",
+      "open": "Open",
+      "dismiss": "Dismiss"
+    }
   },
   "validation": {
     "required": "This field is required.",
@@ -188,6 +381,85 @@
       "createFailed": "Could not create the account.",
       "signInFailed": "Could not sign in.",
       "nameRequired": "Enter your name."
+    }
+  },
+  "status": {
+    "task": {
+      "1": "Not started",
+      "2": "Awaiting reply",
+      "3": "In testing",
+      "4": "In progress",
+      "5": "Done"
+    },
+    "project": {
+      "1": "Not started",
+      "2": "In progress",
+      "3": "On hold",
+      "4": "Completed",
+      "5": "Cancelled"
+    },
+    "invoice": {
+      "1": "Open",
+      "2": "Paid",
+      "3": "Partially paid",
+      "5": "Cancelled",
+      "6": "Draft",
+      "overdue": "Overdue"
+    },
+    "estimate": {
+      "1": "Draft",
+      "2": "Sent",
+      "3": "Declined",
+      "4": "Accepted",
+      "5": "Expired"
+    },
+    "contract": {
+      "1": "Active",
+      "2": "Ended",
+      "3": "Cancelled",
+      "expired": "Expired"
+    },
+    "ticket": {
+      "1": "Open",
+      "2": "Pending",
+      "3": "In progress",
+      "4": "Resolved",
+      "5": "Closed",
+      "6": "Cancelled"
+    },
+    "taskPriority": {
+      "1": "Low",
+      "2": "Medium",
+      "3": "High",
+      "4": "Urgent"
+    },
+    "ticketPriority": {
+      "1": "Low",
+      "2": "Medium",
+      "3": "High",
+      "4": "Critical"
+    },
+    "milestone": {
+      "1": "Pending",
+      "2": "In progress",
+      "3": "Completed"
+    },
+    "socialPost": {
+      "draft": "Draft",
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved",
+      "scheduled": "Scheduled",
+      "publishing": "Publishing",
+      "published": "Published",
+      "partially_published": "Partially published",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "contractSignature": {
+      "signedAt": "Signed on {date}",
+      "paper": "Signed on paper",
+      "awaiting": "Awaiting signature"
     }
   }
 }

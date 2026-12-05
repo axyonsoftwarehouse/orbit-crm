@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render as rtlRender, screen, waitFor } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
 import userEvent from "@testing-library/user-event"
 import type { ComponentProps } from "react"
 import type { TodayBriefingResponse } from "@/lib/ai/today"
@@ -55,6 +56,20 @@ const fallbackBriefing: TodayBriefingResponse = {
   ...briefingWithTwoItems,
   briefingId: null,
   source: "fallback",
+}
+
+import ptBR from "@/messages/pt-BR.json"
+
+function PtProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+      {children}
+    </NextIntlClientProvider>
+  )
+}
+
+function render(ui: React.ReactElement) {
+  return rtlRender(ui, { wrapper: PtProvider })
 }
 
 describe("TodayCardClient", () => {

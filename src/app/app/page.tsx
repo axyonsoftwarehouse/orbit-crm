@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import {
   Building2,
   Clock,
@@ -12,6 +13,8 @@ import { StatCard } from "@/components/app/stat-card"
 import { ProgressBar, ProjectStatusBadge } from "@/components/app/project-bits"
 import { InvoiceStatusBadge } from "@/components/app/document-status-badge"
 import { TASK_STATUSES } from "@/lib/constants"
+import { statusLabel } from "@/lib/i18n/status"
+import type { Locale } from "@/lib/user-prefs"
 import {
   addDaysIso,
   formatDate,
@@ -57,13 +60,22 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const tenantId = active.tenantId
 
-  const today = todayIso()
+  const [t, tc, ts, localeName, timeZone] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("common"),
+    getTranslations("status"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+
+  const today = todayIso(new Date(), timeZone)
   const monthStartIso = `${today.slice(0, 8)}01`
 
   const [user, openNextSteps, assistantEnabled] = await Promise.all([
     getUser(),
     listOpenNextSteps(tenantId, {
-      untilIso: endOfTodayUtc(),
+      untilIso: endOfTodayUtc(new Date(), timeZone),
       client: supabase,
     }),
     isAssistantEnabled(tenantId, supabase),
@@ -159,7 +171,7 @@ export default async function DashboardPage() {
   }
   const byDate = new Map(days.map((day) => [day.date, day]))
   for (const row of entries) {
-    const key = toDateKey(row.started_at)
+    const key = toDateKey(row.started_at, timeZone)
     const day = byDate.get(key)
     if (day) day.seconds += Number(row.duration_seconds ?? 0)
   }
@@ -168,7 +180,7 @@ export default async function DashboardPage() {
   const taskStatusCounts = Object.entries(TASK_STATUSES).map(
     ([key, config]) => ({
       status: Number(key),
-      label: config.label,
+      label: statusLabel(ts, "task", key),
       color: config.color,
       count: tasks.filter((task) => task.status === Number(key)).length,
     }),
@@ -212,7 +224,7 @@ export default async function DashboardPage() {
     const d = new Date(Date.UTC(year, month - 1 - i, 1))
     months.push({
       key: d.toISOString().slice(0, 7),
-      label: d.toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }),
+      label: d.toLocaleDateString(locale, { month: "short", timeZone: "UTC" }),
       total: 0,
     })
   }
@@ -234,7 +246,10 @@ export default async function DashboardPage() {
       id: `c-${comment.id}`,
       when: comment.created_at,
       kind: "comment",
-      text: `${comment.author?.full_name ?? "Alguém"} comentou: ${comment.content}`,
+      text: t("feed.commented", {
+        name: comment.author?.full_name ?? tc("someone"),
+        content: comment.content,
+      }),
     })
   }
   for (const entry of (timeFeed.data ?? []) as unknown as {
@@ -248,9 +263,11 @@ export default async function DashboardPage() {
       id: `t-${entry.id}`,
       when: entry.started_at,
       kind: "time",
-      text: `${entry.user?.full_name ?? "Alguém"} registrou ${formatDuration(
-        Number(entry.duration_seconds ?? 0),
-      )} em ${entry.project?.name ?? "um projeto"}`,
+      text: t("feed.loggedTime", {
+        name: entry.user?.full_name ?? tc("someone"),
+        duration: formatDuration(Number(entry.duration_seconds ?? 0)),
+        project: entry.project?.name ?? t("feed.aProject"),
+      }),
     })
   }
   feed.sort((a, b) => (a.when < b.when ? 1 : -1))
@@ -262,33 +279,33 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Visão geral</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground text-sm">
-          Resumo de {active.tenant.name}.
+          {t("subtitle", { name: active.tenant.name })}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Clientes"
+          label={t("stats.clients")}
           value={String(companies.count ?? 0)}
           icon={Building2}
           tone="primary"
         />
         <StatCard
-          label="Projetos"
+          label={t("stats.projects")}
           value={String(projectsCount.count ?? 0)}
           icon={FolderKanban}
           tone="blue"
         />
         <StatCard
-          label="Tarefas abertas"
+          label={t("stats.openTasks")}
           value={String(openTasksCount.count ?? 0)}
           icon={ListChecks}
           tone="yellow"
         />
         <StatCard
-          label="Horas registradas"
+          label={t("stats.hours")}
           value={formatDuration(totalSeconds)}
           icon={Clock}
           tone="green"
@@ -304,9 +321,7 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">
-              Horas nos últimos 14 dias
-            </CardTitle>
+            <CardTitle className="text-base">{t("hoursChart")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex h-44 items-end gap-1.5">
@@ -333,7 +348,7 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Tarefas por status</CardTitle>
+            <CardTitle className="text-base">{t("tasksByStatus")}</CardTitle>
           </CardHeader>
           <CardContent className="flex items-center gap-5">
             {taskTotal > 0 ? (
@@ -346,7 +361,7 @@ export default async function DashboardPage() {
                     {taskTotal}
                   </span>
                   <span className="text-muted-foreground text-[10px]">
-                    tarefas
+                    {t("tasksUnit")}
                   </span>
                 </div>
               </div>
@@ -374,7 +389,7 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Faturamento (6 meses)</CardTitle>
+            <CardTitle className="text-base">{t("revenue")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex h-44 items-end gap-4">
@@ -382,10 +397,10 @@ export default async function DashboardPage() {
                 <div
                   key={month.key}
                   className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={formatMoney(month.total)}
+                  title={formatMoney(month.total, "BRL", locale)}
                 >
                   <span className="text-muted-foreground text-[10px]">
-                    {formatMoney(month.total)}
+                    {formatMoney(month.total, "BRL", locale)}
                   </span>
                   <div
                     className="w-full rounded-t-md bg-[#0062ff]"
@@ -404,13 +419,11 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Atividade recente</CardTitle>
+            <CardTitle className="text-base">{t("recentActivity")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {recentFeed.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Sem atividade ainda.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noActivity")}</p>
             ) : (
               recentFeed.map((item) => (
                 <div key={item.id} className="flex items-start gap-2 text-sm">
@@ -424,10 +437,12 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <p className="line-clamp-2">{item.text}</p>
                     <p className="text-muted-foreground text-xs">
-                      {formatDateTime(item.when, {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {formatDateTime(
+                        item.when,
+                        { dateStyle: "short", timeStyle: "short" },
+                        timeZone,
+                        locale,
+                      )}
                     </p>
                   </div>
                 </div>
@@ -440,19 +455,17 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-base">Projetos recentes</CardTitle>
+            <CardTitle className="text-base">{t("recentProjects")}</CardTitle>
             <Link
               href="/app/projetos"
               className="text-primary text-xs hover:underline"
             >
-              Ver todos
+              {t("viewAll")}
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
             {recentProjects.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Nenhum projeto ainda.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noProjects")}</p>
             ) : (
               recentProjects.map((project) => (
                 <div
@@ -467,7 +480,7 @@ export default async function DashboardPage() {
                       {project.name}
                     </Link>
                     <div className="text-muted-foreground truncate text-xs">
-                      {project.company?.name ?? "Interno"}
+                      {project.company?.name ?? t("internal")}
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
@@ -482,26 +495,30 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-base">Financeiro</CardTitle>
+            <CardTitle className="text-base">{t("finance")}</CardTitle>
             <Link
               href="/app/faturas"
               className="text-primary text-xs hover:underline"
             >
-              Ver faturas
+              {t("viewInvoices")}
             </Link>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl border p-3">
-                <div className="text-muted-foreground text-xs">A receber</div>
+                <div className="text-muted-foreground text-xs">
+                  {t("receivable")}
+                </div>
                 <div className="font-heading text-lg font-semibold text-[#e08600] dark:text-[#ffc542]">
-                  {formatMoney(receivable)}
+                  {formatMoney(receivable, "BRL", locale)}
                 </div>
               </div>
               <div className="rounded-xl border p-3">
-                <div className="text-muted-foreground text-xs">Recebido</div>
+                <div className="text-muted-foreground text-xs">
+                  {t("received")}
+                </div>
                 <div className="font-heading text-lg font-semibold text-[#12a06b] dark:text-[#3dd598]">
-                  {formatMoney(received)}
+                  {formatMoney(received, "BRL", locale)}
                 </div>
               </div>
               <Link
@@ -510,10 +527,10 @@ export default async function DashboardPage() {
               >
                 <div className="text-muted-foreground flex items-center gap-1 text-xs">
                   <TrendingDown className="size-3" />
-                  Despesas (mês)
+                  {t("monthExpenses")}
                 </div>
                 <div className="font-heading text-lg font-semibold text-[#e02e2e] dark:text-[#ff6b6b]">
-                  {formatMoney(expenseMonth)}
+                  {formatMoney(expenseMonth, "BRL", locale)}
                 </div>
               </Link>
             </div>
@@ -534,14 +551,14 @@ export default async function DashboardPage() {
                     {invoice.company?.name ?? "—"}
                   </span>
                   <span className="text-muted-foreground text-xs">
-                    {formatDate(invoice.due_date)}
+                    {formatDate(invoice.due_date, timeZone, locale)}
                   </span>
                   <InvoiceStatusBadge
                     status={invoice.status}
                     dueDate={invoice.due_date}
                   />
                   <span className="w-24 text-right">
-                    {formatMoney(Number(invoice.total))}
+                    {formatMoney(Number(invoice.total), "BRL", locale)}
                   </span>
                 </div>
               ))}

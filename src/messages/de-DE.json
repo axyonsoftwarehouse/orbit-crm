@@ -5,7 +5,200 @@
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "loading": "Wird geladen ...",
-    "noResults": "Keine Ergebnisse"
+    "noResults": "Keine Ergebnisse",
+    "exportCsv": "CSV exportieren",
+    "importCsv": "CSV importieren",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageSummary": "Seite {page} von {totalPages} · {total} Einträge",
+    "user": "Benutzer",
+    "someone": "Jemand",
+    "yes": "Ja",
+    "no": "Nein",
+    "remove": "Entfernen",
+    "signOut": "Abmelden",
+    "importing": "Wird importiert ...",
+    "import": "Importieren",
+    "create": "Erstellen",
+    "creating": "Wird erstellt ...",
+    "comments": {
+      "title": "Kommentare",
+      "empty": "Noch keine Kommentare.",
+      "placeholder": "Kommentar schreiben ...",
+      "submit": "Kommentieren",
+      "confirmRemove": "Diesen Kommentar entfernen?"
+    },
+    "attachments": {
+      "title": "Anhänge",
+      "empty": "Noch keine Anhänge.",
+      "attach": "Anhängen",
+      "uploading": "Wird hochgeladen ...",
+      "uploaded": "Anhang hochgeladen.",
+      "uploadFailed": "Der Anhang konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
+      "confirmRemove": "Diesen Anhang entfernen?",
+      "removeLabel": "Anhang entfernen"
+    },
+    "tags": {
+      "all": "Alle Tags",
+      "label": "Tags",
+      "removeTag": "{name} entfernen",
+      "none": "Noch keine Tags angelegt.",
+      "newTag": "Neuer Tag …",
+      "newTagTitle": "Neuer Tag",
+      "name": "Name *",
+      "color": "Farbe"
+    },
+    "csv": {
+      "file": "CSV-Datei *"
+    },
+    "customFields": {
+      "title": "Benutzerdefinierte Felder"
+    },
+    "nextSteps": {
+      "title": "Meine nächsten Schritte",
+      "overdue": "{count} überfällig",
+      "empty": "Für heute ist nichts geplant. Planen Sie den nächsten Schritt beim Erfassen einer Aktivität am Lead.",
+      "noNote": "Keine Beschreibung",
+      "done": "Erledigt",
+      "today": "Heute um {time}",
+      "tomorrow": "Morgen um {time}",
+      "yesterday": "Gestern um {time}",
+      "dateAt": "{date} um {time}"
+    }
+  },
+  "nav": {
+    "organizations": "Unternehmen",
+    "roles": {
+      "owner": "Inhaber",
+      "admin": "Administrator",
+      "member": "Mitglied"
+    },
+    "items": {
+      "overview": "Übersicht",
+      "assistant": "Assistent",
+      "clients": "Kunden",
+      "leads": "Leads",
+      "seo": "SEO",
+      "social": "Social",
+      "projects": "Projekte",
+      "tasks": "Aufgaben",
+      "timesheet": "Timesheet",
+      "calendar": "Kalender",
+      "estimates": "Angebote",
+      "invoices": "Rechnungen",
+      "items": "Artikel",
+      "expenses": "Ausgaben",
+      "contracts": "Verträge",
+      "reports": "Berichte",
+      "activities": "Aktivitäten",
+      "goals": "Ziele",
+      "tickets": "Tickets",
+      "knowledge": "Wissensdatenbank",
+      "settings": "Einstellungen",
+      "platform": "Plattform"
+    },
+    "new": {
+      "button": "Neu",
+      "client": "Kunde",
+      "lead": "Lead",
+      "project": "Projekt",
+      "task": "Aufgabe",
+      "estimate": "Angebot",
+      "invoice": "Rechnung",
+      "item": "Artikel",
+      "ticket": "Ticket"
+    },
+    "commands": {
+      "client": "Neuer Kunde",
+      "lead": "Neuer Lead",
+      "project": "Neues Projekt",
+      "task": "Neue Aufgabe",
+      "estimate": "Neues Angebot",
+      "invoice": "Neue Rechnung",
+      "item": "Neuer Artikel",
+      "ticket": "Neues Ticket",
+      "groupCreate": "Erstellen",
+      "groupGo": "Gehe zu",
+      "createKeywords": "erstellen hinzufügen neu anlegen",
+      "goKeywords": "gehe öffnen seite"
+    },
+    "search": {
+      "button": "Suchen",
+      "title": "Suchen und navigieren",
+      "placeholder": "Kunden, Leads, Aufgaben suchen … oder Befehl eingeben",
+      "label": "Suchen",
+      "searching": "Suche läuft …",
+      "empty": "Nichts gefunden.",
+      "types": {
+        "cliente": "Kunde",
+        "contato": "Kontakt",
+        "lead": "Lead",
+        "projeto": "Projekt",
+        "tarefa": "Aufgabe",
+        "ticket": "Ticket",
+        "fatura": "Rechnung",
+        "orcamento": "Angebot",
+        "seo": "SEO"
+      }
+    },
+    "userMenu": {
+      "label": "Benutzermenü"
+    },
+    "notifications": {
+      "label": "Benachrichtigungen",
+      "title": "Benachrichtigungen",
+      "markAllRead": "Alle als gelesen markieren",
+      "empty": "Hier ist nichts."
+    },
+    "theme": {
+      "toggle": "Design wechseln"
+    },
+    "noTenant": {
+      "title": "Kein Unternehmen verknüpft",
+      "description": "Ihr Konto ist noch keinem Unternehmen zugeordnet. Bitten Sie den Plattform-Administrator, Sie einzuladen.",
+      "goPlatform": "Zur Plattform"
+    }
+  },
+  "home": {
+    "title": "Übersicht",
+    "subtitle": "Zusammenfassung für {name}.",
+    "stats": {
+      "clients": "Kunden",
+      "projects": "Projekte",
+      "openTasks": "Offene Aufgaben",
+      "hours": "Erfasste Stunden"
+    },
+    "hoursChart": "Stunden der letzten 14 Tage",
+    "tasksByStatus": "Aufgaben nach Status",
+    "tasksUnit": "Aufgaben",
+    "revenue": "Umsatz (6 Monate)",
+    "recentActivity": "Letzte Aktivität",
+    "noActivity": "Noch keine Aktivität.",
+    "feed": {
+      "commented": "{name} hat kommentiert: {content}",
+      "loggedTime": "{name} hat {duration} erfasst für {project}",
+      "aProject": "ein Projekt"
+    },
+    "recentProjects": "Neueste Projekte",
+    "viewAll": "Alle anzeigen",
+    "noProjects": "Noch keine Projekte.",
+    "internal": "Intern",
+    "finance": "Finanzen",
+    "viewInvoices": "Rechnungen anzeigen",
+    "receivable": "Offen",
+    "received": "Eingegangen",
+    "monthExpenses": "Ausgaben (Monat)",
+    "today": {
+      "title": "Heute",
+      "refresh": "Aktualisieren",
+      "refreshing": "Wird aktualisiert ...",
+      "loadError": "„Heute“ konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "loading": "„Heute“ wird geladen ...",
+      "fallbackNote": "Automatische Zusammenfassung nicht verfügbar; es werden die wichtigsten Punkte angezeigt.",
+      "open": "Öffnen",
+      "dismiss": "Ausblenden"
+    }
   },
   "validation": {
     "required": "Pflichtfeld.",
@@ -188,6 +381,85 @@
       "createFailed": "Das Konto konnte nicht erstellt werden.",
       "signInFailed": "Die Anmeldung war nicht möglich.",
       "nameRequired": "Bitte geben Sie Ihren Namen ein."
+    }
+  },
+  "status": {
+    "task": {
+      "1": "Nicht begonnen",
+      "2": "Wartet auf Rückmeldung",
+      "3": "Im Test",
+      "4": "In Bearbeitung",
+      "5": "Erledigt"
+    },
+    "project": {
+      "1": "Nicht begonnen",
+      "2": "In Bearbeitung",
+      "3": "Pausiert",
+      "4": "Abgeschlossen",
+      "5": "Abgebrochen"
+    },
+    "invoice": {
+      "1": "Offen",
+      "2": "Bezahlt",
+      "3": "Teilweise bezahlt",
+      "5": "Storniert",
+      "6": "Entwurf",
+      "overdue": "Überfällig"
+    },
+    "estimate": {
+      "1": "Entwurf",
+      "2": "Gesendet",
+      "3": "Abgelehnt",
+      "4": "Angenommen",
+      "5": "Abgelaufen"
+    },
+    "contract": {
+      "1": "Aktiv",
+      "2": "Beendet",
+      "3": "Gekündigt",
+      "expired": "Abgelaufen"
+    },
+    "ticket": {
+      "1": "Offen",
+      "2": "Ausstehend",
+      "3": "In Bearbeitung",
+      "4": "Gelöst",
+      "5": "Geschlossen",
+      "6": "Abgebrochen"
+    },
+    "taskPriority": {
+      "1": "Niedrig",
+      "2": "Mittel",
+      "3": "Hoch",
+      "4": "Dringend"
+    },
+    "ticketPriority": {
+      "1": "Niedrig",
+      "2": "Mittel",
+      "3": "Hoch",
+      "4": "Kritisch"
+    },
+    "milestone": {
+      "1": "Ausstehend",
+      "2": "In Bearbeitung",
+      "3": "Abgeschlossen"
+    },
+    "socialPost": {
+      "draft": "Entwurf",
+      "pending_approval": "Wartet auf Freigabe",
+      "approved": "Freigegeben",
+      "scheduled": "Geplant",
+      "publishing": "Wird veröffentlicht",
+      "published": "Veröffentlicht",
+      "partially_published": "Teilweise veröffentlicht",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "rejected": "Abgelehnt"
+    },
+    "contractSignature": {
+      "signedAt": "Unterschrieben am {date}",
+      "paper": "Auf Papier unterschrieben",
+      "awaiting": "Wartet auf Unterschrift"
     }
   }
 }

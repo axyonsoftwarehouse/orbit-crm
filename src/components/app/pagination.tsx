@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { PAGE_SIZE } from "@/lib/pagination"
 
@@ -13,6 +14,7 @@ export function Pagination({
   pageSize?: number
   hrefFor: (page: number) => string
 }) {
+  const t = useTranslations("common")
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   if (total <= pageSize) return null
 
@@ -22,25 +24,25 @@ export function Pagination({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-muted-foreground text-xs">
-        Página {page} de {totalPages} · {total} registro(s)
+        {t("pageSummary", { page, totalPages, total })}
       </span>
       <div className="flex items-center gap-2">
         {page > 1 ? (
           <Link href={hrefFor(page - 1)} className={itemClass}>
-            Anterior
+            {t("previous")}
           </Link>
         ) : (
           <span className={cn(itemClass, "text-muted-foreground opacity-50")}>
-            Anterior
+            {t("previous")}
           </span>
         )}
         {page < totalPages ? (
           <Link href={hrefFor(page + 1)} className={itemClass}>
-            Próxima
+            {t("next")}
           </Link>
         ) : (
           <span className={cn(itemClass, "text-muted-foreground opacity-50")}>
-            Próxima
+            {t("next")}
           </span>
         )}
       </div>

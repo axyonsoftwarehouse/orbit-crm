@@ -1,6 +1,7 @@
 "use client"
 
 import { Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { deleteAttachmentAction } from "@/server/actions/attachments"
 
 export function DeleteAttachmentButton({
@@ -14,11 +15,12 @@ export function DeleteAttachmentButton({
   entityType: string
   entityId: string
 }) {
+  const t = useTranslations("common.attachments")
   return (
     <form
       action={deleteAttachmentAction}
       onSubmit={(event) => {
-        if (!confirm("Remover este anexo?")) event.preventDefault()
+        if (!confirm(t("confirmRemove"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -27,7 +29,7 @@ export function DeleteAttachmentButton({
       <input type="hidden" name="entity_id" value={entityId} />
       <button
         type="submit"
-        aria-label="Remover anexo"
+        aria-label={t("removeLabel")}
         className="text-muted-foreground hover:text-destructive"
       >
         <Trash2 className="size-4" />

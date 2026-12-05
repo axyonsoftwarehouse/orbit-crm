@@ -5,7 +5,200 @@
     "delete": "Excluir",
     "edit": "Editar",
     "loading": "Carregando...",
-    "noResults": "Nenhum resultado"
+    "noResults": "Nenhum resultado",
+    "exportCsv": "Exportar CSV",
+    "importCsv": "Importar CSV",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageSummary": "Página {page} de {totalPages} · {total} registro(s)",
+    "user": "Usuário",
+    "someone": "Alguém",
+    "yes": "Sim",
+    "no": "Não",
+    "remove": "Remover",
+    "signOut": "Sair",
+    "importing": "Importando...",
+    "import": "Importar",
+    "create": "Criar",
+    "creating": "Criando...",
+    "comments": {
+      "title": "Comentários",
+      "empty": "Nenhum comentário ainda.",
+      "placeholder": "Escreva um comentário...",
+      "submit": "Comentar",
+      "confirmRemove": "Remover este comentário?"
+    },
+    "attachments": {
+      "title": "Anexos",
+      "empty": "Nenhum anexo ainda.",
+      "attach": "Anexar",
+      "uploading": "Enviando...",
+      "uploaded": "Anexo enviado.",
+      "uploadFailed": "Não foi possível enviar o anexo. Tente novamente.",
+      "confirmRemove": "Remover este anexo?",
+      "removeLabel": "Remover anexo"
+    },
+    "tags": {
+      "all": "Todas as tags",
+      "label": "Tags",
+      "removeTag": "Remover {name}",
+      "none": "Nenhuma tag criada.",
+      "newTag": "Nova tag…",
+      "newTagTitle": "Nova tag",
+      "name": "Nome *",
+      "color": "Cor"
+    },
+    "csv": {
+      "file": "Arquivo CSV *"
+    },
+    "customFields": {
+      "title": "Campos personalizados"
+    },
+    "nextSteps": {
+      "title": "Meus próximos passos",
+      "overdue": "{count, plural, one {# atrasado} other {# atrasados}}",
+      "empty": "Nada para hoje. Agende o próximo passo ao registrar uma atividade no lead.",
+      "noNote": "Sem descrição",
+      "done": "Feito",
+      "today": "Hoje às {time}",
+      "tomorrow": "Amanhã às {time}",
+      "yesterday": "Ontem às {time}",
+      "dateAt": "{date} às {time}"
+    }
+  },
+  "nav": {
+    "organizations": "Empresas",
+    "roles": {
+      "owner": "Proprietário",
+      "admin": "Administrador",
+      "member": "Membro"
+    },
+    "items": {
+      "overview": "Visão geral",
+      "assistant": "Assistente",
+      "clients": "Clientes",
+      "leads": "Leads",
+      "seo": "SEO",
+      "social": "Social",
+      "projects": "Projetos",
+      "tasks": "Tarefas",
+      "timesheet": "Timesheet",
+      "calendar": "Calendário",
+      "estimates": "Orçamentos",
+      "invoices": "Faturas",
+      "items": "Itens",
+      "expenses": "Despesas",
+      "contracts": "Contratos",
+      "reports": "Relatórios",
+      "activities": "Atividades",
+      "goals": "Metas",
+      "tickets": "Tickets",
+      "knowledge": "Base de conhecimento",
+      "settings": "Configurações",
+      "platform": "Plataforma"
+    },
+    "new": {
+      "button": "Novo",
+      "client": "Cliente",
+      "lead": "Lead",
+      "project": "Projeto",
+      "task": "Tarefa",
+      "estimate": "Orçamento",
+      "invoice": "Fatura",
+      "item": "Item",
+      "ticket": "Ticket"
+    },
+    "commands": {
+      "client": "Novo cliente",
+      "lead": "Novo lead",
+      "project": "Novo projeto",
+      "task": "Nova tarefa",
+      "estimate": "Novo orçamento",
+      "invoice": "Nova fatura",
+      "item": "Novo item",
+      "ticket": "Novo ticket",
+      "groupCreate": "Criar",
+      "groupGo": "Ir para",
+      "createKeywords": "criar adicionar",
+      "goKeywords": "ir abrir pagina"
+    },
+    "search": {
+      "button": "Buscar",
+      "title": "Buscar e navegar",
+      "placeholder": "Buscar clientes, leads, tarefas… ou digite um comando",
+      "label": "Buscar",
+      "searching": "Buscando…",
+      "empty": "Nada encontrado.",
+      "types": {
+        "cliente": "cliente",
+        "contato": "contato",
+        "lead": "lead",
+        "projeto": "projeto",
+        "tarefa": "tarefa",
+        "ticket": "ticket",
+        "fatura": "fatura",
+        "orcamento": "orçamento",
+        "seo": "seo"
+      }
+    },
+    "userMenu": {
+      "label": "Menu do usuário"
+    },
+    "notifications": {
+      "label": "Notificações",
+      "title": "Notificações",
+      "markAllRead": "Marcar lidas",
+      "empty": "Nada por aqui."
+    },
+    "theme": {
+      "toggle": "Alternar tema"
+    },
+    "noTenant": {
+      "title": "Nenhuma empresa vinculada",
+      "description": "Sua conta ainda não está associada a uma empresa. Peça ao administrador da plataforma para convidá-lo.",
+      "goPlatform": "Ir para a plataforma"
+    }
+  },
+  "home": {
+    "title": "Visão geral",
+    "subtitle": "Resumo de {name}.",
+    "stats": {
+      "clients": "Clientes",
+      "projects": "Projetos",
+      "openTasks": "Tarefas abertas",
+      "hours": "Horas registradas"
+    },
+    "hoursChart": "Horas nos últimos 14 dias",
+    "tasksByStatus": "Tarefas por status",
+    "tasksUnit": "tarefas",
+    "revenue": "Faturamento (6 meses)",
+    "recentActivity": "Atividade recente",
+    "noActivity": "Sem atividade ainda.",
+    "feed": {
+      "commented": "{name} comentou: {content}",
+      "loggedTime": "{name} registrou {duration} em {project}",
+      "aProject": "um projeto"
+    },
+    "recentProjects": "Projetos recentes",
+    "viewAll": "Ver todos",
+    "noProjects": "Nenhum projeto ainda.",
+    "internal": "Interno",
+    "finance": "Financeiro",
+    "viewInvoices": "Ver faturas",
+    "receivable": "A receber",
+    "received": "Recebido",
+    "monthExpenses": "Despesas (mês)",
+    "today": {
+      "title": "Hoje",
+      "refresh": "Atualizar",
+      "refreshing": "Atualizando...",
+      "loadError": "Não foi possível carregar o Hoje agora.",
+      "retry": "Tentar de novo",
+      "loading": "Carregando o Hoje...",
+      "fallbackNote": "Resumo automático indisponível; mostrando os itens prioritários.",
+      "open": "Abrir",
+      "dismiss": "Dispensar"
+    }
   },
   "validation": {
     "required": "Campo obrigatório.",
@@ -188,6 +381,85 @@
       "createFailed": "Não foi possível criar a conta.",
       "signInFailed": "Não foi possível entrar.",
       "nameRequired": "Informe seu nome"
+    }
+  },
+  "status": {
+    "task": {
+      "1": "Não iniciada",
+      "2": "Aguardando retorno",
+      "3": "Em teste",
+      "4": "Em andamento",
+      "5": "Concluída"
+    },
+    "project": {
+      "1": "Não iniciado",
+      "2": "Em andamento",
+      "3": "Em espera",
+      "4": "Concluído",
+      "5": "Cancelado"
+    },
+    "invoice": {
+      "1": "Em aberto",
+      "2": "Pago",
+      "3": "Parcial",
+      "5": "Cancelada",
+      "6": "Rascunho",
+      "overdue": "Vencida"
+    },
+    "estimate": {
+      "1": "Rascunho",
+      "2": "Enviado",
+      "3": "Recusado",
+      "4": "Aceito",
+      "5": "Expirado"
+    },
+    "contract": {
+      "1": "Ativo",
+      "2": "Encerrado",
+      "3": "Cancelado",
+      "expired": "Vencido"
+    },
+    "ticket": {
+      "1": "Aberto",
+      "2": "Pendente",
+      "3": "Em andamento",
+      "4": "Resolvido",
+      "5": "Fechado",
+      "6": "Cancelado"
+    },
+    "taskPriority": {
+      "1": "Baixa",
+      "2": "Média",
+      "3": "Alta",
+      "4": "Urgente"
+    },
+    "ticketPriority": {
+      "1": "Baixa",
+      "2": "Média",
+      "3": "Alta",
+      "4": "Crítica"
+    },
+    "milestone": {
+      "1": "Pendente",
+      "2": "Em andamento",
+      "3": "Concluído"
+    },
+    "socialPost": {
+      "draft": "Rascunho",
+      "pending_approval": "Aguardando aprovação",
+      "approved": "Aprovado",
+      "scheduled": "Agendado",
+      "publishing": "Publicando",
+      "published": "Publicado",
+      "partially_published": "Parcialmente publicado",
+      "failed": "Falhou",
+      "cancelled": "Cancelado",
+      "rejected": "Rejeitado"
+    },
+    "contractSignature": {
+      "signedAt": "Assinado em {date}",
+      "paper": "Assinado no papel",
+      "awaiting": "Aguardando assinatura"
     }
   }
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useTransition } from "react"
+import { useTranslations } from "next-intl"
 import { LogOut, ShieldCheck } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -29,6 +30,8 @@ export function UserMenu({
   profile: Profile | null
   email: string | null
 }) {
+  const t = useTranslations("nav")
+  const tc = useTranslations("common")
   const [isPending, startTransition] = useTransition()
 
   return (
@@ -37,7 +40,7 @@ export function UserMenu({
         render={
           <button
             type="button"
-            aria-label="Menu do usuário"
+            aria-label={t("userMenu.label")}
             className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2"
           />
         }
@@ -53,7 +56,7 @@ export function UserMenu({
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col">
               <span className="text-sm font-medium">
-                {profile?.full_name ?? "Usuário"}
+                {profile?.full_name ?? tc("user")}
               </span>
               <span className="text-muted-foreground text-xs">{email}</span>
             </div>
@@ -63,7 +66,7 @@ export function UserMenu({
         {profile?.is_super_admin ? (
           <DropdownMenuItem render={<Link href="/plataforma" />}>
             <ShieldCheck className="size-4" />
-            Plataforma
+            {t("items.platform")}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem
@@ -77,7 +80,7 @@ export function UserMenu({
           }
         >
           <LogOut className="size-4" />
-          Sair
+          {tc("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
