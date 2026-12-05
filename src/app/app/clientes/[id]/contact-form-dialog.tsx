@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,9 @@ export function ContactFormDialog({
   contact?: Contact
   label: string
 }) {
+  const t = useTranslations("clients.contactForm")
+  const tf = useTranslations("clients.form")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [isPrimary, setIsPrimary] = useState(contact?.is_primary ?? false)
   const action = contact ? updateContactAction : createContactAction
@@ -64,9 +68,7 @@ export function ContactFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {contact ? "Editar contato" : "Novo contato"}
-          </DialogTitle>
+          <DialogTitle>{contact ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="company_id" value={companyId} />
@@ -76,7 +78,7 @@ export function ContactFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="contact-first">Nome *</Label>
+              <Label htmlFor="contact-first">{t("firstName")}</Label>
               <Input
                 id="contact-first"
                 name="first_name"
@@ -85,7 +87,7 @@ export function ContactFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-last">Sobrenome</Label>
+              <Label htmlFor="contact-last">{t("lastName")}</Label>
               <Input
                 id="contact-last"
                 name="last_name"
@@ -93,7 +95,7 @@ export function ContactFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-email">E-mail</Label>
+              <Label htmlFor="contact-email">{t("email")}</Label>
               <Input
                 id="contact-email"
                 name="email"
@@ -102,7 +104,7 @@ export function ContactFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-phone">Telefone</Label>
+              <Label htmlFor="contact-phone">{t("phone")}</Label>
               <Input
                 id="contact-phone"
                 name="phone"
@@ -112,7 +114,7 @@ export function ContactFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="contact-title">Cargo</Label>
+            <Label htmlFor="contact-title">{t("title")}</Label>
             <Input
               id="contact-title"
               name="title"
@@ -131,7 +133,7 @@ export function ContactFormDialog({
               name="is_primary"
               value={isPrimary ? "on" : ""}
             />
-            <Label htmlFor="contact-primary">Contato principal</Label>
+            <Label htmlFor="contact-primary">{t("isPrimary")}</Label>
           </div>
 
           <DialogFooter>
@@ -140,10 +142,10 @@ export function ContactFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tf("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

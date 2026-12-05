@@ -10,6 +10,7 @@ import {
   type ConvertedLead,
   type LeadNote,
   type TimelineItem,
+  type TimelineLabels,
 } from "@/lib/client-360"
 
 export type Client360Project = {
@@ -82,6 +83,7 @@ const TIMELINE_LIMIT = 50
 export async function getClient360(
   tenantId: string,
   companyId: string,
+  options?: { timeZone?: string; timelineLabels?: TimelineLabels },
 ): Promise<Client360> {
   const supabase = await createClient()
 
@@ -209,10 +211,20 @@ export async function getClient360(
     contracts: (contracts ?? []) as Client360Contract[],
     tickets: (tickets ?? []) as Client360Ticket[],
     socialPosts: (socialPosts ?? []) as Client360SocialPost[],
-    finance: summarizeFinance(invoiceRows, payments, todayIso()),
+    finance: summarizeFinance(
+      invoiceRows,
+      payments,
+      todayIso(new Date(), options?.timeZone),
+    ),
     hours: sumHours(timeEntries),
     timeline: buildTimeline(
-      { leads: leadRows, notes, audit, names },
+      {
+        leads: leadRows,
+        notes,
+        audit,
+        names,
+        labels: options?.timelineLabels,
+      },
       TIMELINE_LIMIT,
     ),
   }

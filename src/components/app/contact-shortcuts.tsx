@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl"
 import { Mail, MessageCircle, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { mailtoHref, telHref, whatsappHref } from "@/lib/contact-links"
@@ -17,12 +18,13 @@ export function ContactShortcuts({
   name?: string
   variant?: "labeled" | "icon"
 }) {
+  const t = useTranslations("clients.shortcuts")
   const links = [
-    { href: mailtoHref(email), label: "E-mail", icon: Mail, external: false },
-    { href: telHref(phone), label: "Ligar", icon: Phone, external: false },
+    { href: mailtoHref(email), label: t("email"), icon: Mail, external: false },
+    { href: telHref(phone), label: t("call"), icon: Phone, external: false },
     {
       href: whatsappHref(phone),
-      label: "WhatsApp",
+      label: t("whatsapp"),
       icon: MessageCircle,
       external: true,
     },

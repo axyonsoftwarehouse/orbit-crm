@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft, Clock, FolderKanban, HandCoins, Wallet } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -33,7 +34,8 @@ import { DeleteContactButton } from "./delete-contact-button"
 import { InvitePortalDialog } from "./invite-portal-dialog"
 import { StatCard } from "@/components/app/stat-card"
 import { formatMoney } from "@/lib/format"
-import { formatHours } from "@/lib/client-360"
+import type { Locale } from "@/lib/user-prefs"
+import { formatHours, type TimelineLabels } from "@/lib/client-360"
 import { getClient360 } from "@/server/queries/client-360"
 import {
   ClientTabsNav,
@@ -72,6 +74,39 @@ export default async function CompanyDetailPage({
   const company = await getCompany(active.tenantId, id)
   if (!company) notFound()
 
+  const [t, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("clients"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+
+  const timelineLabels: TimelineLabels = {
+    convertedLead: (name) => t("sections.timeline.convertedLead", { name }),
+    audit: (action, entity, name) =>
+      t("sections.timeline.audit", {
+        action,
+        entity,
+        name: name ? ` ${name}` : "",
+      }),
+    actions: {
+      insert: t("sections.timeline.actions.insert"),
+      update: t("sections.timeline.actions.update"),
+      delete: t("sections.timeline.actions.delete"),
+    },
+    entities: {
+      companies: t("sections.timeline.entities.companies"),
+      contacts: t("sections.timeline.entities.contacts"),
+      projects: t("sections.timeline.entities.projects"),
+      invoices: t("sections.timeline.entities.invoices"),
+      payments: t("sections.timeline.entities.payments"),
+      estimates: t("sections.timeline.entities.estimates"),
+      contracts: t("sections.timeline.entities.contracts"),
+      tickets: t("sections.timeline.entities.tickets"),
+    },
+  }
+
   const [
     contacts,
     entityTags,
@@ -89,7 +124,7 @@ export default async function CompanyDetailPage({
     customFieldValuesForEntity(active.tenantId, "company", company.id),
     getUser(),
     listTeamMembers(active.tenantId),
-    getClient360(active.tenantId, company.id),
+    getClient360(active.tenantId, company.id, { timeZone, timelineLabels }),
   ])
 
   const primaryContact =
@@ -106,7 +141,7 @@ export default async function CompanyDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Clientes
+        {t("detail.back")}
       </Link>
 
       <div className="flex items-start justify-between gap-4">
@@ -116,7 +151,7 @@ export default async function CompanyDetailPage({
           </h1>
           <p className="text-muted-foreground text-sm">
             {[company.city, company.country].filter(Boolean).join(", ") ||
-              "Cliente"}
+              t("detail.fallbackRole")}
           </p>
           <ContactShortcuts
             email={primaryContact?.email}
@@ -135,7 +170,7 @@ export default async function CompanyDetailPage({
             company={company}
             customFields={customFields}
             customValues={customValues}
-            label="Editar"
+            label={tc("edit")}
           />
           {isManager(active.role) && <DeleteCompanyButton id={company.id} />}
         </div>
@@ -145,27 +180,27 @@ export default async function CompanyDetailPage({
         <StatCard
           label={
             finance.overdueCount > 0
-              ? `A receber · ${finance.overdueCount} vencida(s)`
-              : "A receber"
+              ? t("detail.receivableOverdue", { count: finance.overdueCount })
+              : t("detail.receivable")
           }
-          value={formatMoney(finance.receivable)}
+          value={formatMoney(finance.receivable, "BRL", locale)}
           icon={Wallet}
           tone={finance.overdueCount > 0 ? "red" : "yellow"}
         />
         <StatCard
-          label="Recebido"
-          value={formatMoney(finance.received)}
+          label={t("detail.received")}
+          value={formatMoney(finance.received, "BRL", locale)}
           icon={HandCoins}
           tone="green"
         />
         <StatCard
-          label="Horas registradas"
-          value={formatHours(client360.hours)}
+          label={t("detail.hoursLogged")}
+          value={formatHours(client360.hours, locale)}
           icon={Clock}
           tone="blue"
         />
         <StatCard
-          label="Projetos ativos"
+          label={t("detail.activeProjects")}
           value={String(activeProjects)}
           icon={FolderKanban}
         />
@@ -175,33 +210,33 @@ export default async function CompanyDetailPage({
         companyId={company.id}
         active={tab}
         tabs={[
-          { key: "geral", label: "Visão geral" },
+          { key: "geral", label: t("detail.tabs.geral") },
           {
             key: "projetos",
-            label: "Projetos",
+            label: t("detail.tabs.projetos"),
             count: client360.projects.length,
           },
           {
             key: "financeiro",
-            label: "Financeiro",
+            label: t("detail.tabs.financeiro"),
             count: client360.estimates.length + client360.invoices.length,
           },
           {
             key: "contratos",
-            label: "Contratos",
+            label: t("detail.tabs.contratos"),
             count: client360.contracts.length,
           },
           {
             key: "tickets",
-            label: "Tickets",
+            label: t("detail.tabs.tickets"),
             count: client360.tickets.length,
           },
           {
             key: "social",
-            label: "Social",
+            label: t("detail.tabs.social"),
             count: client360.socialPosts.length,
           },
-          { key: "atividades", label: "Linha do tempo" },
+          { key: "atividades", label: t("detail.tabs.atividades") },
         ]}
       />
 
@@ -209,19 +244,21 @@ export default async function CompanyDetailPage({
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Dados do cliente</CardTitle>
+              <CardTitle className="text-base">
+                {t("detail.infoTitle")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="grid gap-4 sm:grid-cols-3">
-                <DetailRow label="CNPJ" value={company.vat} />
-                <DetailRow label="Telefone" value={company.phone} />
-                <DetailRow label="Site" value={company.website} />
-                <DetailRow label="Endereço" value={company.address} />
-                <DetailRow label="Cidade" value={company.city} />
-                <DetailRow label="Estado" value={company.state} />
-                <DetailRow label="CEP" value={company.zip} />
-                <DetailRow label="País" value={company.country} />
-                <DetailRow label="Observações" value={company.notes} />
+                <DetailRow label={t("form.vat")} value={company.vat} />
+                <DetailRow label={t("form.phone")} value={company.phone} />
+                <DetailRow label={t("form.website")} value={company.website} />
+                <DetailRow label={t("form.address")} value={company.address} />
+                <DetailRow label={t("form.city")} value={company.city} />
+                <DetailRow label={t("form.state")} value={company.state} />
+                <DetailRow label={t("form.zip")} value={company.zip} />
+                <DetailRow label={t("form.country")} value={company.country} />
+                <DetailRow label={t("form.notes")} value={company.notes} />
               </dl>
             </CardContent>
           </Card>
@@ -230,17 +267,22 @@ export default async function CompanyDetailPage({
 
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-base">Contatos</CardTitle>
-              <ContactFormDialog companyId={company.id} label="Novo contato" />
+              <CardTitle className="text-base">
+                {t("detail.contactsTitle")}
+              </CardTitle>
+              <ContactFormDialog
+                companyId={company.id}
+                label={t("detail.newContact")}
+              />
             </CardHeader>
             <CardContent className="px-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>E-mail</TableHead>
-                    <TableHead>Telefone</TableHead>
-                    <TableHead>Cargo</TableHead>
+                    <TableHead>{t("detail.contactColumns.name")}</TableHead>
+                    <TableHead>{t("detail.contactColumns.email")}</TableHead>
+                    <TableHead>{t("detail.contactColumns.phone")}</TableHead>
+                    <TableHead>{t("detail.contactColumns.title")}</TableHead>
                     <TableHead className="w-0" />
                   </TableRow>
                 </TableHeader>
@@ -251,7 +293,7 @@ export default async function CompanyDetailPage({
                         colSpan={5}
                         className="text-muted-foreground h-20 text-center text-sm"
                       >
-                        Nenhum contato cadastrado.
+                        {t("detail.noContacts")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -261,7 +303,9 @@ export default async function CompanyDetailPage({
                           <span className="inline-flex items-center gap-2">
                             {contact.first_name} {contact.last_name}
                             {contact.is_primary ? (
-                              <Badge variant="secondary">Principal</Badge>
+                              <Badge variant="secondary">
+                                {t("detail.primary")}
+                              </Badge>
                             ) : null}
                           </span>
                         </TableCell>
@@ -292,7 +336,7 @@ export default async function CompanyDetailPage({
                             <ContactFormDialog
                               companyId={company.id}
                               contact={contact}
-                              label="Editar"
+                              label={tc("edit")}
                             />
                             <DeleteContactButton
                               id={contact.id}
@@ -329,10 +373,11 @@ export default async function CompanyDetailPage({
           enabled={isAiConfigured()}
           projects={client360.projects
             .map((project) => ({ id: project.id, name: project.name }))
-            .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))}
+            .sort((a, b) => a.name.localeCompare(b.name, locale))}
           members={teamMembers.map((member) => ({
             user_id: member.user_id,
-            label: member.full_name || member.email || "Membro",
+            label:
+              member.full_name || member.email || t("detail.memberFallback"),
           }))}
           currentUserId={user.id}
           defaultModel={getAssistantModelId()}

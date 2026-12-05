@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -31,6 +32,7 @@ export function InvitePortalDialog({
   hasEmail: boolean
   alreadyActive: boolean
 }) {
+  const t = useTranslations("clients.portalInvite")
   const [open, setOpen] = useState(false)
   // Cada abertura começa do zero (sem o link do convite anterior).
   const [session, setSession] = useState(0)
@@ -38,7 +40,7 @@ export function InvitePortalDialog({
   if (alreadyActive) {
     return (
       <Badge variant="secondary" className="text-[10px]">
-        Portal ativo
+        {t("activeBadge")}
       </Badge>
     )
   }
@@ -57,15 +59,15 @@ export function InvitePortalDialog({
             variant="ghost"
             size="sm"
             disabled={!hasEmail}
-            title={hasEmail ? undefined : "Cadastre um e-mail para o contato"}
+            title={hasEmail ? undefined : t("noEmailTitle")}
           />
         }
       >
-        Dar acesso
+        {t("grantAccess")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Acesso ao portal</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <InviteBody
           key={session}
@@ -90,6 +92,8 @@ function InviteBody({
   contactName: string
   onClose: () => void
 }) {
+  const t = useTranslations("clients.portalInvite")
+  const tc = useTranslations("common")
   const [state, formAction, isPending] = useActionState<
     InviteContactState,
     FormData
@@ -103,9 +107,9 @@ function InviteBody({
   async function copyLink(link: string) {
     try {
       await navigator.clipboard.writeText(link)
-      toast.success("Link copiado.")
+      toast.success(t("copied"))
     } catch {
-      toast.error("Não foi possível copiar. Selecione o link e copie.")
+      toast.error(t("copyFailed"))
     }
   }
 
@@ -117,9 +121,7 @@ function InviteBody({
         <div className="space-y-4">
           <p className="text-sm">{state?.success}</p>
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">
-              Link do convite (vale por 7 dias e só pode ser usado uma vez):
-            </p>
+            <p className="text-muted-foreground text-xs">{t("linkNote")}</p>
             <div className="flex gap-2">
               <Input value={link} readOnly onFocus={(e) => e.target.select()} />
               <Button
@@ -127,13 +129,13 @@ function InviteBody({
                 variant="outline"
                 onClick={() => copyLink(link)}
               >
-                Copiar
+                {t("copy")}
               </Button>
             </div>
           </div>
           <DialogFooter>
             <Button type="button" onClick={onClose}>
-              Concluir
+              {t("done")}
             </Button>
           </DialogFooter>
         </div>
@@ -142,9 +144,10 @@ function InviteBody({
           <input type="hidden" name="contact_id" value={contactId} />
           <input type="hidden" name="company_id" value={companyId} />
           <p className="text-muted-foreground text-sm">
-            Vamos enviar um convite por e-mail para{" "}
-            <strong>{contactName}</strong>. Pelo link, o cliente cria a própria
-            senha e entra no portal. Um convite novo substitui o anterior.
+            {t.rich("description", {
+              name: contactName,
+              b: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
           {state?.error ? (
             <p className="text-destructive text-sm" role="alert">
@@ -153,10 +156,10 @@ function InviteBody({
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Enviando..." : "Enviar convite"}
+              {isPending ? t("sending") : t("send")}
             </Button>
           </DialogFooter>
         </form>

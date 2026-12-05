@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { deleteContactAction } from "@/server/actions/contacts"
 
@@ -10,11 +11,13 @@ export function DeleteContactButton({
   id: string
   companyId: string
 }) {
+  const t = useTranslations("clients.contactForm")
+  const tc = useTranslations("common")
   return (
     <form
       action={deleteContactAction}
       onSubmit={(event) => {
-        if (!confirm("Remover este contato?")) event.preventDefault()
+        if (!confirm(t("confirmRemove"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -25,7 +28,7 @@ export function DeleteContactButton({
         size="sm"
         className="text-destructive"
       >
-        Remover
+        {tc("remove")}
       </Button>
     </form>
   )

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { Users } from "lucide-react"
 import { EntityAvatar } from "@/components/app/entity-avatar"
 import { TagFilter } from "@/components/app/tag-filter"
@@ -32,6 +33,8 @@ export default async function ClientesPage({
     ? await entityIdsByTag(active.tenantId, "company", tag)
     : undefined
 
+  const t = await getTranslations("clients")
+
   const [{ rows: companies, total }, counts, tags, customFields] =
     await Promise.all([
       listCompaniesPage(active.tenantId, {
@@ -48,18 +51,18 @@ export default async function ClientesPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Clientes</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} empresa(s) · contatos, telefone e localização.
+            {t("subtitle", { count: total })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ExportButton href="/app/exportar/clientes" />
           <ImportCsvDialog
             action={importCompaniesAction}
-            hint="Colunas: Nome; Telefone; Site; Cidade; País (cabeçalho opcional)."
+            hint={t("importHint")}
           />
-          <CompanyFormDialog label="Novo cliente" customFields={customFields} />
+          <CompanyFormDialog label={t("new")} customFields={customFields} />
         </div>
       </div>
 
@@ -73,7 +76,7 @@ export default async function ClientesPage({
 
       {companies.length === 0 ? (
         <div className="text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
-          Nenhum cliente cadastrado ainda.
+          {t("empty")}
         </div>
       ) : (
         <section className="bg-card overflow-hidden rounded-2xl border shadow-[0_6px_24px_-14px_rgba(23,23,37,0.18)] dark:shadow-none">

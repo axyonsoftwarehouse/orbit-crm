@@ -582,5 +582,187 @@
       "statusCreated": "Status created.",
       "sourceCreated": "Source created."
     }
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle": "{count, plural, one {# company} other {# companies}} · contacts, phone and location.",
+    "importHint": "Columns: Name; Phone; Website; City; Country (header optional).",
+    "new": "New client",
+    "empty": "No clients yet.",
+    "shortcuts": {
+      "email": "Email",
+      "call": "Call",
+      "whatsapp": "WhatsApp"
+    },
+    "form": {
+      "newTitle": "New client",
+      "editTitle": "Edit client",
+      "name": "Name *",
+      "vat": "Tax ID / VAT",
+      "phone": "Phone",
+      "website": "Website",
+      "city": "City",
+      "state": "State",
+      "zip": "ZIP / Postal code",
+      "country": "Country",
+      "address": "Address",
+      "notes": "Notes",
+      "saving": "Saving..."
+    },
+    "detail": {
+      "back": "Clients",
+      "fallbackRole": "Client",
+      "confirmDelete": "Delete this client? Contacts will be hidden.",
+      "receivable": "Receivable",
+      "receivableOverdue": "Receivable · {count, plural, one {# overdue} other {# overdue}}",
+      "received": "Received",
+      "hoursLogged": "Logged hours",
+      "activeProjects": "Active projects",
+      "tabsAria": "Client sections",
+      "tabs": {
+        "geral": "Overview",
+        "projetos": "Projects",
+        "financeiro": "Finance",
+        "contratos": "Contracts",
+        "tickets": "Tickets",
+        "social": "Social",
+        "atividades": "Timeline"
+      },
+      "infoTitle": "Client details",
+      "contactsTitle": "Contacts",
+      "newContact": "New contact",
+      "noContacts": "No contacts yet.",
+      "primary": "Primary",
+      "memberFallback": "Member",
+      "contactColumns": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "title": "Job title"
+      }
+    },
+    "contactForm": {
+      "newTitle": "New contact",
+      "editTitle": "Edit contact",
+      "firstName": "First name *",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "title": "Job title",
+      "isPrimary": "Primary contact",
+      "confirmRemove": "Remove this contact?"
+    },
+    "portalInvite": {
+      "activeBadge": "Portal active",
+      "noEmailTitle": "Add an email address for this contact first",
+      "grantAccess": "Grant access",
+      "title": "Portal access",
+      "copied": "Link copied.",
+      "copyFailed": "Could not copy. Select the link and copy it manually.",
+      "linkNote": "Invite link (valid for 7 days, single use):",
+      "copy": "Copy",
+      "done": "Done",
+      "description": "We will send an email invite to <b>{name}</b>. Using the link, the client sets their own password and signs in to the portal. A new invite replaces any previous one.",
+      "sending": "Sending...",
+      "send": "Send invite"
+    },
+    "sections": {
+      "viewAll": "View all",
+      "viewAllFem": "View all",
+      "projects": {
+        "title": "Projects",
+        "empty": "No projects for this client.",
+        "colProject": "Project",
+        "colStatus": "Status",
+        "colProgress": "Progress",
+        "colDeadline": "Deadline"
+      },
+      "estimates": {
+        "title": "Estimates",
+        "empty": "No estimates for this client.",
+        "colNumber": "Number",
+        "colStatus": "Status",
+        "colDate": "Date",
+        "colExpiry": "Valid until",
+        "colTotal": "Total"
+      },
+      "invoices": {
+        "title": "Invoices",
+        "empty": "No invoices for this client.",
+        "colNumber": "Number",
+        "colStatus": "Status",
+        "colDate": "Date",
+        "colDue": "Due date",
+        "colTotal": "Total"
+      },
+      "contracts": {
+        "title": "Contracts",
+        "empty": "No contracts for this client.",
+        "colContract": "Contract",
+        "colStatus": "Status",
+        "colSignature": "Signature",
+        "colTerm": "Term",
+        "colValue": "Value"
+      },
+      "tickets": {
+        "title": "Tickets",
+        "empty": "No tickets for this client.",
+        "colNumber": "Number",
+        "colSubject": "Subject",
+        "colStatus": "Status",
+        "colPriority": "Priority",
+        "colOpenedAt": "Opened on"
+      },
+      "social": {
+        "title": "Social posts",
+        "empty": "No posts for this client.",
+        "noText": "(no text)",
+        "colPost": "Post",
+        "colStatus": "Status",
+        "colScheduled": "Scheduled",
+        "colPublished": "Published"
+      },
+      "timeline": {
+        "title": "Timeline",
+        "subtitle": "Notes from the original lead and activity on this client's documents, newest first.",
+        "empty": "No activity logged yet.",
+        "leadNote": "lead note",
+        "convertedLead": "Lead \"{name}\" converted to client",
+        "audit": "{action} {entity}{name}",
+        "actions": {
+          "insert": "Created",
+          "update": "Updated",
+          "delete": "Deleted"
+        },
+        "entities": {
+          "companies": "client",
+          "contacts": "contact",
+          "projects": "project",
+          "invoices": "invoice",
+          "payments": "payment",
+          "estimates": "estimate",
+          "contracts": "contract",
+          "tickets": "ticket"
+        }
+      }
+    },
+    "actions": {
+      "noTenant": "No active company.",
+      "planLimit": "Plan limit reached.",
+      "invalidData": "Invalid data.",
+      "invalidClient": "Invalid client.",
+      "created": "Client created.",
+      "updated": "Client updated.",
+      "invalidContact": "Invalid contact.",
+      "contactCreated": "Contact added.",
+      "contactUpdated": "Contact updated.",
+      "noPortalPermission": "You do not have permission to grant portal access.",
+      "contactNotFound": "Contact not found.",
+      "contactNoEmail": "Add an email address for this contact before granting access.",
+      "contactHasAccess": "This contact already has portal access.",
+      "portalInviteFailed": "Failed to create invite.",
+      "portalInviteSent": "Invite sent to {email}.",
+      "portalInviteCreated": "Invite created. Copy the link and send it to the client."
+    }
   }
 }

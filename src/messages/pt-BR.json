@@ -582,5 +582,187 @@
       "statusCreated": "Status criado.",
       "sourceCreated": "Origem criada."
     }
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle": "{count, plural, one {# empresa} other {# empresas}} · contatos, telefone e localização.",
+    "importHint": "Colunas: Nome; Telefone; Site; Cidade; País (cabeçalho opcional).",
+    "new": "Novo cliente",
+    "empty": "Nenhum cliente cadastrado ainda.",
+    "shortcuts": {
+      "email": "E-mail",
+      "call": "Ligar",
+      "whatsapp": "WhatsApp"
+    },
+    "form": {
+      "newTitle": "Novo cliente",
+      "editTitle": "Editar cliente",
+      "name": "Nome *",
+      "vat": "CNPJ",
+      "phone": "Telefone",
+      "website": "Site",
+      "city": "Cidade",
+      "state": "Estado",
+      "zip": "CEP",
+      "country": "País",
+      "address": "Endereço",
+      "notes": "Observações",
+      "saving": "Salvando..."
+    },
+    "detail": {
+      "back": "Clientes",
+      "fallbackRole": "Cliente",
+      "confirmDelete": "Excluir este cliente? Os contatos ficarão ocultos.",
+      "receivable": "A receber",
+      "receivableOverdue": "A receber · {count, plural, one {# vencida} other {# vencidas}}",
+      "received": "Recebido",
+      "hoursLogged": "Horas registradas",
+      "activeProjects": "Projetos ativos",
+      "tabsAria": "Seções do cliente",
+      "tabs": {
+        "geral": "Visão geral",
+        "projetos": "Projetos",
+        "financeiro": "Financeiro",
+        "contratos": "Contratos",
+        "tickets": "Tickets",
+        "social": "Social",
+        "atividades": "Linha do tempo"
+      },
+      "infoTitle": "Dados do cliente",
+      "contactsTitle": "Contatos",
+      "newContact": "Novo contato",
+      "noContacts": "Nenhum contato cadastrado.",
+      "primary": "Principal",
+      "memberFallback": "Membro",
+      "contactColumns": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "title": "Cargo"
+      }
+    },
+    "contactForm": {
+      "newTitle": "Novo contato",
+      "editTitle": "Editar contato",
+      "firstName": "Nome *",
+      "lastName": "Sobrenome",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "title": "Cargo",
+      "isPrimary": "Contato principal",
+      "confirmRemove": "Remover este contato?"
+    },
+    "portalInvite": {
+      "activeBadge": "Portal ativo",
+      "noEmailTitle": "Cadastre um e-mail para o contato",
+      "grantAccess": "Dar acesso",
+      "title": "Acesso ao portal",
+      "copied": "Link copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione o link e copie.",
+      "linkNote": "Link do convite (vale por 7 dias e só pode ser usado uma vez):",
+      "copy": "Copiar",
+      "done": "Concluir",
+      "description": "Vamos enviar um convite por e-mail para <b>{name}</b>. Pelo link, o cliente cria a própria senha e entra no portal. Um convite novo substitui o anterior.",
+      "sending": "Enviando...",
+      "send": "Enviar convite"
+    },
+    "sections": {
+      "viewAll": "Ver todos",
+      "viewAllFem": "Ver todas",
+      "projects": {
+        "title": "Projetos",
+        "empty": "Nenhum projeto para este cliente.",
+        "colProject": "Projeto",
+        "colStatus": "Situação",
+        "colProgress": "Progresso",
+        "colDeadline": "Prazo"
+      },
+      "estimates": {
+        "title": "Orçamentos",
+        "empty": "Nenhum orçamento para este cliente.",
+        "colNumber": "Número",
+        "colStatus": "Situação",
+        "colDate": "Data",
+        "colExpiry": "Validade",
+        "colTotal": "Total"
+      },
+      "invoices": {
+        "title": "Faturas",
+        "empty": "Nenhuma fatura para este cliente.",
+        "colNumber": "Número",
+        "colStatus": "Situação",
+        "colDate": "Data",
+        "colDue": "Vencimento",
+        "colTotal": "Total"
+      },
+      "contracts": {
+        "title": "Contratos",
+        "empty": "Nenhum contrato para este cliente.",
+        "colContract": "Contrato",
+        "colStatus": "Situação",
+        "colSignature": "Assinatura",
+        "colTerm": "Vigência",
+        "colValue": "Valor"
+      },
+      "tickets": {
+        "title": "Tickets",
+        "empty": "Nenhum ticket deste cliente.",
+        "colNumber": "Número",
+        "colSubject": "Assunto",
+        "colStatus": "Situação",
+        "colPriority": "Prioridade",
+        "colOpenedAt": "Aberto em"
+      },
+      "social": {
+        "title": "Posts do Social",
+        "empty": "Nenhum post para este cliente.",
+        "noText": "(sem texto)",
+        "colPost": "Post",
+        "colStatus": "Situação",
+        "colScheduled": "Agendado",
+        "colPublished": "Publicado"
+      },
+      "timeline": {
+        "title": "Linha do tempo",
+        "subtitle": "Anotações do lead que originou o cliente e o que aconteceu nos documentos dele, do mais recente para o mais antigo.",
+        "empty": "Nenhuma atividade registrada ainda.",
+        "leadNote": "anotação do lead",
+        "convertedLead": "Lead \"{name}\" convertido em cliente",
+        "audit": "{action} {entity}{name}",
+        "actions": {
+          "insert": "Criou",
+          "update": "Atualizou",
+          "delete": "Excluiu"
+        },
+        "entities": {
+          "companies": "cliente",
+          "contacts": "contato",
+          "projects": "projeto",
+          "invoices": "fatura",
+          "payments": "pagamento",
+          "estimates": "orçamento",
+          "contracts": "contrato",
+          "tickets": "ticket"
+        }
+      }
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "planLimit": "Limite do plano atingido.",
+      "invalidData": "Dados inválidos.",
+      "invalidClient": "Cliente inválido.",
+      "created": "Cliente criado.",
+      "updated": "Cliente atualizado.",
+      "invalidContact": "Contato inválido.",
+      "contactCreated": "Contato adicionado.",
+      "contactUpdated": "Contato atualizado.",
+      "noPortalPermission": "Você não tem permissão para liberar acesso ao portal.",
+      "contactNotFound": "Contato não encontrado.",
+      "contactNoEmail": "Cadastre um e-mail para o contato antes de dar acesso.",
+      "contactHasAccess": "Este contato já possui acesso ao portal.",
+      "portalInviteFailed": "Falha ao criar o convite.",
+      "portalInviteSent": "Convite enviado para {email}.",
+      "portalInviteCreated": "Convite criado. Copie o link e envie ao cliente."
+    }
   }
 }

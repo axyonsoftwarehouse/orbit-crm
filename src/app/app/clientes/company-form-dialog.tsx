@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -35,6 +36,8 @@ export function CompanyFormDialog({
   customValues?: Record<string, string>
   label: string
 }) {
+  const t = useTranslations("clients.form")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = company ? updateCompanyAction : createCompanyAction
   const [state, formAction, isPending] = useActionState<
@@ -66,9 +69,7 @@ export function CompanyFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {company ? "Editar cliente" : "Novo cliente"}
-          </DialogTitle>
+          <DialogTitle>{company ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {company ? (
@@ -76,7 +77,7 @@ export function CompanyFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="company-name">Nome *</Label>
+            <Label htmlFor="company-name">{t("name")}</Label>
             <Input
               id="company-name"
               name="name"
@@ -87,7 +88,7 @@ export function CompanyFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="company-vat">CNPJ</Label>
+              <Label htmlFor="company-vat">{t("vat")}</Label>
               <Input
                 id="company-vat"
                 name="vat"
@@ -95,7 +96,7 @@ export function CompanyFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company-phone">Telefone</Label>
+              <Label htmlFor="company-phone">{t("phone")}</Label>
               <Input
                 id="company-phone"
                 name="phone"
@@ -103,7 +104,7 @@ export function CompanyFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company-website">Site</Label>
+              <Label htmlFor="company-website">{t("website")}</Label>
               <Input
                 id="company-website"
                 name="website"
@@ -111,7 +112,7 @@ export function CompanyFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company-city">Cidade</Label>
+              <Label htmlFor="company-city">{t("city")}</Label>
               <Input
                 id="company-city"
                 name="city"
@@ -119,7 +120,7 @@ export function CompanyFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company-state">Estado</Label>
+              <Label htmlFor="company-state">{t("state")}</Label>
               <Input
                 id="company-state"
                 name="state"
@@ -127,7 +128,7 @@ export function CompanyFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company-country">País</Label>
+              <Label htmlFor="company-country">{t("country")}</Label>
               <Input
                 id="company-country"
                 name="country"
@@ -137,7 +138,7 @@ export function CompanyFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="company-address">Endereço</Label>
+            <Label htmlFor="company-address">{t("address")}</Label>
             <Input
               id="company-address"
               name="address"
@@ -146,7 +147,7 @@ export function CompanyFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="company-notes">Observações</Label>
+            <Label htmlFor="company-notes">{t("notes")}</Label>
             <Textarea
               id="company-notes"
               name="notes"
@@ -165,10 +166,10 @@ export function CompanyFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? t("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>
