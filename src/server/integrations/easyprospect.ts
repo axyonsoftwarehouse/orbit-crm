@@ -411,5 +411,27 @@ export async function processEasyProspectEvent(
       return processSupportMessage(admin, tenantId, event)
     case "purchase":
       return processPurchase(admin, tenantId, event)
+    case "checkout_abandoned":
+      return leadOrNote(admin, tenantId, {
+        email: event.data.email,
+        name: event.data.name,
+        note: checkoutAbandonedNote(event.data),
+      })
   }
+}
+
+/** Nota da compra não concluída: o que, quanto, por onde e por que parou. */
+export function checkoutAbandonedNote(
+  data: Extract<EasyProspectEvent, { type: "checkout_abandoned" }>["data"],
+): string {
+  const motivo =
+    data.status === "failed"
+      ? "o pagamento foi recusado ou expirou"
+      : "o pagamento não foi concluído"
+  const via = data.provider ? `, ${data.provider}` : ""
+  return (
+    `Tentou comprar na Easy Prospect em ${day(data.startedAt)} e ${motivo}: ` +
+    `${data.items.join(", ")} (${data.total.toFixed(2)} ${data.currency}${via}, compra ${data.purchaseId}). ` +
+    `Vale procurar a pessoa hoje.`
+  )
 }

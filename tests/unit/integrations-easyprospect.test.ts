@@ -19,7 +19,10 @@ import {
   parseBearerToken,
 } from "@/lib/integrations/tokens"
 import { easyProspectEventSchema } from "@/lib/integrations/easyprospect-events"
-import { escapeLike } from "@/server/integrations/easyprospect"
+import {
+  checkoutAbandonedNote,
+  escapeLike,
+} from "@/server/integrations/easyprospect"
 import { searchPattern } from "@/server/integrations/api-resources"
 import { authenticateIntegration } from "@/server/integrations/api-auth"
 import {
@@ -108,6 +111,25 @@ function signupEvent(id = "evt-1") {
       email: "Ana@Exemplo.de",
       name: "Ana Muster",
       locale: "de",
+    },
+  }
+}
+
+function checkoutAbandonedEvent(id = "evt-abandono") {
+  return {
+    id,
+    type: "checkout_abandoned",
+    occurredAt: "2026-12-03T11:59:00Z",
+    data: {
+      purchaseId: "p9",
+      email: "Kai@Beispiel.de",
+      name: "Kai Beispiel",
+      status: "pending",
+      currency: "eur",
+      total: 49,
+      provider: "stripe",
+      startedAt: "2026-12-03T11:20:00Z",
+      items: ["HoReCa Alemanha"],
     },
   }
 }
@@ -263,7 +285,7 @@ describe("autenticação da API", () => {
 })
 
 describe("contrato dos eventos", () => {
-  it("normaliza o e-mail e aceita os quatro tipos", () => {
+  it("normaliza o e-mail e aceita os cinco tipos", () => {
     const parsed = easyProspectEventSchema.parse(signupEvent())
     expect(parsed.type === "signup" && parsed.data.email).toBe("ana@exemplo.de")
 
@@ -301,9 +323,26 @@ describe("contrato dos eventos", () => {
           items: [{ title: "Estudo", price: 100 }],
         },
       },
+      checkoutAbandonedEvent(),
     ]) {
       expect(easyProspectEventSchema.safeParse(event).success).toBe(true)
     }
+  })
+
+  it("compra não concluída exige status conhecido e ao menos um estudo", () => {
+    const evento = checkoutAbandonedEvent()
+    expect(
+      easyProspectEventSchema.safeParse({
+        ...evento,
+        data: { ...evento.data, status: "paid" },
+      }).success,
+    ).toBe(false)
+    expect(
+      easyProspectEventSchema.safeParse({
+        ...evento,
+        data: { ...evento.data, items: [] },
+      }).success,
+    ).toBe(false)
   })
 
   it("recusa tipo desconhecido e compra sem itens", () => {
@@ -698,5 +737,57 @@ describe("recebimento de evento", () => {
     expect(calls.some((c) => c.table === "payments" && c.op === "insert")).toBe(
       true,
     )
+  })
+
+  it("compra não concluída vira lead com a tentativa anotada", async () => {
+    const { admin, calls } = fakeAdmin((call) => {
+      if (call.table === "leads" && call.op === "insert")
+        return { data: { id: "lead-9" } }
+      if (call.table === "lead_sources" && call.op === "insert")
+        return { data: { id: "src-1" } }
+      if (call.table === "lead_statuses") return { data: { id: "st-1" } }
+      return {}
+    })
+    const { body, signature } = signed(checkoutAbandonedEvent())
+    const result = await receiveEasyProspectEvent({
+      admin,
+      tenantId: "tenant",
+      secret: SECRET,
+      body,
+      signature,
+      now: NOW,
+    })
+
+    expect(result).toMatchObject({
+      status: 200,
+      body: { ok: true, status: "done", result: { leadId: "lead-9" } },
+    })
+    const insert = calls.find((c) => c.table === "leads" && c.op === "insert")
+    expect(insert?.payload).toMatchObject({
+      tenant_id: "tenant",
+      name: "Kai Beispiel",
+      email: "kai@beispiel.de",
+      source_id: "src-1",
+    })
+    const nota = (insert?.payload as { description: string }).description
+    expect(nota).toContain("2026-12-03")
+    expect(nota).toContain("HoReCa Alemanha")
+    expect(nota).toContain("49.00 EUR, stripe")
+    expect(nota).toContain("não foi concluído")
+  })
+
+  it("pagamento recusado diz que foi recusado", () => {
+    const evento = easyProspectEventSchema.parse({
+      ...checkoutAbandonedEvent(),
+      data: {
+        ...checkoutAbandonedEvent().data,
+        status: "failed",
+        provider: null,
+      },
+    })
+    if (evento.type !== "checkout_abandoned") throw new Error("tipo")
+    const nota = checkoutAbandonedNote(evento.data)
+    expect(nota).toContain("recusado")
+    expect(nota).toContain("(49.00 EUR, compra p9)")
   })
 })
