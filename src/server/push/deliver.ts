@@ -55,6 +55,7 @@ export function createWebPushSender(config: VapidConfig): PushSender {
     try {
       const response = await sendNotification(sub, payload, {
         TTL: PUSH_TTL_SECONDS,
+        timeout: 10_000,
         vapidDetails: {
           subject: config.subject,
           publicKey: config.publicKey,

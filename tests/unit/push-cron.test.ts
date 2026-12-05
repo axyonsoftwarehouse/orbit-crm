@@ -51,6 +51,7 @@ function makeEvent(overrides: Partial<EventRow> = {}): EventRow {
 
 /** Fake do client admin que respeita os filtros da tabela calendar_events. */
 function createAdmin(events: EventRow[], timeZone: string | null = null) {
+  const updates: { patch: Partial<EventRow>; eqs: [string, unknown][] }[] = []
   function from(table: string) {
     if (table === "profiles") {
       const chain = {
@@ -76,8 +77,14 @@ function createAdmin(events: EventRow[], timeZone: string | null = null) {
       return { data: matched, error: null }
     }
     chain.select = () => chain
+    const record: { patch: Partial<EventRow>; eqs: [string, unknown][] } = {
+      patch: {},
+      eqs: [],
+    }
     chain.update = (value: Partial<EventRow>) => {
       patch = value
+      record.patch = value
+      updates.push(record)
       return chain
     }
     chain.is = (col: keyof EventRow, value: null) => {
@@ -89,6 +96,7 @@ function createAdmin(events: EventRow[], timeZone: string | null = null) {
       return chain
     }
     chain.eq = (col: keyof EventRow, value: unknown) => {
+      record.eqs.push([col, value])
       filters.push((row) => row[col] === value)
       return chain
     }
@@ -106,7 +114,7 @@ function createAdmin(events: EventRow[], timeZone: string | null = null) {
       Promise.resolve(run()).then(resolve)
     return chain
   }
-  return { from: vi.fn(from) }
+  return { from: vi.fn(from), updates }
 }
 
 function request(auth?: string) {
@@ -272,5 +280,44 @@ describe("runEventReminders", () => {
     const result = await runEventReminders(admin as never, NOW)
     expect(mocks.createNotification).toHaveBeenCalledTimes(2)
     expect(result).toEqual({ reminded: 1 })
+  })
+
+  it("aviso que retorna false devolve a reivindicação", async () => {
+    const events = [makeEvent()]
+    const admin = createAdmin(events)
+    mocks.createNotification.mockResolvedValueOnce(false)
+    const result = await runEventReminders(admin as never, NOW)
+    expect(result).toEqual({ reminded: 0 })
+    expect(admin.updates).toHaveLength(2)
+    expect(admin.updates[1].patch).toEqual({ reminded_at: null })
+    expect(admin.updates[1].eqs).toEqual([
+      ["id", "ev-1"],
+      ["reminded_at", NOW.toISOString()],
+    ])
+    expect(events[0].reminded_at).toBeNull()
+  })
+
+  it("aviso que lança devolve a reivindicação e segue o lote", async () => {
+    const events = [
+      makeEvent({ id: "ev-1" }),
+      makeEvent({ id: "ev-2", title: "Café" }),
+    ]
+    const admin = createAdmin(events)
+    mocks.createNotification.mockRejectedValueOnce(new Error("boom"))
+    const result = await runEventReminders(admin as never, NOW)
+    expect(result).toEqual({ reminded: 1 })
+    expect(mocks.createNotification).toHaveBeenCalledTimes(2)
+    expect(
+      admin.updates.some(
+        (u) =>
+          u.patch.reminded_at === null &&
+          u.eqs.some(([c, v]) => c === "id" && v === "ev-1") &&
+          u.eqs.some(
+            ([c, v]) => c === "reminded_at" && v === NOW.toISOString(),
+          ),
+      ),
+    ).toBe(true)
+    expect(events[0].reminded_at).toBeNull()
+    expect(events[1].reminded_at).toBe(NOW.toISOString())
   })
 })

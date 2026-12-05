@@ -86,11 +86,28 @@ export async function runEventReminders(
     profiles.set(row.id, row)
   }
 
+  const claimValue = now.toISOString()
+
+  /** Devolve a reivindicação se o aviso falhou, para a próxima execução tentar. */
+  async function releaseClaim(eventId: string) {
+    try {
+      const { error: releaseError } = await admin
+        .from("calendar_events")
+        .update({ reminded_at: null })
+        .eq("id", eventId)
+        .eq("reminded_at", claimValue)
+      if (releaseError) logFailure(eventId, releaseError)
+    } catch (err) {
+      logFailure(eventId, err)
+    }
+  }
+
   for (const event of events) {
+    let claimedByUs = false
     try {
       const { data: claimed, error: claimError } = await admin
         .from("calendar_events")
-        .update({ reminded_at: now.toISOString() })
+        .update({ reminded_at: claimValue })
         .eq("id", event.id)
         .is("reminded_at", null)
         .select("id")
@@ -100,6 +117,7 @@ export async function runEventReminders(
       }
       // Outra execução já lembrou este evento.
       if (!claimed || claimed.length === 0) continue
+      claimedByUs = true
 
       const profile = profiles.get(event.created_by as string)
       const timeZone =
@@ -117,9 +135,14 @@ export async function runEventReminders(
         body: formatTimeInZone(event.start_at, timeZone, locale),
         url: `/app/calendario?month=${event.start_at.slice(0, 7)}`,
       })
-      if (created !== false) result.reminded++
+      if (created !== false) {
+        result.reminded++
+      } else {
+        await releaseClaim(event.id)
+      }
     } catch (err) {
       logFailure(event.id, err)
+      if (claimedByUs) await releaseClaim(event.id)
     }
   }
 
