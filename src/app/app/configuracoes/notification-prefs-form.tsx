@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +14,8 @@ export function NotificationPrefsForm({
 }: {
   notifyEmail: boolean
 }) {
+  const t = useTranslations("settings")
+  const tc = useTranslations("common")
   const [state, formAction, isPending] = useActionState<
     NotificationPrefsState,
     FormData
@@ -27,10 +30,10 @@ export function NotificationPrefsForm({
     <form action={formAction} className="space-y-4 rounded-2xl border p-5">
       <div>
         <h2 className="font-heading text-sm font-semibold">
-          Preferências de notificação
+          {t("notifications.title")}
         </h2>
         <p className="text-muted-foreground text-xs">
-          Escolha como deseja receber os avisos.
+          {t("notifications.description")}
         </p>
       </div>
 
@@ -41,16 +44,15 @@ export function NotificationPrefsForm({
           defaultChecked={notifyEmail}
           className="accent-primary size-4"
         />
-        Receber lembretes por e-mail (tarefas vencendo e faturas vencidas)
+        {t("notifications.emailReminders")}
       </label>
 
       <p className="text-muted-foreground text-xs">
-        As notificações no app aparecem em tempo real, independentemente desta
-        opção.
+        {t("notifications.inAppNote")}
       </p>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Salvando..." : "Salvar"}
+        {isPending ? t("saving") : tc("save")}
       </Button>
     </form>
   )

@@ -13,5 +13,65 @@
     "tooLong": "Bitte höchstens {max} Zeichen verwenden.",
     "invalidEmail": "Ungültige E-Mail-Adresse.",
     "invalidUrl": "Ungültige Adresse."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Unternehmen, Team, Tags und benutzerdefinierte Felder.",
+    "saving": "Wird gespeichert...",
+    "tabs": {
+      "perfil": "Profil",
+      "empresa": "Unternehmen",
+      "equipe": "Team",
+      "tags": "Tags",
+      "campos": "Benutzerdefinierte Felder",
+      "notificacoes": "Benachrichtigungen",
+      "email": "E-Mail",
+      "captacao": "Lead-Erfassung",
+      "assistente": "Assistent"
+    },
+    "profile": {
+      "title": "Persönliche Einstellungen",
+      "description": "Gelten nur für Sie: Sprache, Zeitzone für Datumsangaben und Textgröße.",
+      "language": "Sprache",
+      "timeZone": "Zeitzone",
+      "textScale": "Textgröße",
+      "saved": "Einstellungen aktualisiert."
+    },
+    "errors": {
+      "unauthenticated": "Nicht angemeldet.",
+      "invalidPrefs": "Ungültige Einstellungen.",
+      "noPrefs": "Keine Einstellungen angegeben.",
+      "invalidTimeZone": "Ungültige Zeitzone."
+    },
+    "push": {
+      "title": "Benachrichtigungen auf dem Gerät",
+      "description": "Erhalten Sie Hinweise von Orbit auch bei geschlossener App.",
+      "enable": "Benachrichtigungen auf diesem Gerät aktivieren",
+      "on": "Aktiviert ✓",
+      "disable": "Auf diesem Gerät deaktivieren",
+      "sendTest": "Testbenachrichtigung senden",
+      "quiet": "Ruhezeit: 22–7 Uhr in Ihrer Zeitzone ({timeZone}). Hinweise aus dieser Zeit kommen um 7 Uhr an.",
+      "devices": "Ihre Geräte",
+      "deviceRow": "{label} — aktiviert am {date}",
+      "remove": "Entfernen",
+      "enabled": "Benachrichtigungen auf diesem Gerät aktiviert.",
+      "enableFailed": "Die Benachrichtigungen konnten nicht aktiviert werden.",
+      "disabled": "Benachrichtigungen auf diesem Gerät deaktiviert.",
+      "disableFailed": "Die Benachrichtigungen konnten nicht deaktiviert werden.",
+      "noneReceived": "Kein Gerät hat den Test erhalten. Aktivieren Sie die Benachrichtigungen und versuchen Sie es erneut.",
+      "testSent": "Test gesendet. Prüfen Sie, ob die Benachrichtigung angekommen ist.",
+      "status": {
+        "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
+        "ios-install": "Installieren Sie Orbit zuerst auf dem iPhone: Tippen Sie auf Teilen → Zum Home-Bildschirm. Öffnen Sie Orbit dann über das Symbol und aktivieren Sie die Benachrichtigungen hier.",
+        "unavailable": "Benachrichtigungen sind momentan nicht verfügbar.",
+        "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlauben Sie sie in den Website-Einstellungen (Schlosssymbol neben der Adresse) und versuchen Sie es erneut."
+      }
+    },
+    "notifications": {
+      "title": "Benachrichtigungseinstellungen",
+      "description": "Legen Sie fest, wie Sie Hinweise erhalten möchten.",
+      "emailReminders": "Erinnerungen per E-Mail erhalten (fällige Aufgaben und überfällige Rechnungen)",
+      "inAppNote": "Benachrichtigungen in der App erscheinen in Echtzeit, unabhängig von dieser Option."
+    }
   }
 }

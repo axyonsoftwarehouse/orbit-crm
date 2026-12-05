@@ -13,5 +13,65 @@
     "tooLong": "Use at most {max} characters.",
     "invalidEmail": "Invalid email address.",
     "invalidUrl": "Invalid address."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Company, team, tags and custom fields.",
+    "saving": "Saving...",
+    "tabs": {
+      "perfil": "Profile",
+      "empresa": "Company",
+      "equipe": "Team",
+      "tags": "Tags",
+      "campos": "Custom fields",
+      "notificacoes": "Notifications",
+      "email": "Email",
+      "captacao": "Lead capture",
+      "assistente": "Assistant"
+    },
+    "profile": {
+      "title": "Personal preferences",
+      "description": "These apply only to you: language, time zone for dates and text size.",
+      "language": "Language",
+      "timeZone": "Time zone",
+      "textScale": "Text size",
+      "saved": "Preferences updated."
+    },
+    "errors": {
+      "unauthenticated": "Not signed in.",
+      "invalidPrefs": "Invalid preferences.",
+      "noPrefs": "No preferences provided.",
+      "invalidTimeZone": "Invalid time zone."
+    },
+    "push": {
+      "title": "Notifications on this device",
+      "description": "Get Orbit alerts even when the app is closed.",
+      "enable": "Turn on notifications on this device",
+      "on": "Turned on ✓",
+      "disable": "Turn off on this device",
+      "sendTest": "Send test notification",
+      "quiet": "Quiet hours: 10 pm–7 am in your time zone ({timeZone}). Alerts from that period arrive at 7 am.",
+      "devices": "Your devices",
+      "deviceRow": "{label} — turned on {date}",
+      "remove": "Remove",
+      "enabled": "Notifications turned on for this device.",
+      "enableFailed": "Could not turn on notifications.",
+      "disabled": "Notifications turned off for this device.",
+      "disableFailed": "Could not turn off notifications.",
+      "noneReceived": "No device received the test. Turn notifications on and try again.",
+      "testSent": "Test sent. Check whether the notification arrived.",
+      "status": {
+        "unsupported": "This browser cannot receive notifications.",
+        "ios-install": "On iPhone, install Orbit first: tap Share → Add to Home Screen. Then open Orbit from its icon and turn notifications on here.",
+        "unavailable": "Notifications are unavailable right now.",
+        "denied": "Notifications are blocked in this browser. Allow them in the site settings (lock icon next to the address) and try again."
+      }
+    },
+    "notifications": {
+      "title": "Notification preferences",
+      "description": "Choose how you want to receive alerts.",
+      "emailReminders": "Receive email reminders (tasks coming due and overdue invoices)",
+      "inAppNote": "In-app notifications appear in real time, regardless of this option."
+    }
   }
 }

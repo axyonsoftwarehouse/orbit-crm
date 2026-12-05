@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { cn } from "@/lib/utils"
 import { getMemberships, getProfile } from "@/lib/auth"
 import { assistantGlobalEnabled } from "@/lib/env"
@@ -23,18 +24,19 @@ import { EmailSection } from "./email-section"
 import { WebToLeadForm } from "./web-to-lead-form"
 import { checkAiBudget } from "@/server/ai/usage"
 import { AssistantSettingsForm } from "./assistant-settings-form"
-import { AssistantPrefsForm } from "./assistant-prefs-form"
+import { ProfilePrefsForm } from "./profile-prefs-form"
 
-const TABS = [
-  { key: "empresa", label: "Empresa" },
-  { key: "equipe", label: "Equipe" },
-  { key: "tags", label: "Tags" },
-  { key: "campos", label: "Campos personalizados" },
-  { key: "notificacoes", label: "Notificações" },
-  { key: "email", label: "E-mail" },
-  { key: "captacao", label: "Captação" },
-  { key: "assistente", label: "Assistente" },
-]
+const TAB_KEYS = [
+  "perfil",
+  "empresa",
+  "equipe",
+  "tags",
+  "campos",
+  "notificacoes",
+  "email",
+  "captacao",
+  "assistente",
+] as const
 
 export default async function ConfiguracoesPage({
   searchParams,
@@ -42,6 +44,7 @@ export default async function ConfiguracoesPage({
   searchParams: Promise<{ tab?: string }>
 }) {
   const { tab = "empresa" } = await searchParams
+  const t = await getTranslations("settings")
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
   const profile = await getProfile()
@@ -52,30 +55,30 @@ export default async function ConfiguracoesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Configurações</h1>
-        <p className="text-muted-foreground text-sm">
-          Empresa, equipe, tags e campos personalizados.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </div>
 
       <div className="flex flex-wrap gap-1 border-b">
-        {TABS.map((item) => (
+        {TAB_KEYS.map((key) => (
           <Link
-            key={item.key}
-            href={`/app/configuracoes?tab=${item.key}`}
+            key={key}
+            href={`/app/configuracoes?tab=${key}`}
             className={cn(
               "-mb-px border-b-2 px-3 py-2 text-sm",
-              tab === item.key
+              tab === key
                 ? "border-primary text-primary font-medium"
                 : "text-muted-foreground hover:text-foreground border-transparent",
             )}
           >
-            {item.label}
+            {t(`tabs.${key}`)}
           </Link>
         ))}
       </div>
 
-      {tab === "equipe" ? (
+      {tab === "perfil" ? (
+        <ProfileContent userId={profile?.id ?? null} />
+      ) : tab === "equipe" ? (
         <TeamContent tenantId={active.tenant.id} canManage={canManage} />
       ) : tab === "tags" ? (
         <TagsContent tenantId={active.tenant.id} />
@@ -97,11 +100,7 @@ export default async function ConfiguracoesPage({
           canManage={canManage}
         />
       ) : tab === "assistente" ? (
-        <AssistantContent
-          tenantId={active.tenant.id}
-          userId={profile?.id ?? null}
-          canManage={canManage}
-        />
+        <AssistantContent tenantId={active.tenant.id} canManage={canManage} />
       ) : (
         <CompanySettingsForm
           name={active.tenant.name}
@@ -111,6 +110,17 @@ export default async function ConfiguracoesPage({
         />
       )}
     </div>
+  )
+}
+
+async function ProfileContent({ userId }: { userId: string | null }) {
+  if (!userId) return null
+  const prefs = await getUserPrefs(userId)
+  return (
+    <ProfilePrefsForm
+      prefs={prefs}
+      timeZones={Intl.supportedValuesOf("timeZone")}
+    />
   )
 }
 
@@ -211,16 +221,13 @@ async function WebToLeadContent({
 
 async function AssistantContent({
   tenantId,
-  userId,
   canManage,
 }: {
   tenantId: string
-  userId: string | null
   canManage: boolean
 }) {
-  const [settings, prefs, budget] = await Promise.all([
+  const [settings, budget] = await Promise.all([
     getAssistantSettings(tenantId),
-    userId ? getUserPrefs(userId) : Promise.resolve(null),
     canManage ? checkAiBudget(tenantId) : Promise.resolve(null),
   ])
   return (
@@ -233,12 +240,6 @@ async function AssistantContent({
         canManage={canManage}
         globalEnabled={assistantGlobalEnabled()}
       />
-      {prefs ? (
-        <AssistantPrefsForm
-          prefs={prefs}
-          timeZones={Intl.supportedValuesOf("timeZone")}
-        />
-      ) : null}
     </div>
   )
 }

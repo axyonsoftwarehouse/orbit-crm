@@ -13,5 +13,65 @@
     "tooLong": "Use no máximo {max} caracteres.",
     "invalidEmail": "E-mail inválido.",
     "invalidUrl": "Endereço inválido."
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Empresa, equipe, tags e campos personalizados.",
+    "saving": "Salvando...",
+    "tabs": {
+      "perfil": "Perfil",
+      "empresa": "Empresa",
+      "equipe": "Equipe",
+      "tags": "Tags",
+      "campos": "Campos personalizados",
+      "notificacoes": "Notificações",
+      "email": "E-mail",
+      "captacao": "Captação",
+      "assistente": "Assistente"
+    },
+    "profile": {
+      "title": "Preferências pessoais",
+      "description": "Valem só para você: idioma, fuso horário das datas e tamanho do texto.",
+      "language": "Idioma",
+      "timeZone": "Fuso horário",
+      "textScale": "Tamanho do texto",
+      "saved": "Preferências atualizadas."
+    },
+    "errors": {
+      "unauthenticated": "Não autenticado.",
+      "invalidPrefs": "Preferências inválidas.",
+      "noPrefs": "Nenhuma preferência informada.",
+      "invalidTimeZone": "Fuso horário inválido."
+    },
+    "push": {
+      "title": "Notificações no aparelho",
+      "description": "Receba os avisos do Orbit mesmo com o app fechado.",
+      "enable": "Ativar notificações neste aparelho",
+      "on": "Ativado ✓",
+      "disable": "Desativar neste aparelho",
+      "sendTest": "Enviar notificação de teste",
+      "quiet": "Silêncio: 22h–7h no seu fuso ({timeZone}). Avisos desse horário chegam às 7h.",
+      "devices": "Seus aparelhos",
+      "deviceRow": "{label} — ativado em {date}",
+      "remove": "Remover",
+      "enabled": "Notificações ativadas neste aparelho.",
+      "enableFailed": "Não foi possível ativar as notificações.",
+      "disabled": "Notificações desativadas neste aparelho.",
+      "disableFailed": "Não foi possível desativar as notificações.",
+      "noneReceived": "Nenhum aparelho recebeu o teste. Ative e tente de novo.",
+      "testSent": "Teste enviado. Veja se a notificação chegou.",
+      "status": {
+        "unsupported": "Este navegador não recebe notificações.",
+        "ios-install": "No iPhone, primeiro instale o Orbit: toque em Compartilhar → Adicionar à Tela de Início. Depois abra o Orbit pelo ícone e ative aqui.",
+        "unavailable": "Notificações indisponíveis no momento.",
+        "denied": "As notificações estão bloqueadas neste navegador. Libere nas configurações do site (ícone de cadeado ao lado do endereço) e tente de novo."
+      }
+    },
+    "notifications": {
+      "title": "Preferências de notificação",
+      "description": "Escolha como deseja receber os avisos.",
+      "emailReminders": "Receber lembretes por e-mail (tarefas vencendo e faturas vencidas)",
+      "inAppNote": "As notificações no app aparecem em tempo real, independentemente desta opção."
+    }
   }
 }
