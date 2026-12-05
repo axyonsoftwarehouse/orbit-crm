@@ -856,5 +856,103 @@
       "created": "Aufgabe erstellt.",
       "updated": "Aufgabe aktualisiert."
     }
+  },
+  "copilot": {
+    "metaTitle": "Assistent",
+    "newThreadMetaTitle": "Neues Gespräch",
+    "back": "Zurück",
+    "model": "Modell",
+    "thinking": "Denkt nach…",
+    "budgetWarn": "Der Assistent hat bereits {percent}% des Monatslimits verbraucht (US$ {spent} von US$ {budget}).",
+    "budgetBlocked": "Das Monatslimit des Assistenten wurde erreicht.",
+    "placeholder": "Nachricht schreiben…",
+    "messageLabel": "Nachricht",
+    "send": "Senden",
+    "textScaleLabel": "A+ Text vergrößern (aktuell: {scale}%)",
+    "textScaleTitle": "Text vergrößern",
+    "listen": "Vorlesen",
+    "stop": "Stopp",
+    "voice": {
+      "speak": "Sprechen",
+      "stop": "Sprechen beenden",
+      "listening": "Hört zu…",
+      "micError": "Mikrofon konnte nicht verwendet werden. Prüfen Sie die Browser-Berechtigung.",
+      "help": "In Chrome und Edge sendet der Browser das Audio zur Transkription an Google oder Microsoft. Orbit zeichnet kein Audio auf."
+    },
+    "timezoneHint": {
+      "message": "Ihre Zeitzone scheint {zone} zu sein — diese verwenden?",
+      "use": "Verwenden",
+      "notNow": "Jetzt nicht",
+      "saveFailed": "Konnte nicht gespeichert werden."
+    },
+    "threads": {
+      "new": "Neues Gespräch",
+      "untitled": "Neues Gespräch",
+      "active": "Gespräche",
+      "archived": "Archiviert",
+      "emptyArchived": "Keine archivierten Gespräche.",
+      "empty": "Noch keine Gespräche.",
+      "groups": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "last7Days": "Letzte 7 Tage",
+        "older": "Älter"
+      },
+      "renameInputLabel": "Neuer Gesprächstitel",
+      "rename": "{title} umbenennen",
+      "archive": "{title} archivieren",
+      "unarchive": "{title} wiederherstellen",
+      "delete": "{title} löschen",
+      "deleteDialogTitle": "Gespräch löschen?",
+      "deleteDialogDesc": "Das Gespräch und alle Nachrichten werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Löschen"
+    },
+    "cards": {
+      "doneOpen": "Erledigt — öffnen",
+      "done": "Erledigt",
+      "discarded": "Verworfen",
+      "preparing": "Karte wird vorbereitet…",
+      "waitThread": "Bitte warten Sie, bis das Gespräch erstellt ist, und versuchen Sie es erneut.",
+      "genericError": "Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+      "confirm": "Bestätigen",
+      "discard": "Verwerfen",
+      "lead": {
+        "title": "Neuer Lead",
+        "name": "Name",
+        "company": "Unternehmen",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "city": "Stadt",
+        "value": "Wert",
+        "notes": "Notizen"
+      },
+      "leadActivity": {
+        "title": "Aktivität erfassen",
+        "lead": "Lead: {name}",
+        "type": "Typ",
+        "description": "Beschreibung",
+        "nextStepAt": "Nächster Schritt am",
+        "nextStepNote": "Notiz zum nächsten Schritt"
+      },
+      "leadStatus": {
+        "title": "Lead-Phase ändern",
+        "lead": "Lead: {name}",
+        "newStatus": "Neue Phase: {status}"
+      },
+      "task": {
+        "title": "Neue Aufgabe",
+        "name": "Titel",
+        "description": "Beschreibung",
+        "dueDate": "Frist",
+        "priority": "Priorität"
+      },
+      "event": {
+        "title": "Neuer Termin",
+        "name": "Titel",
+        "start": "Beginn",
+        "end": "Ende",
+        "description": "Beschreibung"
+      }
+    }
   }
 }

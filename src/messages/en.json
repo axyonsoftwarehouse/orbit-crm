@@ -856,5 +856,103 @@
       "created": "Task created.",
       "updated": "Task updated."
     }
+  },
+  "copilot": {
+    "metaTitle": "Assistant",
+    "newThreadMetaTitle": "New conversation",
+    "back": "Back",
+    "model": "Model",
+    "thinking": "Thinking…",
+    "budgetWarn": "The assistant has used {percent}% of the monthly limit (US$ {spent} of US$ {budget}).",
+    "budgetBlocked": "The assistant's monthly limit has been reached.",
+    "placeholder": "Write your message…",
+    "messageLabel": "Message",
+    "send": "Send",
+    "textScaleLabel": "A+ increase text size (current: {scale}%)",
+    "textScaleTitle": "Increase text size",
+    "listen": "Listen",
+    "stop": "Stop",
+    "voice": {
+      "speak": "Speak",
+      "stop": "Stop speaking",
+      "listening": "Listening…",
+      "micError": "Could not access microphone. Check your browser permissions.",
+      "help": "In Chrome and Edge, the browser sends audio to Google or Microsoft for transcription. Orbit does not record audio."
+    },
+    "timezoneHint": {
+      "message": "Your time zone appears to be {zone} — use this one?",
+      "use": "Use",
+      "notNow": "Not now",
+      "saveFailed": "Could not save."
+    },
+    "threads": {
+      "new": "New conversation",
+      "untitled": "New conversation",
+      "active": "Conversations",
+      "archived": "Archived",
+      "emptyArchived": "No archived conversations.",
+      "empty": "No conversations yet.",
+      "groups": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last7Days": "Last 7 days",
+        "older": "Older"
+      },
+      "renameInputLabel": "New conversation title",
+      "rename": "Rename {title}",
+      "archive": "Archive {title}",
+      "unarchive": "Unarchive {title}",
+      "delete": "Delete {title}",
+      "deleteDialogTitle": "Delete conversation?",
+      "deleteDialogDesc": "The conversation and its messages will be permanently deleted. This cannot be undone.",
+      "deleteConfirm": "Delete"
+    },
+    "cards": {
+      "doneOpen": "Done — open",
+      "done": "Done",
+      "discarded": "Discarded",
+      "preparing": "Preparing card…",
+      "waitThread": "Please wait for the conversation to be created and try again.",
+      "genericError": "Could not complete the action. Please try again.",
+      "confirm": "Confirm",
+      "discard": "Discard",
+      "lead": {
+        "title": "New lead",
+        "name": "Name",
+        "company": "Company",
+        "email": "Email",
+        "phone": "Phone",
+        "city": "City",
+        "value": "Value",
+        "notes": "Notes"
+      },
+      "leadActivity": {
+        "title": "Log activity",
+        "lead": "Lead: {name}",
+        "type": "Type",
+        "description": "Description",
+        "nextStepAt": "Next step at",
+        "nextStepNote": "Next step note"
+      },
+      "leadStatus": {
+        "title": "Change lead stage",
+        "lead": "Lead: {name}",
+        "newStatus": "New stage: {status}"
+      },
+      "task": {
+        "title": "New task",
+        "name": "Title",
+        "description": "Description",
+        "dueDate": "Due date",
+        "priority": "Priority"
+      },
+      "event": {
+        "title": "New event",
+        "name": "Title",
+        "start": "Start",
+        "end": "End",
+        "description": "Description"
+      }
+    }
   }
 }

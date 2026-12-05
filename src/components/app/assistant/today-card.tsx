@@ -1,3 +1,4 @@
+import { getTimeZone } from "next-intl/server"
 import type { TodayBriefingResponse } from "@/lib/ai/today"
 import type { Role } from "@/lib/constants"
 import { todayIso } from "@/lib/format"
@@ -29,7 +30,8 @@ export async function TodayCard({
   userId: string
   role: Role
 }) {
-  const today = todayIso()
+  const timeZone = await getTimeZone()
+  const today = todayIso(new Date(), timeZone)
   const supabase = await createClient()
   const key = `${tenantId}:${today}:${role}`
   const cached = await getCachedBriefing({

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Mic, Square } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/user-prefs"
@@ -25,6 +26,7 @@ export function VoiceButton({
   onChange: (value: string) => void
   disabled?: boolean
 }) {
+  const t = useTranslations("copilot.voice")
   const { supported, listening, start, stop, transcript, error } =
     useSpeechRecognition(locale)
   const latest = useRef(value)
@@ -76,8 +78,8 @@ export function VoiceButton({
           variant={listening ? "destructive" : "outline"}
           disabled={disabled}
           aria-pressed={listening}
-          aria-label={listening ? "Parar de falar" : "Falar"}
-          title={VOICE_HELP}
+          aria-label={listening ? t("stop") : t("speak")}
+          title={t("help")}
           onClick={() => {
             if (listening) {
               stop()
@@ -93,17 +95,17 @@ export function VoiceButton({
         </Button>
         {listening && (
           <span role="status" className="text-xs font-medium">
-            Ouvindo…
+            {t("listening")}
           </span>
         )}
       </div>
       {error && (
         <p role="alert" className="text-destructive order-last basis-full">
-          Não consegui usar o microfone. Verifique a permissão do navegador.
+          {t("micError")}
         </p>
       )}
       <p className="text-muted-foreground order-last basis-full text-xs">
-        {VOICE_HELP}
+        {t("help")}
       </p>
     </>
   )

@@ -856,5 +856,103 @@
       "created": "Tarefa criada.",
       "updated": "Tarefa atualizada."
     }
+  },
+  "copilot": {
+    "metaTitle": "Assistente",
+    "newThreadMetaTitle": "Nova conversa",
+    "back": "Voltar",
+    "model": "Modelo",
+    "thinking": "Pensando…",
+    "budgetWarn": "O assistente já usou {percent}% do limite mensal (US$ {spent} de US$ {budget}).",
+    "budgetBlocked": "O limite mensal do assistente foi atingido.",
+    "placeholder": "Escreva sua mensagem…",
+    "messageLabel": "Mensagem",
+    "send": "Enviar",
+    "textScaleLabel": "A+ aumentar o texto (atual: {scale}%)",
+    "textScaleTitle": "Aumentar o texto",
+    "listen": "Ouvir",
+    "stop": "Parar",
+    "voice": {
+      "speak": "Falar",
+      "stop": "Parar de falar",
+      "listening": "Ouvindo…",
+      "micError": "Não consegui usar o microfone. Verifique a permissão do navegador.",
+      "help": "No Chrome e no Edge, o navegador envia o áudio ao Google ou à Microsoft para transcrever. O Orbit não grava áudio."
+    },
+    "timezoneHint": {
+      "message": "Seu fuso parece ser {zone} — usar este?",
+      "use": "Usar",
+      "notNow": "Agora não",
+      "saveFailed": "Não foi possível salvar."
+    },
+    "threads": {
+      "new": "Nova conversa",
+      "untitled": "Nova conversa",
+      "active": "Conversas",
+      "archived": "Arquivadas",
+      "emptyArchived": "Nenhuma conversa arquivada.",
+      "empty": "Nenhuma conversa ainda.",
+      "groups": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "last7Days": "Últimos 7 dias",
+        "older": "Mais antigas"
+      },
+      "renameInputLabel": "Novo título da conversa",
+      "rename": "Renomear {title}",
+      "archive": "Arquivar {title}",
+      "unarchive": "Desarquivar {title}",
+      "delete": "Apagar {title}",
+      "deleteDialogTitle": "Apagar conversa?",
+      "deleteDialogDesc": "A conversa e suas mensagens serão apagadas de forma definitiva. Isso não pode ser desfeito.",
+      "deleteConfirm": "Apagar"
+    },
+    "cards": {
+      "doneOpen": "Feito — abrir",
+      "done": "Feito",
+      "discarded": "Descartado",
+      "preparing": "Preparando o cartão…",
+      "waitThread": "Aguarde a conversa ser criada e tente de novo.",
+      "genericError": "Não foi possível concluir. Tente novamente.",
+      "confirm": "Confirmar",
+      "discard": "Descartar",
+      "lead": {
+        "title": "Novo lead",
+        "name": "Nome",
+        "company": "Empresa",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "city": "Cidade",
+        "value": "Valor",
+        "notes": "Observações"
+      },
+      "leadActivity": {
+        "title": "Registrar atividade",
+        "lead": "Lead: {name}",
+        "type": "Tipo",
+        "description": "Descrição",
+        "nextStepAt": "Próximo passo em",
+        "nextStepNote": "Nota do próximo passo"
+      },
+      "leadStatus": {
+        "title": "Mudar etapa do lead",
+        "lead": "Lead: {name}",
+        "newStatus": "Nova etapa: {status}"
+      },
+      "task": {
+        "title": "Nova tarefa",
+        "name": "Título",
+        "description": "Descrição",
+        "dueDate": "Prazo",
+        "priority": "Prioridade"
+      },
+      "event": {
+        "title": "Novo compromisso",
+        "name": "Título",
+        "start": "Início",
+        "end": "Fim",
+        "description": "Descrição"
+      }
+    }
   }
 }

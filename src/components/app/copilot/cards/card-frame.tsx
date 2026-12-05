@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import type { CardOutput, CardToolName } from "@/lib/ai/copilot-schemas"
 import { discardCardAction } from "@/server/actions/copilot-cards"
@@ -28,8 +29,6 @@ export type CardBaseProps = {
   /** Chamado só com `done`/`discarded`; vira o resultado da ferramenta. */
   onResolved: (output: CardOutput) => void
 }
-
-const GENERIC_ERROR = "Não foi possível concluir. Tente novamente."
 
 export const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 min-h-8 w-full rounded-lg border px-2.5 py-1 text-sm outline-none focus-visible:ring-3 disabled:opacity-50"
@@ -65,6 +64,7 @@ export function CardFrame({
   }) => Promise<CardOutput>
   children: React.ReactNode
 }) {
+  const t = useTranslations("copilot.cards")
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { state, output } = base
@@ -77,10 +77,10 @@ export function CardFrame({
         </p>
         {output.url.startsWith("/app/") ? (
           <Link href={output.url} className="text-primary underline">
-            Feito — abrir
+            {t("doneOpen")}
           </Link>
         ) : (
-          <p>Feito</p>
+          <p>{t("done")}</p>
         )}
       </div>
     )
@@ -89,14 +89,14 @@ export function CardFrame({
     return (
       <div className="bg-background text-muted-foreground rounded-lg border p-3 text-sm">
         <p className="mb-1 text-xs font-medium">{title}</p>
-        <p>Descartado</p>
+        <p>{t("discarded")}</p>
       </div>
     )
   }
   if (state === "input-streaming") {
     return (
       <div className="bg-background text-muted-foreground rounded-lg border p-3 text-sm">
-        Preparando o cartão…
+        {t("preparing")}
       </div>
     )
   }
@@ -104,11 +104,11 @@ export function CardFrame({
   const shownError =
     error ??
     (output?.status === "error" ? output.message : null) ??
-    (state === "output-error" ? (base.errorText ?? GENERIC_ERROR) : null)
+    (state === "output-error" ? (base.errorText ?? t("genericError")) : null)
 
   async function run(action: () => Promise<CardOutput>) {
     if (!base.threadId) {
-      setError("Aguarde a conversa ser criada e tente de novo.")
+      setError(t("waitThread"))
       return
     }
     setPending(true)
@@ -121,7 +121,7 @@ export function CardFrame({
       }
       base.onResolved(result)
     } catch {
-      setError(GENERIC_ERROR)
+      setError(t("genericError"))
     } finally {
       setPending(false)
     }
@@ -153,7 +153,7 @@ export function CardFrame({
             )
           }
         >
-          Confirmar
+          {t("confirm")}
         </Button>
         <Button
           type="button"
@@ -172,7 +172,7 @@ export function CardFrame({
             )
           }
         >
-          Descartar
+          {t("discard")}
         </Button>
       </div>
     </div>

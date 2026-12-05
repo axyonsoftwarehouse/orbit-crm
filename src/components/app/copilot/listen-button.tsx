@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { Square, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/user-prefs"
@@ -24,6 +25,7 @@ export function ListenButton({
   text: string
   locale: Locale
 }) {
+  const t = useTranslations("copilot")
   const supported = useBrowserSupport(
     () => typeof window !== "undefined" && "speechSynthesis" in window,
   )
@@ -78,11 +80,11 @@ export function ListenButton({
       size="sm"
       variant="ghost"
       onClick={toggle}
-      aria-label={speaking ? "Parar" : "Ouvir"}
+      aria-label={speaking ? t("stop") : t("listen")}
       className="h-auto min-h-8 text-[0.9em]"
     >
       {speaking ? <Square /> : <Volume2 />}
-      {speaking ? "Parar" : "Ouvir"}
+      {speaking ? t("stop") : t("listen")}
     </Button>
   )
 }

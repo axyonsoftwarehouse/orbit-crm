@@ -1,17 +1,36 @@
 import type { Role } from "@/lib/constants"
 import { todayInZone } from "@/lib/timezone"
-import type { UserPrefs } from "@/lib/user-prefs"
+import type { Locale, UserPrefs } from "@/lib/user-prefs"
 
-const ROLE_LABELS: Record<Role, string> = {
-  owner: "dono(a) da conta",
-  admin: "administrador(a)",
-  member: "membro da equipe",
+const ROLE_LABELS: Record<Locale, Record<Role, string>> = {
+  "pt-BR": {
+    owner: "dono(a) da conta",
+    admin: "administrador(a)",
+    member: "membro da equipe",
+  },
+  "de-DE": {
+    owner: "Kontoinhaber(in)",
+    admin: "Administrator(in)",
+    member: "Teammitglied",
+  },
+  en: {
+    owner: "account owner",
+    admin: "administrator",
+    member: "team member",
+  },
 }
 
 function languageRules(prefs: UserPrefs): string[] {
   if (prefs.locale === "de-DE") {
     return [
-      "- Responda sempre em alemão (Antworte auf Deutsch), mesmo que os dados do CRM estejam em português.",
+      "- Responda sempre em alemão (Antworte auf Deutsch, mit 'Sie'), mesmo que os dados do CRM estejam em português.",
+      "- Nomes próprios, valores e títulos de registros ficam como estão (não traduza).",
+      "- Os rótulos de status vêm em português nas ferramentas: traduza-os ao responder.",
+    ]
+  }
+  if (prefs.locale === "en") {
+    return [
+      "- Responda sempre em inglês (Always reply in English), mesmo que os dados do CRM estejam em português.",
       "- Nomes próprios, valores e títulos de registros ficam como estão (não traduza).",
       "- Os rótulos de status vêm em português nas ferramentas: traduza-os ao responder.",
     ]
@@ -51,9 +70,12 @@ export function buildCopilotSystemPrompt(input: {
   now: Date
   todaySummary: string | null
 }): string {
+  const roleLabel =
+    ROLE_LABELS[input.prefs.locale]?.[input.role] ??
+    ROLE_LABELS["pt-BR"][input.role]
   const who = input.userName
-    ? `Você está ajudando ${input.userName} (${ROLE_LABELS[input.role]}).`
-    : `Você está ajudando um(a) ${ROLE_LABELS[input.role]}.`
+    ? `Você está ajudando ${input.userName} (${roleLabel}).`
+    : `Você está ajudando um(a) ${roleLabel}.`
 
   const lines = [
     "Você é o Copiloto do Orbit CRM: ajuda no comercial e na operação desta empresa (leads, clientes, projetos, tarefas, agenda, tickets).",

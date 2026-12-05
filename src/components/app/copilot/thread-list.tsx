@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -24,7 +25,6 @@ import {
 } from "@/server/actions/copilot-threads"
 import type { AssistantThreadSummary } from "@/server/queries/assistant-threads"
 
-const UNTITLED = "Nova conversa"
 const BASE_PATH = "/app/assistente"
 const NEW_PATH = `${BASE_PATH}/nova`
 
@@ -68,7 +68,19 @@ type Props = {
   now?: string
 }
 
+const GROUP_KEYS: Record<
+  ThreadGroup["label"],
+  "today" | "yesterday" | "last7Days" | "older"
+> = {
+  Hoje: "today",
+  Ontem: "yesterday",
+  "Últimos 7 dias": "last7Days",
+  "Mais antigas": "older",
+}
+
 export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
+  const t = useTranslations("copilot.threads")
+  const tc = useTranslations("common")
   const pathname = usePathname()
   const router = useRouter()
   const [showArchived, setShowArchived] = useState(false)
@@ -135,7 +147,7 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
     >
       <Button nativeButton={false} render={<Link href={NEW_PATH} />}>
         <Plus />
-        Nova conversa
+        {t("new")}
       </Button>
 
       <div className="flex gap-1 text-sm">
@@ -145,7 +157,7 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
           variant={showArchived ? "ghost" : "secondary"}
           onClick={() => setShowArchived(false)}
         >
-          Conversas
+          {t("active")}
         </Button>
         <Button
           type="button"
@@ -153,25 +165,23 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
           variant={showArchived ? "secondary" : "ghost"}
           onClick={() => setShowArchived(true)}
         >
-          Arquivadas
+          {t("archived")}
         </Button>
       </div>
 
       <div className="flex flex-col gap-4 overflow-y-auto">
         {groups.length === 0 && (
           <p className="text-muted-foreground text-sm">
-            {showArchived
-              ? "Nenhuma conversa arquivada."
-              : "Nenhuma conversa ainda."}
+            {showArchived ? t("emptyArchived") : t("empty")}
           </p>
         )}
         {groups.map((group) => (
           <section key={group.label} className="flex flex-col gap-1">
             <h2 className="text-muted-foreground px-2 text-[11px] font-semibold tracking-wider uppercase">
-              {group.label}
+              {t(`groups.${GROUP_KEYS[group.label]}`)}
             </h2>
             {group.threads.map((thread) => {
-              const title = thread.title?.trim() || UNTITLED
+              const title = thread.title?.trim() || t("untitled")
               return (
                 <div
                   key={thread.id}
@@ -192,7 +202,7 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
                         autoFocus
                         value={draft}
                         maxLength={120}
-                        aria-label="Novo título da conversa"
+                        aria-label={t("renameInputLabel")}
                         onChange={(event) => setDraft(event.target.value)}
                         onBlur={() => submitRename(thread)}
                         onKeyDown={(event) => {
@@ -214,7 +224,7 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Renomear ${title}`}
+                      aria-label={t("rename", { title })}
                       disabled={pending}
                       onClick={() => startRename(thread)}
                     >
@@ -224,7 +234,11 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${thread.archived_at ? "Desarquivar" : "Arquivar"} ${title}`}
+                      aria-label={
+                        thread.archived_at
+                          ? t("unarchive", { title })
+                          : t("archive", { title })
+                      }
                       disabled={pending}
                       onClick={() =>
                         run(() =>
@@ -238,7 +252,7 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Apagar ${title}`}
+                      aria-label={t("delete", { title })}
                       disabled={pending}
                       onClick={() => setDeleting(thread)}
                     >
@@ -260,11 +274,8 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Apagar conversa?</DialogTitle>
-            <DialogDescription>
-              A conversa e suas mensagens serão apagadas de forma definitiva.
-              Isso não pode ser desfeito.
-            </DialogDescription>
+            <DialogTitle>{t("deleteDialogTitle")}</DialogTitle>
+            <DialogDescription>{t("deleteDialogDesc")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
@@ -272,10 +283,10 @@ export function ThreadList({ threads, archivedThreads, timeZone, now }: Props) {
               variant="outline"
               onClick={() => setDeleting(null)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="button" variant="destructive" onClick={confirmDelete}>
-              Apagar
+              {t("deleteConfirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

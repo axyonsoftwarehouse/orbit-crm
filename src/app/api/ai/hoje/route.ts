@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { todayRouteBodySchema, type TodayBriefingSource } from "@/lib/ai/today"
+import { LOCALES, type Locale } from "@/lib/user-prefs"
 import { getProfile, getUser } from "@/lib/auth"
 import { todayIso } from "@/lib/format"
 import { logger } from "@/lib/logger"
@@ -166,10 +167,17 @@ export async function POST(request: Request): Promise<Response> {
       if (budget.state === "blocked") {
         throw new Error(BUDGET_BLOCKED_MESSAGE)
       }
+      const profileLocale = (profile as { locale?: string | null } | null)
+        ?.locale
+      const locale: Locale =
+        profileLocale && LOCALES.includes(profileLocale as Locale)
+          ? (profileLocale as Locale)
+          : "pt-BR"
       const generated = await generateAiBriefing({
         signals,
         userName: profile?.full_name ?? null,
         today,
+        locale,
       })
       briefing = generated.briefing
       source = "ai"

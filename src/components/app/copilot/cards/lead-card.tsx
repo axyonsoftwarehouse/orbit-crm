@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import type { ProposeLeadInput } from "@/lib/ai/copilot-schemas"
 import { confirmLeadAction } from "@/server/actions/copilot-cards"
 import { CardFrame, compact, type CardBaseProps } from "./card-frame"
@@ -17,6 +18,7 @@ export function LeadCard({
   input,
   ...base
 }: CardBaseProps & { input: Partial<ProposeLeadInput> }) {
+  const t = useTranslations("copilot.cards.lead")
   const [name, setName] = useState(input.name ?? "")
   const [company, setCompany] = useState(input.company ?? "")
   const [email, setEmail] = useState(input.email ?? "")
@@ -29,7 +31,7 @@ export function LeadCard({
 
   return (
     <CardFrame
-      title="Novo lead"
+      title={t("title")}
       base={base}
       confirm={confirmLeadAction}
       buildFields={() =>
@@ -46,25 +48,25 @@ export function LeadCard({
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label="Nome" value={name} onChange={setName} />
-        <TextField label="Empresa" value={company} onChange={setCompany} />
+        <TextField label={t("name")} value={name} onChange={setName} />
+        <TextField label={t("company")} value={company} onChange={setCompany} />
         <TextField
-          label="E-mail"
+          label={t("email")}
           type="email"
           value={email}
           onChange={setEmail}
         />
         <TextField
-          label="Telefone"
+          label={t("phone")}
           type="tel"
           value={phone}
           onChange={setPhone}
         />
-        <TextField label="Cidade" value={city} onChange={setCity} />
-        <TextField label="Valor" value={value} onChange={setValue} />
+        <TextField label={t("city")} value={city} onChange={setCity} />
+        <TextField label={t("value")} value={value} onChange={setValue} />
       </div>
       <AreaField
-        label="Observações"
+        label={t("notes")}
         value={description}
         onChange={setDescription}
       />
