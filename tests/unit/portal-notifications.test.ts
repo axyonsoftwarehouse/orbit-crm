@@ -112,7 +112,10 @@ describe("notifyStaffEstimateResponse", () => {
       tenantId: TENANT,
       userId: CREATOR,
       type: "portal_estimate_response",
-      title: "Padaria Sol aceitou o orçamento ORC-000012",
+      message: {
+        key: "portalEstimateAccepted",
+        params: { who: "Padaria Sol", number: "ORC-000012" },
+      },
       url: `/app/orcamentos/${ESTIMATE}`,
     })
     const email = vi.mocked(sendTenantEmail).mock.calls[0][1]
@@ -141,7 +144,10 @@ describe("notifyStaffEstimateResponse", () => {
     expect(result).toEqual({ notifications: 2, emails: 0 })
     const calls = vi.mocked(createNotification).mock.calls
     expect(calls.map(([, input]) => input.userId)).toEqual([OWNER, ADMIN])
-    expect(calls[0][1].title).toBe("O cliente recusou o orçamento ORC-000012")
+    expect(calls[0][1].message).toEqual({
+      key: "portalEstimateDeclined",
+      params: { who: "O cliente", number: "ORC-000012" },
+    })
     expect(sendTenantEmail).not.toHaveBeenCalled()
   })
 
@@ -194,8 +200,15 @@ describe("notifyStaffTicketOpened", () => {
     const notification = vi.mocked(createNotification).mock.calls[0][1]
     expect(notification).toMatchObject({
       type: "portal_ticket_opened",
-      title: "Novo ticket de Padaria Sol: TCK-000007 Site fora do ar",
-      body: "O site está fora do ar desde cedo.",
+      message: {
+        key: "portalTicketOpened",
+        params: {
+          who: "Padaria Sol",
+          number: "TCK-000007",
+          subject: "Site fora do ar",
+          message: "O site está fora do ar desde cedo.",
+        },
+      },
       url: `/app/tickets/${TICKET}`,
     })
     expect(vi.mocked(sendTenantEmail).mock.calls[0][1].templateKey).toBe(
@@ -243,8 +256,14 @@ describe("notifyStaffTicketReply", () => {
     expect(notification).toMatchObject({
       userId: ASSIGNEE,
       type: "portal_ticket_reply",
-      title: "Padaria Sol respondeu o ticket TCK-000007",
-      body: "Voltou, obrigado!",
+      message: {
+        key: "portalTicketReply",
+        params: {
+          who: "Padaria Sol",
+          number: "TCK-000007",
+          message: "Voltou, obrigado!",
+        },
+      },
     })
   })
 

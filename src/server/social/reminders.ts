@@ -163,27 +163,40 @@ export async function runSocialPublishReminders(): Promise<SocialReminderResult>
         : "sem data"
 
       for (const userId of recipients) {
+        const { data: profile } = await admin
+          .from("profiles")
+          .select("email, notify_email, locale")
+          .eq("id", userId)
+          .maybeSingle()
+        const prefs = profile as {
+          email?: string | null
+          notify_email?: boolean
+          locale?: string | null
+        } | null
+        const locale =
+          prefs?.locale === "de-DE" || prefs?.locale === "en"
+            ? prefs.locale
+            : "pt-BR"
+
         await createNotification(admin, {
           tenantId: post.tenant_id,
           userId,
           type: "social_publish_due",
-          title: `Post para publicar: ${summary}`,
-          body: `Agendado para ${scheduled}. Publicação manual.`,
+          locale,
+          message: {
+            key: "socialPublishDue",
+            params: { summary, scheduled },
+          },
           url: `/app/social/${post.id}`,
         })
         notifications++
 
-        const { data: profile } = await admin
-          .from("profiles")
-          .select("email, notify_email")
-          .eq("id", userId)
-          .maybeSingle()
-
-        if (profile?.email && profile.notify_email) {
+        if (prefs?.email && prefs.notify_email) {
           const result = await sendTenantEmail(admin, {
             tenantId: post.tenant_id,
             templateKey: "social_publish_due",
-            to: profile.email,
+            to: prefs.email,
+            locale,
             vars: {
               post: summary,
               scheduled_at: scheduled,

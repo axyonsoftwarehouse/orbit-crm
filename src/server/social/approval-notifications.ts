@@ -149,33 +149,40 @@ export async function notifyStaffPortalResponse(input: {
 
     const results = await Promise.allSettled(
       recipients.map(async (userId) => {
-        const notified = await createNotification(admin, {
-          tenantId: row.tenant_id,
-          userId,
-          type: "social_approval_response",
-          title: input.approved
-            ? `Cliente aprovou o post: ${summary}`
-            : `Cliente rejeitou o post: ${summary}`,
-          body: note || null,
-          url: path,
-        })
-        if (notified) notifications++
-
         const { data: profile } = await admin
           .from("profiles")
-          .select("email, notify_email")
+          .select("email, notify_email, locale")
           .eq("id", userId)
           .maybeSingle()
         const prefs = profile as {
           email: string | null
           notify_email: boolean
+          locale?: string | null
         } | null
+        const locale =
+          prefs?.locale === "de-DE" || prefs?.locale === "en"
+            ? prefs.locale
+            : "pt-BR"
+
+        const notified = await createNotification(admin, {
+          tenantId: row.tenant_id,
+          userId,
+          type: "social_approval_response",
+          locale,
+          message: {
+            key: input.approved ? "socialApproved" : "socialRejected",
+            params: { summary, note },
+          },
+          url: path,
+        })
+        if (notified) notifications++
 
         if (prefs?.email && prefs.notify_email) {
           const result = await sendTenantEmail(admin, {
             tenantId: row.tenant_id,
             templateKey: "social_approval_response",
             to: prefs.email,
+            locale,
             vars: { post: summary, decision, note, url: `${appUrl()}${path}` },
           })
           if (result.sent) emails++

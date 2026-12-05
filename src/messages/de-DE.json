@@ -954,5 +954,69 @@
         "description": "Beschreibung"
       }
     }
+  },
+  "notifications": {
+    "taskDue": {
+      "title": "Aufgabe fällig: {task}",
+      "body": "Frist am {dueDate}."
+    },
+    "invoiceOverdue": {
+      "title": "Rechnung überfällig: {number}",
+      "body": "War fällig am {dueDate}."
+    },
+    "leadNextStepLate": {
+      "title": "Nächster Schritt überfällig: {lead}",
+      "body": "{when}: {note}"
+    },
+    "leadNextStepToday": {
+      "title": "Nächster Schritt heute: {lead}",
+      "body": "{when}: {note}"
+    },
+    "eventSoonNow": {
+      "title": "{title} beginnt jetzt",
+      "body": "{time}"
+    },
+    "eventSoonMinutes": {
+      "title": "{title} in {minutes} Minuten",
+      "body": "{time}"
+    },
+    "portalEstimateAccepted": {
+      "title": "{who} hat das Angebot {number} angenommen"
+    },
+    "portalEstimateDeclined": {
+      "title": "{who} hat das Angebot {number} abgelehnt"
+    },
+    "portalTicketOpened": {
+      "title": "Neues Ticket von {who}: {number} {subject}",
+      "body": "{message}"
+    },
+    "portalTicketReply": {
+      "title": "{who} hat auf das Ticket {number} geantwortet",
+      "body": "{message}"
+    },
+    "socialApproved": {
+      "title": "Kunde hat den Beitrag freigegeben: {summary}",
+      "body": "{note}"
+    },
+    "socialRejected": {
+      "title": "Kunde hat den Beitrag abgelehnt: {summary}",
+      "body": "{note}"
+    },
+    "socialPublishDue": {
+      "title": "Beitrag zu veröffentlichen: {summary}",
+      "body": "Geplant für {scheduled}. Manuelle Veröffentlichung."
+    },
+    "invoiceRecurringSent": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Gesendet an {to}."
+    },
+    "invoiceRecurringFailed": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Nicht gesendet: {reason} Als Entwurf gespeichert."
+    },
+    "invoiceRecurringDraft": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Als Entwurf gespeichert: bitte prüfen und senden."
+    }
   }
 }

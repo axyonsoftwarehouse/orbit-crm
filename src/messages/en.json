@@ -954,5 +954,69 @@
         "description": "Description"
       }
     }
+  },
+  "notifications": {
+    "taskDue": {
+      "title": "Task due: {task}",
+      "body": "Due on {dueDate}."
+    },
+    "invoiceOverdue": {
+      "title": "Invoice overdue: {number}",
+      "body": "Was due on {dueDate}."
+    },
+    "leadNextStepLate": {
+      "title": "Overdue next step: {lead}",
+      "body": "{when}: {note}"
+    },
+    "leadNextStepToday": {
+      "title": "Next step today: {lead}",
+      "body": "{when}: {note}"
+    },
+    "eventSoonNow": {
+      "title": "{title} starts now",
+      "body": "{time}"
+    },
+    "eventSoonMinutes": {
+      "title": "{title} in {minutes} minutes",
+      "body": "{time}"
+    },
+    "portalEstimateAccepted": {
+      "title": "{who} accepted estimate {number}"
+    },
+    "portalEstimateDeclined": {
+      "title": "{who} declined estimate {number}"
+    },
+    "portalTicketOpened": {
+      "title": "New ticket from {who}: {number} {subject}",
+      "body": "{message}"
+    },
+    "portalTicketReply": {
+      "title": "{who} replied to ticket {number}",
+      "body": "{message}"
+    },
+    "socialApproved": {
+      "title": "Client approved post: {summary}",
+      "body": "{note}"
+    },
+    "socialRejected": {
+      "title": "Client rejected post: {summary}",
+      "body": "{note}"
+    },
+    "socialPublishDue": {
+      "title": "Post to publish: {summary}",
+      "body": "Scheduled for {scheduled}. Manual publishing."
+    },
+    "invoiceRecurringSent": {
+      "title": "Recurring invoice created: {number}",
+      "body": "From template {template}. Sent to {to}."
+    },
+    "invoiceRecurringFailed": {
+      "title": "Recurring invoice created: {number}",
+      "body": "From template {template}. Not sent: {reason} Saved as draft."
+    },
+    "invoiceRecurringDraft": {
+      "title": "Recurring invoice created: {number}",
+      "body": "From template {template}. Saved as draft: review and send to client."
+    }
   }
 }

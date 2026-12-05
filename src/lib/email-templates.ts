@@ -184,6 +184,88 @@ const TRANSLATIONS: Record<
       body: '<p>You have been invited to the company <strong>{{tenant}}</strong> on Orbit CRM.</p><p><a href="{{link}}">Accept invitation</a></p><p>Or copy and paste this into your browser:<br />{{link}}</p>',
     },
   },
+  social_publish_due: {
+    "de-DE": {
+      label: "Geplanter Beitrag (manuell)",
+      description:
+        "Erinnerung an den Autor, wenn ein geplanter Beitrag manuell veröffentlicht werden muss.",
+      subject: "[Orbit CRM] Beitrag zu veröffentlichen: {{post}}",
+      body: '<p>Der Beitrag <strong>{{post}}</strong> ist für {{scheduled_at}} geplant.</p><p>Öffnen Sie Orbit, um den Inhalt zu kopieren und zu veröffentlichen.</p><p><a href="{{url}}">Beitrag öffnen</a></p>',
+    },
+    en: {
+      label: "Scheduled post (manual)",
+      description:
+        "Reminder sent to the author when a scheduled post must be published manually.",
+      subject: "[Orbit CRM] Post to publish: {{post}}",
+      body: '<p>The post <strong>{{post}}</strong> is scheduled for {{scheduled_at}}.</p><p>Open Orbit to copy the content and publish it.</p><p><a href="{{url}}">Open post</a></p>',
+    },
+  },
+  social_approval_response: {
+    "de-DE": {
+      label: "Kundenantwort auf einen Beitrag",
+      description:
+        "Wird an den Autor (oder Owner/Admin) gesendet, wenn der Kunde im Portal freigibt oder ablehnt.",
+      subject: "[Orbit CRM] Kundenantwort zum Beitrag: {{post}}",
+      body: '<p>Der Kunde hat den Beitrag <strong>{{post}}</strong> beantwortet ({{decision}}).</p><p>{{note}}</p><p><a href="{{url}}">Beitrag öffnen</a></p>',
+    },
+    en: {
+      label: "Client response to a post",
+      description:
+        "Sent to the post author (or owner/admin) when the client approves or rejects in the portal.",
+      subject: "[Orbit CRM] Client response on post: {{post}}",
+      body: '<p>The client responded to post <strong>{{post}}</strong> ({{decision}}).</p><p>{{note}}</p><p><a href="{{url}}">Open post</a></p>',
+    },
+  },
+  portal_estimate_response: {
+    "de-DE": {
+      label: "Kundenantwort auf ein Angebot",
+      description:
+        "Wird an den Ersteller (oder Owner/Admin) gesendet, wenn der Kunde im Portal antwortet.",
+      subject: "[Orbit CRM] {{company}} — Angebot {{number}}",
+      body: '<p><strong>{{company}}</strong> hat auf das Angebot <strong>{{number}}</strong> im Portal geantwortet ({{decision}}).</p><p><a href="{{url}}">Angebot öffnen</a></p>',
+    },
+    en: {
+      label: "Client response to an estimate",
+      description:
+        "Sent to the estimate creator (or owner/admin) when the client responds in the portal.",
+      subject: "[Orbit CRM] {{company}} — estimate {{number}}",
+      body: '<p><strong>{{company}}</strong> responded to estimate <strong>{{number}}</strong> in the portal ({{decision}}).</p><p><a href="{{url}}">Open estimate</a></p>',
+    },
+  },
+  portal_ticket_opened: {
+    "de-DE": {
+      label: "Neues Ticket vom Kunden",
+      description:
+        "Wird an die verantwortliche Person (oder Owner/Admin) gesendet, wenn ein Kunde im Portal ein Ticket eröffnet.",
+      subject:
+        "[Orbit CRM] Neues Ticket von {{company}}: {{number}} {{subject}}",
+      body: '<p><strong>{{company}}</strong> hat das Ticket <strong>{{number}} {{subject}}</strong> im Portal eröffnet.</p><p>{{message}}</p><p><a href="{{url}}">Ticket öffnen</a></p>',
+    },
+    en: {
+      label: "New ticket opened by client",
+      description:
+        "Sent to the assignee (or owner/admin) when a client opens a ticket in the portal.",
+      subject:
+        "[Orbit CRM] New ticket from {{company}}: {{number}} {{subject}}",
+      body: '<p><strong>{{company}}</strong> opened ticket <strong>{{number}} {{subject}}</strong> in the portal.</p><p>{{message}}</p><p><a href="{{url}}">Open ticket</a></p>',
+    },
+  },
+  portal_ticket_reply: {
+    "de-DE": {
+      label: "Kundennachricht im Ticket",
+      description:
+        "Wird an die verantwortliche Person (oder Owner/Admin) gesendet, wenn der Kunde im Portal antwortet.",
+      subject: "[Orbit CRM] {{company}} hat auf Ticket {{number}} geantwortet",
+      body: '<p><strong>{{company}}</strong> hat auf Ticket <strong>{{number}} {{subject}}</strong> geantwortet:</p><p>{{message}}</p><p><a href="{{url}}">Ticket öffnen</a></p>',
+    },
+    en: {
+      label: "Client reply on ticket",
+      description:
+        "Sent to the assignee (or owner/admin) when the client replies in the portal.",
+      subject: "[Orbit CRM] {{company}} replied to ticket {{number}}",
+      body: '<p><strong>{{company}}</strong> replied to ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Open ticket</a></p>',
+    },
+  },
 }
 
 export type EmailTemplateLocales = { "pt-BR": EmailTemplateDefault } & Partial<

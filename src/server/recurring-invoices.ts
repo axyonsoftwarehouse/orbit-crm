@@ -130,22 +130,41 @@ async function processTemplate(
     }
     result.generated++
 
-    let outcome: string
+    let message: { key: string; params: Record<string, string | number> }
     if (template.recurrence_auto_send) {
       const delivery = await autoSend(admin, template, created)
       if (delivery.sent) {
         result.sent++
-        outcome = `Enviada para ${delivery.to}.`
+        message = {
+          key: "invoiceRecurringSent",
+          params: {
+            number: created.formatted_number,
+            template: template.formatted_number,
+            to: delivery.to,
+          },
+        }
       } else {
-        outcome = `Não foi enviada: ${delivery.reason} Ficou em rascunho.`
+        message = {
+          key: "invoiceRecurringFailed",
+          params: {
+            number: created.formatted_number,
+            template: template.formatted_number,
+            reason: delivery.reason,
+          },
+        }
       }
     } else {
-      outcome = "Ficou em rascunho: revise e envie ao cliente."
+      message = {
+        key: "invoiceRecurringDraft",
+        params: {
+          number: created.formatted_number,
+          template: template.formatted_number,
+        },
+      }
     }
 
     await notifyManagers(admin, template.tenant_id, {
-      title: `Fatura recorrente gerada: ${created.formatted_number}`,
-      body: `Mensalidade de ${template.formatted_number}. ${outcome}`,
+      message,
       url: `/app/faturas/${created.id}`,
     })
   }
@@ -289,7 +308,10 @@ async function autoSend(
 async function notifyManagers(
   admin: SupabaseClient,
   tenantId: string,
-  input: { title: string; body: string; url: string },
+  input: {
+    message: { key: string; params?: Record<string, string | number> }
+    url: string
+  },
 ) {
   const { data: managers } = await admin
     .from("memberships")
@@ -303,7 +325,8 @@ async function notifyManagers(
       tenantId,
       userId: manager.user_id,
       type: "invoice_recurring",
-      ...input,
+      message: input.message,
+      url: input.url,
     })
   }
 }

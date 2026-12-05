@@ -404,7 +404,10 @@ describe("createNotification + envio imediato", () => {
   const input = {
     tenantId: "11111111-1111-4111-8111-111111111111",
     userId: USER,
-    title: "Aviso",
+    message: {
+      key: "taskDue",
+      params: { task: "Aviso", dueDate: "2026-12-10" },
+    },
   }
 
   it("createNotification agenda after() com o userId", async () => {

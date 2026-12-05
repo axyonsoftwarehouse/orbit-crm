@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger"
 import { endOfTodayUtc, formatNextStep } from "@/lib/lead-activity"
 import { createNotification } from "@/server/notifications"
 import { sendTenantEmail } from "@/server/email"
+import { getRecipientLocale } from "@/server/recipient-locale"
 import {
   OPEN_NEXT_STEP_SELECT,
   toOpenNextSteps,
@@ -57,14 +58,16 @@ export async function runLeadNextStepReminders(
     const note = step.next_step_note ?? "Sem descrição"
 
     try {
+      const locale = await getRecipientLocale(admin, step.owner_id)
       await createNotification(admin, {
         tenantId,
         userId: step.owner_id,
         type: "lead_next_step",
-        title: late
-          ? `Próximo passo atrasado: ${step.lead_name}`
-          : `Próximo passo hoje: ${step.lead_name}`,
-        body: `${when}: ${note}`,
+        locale,
+        message: {
+          key: late ? "leadNextStepLate" : "leadNextStepToday",
+          params: { lead: step.lead_name, when, note },
+        },
         url: `/app/leads/${step.lead_id}`,
       })
       result.reminders++
@@ -75,6 +78,7 @@ export async function runLeadNextStepReminders(
           tenantId,
           templateKey: "lead_next_step",
           to: email,
+          locale,
           vars: {
             lead: step.lead_name,
             when,

@@ -954,5 +954,69 @@
         "description": "Descrição"
       }
     }
+  },
+  "notifications": {
+    "taskDue": {
+      "title": "Tarefa vencendo: {task}",
+      "body": "Prazo em {dueDate}."
+    },
+    "invoiceOverdue": {
+      "title": "Fatura vencida: {number}",
+      "body": "Venceu em {dueDate}."
+    },
+    "leadNextStepLate": {
+      "title": "Próximo passo atrasado: {lead}",
+      "body": "{when}: {note}"
+    },
+    "leadNextStepToday": {
+      "title": "Próximo passo hoje: {lead}",
+      "body": "{when}: {note}"
+    },
+    "eventSoonNow": {
+      "title": "{title} começa agora",
+      "body": "{time}"
+    },
+    "eventSoonMinutes": {
+      "title": "{title} em {minutes} minutos",
+      "body": "{time}"
+    },
+    "portalEstimateAccepted": {
+      "title": "{who} aceitou o orçamento {number}"
+    },
+    "portalEstimateDeclined": {
+      "title": "{who} recusou o orçamento {number}"
+    },
+    "portalTicketOpened": {
+      "title": "Novo ticket de {who}: {number} {subject}",
+      "body": "{message}"
+    },
+    "portalTicketReply": {
+      "title": "{who} respondeu o ticket {number}",
+      "body": "{message}"
+    },
+    "socialApproved": {
+      "title": "Cliente aprovou o post: {summary}",
+      "body": "{note}"
+    },
+    "socialRejected": {
+      "title": "Cliente rejeitou o post: {summary}",
+      "body": "{note}"
+    },
+    "socialPublishDue": {
+      "title": "Post para publicar: {summary}",
+      "body": "Agendado para {scheduled}. Publicação manual."
+    },
+    "invoiceRecurringSent": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Enviada para {to}."
+    },
+    "invoiceRecurringFailed": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Não foi enviada: {reason} Ficou em rascunho."
+    },
+    "invoiceRecurringDraft": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Ficou em rascunho: revise e envie ao cliente."
+    }
   }
 }

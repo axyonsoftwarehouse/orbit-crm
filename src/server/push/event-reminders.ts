@@ -23,11 +23,8 @@ type ProfileRow = {
   locale: string | null
 }
 
-function eventTitle(title: string, start: Date, now: Date): string {
-  const minutes = Math.ceil((start.getTime() - now.getTime()) / 60_000)
-  return minutes <= 1
-    ? `${title} começa agora`
-    : `${title} em ${minutes} minutos`
+function eventMinutes(start: Date, now: Date): number {
+  return Math.ceil((start.getTime() - now.getTime()) / 60_000)
 }
 
 /** Logs só com campos seguros: nunca título ou corpo. */
@@ -127,13 +124,21 @@ export async function runEventReminders(
           : DEFAULT_PREFS.timeZone
       const locale = (profile?.locale ?? DEFAULT_PREFS.locale) as Locale
       const start = new Date(event.start_at)
+      const minutes = eventMinutes(start, now)
+      const time = formatTimeInZone(event.start_at, timeZone, locale)
 
       const created = await createNotification(admin, {
         tenantId: event.tenant_id,
         userId: event.created_by as string,
         type: "event_soon",
-        title: eventTitle(event.title, start, now),
-        body: formatTimeInZone(event.start_at, timeZone, locale),
+        locale,
+        message:
+          minutes <= 1
+            ? { key: "eventSoonNow", params: { title: event.title, time } }
+            : {
+                key: "eventSoonMinutes",
+                params: { title: event.title, minutes, time },
+              },
         url: `/app/calendario?month=${toDateKey(event.start_at, timeZone).slice(0, 7)}`,
       })
       if (created !== false) {
