@@ -78,6 +78,31 @@ describe("ProfilePrefsForm", () => {
   })
 })
 
+describe("ProfilePrefsForm falha", () => {
+  it("se a action falhar, não chama router.refresh", async () => {
+    mocks.updateUserPrefsAction.mockResolvedValueOnce({
+      ok: false,
+      error: "x",
+    } as never)
+    render(
+      withDe(
+        <ProfilePrefsForm
+          prefs={{ locale: "de-DE", timeZone: "Europe/Berlin", textScale: 100 }}
+          timeZones={["Europe/Berlin"]}
+        />,
+      ),
+    )
+    await userEvent.selectOptions(screen.getByLabelText("Textgröße"), "125")
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }))
+    await waitFor(() =>
+      expect(mocks.updateUserPrefsAction).toHaveBeenCalledWith({
+        textScale: 125,
+      }),
+    )
+    expect(mocks.refresh).not.toHaveBeenCalled()
+  })
+})
+
 describe("aba Notificações em de-DE", () => {
   it("não contém texto em português", async () => {
     const { container } = render(

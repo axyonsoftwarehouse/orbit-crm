@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers"
+import { unstable_rethrow } from "next/navigation"
 import { getRequestConfig } from "next-intl/server"
 import {
   DEFAULT_TIME_ZONE,
@@ -23,6 +24,8 @@ async function sessionPrefs(): Promise<{
     const prefs = await getCurrentUserPrefs(user.id)
     return { locale: prefs.locale, timeZone: prefs.timeZone }
   } catch (error) {
+    // Repassa o sinal de uso dinâmico do Next (prerender) em vez de engolir.
+    unstable_rethrow(error)
     // Supabase fora do ar: segue como visitante.
     logger.warn("i18n.prefs_unavailable", {
       reason: error instanceof Error ? error.name : "unknown",

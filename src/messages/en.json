@@ -34,8 +34,7 @@
       "description": "These apply only to you: language, time zone for dates and text size.",
       "language": "Language",
       "timeZone": "Time zone",
-      "textScale": "Text size",
-      "saved": "Preferences updated."
+      "textScale": "Text size"
     },
     "errors": {
       "unauthenticated": "Not signed in.",
@@ -65,6 +64,14 @@
         "ios-install": "On iPhone, install Orbit first: tap Share → Add to Home Screen. Then open Orbit from its icon and turn notifications on here.",
         "unavailable": "Notifications are unavailable right now.",
         "denied": "Notifications are blocked in this browser. Allow them in the site settings (lock icon next to the address) and try again."
+      },
+      "errors": {
+        "invalidSubscription": "Invalid subscription.",
+        "sessionExpired": "Session expired. Please sign in again.",
+        "invalidDevice": "Invalid device.",
+        "tooManyTests": "Too many tests in a row. Please wait a minute.",
+        "testTitle": "Orbit: test notification",
+        "testBody": "If you can see this, notifications are working on this device."
       }
     },
     "notifications": {
@@ -72,6 +79,7 @@
       "description": "Choose how you want to receive alerts.",
       "emailReminders": "Receive email reminders (tasks coming due and overdue invoices)",
       "inAppNote": "In-app notifications appear in real time, regardless of this option."
-    }
+    },
+    "saved": "Preferences updated."
   }
 }

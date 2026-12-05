@@ -34,8 +34,7 @@
       "description": "Gelten nur für Sie: Sprache, Zeitzone für Datumsangaben und Textgröße.",
       "language": "Sprache",
       "timeZone": "Zeitzone",
-      "textScale": "Textgröße",
-      "saved": "Einstellungen aktualisiert."
+      "textScale": "Textgröße"
     },
     "errors": {
       "unauthenticated": "Nicht angemeldet.",
@@ -65,6 +64,14 @@
         "ios-install": "Installieren Sie Orbit zuerst auf dem iPhone: Tippen Sie auf Teilen → Zum Home-Bildschirm. Öffnen Sie Orbit dann über das Symbol und aktivieren Sie die Benachrichtigungen hier.",
         "unavailable": "Benachrichtigungen sind momentan nicht verfügbar.",
         "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlauben Sie sie in den Website-Einstellungen (Schlosssymbol neben der Adresse) und versuchen Sie es erneut."
+      },
+      "errors": {
+        "invalidSubscription": "Ungültige Anmeldung.",
+        "sessionExpired": "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+        "invalidDevice": "Ungültiges Gerät.",
+        "tooManyTests": "Zu viele Tests hintereinander. Bitte warten Sie eine Minute.",
+        "testTitle": "Orbit: Testbenachrichtigung",
+        "testBody": "Wenn Sie das sehen, funktionieren die Benachrichtigungen auf diesem Gerät."
       }
     },
     "notifications": {
@@ -72,6 +79,7 @@
       "description": "Legen Sie fest, wie Sie Hinweise erhalten möchten.",
       "emailReminders": "Erinnerungen per E-Mail erhalten (fällige Aufgaben und überfällige Rechnungen)",
       "inAppNote": "Benachrichtigungen in der App erscheinen in Echtzeit, unabhängig von dieser Option."
-    }
+    },
+    "saved": "Einstellungen aktualisiert."
   }
 }

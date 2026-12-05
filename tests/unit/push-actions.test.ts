@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
+  locale: "pt-BR" as "pt-BR" | "de-DE" | "en",
   user: null as { id: string } | null,
   membership: null as { tenantId: string } | null,
   vapid: { publicKey: "k", privateKey: "p", subject: "mailto:a@b.c" } as {
@@ -47,6 +48,23 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const all = {
+    "pt-BR": (await import("@/messages/pt-BR.json")).default,
+    "de-DE": (await import("@/messages/de-DE.json")).default,
+    en: (await import("@/messages/en.json")).default,
+  }
+  return {
+    getLocale: async () => state.locale,
+    getTranslations: async (namespace: string) =>
+      createTranslator({
+        locale: state.locale,
+        messages: all[state.locale],
+        namespace: namespace as never,
+      }),
+  }
+})
 vi.mock("@/server/push/config", () => ({ getVapidConfig: () => state.vapid }))
 vi.mock("@/server/push/deliver", () => ({
   sendPushToUser: (...args: unknown[]) => state.send(...args),
@@ -180,6 +198,27 @@ describe("sendTestPushAction", () => {
     }
     expect(await sendTestPushAction()).toHaveProperty("error")
     expect(state.send).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe("mensagens por idioma", () => {
+  it("de-DE devolve erros e payload de teste em alemão", async () => {
+    state.locale = "de-DE"
+    try {
+      state.user = null
+      expect(await removeDeviceAction({ id: "d1" })).toEqual({
+        error: "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+      })
+      state.user = { id: "u1" }
+      expect(await subscribePushAction({} as never)).toEqual({
+        error: "Ungültige Anmeldung.",
+      })
+      await sendTestPushAction()
+      const payload = state.send.mock.calls[0][2] as { title: string }
+      expect(payload.title).toBe("Orbit: Testbenachrichtigung")
+    } finally {
+      state.locale = "pt-BR"
+    }
   })
 })
 

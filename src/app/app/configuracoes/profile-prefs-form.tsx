@@ -51,13 +51,13 @@ export function ProfilePrefsForm({
     if (timeZone !== prefs.timeZone) changes.timeZone = timeZone
     if (textScale !== prefs.textScale) changes.textScale = textScale
     if (Object.keys(changes).length === 0) {
-      toast.success(t("profile.saved"))
+      toast.success(t("saved"))
       return
     }
     startTransition(async () => {
       const result = await updateUserPrefsAction(changes)
       if (result.ok) {
-        toast.success(t("profile.saved"))
+        toast.success(t("saved"))
         router.refresh()
       } else toast.error(result.error)
     })

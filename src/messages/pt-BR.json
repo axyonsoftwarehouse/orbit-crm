@@ -34,8 +34,7 @@
       "description": "Valem só para você: idioma, fuso horário das datas e tamanho do texto.",
       "language": "Idioma",
       "timeZone": "Fuso horário",
-      "textScale": "Tamanho do texto",
-      "saved": "Preferências atualizadas."
+      "textScale": "Tamanho do texto"
     },
     "errors": {
       "unauthenticated": "Não autenticado.",
@@ -65,6 +64,14 @@
         "ios-install": "No iPhone, primeiro instale o Orbit: toque em Compartilhar → Adicionar à Tela de Início. Depois abra o Orbit pelo ícone e ative aqui.",
         "unavailable": "Notificações indisponíveis no momento.",
         "denied": "As notificações estão bloqueadas neste navegador. Libere nas configurações do site (ícone de cadeado ao lado do endereço) e tente de novo."
+      },
+      "errors": {
+        "invalidSubscription": "Inscrição inválida.",
+        "sessionExpired": "Sessão expirada. Entre novamente.",
+        "invalidDevice": "Aparelho inválido.",
+        "tooManyTests": "Muitos testes seguidos. Aguarde um minuto.",
+        "testTitle": "Orbit: notificação de teste",
+        "testBody": "Se você está vendo isto, as notificações estão funcionando neste aparelho."
       }
     },
     "notifications": {
@@ -72,6 +79,7 @@
       "description": "Escolha como deseja receber os avisos.",
       "emailReminders": "Receber lembretes por e-mail (tarefas vencendo e faturas vencidas)",
       "inAppNote": "As notificações no app aparecem em tempo real, independentemente desta opção."
-    }
+    },
+    "saved": "Preferências atualizadas."
   }
 }

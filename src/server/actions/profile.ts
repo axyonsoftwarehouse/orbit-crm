@@ -32,7 +32,7 @@ export async function updateNotificationPrefsAction(
   if (error) return dbError("profile", error)
 
   revalidatePath("/app/configuracoes")
-  return { success: t("profile.saved") }
+  return { success: t("saved") }
 }
 
 export async function updateUserPrefsAction(
@@ -52,7 +52,7 @@ export async function updateUserPrefsAction(
       ok: false,
       // O fuso inválido vem de um refine (code "custom"), traduzido aqui.
       error:
-        issue?.code === "custom"
+        issue?.code === "custom" && issue.path[0] === "timeZone"
           ? t("errors.invalidTimeZone")
           : (issue?.message ?? t("errors.invalidPrefs")),
     }
