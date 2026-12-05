@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { unsubscribeCurrentDevice } from "@/lib/push/client"
 import { signOutAction } from "@/server/actions/auth"
 import type { Profile } from "@/lib/auth"
 
@@ -68,7 +69,12 @@ export function UserMenu({
         <DropdownMenuItem
           variant="destructive"
           disabled={isPending}
-          onClick={() => startTransition(() => signOutAction())}
+          onClick={() =>
+            startTransition(async () => {
+              await unsubscribeCurrentDevice()
+              await signOutAction()
+            })
+          }
         >
           <LogOut className="size-4" />
           Sair

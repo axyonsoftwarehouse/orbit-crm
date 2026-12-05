@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { timingSafeEqual } from "node:crypto"
+import { safeEqual } from "@/server/cron-auth"
 import { runReminders } from "@/server/reminders"
 import { runSocialPublishReminders } from "@/server/social/reminders"
 import { runRecurringInvoices } from "@/server/recurring-invoices"
@@ -8,13 +8,6 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { logger } from "@/lib/logger"
 
 export const dynamic = "force-dynamic"
-
-function safeEqual(a: string, b: string) {
-  const bufferA = Buffer.from(a)
-  const bufferB = Buffer.from(b)
-  if (bufferA.length !== bufferB.length) return false
-  return timingSafeEqual(bufferA, bufferB)
-}
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
