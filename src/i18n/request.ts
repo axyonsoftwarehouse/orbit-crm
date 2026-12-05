@@ -4,13 +4,14 @@ import {
   DEFAULT_TIME_ZONE,
   LOCALE_COOKIE,
   getMessagesFor,
+  logIntlError,
   messageFallback,
   type Locale,
 } from "@/i18n/config"
 import { resolveLocale } from "@/i18n/resolve-locale"
 import { getUser } from "@/lib/auth"
 import { logger } from "@/lib/logger"
-import { getUserPrefs } from "@/server/queries/user-prefs"
+import { getCurrentUserPrefs } from "@/server/queries/user-prefs"
 
 async function sessionPrefs(): Promise<{
   locale: Locale
@@ -19,10 +20,13 @@ async function sessionPrefs(): Promise<{
   try {
     const user = await getUser()
     if (!user) return null
-    const prefs = await getUserPrefs(user.id)
+    const prefs = await getCurrentUserPrefs(user.id)
     return { locale: prefs.locale, timeZone: prefs.timeZone }
-  } catch {
+  } catch (error) {
     // Supabase fora do ar: segue como visitante.
+    logger.warn("i18n.prefs_unavailable", {
+      reason: error instanceof Error ? error.name : "unknown",
+    })
     return null
   }
 }
@@ -52,8 +56,6 @@ export default getRequestConfig(async () => {
     timeZone: prefs?.timeZone ?? DEFAULT_TIME_ZONE,
     now: new Date(),
     getMessageFallback: (info) => messageFallback(info, pt),
-    onError: (error) => {
-      logger.error("i18n.missing", { key: error.message, locale })
-    },
+    onError: (error) => logIntlError(error, locale),
   }
 })

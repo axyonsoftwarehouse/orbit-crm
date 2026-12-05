@@ -1,3 +1,4 @@
+import "server-only"
 import { createTranslator } from "next-intl"
 import type { Locale } from "@/i18n/config"
 import ptBR from "@/messages/pt-BR.json"

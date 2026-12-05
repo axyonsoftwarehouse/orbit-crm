@@ -49,7 +49,12 @@ export function formatDate(
         : {}),
     })
   }
-  return new Date(value).toLocaleDateString(locale, { timeZone })
+  return new Date(value).toLocaleDateString(locale, {
+    timeZone,
+    ...(locale === "de-DE"
+      ? { day: "2-digit", month: "2-digit", year: "numeric" }
+      : {}),
+  })
 }
 
 /** Data e hora para exibição, no fuso do Brasil por padrão. */

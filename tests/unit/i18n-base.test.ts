@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { z } from "zod"
+
+const logged = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }))
+vi.mock("@/lib/logger", () => ({
+  logger: { error: logged.error, warn: logged.warn, info: vi.fn() },
+}))
+
 import { resolveLocale } from "@/i18n/resolve-locale"
 import { messageFallback, translatorFor } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
@@ -89,6 +95,9 @@ describe("formatos", () => {
     expect(formatDate("2026-12-05", undefined, "de-DE")).toBe("05.12.2026")
     expect(formatDate("2026-12-05", undefined, "en")).toBe("12/5/2026")
     expect(formatDate("2026-12-05")).toBe("05/12/2026")
+    expect(formatDate("2026-12-05T12:00:00Z", "UTC", "de-DE")).toBe(
+      "05.12.2026",
+    )
   })
 })
 
@@ -109,6 +118,10 @@ describe("fallback e Zod", () => {
       "de-DE": { common: {} },
     })
     expect(t("onlyPt")).toBe("Só em português")
+    expect(logged.error).toHaveBeenCalledWith("i18n.missing", {
+      key: "common.onlyPt",
+      locale: "de-DE",
+    })
   })
   it("zodErrorMap traduz string obrigatória vazia", () => {
     const r = z
@@ -122,6 +135,28 @@ describe("fallback e Zod", () => {
     const r = z
       .object({ name: z.string().min(1, "Meu texto") })
       .safeParse({ name: "" }, { error: zodErrorMap("de-DE") })
+    expect(r.success).toBe(false)
     if (!r.success) expect(r.error.issues[0].message).toBe("Meu texto")
+  })
+  it("zodErrorMap cobre chave ausente, tamanho e formatos", () => {
+    const schema = z.object({
+      a: z.string(),
+      b: z.string().min(3),
+      c: z.string().max(2),
+      d: z.string().email(),
+      e: z.string().url(),
+    })
+    const r = schema.safeParse(
+      { b: "x", c: "xxx", d: "no", e: "no" },
+      { error: zodErrorMap("de-DE") },
+    )
+    expect(r.success).toBe(false)
+    const msg = (k: string) =>
+      !r.success ? r.error.issues.find((i) => i.path[0] === k)?.message : ""
+    expect(msg("a")).toBe(deDE.validation.required)
+    expect(msg("b")).toBe("Bitte mindestens 3 Zeichen eingeben.")
+    expect(msg("c")).toBe("Bitte höchstens 2 Zeichen verwenden.")
+    expect(msg("d")).toBe(deDE.validation.invalidEmail)
+    expect(msg("e")).toBe(deDE.validation.invalidUrl)
   })
 })

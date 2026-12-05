@@ -1,4 +1,9 @@
-import { createTranslator, type AbstractIntlMessages } from "next-intl"
+import {
+  createTranslator,
+  IntlErrorCode,
+  type AbstractIntlMessages,
+  type IntlError,
+} from "next-intl"
 import { LOCALES, type Locale } from "@/lib/user-prefs"
 import { logger } from "@/lib/logger"
 
@@ -38,6 +43,16 @@ export function messageFallback(
   return lookup(ptMessages, path) ?? info.key.split(".").pop() ?? info.key
 }
 
+/** Registra erros do next-intl: chave ausente vira `i18n.missing`, o resto `i18n.error`. */
+export function logIntlError(error: IntlError, locale: Locale) {
+  if (error.code === IntlErrorCode.MISSING_MESSAGE) {
+    const key = error.originalMessage?.match(/`([^`]+)`/)?.[1] ?? "unknown"
+    logger.error("i18n.missing", { key, locale })
+  } else {
+    logger.error("i18n.error", { code: error.code, locale })
+  }
+}
+
 /**
  * Tradutor para fora de uma requisição (avisos, cron, e-mail).
  * `source` permite injetar mensagens (testes); por padrão lê os arquivos.
@@ -57,9 +72,7 @@ export async function translatorFor(
     namespace,
     getMessageFallback: (info: { namespace?: string; key: string }) =>
       messageFallback(info, pt),
-    onError: (error: { message: string }) => {
-      logger.error("i18n.missing", { key: error.message, locale })
-    },
+    onError: (error: IntlError) => logIntlError(error, locale),
   } as Parameters<typeof createTranslator>[0]) as ReturnType<
     typeof createTranslator
   >
