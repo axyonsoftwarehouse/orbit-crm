@@ -764,5 +764,97 @@
       "portalInviteSent": "Invite sent to {email}.",
       "portalInviteCreated": "Invite created. Copy the link and send it to the client."
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Events, task deadlines, invoices and contracts.",
+    "newEvent": "New event",
+    "prevMonth": "Previous month",
+    "today": "Today",
+    "nextMonth": "Next month",
+    "monthEvents": "Events this month",
+    "noEvents": "No events this month.",
+    "confirmDelete": "Delete this event?",
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "title": "Title *",
+      "start": "Start *",
+      "end": "End",
+      "client": "Client",
+      "project": "Project",
+      "none": "— None —",
+      "description": "Description",
+      "saving": "Saving..."
+    },
+    "actions": {
+      "noTenant": "No active company.",
+      "invalidData": "Invalid data.",
+      "invalidEvent": "Invalid event.",
+      "invalidStart": "Invalid start date.",
+      "created": "Event created.",
+      "updated": "Event updated."
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "{count, plural, one {# task} other {# tasks}} · owners, deadlines and priorities.",
+    "viewList": "List",
+    "viewKanban": "Kanban",
+    "new": "New task",
+    "empty": "No tasks yet.",
+    "unassigned": "Unassigned",
+    "daysOverdue": "{days}d overdue",
+    "daysRemaining": "{days}d left",
+    "confirmDelete": "Delete this task?",
+    "form": {
+      "newTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "Title *",
+      "project": "Project *",
+      "selectProject": "Select…",
+      "milestone": "Milestone",
+      "none": "— None —",
+      "assignee": "Assignee",
+      "noAssignee": "— Unassigned —",
+      "status": "Status",
+      "priority": "Priority",
+      "startDate": "Start",
+      "dueDate": "Due date",
+      "hourlyRate": "Hourly rate",
+      "billable": "Billable",
+      "description": "Description",
+      "saving": "Saving..."
+    },
+    "detail": {
+      "back": "Tasks",
+      "detailsTitle": "Details",
+      "project": "Project",
+      "assignee": "Assignee",
+      "milestone": "Milestone",
+      "startDate": "Start",
+      "dueDate": "Due date",
+      "finishedAt": "Completed on",
+      "billable": "Billable",
+      "hourlyRate": "Hourly rate",
+      "changeStatus": "Change status",
+      "openFullPage": "Open full page →",
+      "checklistTitle": "Checklist",
+      "noChecklistItems": "No checklist items.",
+      "uncheckItem": "Uncheck item",
+      "checkItem": "Check item",
+      "removeItem": "Remove item",
+      "newItemPlaceholder": "New item...",
+      "addItem": "Add",
+      "loggedTimeTitle": "Logged time"
+    },
+    "actions": {
+      "noTenant": "No active company.",
+      "invalidData": "Invalid data.",
+      "invalidTask": "Invalid task.",
+      "selectProject": "Select a project.",
+      "created": "Task created.",
+      "updated": "Task updated."
+    }
   }
 }

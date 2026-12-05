@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft, Check, Circle, Trash2 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -32,7 +33,8 @@ import {
 } from "@/server/actions/tasks"
 import { TaskFormDialog } from "../task-form-dialog"
 import { DeleteTaskButton } from "../delete-task-button"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 
 function DetailRow({ label, value }: { label: string; value: string | null }) {
   return (
@@ -41,10 +43,6 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
       <dd className="text-sm">{value || "—"}</dd>
     </div>
   )
-}
-
-function dateOrNull(value: string | null) {
-  return value ? formatDate(value) : null
 }
 
 export default async function TaskDetailPage({
@@ -59,6 +57,16 @@ export default async function TaskDetailPage({
 
   const task = await getTask(active.tenantId, id)
   if (!task) notFound()
+
+  const [t, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("tasks.detail"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+  const dateOrNull = (value: string | null) =>
+    value ? formatDate(value, timeZone, locale) : null
 
   const [project, projects, members, checklist, milestones] = await Promise.all(
     [
@@ -96,7 +104,7 @@ export default async function TaskDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Tarefas
+        {t("back")}
       </Link>
 
       <div className="flex items-start justify-between gap-4">
@@ -121,7 +129,7 @@ export default async function TaskDetailPage({
             customFields={customFields}
             customValues={customValues}
             task={task}
-            label="Editar"
+            label={tc("edit")}
           />
           {isManager(active.role) && (
             <DeleteTaskButton id={task.id} projectId={task.project_id} />
@@ -132,12 +140,14 @@ export default async function TaskDetailPage({
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Detalhes</CardTitle>
+            <CardTitle className="text-base">{t("detailsTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <dt className="text-muted-foreground text-xs">Projeto</dt>
+                <dt className="text-muted-foreground text-xs">
+                  {t("project")}
+                </dt>
                 <dd className="text-sm">
                   {project ? (
                     <Link
@@ -151,26 +161,29 @@ export default async function TaskDetailPage({
                   )}
                 </dd>
               </div>
-              <DetailRow label="Responsável" value={assigneeName} />
-              <DetailRow label="Marco" value={milestoneName} />
-              <DetailRow label="Início" value={dateOrNull(task.start_date)} />
-              <DetailRow label="Prazo" value={dateOrNull(task.due_date)} />
+              <DetailRow label={t("assignee")} value={assigneeName} />
+              <DetailRow label={t("milestone")} value={milestoneName} />
               <DetailRow
-                label="Concluída em"
+                label={t("startDate")}
+                value={dateOrNull(task.start_date)}
+              />
+              <DetailRow
+                label={t("dueDate")}
+                value={dateOrNull(task.due_date)}
+              />
+              <DetailRow
+                label={t("finishedAt")}
                 value={dateOrNull(task.date_finished)}
               />
               <DetailRow
-                label="Faturável"
-                value={task.billable ? "Sim" : "Não"}
+                label={t("billable")}
+                value={task.billable ? tc("yes") : tc("no")}
               />
               <DetailRow
-                label="Valor/hora"
+                label={t("hourlyRate")}
                 value={
                   task.hourly_rate !== null
-                    ? Number(task.hourly_rate).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })
+                    ? formatMoney(Number(task.hourly_rate), "BRL", locale)
                     : null
                 }
               />
@@ -186,7 +199,7 @@ export default async function TaskDetailPage({
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-base">
-              Checklist
+              {t("checklistTitle")}
               {checklist.length > 0 ? (
                 <span className="text-muted-foreground ml-2 text-xs font-normal">
                   {done}/{checklist.length}
@@ -197,7 +210,7 @@ export default async function TaskDetailPage({
           <CardContent className="space-y-4">
             {checklist.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Nenhum item no checklist.
+                {t("noChecklistItems")}
               </p>
             ) : (
               <ul className="space-y-1">
@@ -217,7 +230,7 @@ export default async function TaskDetailPage({
                       <button
                         type="submit"
                         aria-label={
-                          item.is_done ? "Desmarcar item" : "Marcar item"
+                          item.is_done ? t("uncheckItem") : t("checkItem")
                         }
                         className="text-muted-foreground hover:text-foreground flex size-5 items-center justify-center"
                       >
@@ -242,7 +255,7 @@ export default async function TaskDetailPage({
                       <input type="hidden" name="task_id" value={task.id} />
                       <button
                         type="submit"
-                        aria-label="Remover item"
+                        aria-label={t("removeItem")}
                         className="text-muted-foreground hover:text-destructive"
                       >
                         <Trash2 className="size-4" />
@@ -255,9 +268,13 @@ export default async function TaskDetailPage({
 
             <form action={addChecklistItemAction} className="flex gap-2">
               <input type="hidden" name="task_id" value={task.id} />
-              <Input name="title" placeholder="Novo item..." required />
+              <Input
+                name="title"
+                placeholder={t("newItemPlaceholder")}
+                required
+              />
               <Button type="submit" variant="outline" size="sm">
-                Adicionar
+                {t("addItem")}
               </Button>
             </form>
           </CardContent>
@@ -279,7 +296,7 @@ export default async function TaskDetailPage({
       <TimeEntriesTable
         tenantId={active.tenantId}
         taskId={task.id}
-        title="Tempo registrado"
+        title={t("loggedTimeTitle")}
       />
     </div>
   )

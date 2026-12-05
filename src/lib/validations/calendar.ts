@@ -2,9 +2,9 @@ import { z } from "zod"
 import { optionalLongText } from "@/lib/validations/fields"
 
 export const calendarEventSchema = z.object({
-  title: z.string().trim().min(1, "Informe o título").max(200),
+  title: z.string().trim().min(1).max(200),
   description: optionalLongText,
-  start_at: z.string().trim().min(1, "Informe o início"),
+  start_at: z.string().trim().min(1),
   end_at: z.string().trim().optional(),
   company_id: z.string().uuid().optional(),
   project_id: z.string().uuid().optional(),

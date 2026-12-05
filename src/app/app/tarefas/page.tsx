@@ -1,7 +1,8 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
+import { useTranslations } from "next-intl"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
-import { useTranslations } from "next-intl"
 import { statusLabel } from "@/lib/i18n/status"
 import { TASK_STATUSES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
@@ -130,6 +131,8 @@ export default async function TarefasPage({
     total = result.total
   }
 
+  const t = await getTranslations("tasks")
+
   const projectOptions = projects.map((project) => ({
     id: project.id,
     name: project.name,
@@ -139,9 +142,9 @@ export default async function TarefasPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Tarefas</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} tarefa(s) · responsáveis, prazos e prioridades.
+            {t("subtitle", { count: total })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -153,7 +156,7 @@ export default async function TarefasPage({
                 !kanban && "bg-card font-medium shadow-sm",
               )}
             >
-              Lista
+              {t("viewList")}
             </Link>
             <Link
               href="/app/tarefas?view=kanban"
@@ -162,7 +165,7 @@ export default async function TarefasPage({
                 kanban && "bg-card font-medium shadow-sm",
               )}
             >
-              Kanban
+              {t("viewKanban")}
             </Link>
           </div>
           <TaskFormDialog
@@ -170,7 +173,7 @@ export default async function TarefasPage({
             members={members}
             milestones={milestones}
             customFields={customFields}
-            label="Nova tarefa"
+            label={t("new")}
           />
         </div>
       </div>
@@ -189,7 +192,7 @@ export default async function TarefasPage({
 
       {tasks.length === 0 ? (
         <div className="text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
-          Nenhuma tarefa cadastrada ainda.
+          {t("empty")}
         </div>
       ) : kanban ? (
         <KanbanBoard tasks={tasks} />

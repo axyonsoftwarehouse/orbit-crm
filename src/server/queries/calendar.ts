@@ -5,6 +5,7 @@ import {
   formatDateTime,
   toDateKey,
 } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import { zonedTimeToUtc } from "@/lib/timezone"
 import { listOpenNextSteps } from "@/server/queries/lead-next-steps"
 
@@ -39,23 +40,32 @@ const KIND_COLORS: Record<CalendarItemKind, string> = {
   next_step: "#10b981",
 }
 
-function localDate(value: string) {
-  return toDateKey(value)
+function zonedRange(fromDate: string, toDate: string, timeZone: string) {
+  const from = zonedTimeToUtc(`${fromDate}T00:00`, timeZone)
+  const until = zonedTimeToUtc(`${addDaysIso(toDate, 1)}T00:00`, timeZone)
+  return {
+    fromIso: from ? from.toISOString() : `${fromDate}T00:00:00Z`,
+    untilIso: until
+      ? until.toISOString()
+      : `${addDaysIso(toDate, 1)}T00:00:00Z`,
+  }
 }
 
 export async function listMonthEvents(
   tenantId: string,
   fromDate: string,
   toDate: string,
+  timeZone: string = APP_TIME_ZONE,
 ): Promise<CalendarEvent[]> {
   const supabase = await createClient()
+  const { fromIso, untilIso } = zonedRange(fromDate, toDate, timeZone)
   const { data } = await supabase
     .from("calendar_events")
     .select("id, title, description, start_at, end_at, company_id, project_id")
     .eq("tenant_id", tenantId)
     .is("deleted_at", null)
-    .gte("start_at", `${fromDate}T00:00:00`)
-    .lte("start_at", `${toDate}T23:59:59`)
+    .gte("start_at", fromIso)
+    .lt("start_at", untilIso)
     .order("start_at", { ascending: true })
 
   return (data ?? []) as CalendarEvent[]
@@ -65,14 +75,12 @@ export async function listCalendarItems(
   tenantId: string,
   fromDate: string,
   toDate: string,
+  timeZone: string = APP_TIME_ZONE,
+  locale: Locale = "pt-BR",
 ): Promise<CalendarItem[]> {
   const supabase = await createClient()
 
-  const fromIso = zonedTimeToUtc(`${fromDate}T00:00`, APP_TIME_ZONE)
-  const untilIso = zonedTimeToUtc(
-    `${addDaysIso(toDate, 1)}T00:00`,
-    APP_TIME_ZONE,
-  )
+  const { fromIso, untilIso } = zonedRange(fromDate, toDate, timeZone)
 
   const [events, tasks, invoices, contracts, nextSteps] = await Promise.all([
     supabase
@@ -80,8 +88,8 @@ export async function listCalendarItems(
       .select("id, title, start_at")
       .eq("tenant_id", tenantId)
       .is("deleted_at", null)
-      .gte("start_at", `${fromDate}T00:00:00`)
-      .lte("start_at", `${toDate}T23:59:59`),
+      .gte("start_at", fromIso)
+      .lt("start_at", untilIso),
     supabase
       .from("tasks")
       .select("id, name, due_date")
@@ -105,13 +113,11 @@ export async function listCalendarItems(
       .is("deleted_at", null)
       .gte("end_date", fromDate)
       .lte("end_date", toDate),
-    fromIso && untilIso
-      ? listOpenNextSteps(tenantId, {
-          fromIso: fromIso.toISOString(),
-          untilIso: untilIso.toISOString(),
-          client: supabase,
-        })
-      : Promise.resolve([]),
+    listOpenNextSteps(tenantId, {
+      fromIso,
+      untilIso,
+      client: supabase,
+    }),
   ])
 
   const items: CalendarItem[] = []
@@ -125,11 +131,13 @@ export async function listCalendarItems(
       id: `event-${row.id}`,
       kind: "event",
       title: row.title,
-      date: localDate(row.start_at),
-      time: new Date(row.start_at).toLocaleTimeString("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      date: toDateKey(row.start_at, timeZone),
+      time: formatDateTime(
+        row.start_at,
+        { timeStyle: "short" },
+        timeZone,
+        locale,
+      ),
       href: null,
       color: KIND_COLORS.event,
     })
@@ -190,8 +198,13 @@ export async function listCalendarItems(
       title: step.next_step_note
         ? `${step.lead_name}: ${step.next_step_note}`
         : step.lead_name,
-      date: localDate(step.next_step_at),
-      time: formatDateTime(step.next_step_at, { timeStyle: "short" }),
+      date: toDateKey(step.next_step_at, timeZone),
+      time: formatDateTime(
+        step.next_step_at,
+        { timeStyle: "short" },
+        timeZone,
+        locale,
+      ),
       href: `/app/leads/${step.lead_id}`,
       color: KIND_COLORS.next_step,
     })

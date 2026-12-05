@@ -764,5 +764,97 @@
       "portalInviteSent": "Einladung an {email} gesendet.",
       "portalInviteCreated": "Einladung erstellt. Kopieren Sie den Link und senden Sie ihn an den Kunden."
     }
+  },
+  "calendar": {
+    "title": "Kalender",
+    "subtitle": "Termine, Aufgabenfristen, Rechnungen und Verträge.",
+    "newEvent": "Neuer Termin",
+    "prevMonth": "Vorheriger Monat",
+    "today": "Heute",
+    "nextMonth": "Nächster Monat",
+    "monthEvents": "Termine des Monats",
+    "noEvents": "Keine Termine in diesem Monat.",
+    "confirmDelete": "Diesen Termin löschen?",
+    "form": {
+      "newTitle": "Neuer Termin",
+      "editTitle": "Termin bearbeiten",
+      "title": "Titel *",
+      "start": "Beginn *",
+      "end": "Ende",
+      "client": "Kunde",
+      "project": "Projekt",
+      "none": "— Keiner —",
+      "description": "Beschreibung",
+      "saving": "Wird gespeichert..."
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "invalidData": "Ungültige Daten.",
+      "invalidEvent": "Ungültiger Termin.",
+      "invalidStart": "Ungültiges Startdatum.",
+      "created": "Termin erstellt.",
+      "updated": "Termin aktualisiert."
+    }
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "subtitle": "{count, plural, one {# Aufgabe} other {# Aufgaben}} · Verantwortliche, Fristen und Prioritäten.",
+    "viewList": "Liste",
+    "viewKanban": "Kanban",
+    "new": "Neue Aufgabe",
+    "empty": "Noch keine Aufgaben vorhanden.",
+    "unassigned": "Nicht zugewiesen",
+    "daysOverdue": "{days}T überfällig",
+    "daysRemaining": "{days}T übrig",
+    "confirmDelete": "Diese Aufgabe löschen?",
+    "form": {
+      "newTitle": "Neue Aufgabe",
+      "editTitle": "Aufgabe bearbeiten",
+      "title": "Titel *",
+      "project": "Projekt *",
+      "selectProject": "Auswählen…",
+      "milestone": "Meilenstein",
+      "none": "— Keiner —",
+      "assignee": "Verantwortlich",
+      "noAssignee": "— Niemand —",
+      "status": "Status",
+      "priority": "Priorität",
+      "startDate": "Beginn",
+      "dueDate": "Frist",
+      "hourlyRate": "Stundensatz",
+      "billable": "Abrechenbar",
+      "description": "Beschreibung",
+      "saving": "Wird gespeichert..."
+    },
+    "detail": {
+      "back": "Aufgaben",
+      "detailsTitle": "Details",
+      "project": "Projekt",
+      "assignee": "Verantwortlich",
+      "milestone": "Meilenstein",
+      "startDate": "Beginn",
+      "dueDate": "Frist",
+      "finishedAt": "Abgeschlossen am",
+      "billable": "Abrechenbar",
+      "hourlyRate": "Stundensatz",
+      "changeStatus": "Status ändern",
+      "openFullPage": "Vollständige Seite öffnen →",
+      "checklistTitle": "Checkliste",
+      "noChecklistItems": "Keine Einträge in der Checkliste.",
+      "uncheckItem": "Eintrag abwählen",
+      "checkItem": "Eintrag abhaken",
+      "removeItem": "Eintrag entfernen",
+      "newItemPlaceholder": "Neuer Eintrag...",
+      "addItem": "Hinzufügen",
+      "loggedTimeTitle": "Erfasste Zeit"
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "invalidData": "Ungültige Daten.",
+      "invalidTask": "Ungültige Aufgabe.",
+      "selectProject": "Bitte wählen Sie ein Projekt aus.",
+      "created": "Aufgabe erstellt.",
+      "updated": "Aufgabe aktualisiert."
+    }
   }
 }

@@ -764,5 +764,97 @@
       "portalInviteSent": "Convite enviado para {email}.",
       "portalInviteCreated": "Convite criado. Copie o link e envie ao cliente."
     }
+  },
+  "calendar": {
+    "title": "Calendário",
+    "subtitle": "Eventos, prazos de tarefas, faturas e contratos.",
+    "newEvent": "Novo evento",
+    "prevMonth": "Mês anterior",
+    "today": "Hoje",
+    "nextMonth": "Próximo mês",
+    "monthEvents": "Eventos do mês",
+    "noEvents": "Nenhum evento neste mês.",
+    "confirmDelete": "Excluir este evento?",
+    "form": {
+      "newTitle": "Novo evento",
+      "editTitle": "Editar evento",
+      "title": "Título *",
+      "start": "Início *",
+      "end": "Término",
+      "client": "Cliente",
+      "project": "Projeto",
+      "none": "— Nenhum —",
+      "description": "Descrição",
+      "saving": "Salvando..."
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "invalidData": "Dados inválidos.",
+      "invalidEvent": "Evento inválido.",
+      "invalidStart": "Data de início inválida.",
+      "created": "Evento criado.",
+      "updated": "Evento atualizado."
+    }
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "subtitle": "{count, plural, one {# tarefa} other {# tarefas}} · responsáveis, prazos e prioridades.",
+    "viewList": "Lista",
+    "viewKanban": "Kanban",
+    "new": "Nova tarefa",
+    "empty": "Nenhuma tarefa cadastrada ainda.",
+    "unassigned": "Sem responsável",
+    "daysOverdue": "{days}d atrasado",
+    "daysRemaining": "{days}d restantes",
+    "confirmDelete": "Excluir esta tarefa?",
+    "form": {
+      "newTitle": "Nova tarefa",
+      "editTitle": "Editar tarefa",
+      "title": "Título *",
+      "project": "Projeto *",
+      "selectProject": "Selecione…",
+      "milestone": "Marco",
+      "none": "— Nenhum —",
+      "assignee": "Responsável",
+      "noAssignee": "— Ninguém —",
+      "status": "Status",
+      "priority": "Prioridade",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "hourlyRate": "Valor/hora",
+      "billable": "Faturável",
+      "description": "Descrição",
+      "saving": "Salvando..."
+    },
+    "detail": {
+      "back": "Tarefas",
+      "detailsTitle": "Detalhes",
+      "project": "Projeto",
+      "assignee": "Responsável",
+      "milestone": "Marco",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "finishedAt": "Concluída em",
+      "billable": "Faturável",
+      "hourlyRate": "Valor/hora",
+      "changeStatus": "Alterar status",
+      "openFullPage": "Abrir página completa →",
+      "checklistTitle": "Checklist",
+      "noChecklistItems": "Nenhum item no checklist.",
+      "uncheckItem": "Desmarcar item",
+      "checkItem": "Marcar item",
+      "removeItem": "Remover item",
+      "newItemPlaceholder": "Novo item...",
+      "addItem": "Adicionar",
+      "loggedTimeTitle": "Tempo registrado"
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "invalidData": "Dados inválidos.",
+      "invalidTask": "Tarefa inválida.",
+      "selectProject": "Selecione um projeto",
+      "created": "Tarefa criada.",
+      "updated": "Tarefa atualizada."
+    }
   }
 }

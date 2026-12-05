@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { toDateKey } from "@/lib/format"
 import { logger } from "@/lib/logger"
 import { formatTimeInZone } from "@/lib/timezone"
 import { DEFAULT_PREFS, isValidTimeZone, type Locale } from "@/lib/user-prefs"
@@ -133,7 +134,7 @@ export async function runEventReminders(
         type: "event_soon",
         title: eventTitle(event.title, start, now),
         body: formatTimeInZone(event.start_at, timeZone, locale),
-        url: `/app/calendario?month=${event.start_at.slice(0, 7)}`,
+        url: `/app/calendario?month=${toDateKey(event.start_at, timeZone).slice(0, 7)}`,
       })
       if (created !== false) {
         result.reminded++
