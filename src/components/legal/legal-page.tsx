@@ -108,7 +108,6 @@ export function LegalPage({
   )
 }
 
-/** "Ao continuar, você concorda com..." para telas de login e convite. */
 /** Aviso de aceite traduzido (telas de entrada da equipe); links para as páginas legais. */
 function TranslatedConsentNote({
   variant,
@@ -142,6 +141,7 @@ function TranslatedConsentNote({
   )
 }
 
+/** "Ao continuar, você concorda com..." para telas de login e convite. */
 export function LegalConsentNote({
   action = "continuar",
   variant,

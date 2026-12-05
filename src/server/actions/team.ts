@@ -1,6 +1,7 @@
 "use server"
 
 import { dbError } from "@/lib/db-error"
+import { logger } from "@/lib/logger"
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -15,7 +16,7 @@ import {
 } from "@/lib/validations/team"
 import { sendTenantEmail } from "@/server/email"
 import { zodErrorMap } from "@/lib/i18n/zod-errors"
-import type { Locale } from "@/i18n/config"
+import { translatorFor, type Locale } from "@/i18n/config"
 import { getInviteLocale, invitationLocale } from "@/server/invite-locale"
 import { isManager } from "@/server/permissions"
 import { getBaseUrl } from "@/server/base-url"
@@ -233,7 +234,8 @@ export async function acceptInvitationAction(
     .maybeSingle()
 
   const locale = await getInviteLocale(invitation?.locale)
-  const t = await getTranslations("auth.errors")
+  // Erros no idioma da tela de convite (mesmo critério da página).
+  const t = await translatorFor(locale, "auth.errors")
 
   if (!invitation) return { error: t("inviteInvalid") }
   if (invitation.accepted_at) {
@@ -296,10 +298,16 @@ export async function acceptInvitationAction(
     userId = created.user.id
 
     // Perfil novo: começa no idioma do convite.
-    await admin
+    // (upsert só do idioma: não depende de o trigger já ter criado a linha.)
+    const { error: localeError } = await admin
       .from("profiles")
-      .update({ locale: invitationLocale(invitation.locale) })
-      .eq("id", userId)
+      .upsert(
+        { id: userId, locale: invitationLocale(invitation.locale) },
+        { onConflict: "id" },
+      )
+    if (localeError) {
+      logger.warn("team.accept.profile_locale", { code: localeError.code })
+    }
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email,

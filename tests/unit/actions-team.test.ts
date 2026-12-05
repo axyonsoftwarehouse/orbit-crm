@@ -48,7 +48,11 @@ vi.mock("next-intl/server", async () => {
   return {
     getLocale: async () => "pt-BR",
     getTranslations: async (namespace: string) =>
-      createTranslator({ locale: "pt-BR", messages, namespace }),
+      createTranslator({
+        locale: "pt-BR",
+        messages,
+        namespace: namespace as never,
+      }),
   }
 })
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
@@ -331,13 +335,18 @@ describe("acceptInvitationAction", () => {
     const update = admin
       .callsFor("profiles")
       .flat()
-      .find((call) => call.method === "update")
-    expect(update?.args[0]).toEqual({ locale: "de-DE" })
-    expect(
-      admin
-        .callsFor("profiles")
-        .some((calls) => hasCall(calls, "eq", "id", OTHER)),
-    ).toBe(true)
+      .find((call) => call.method === "upsert")
+    expect(update?.args[0]).toEqual({ id: OTHER, locale: "de-DE" })
+  })
+
+  it("erros do aceite saem no idioma do convite, não no da requisição", async () => {
+    setup({ accepted_at: "2026-01-01T00:00:00Z" })
+
+    const result = await accept()
+
+    expect(result).toEqual({
+      error: "Diese Einladung wurde bereits verwendet.",
+    })
   })
 
   it("convite sem locale válido cria o perfil em pt-BR", async () => {
@@ -348,8 +357,8 @@ describe("acceptInvitationAction", () => {
     const update = admin
       .callsFor("profiles")
       .flat()
-      .find((call) => call.method === "update")
-    expect(update?.args[0]).toEqual({ locale: "pt-BR" })
+      .find((call) => call.method === "upsert")
+    expect(update?.args[0]).toEqual({ id: OTHER, locale: "pt-BR" })
   })
 })
 

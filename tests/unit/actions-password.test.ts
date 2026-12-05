@@ -30,7 +30,11 @@ vi.mock("next-intl/server", async () => {
   return {
     getLocale: async () => "pt-BR",
     getTranslations: async (namespace: string) =>
-      createTranslator({ locale: "pt-BR", messages, namespace }),
+      createTranslator({
+        locale: "pt-BR",
+        messages,
+        namespace: namespace as never,
+      }),
   }
 })
 vi.mock("next/navigation", () => ({
