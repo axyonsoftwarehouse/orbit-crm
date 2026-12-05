@@ -4,6 +4,7 @@ import { dbError } from "@/lib/db-error"
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { getLocale, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getUser } from "@/lib/auth"
@@ -13,6 +14,9 @@ import {
   inviteMemberSchema,
 } from "@/lib/validations/team"
 import { sendTenantEmail } from "@/server/email"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
+import type { Locale } from "@/i18n/config"
+import { getInviteLocale, invitationLocale } from "@/server/invite-locale"
 import { isManager } from "@/server/permissions"
 import { getBaseUrl } from "@/server/base-url"
 
@@ -34,19 +38,33 @@ export async function inviteMemberAction(
   _prevState: TeamFormState,
   formData: FormData,
 ): Promise<TeamFormState> {
+  const t = await getTranslations("settings.team")
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("errors.noTenant") }
   if (!isManager(active.role)) {
-    return { error: "Você não tem permissão para convidar membros." }
+    return { error: t("errors.noPermission") }
   }
 
-  const parsed = inviteMemberSchema.safeParse({
-    email: formData.get("email"),
-    role: formData.get("role") ?? "member",
-  })
+  const activeLocale = (await getLocale()) as Locale
+  const parsed = inviteMemberSchema.safeParse(
+    {
+      email: formData.get("email"),
+      role: formData.get("role") ?? "member",
+    },
+    { error: zodErrorMap(activeLocale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    const issue = parsed.error.issues[0]
+    return {
+      // O schema tem mensagem própria (pt-BR) para o e-mail: traduzida aqui.
+      error:
+        issue?.path[0] === "email"
+          ? t("errors.invalidEmail")
+          : (issue?.message ?? t("errors.invalidData")),
+    }
   }
+  // Idioma do convite (e-mail e tela de aceite); ausente ou inválido: pt-BR.
+  const locale = invitationLocale(formData.get("locale"))
 
   const supabase = await createClient()
   const admin = createAdminClient()
@@ -65,7 +83,7 @@ export async function inviteMemberAction(
       .eq("tenant_id", active.tenantId)
       .eq("user_id", existingUserId)
       .maybeSingle()
-    if (membership) return { error: "Esse e-mail já é membro da empresa." }
+    if (membership) return { error: t("errors.alreadyMember") }
   }
 
   const { data: pending } = await supabase
@@ -77,7 +95,7 @@ export async function inviteMemberAction(
     .gt("expires_at", new Date().toISOString())
     .maybeSingle()
   if (pending) {
-    return { error: "Já existe um convite pendente para este e-mail." }
+    return { error: t("errors.pendingExists") }
   }
 
   const user = await getUser()
@@ -88,6 +106,7 @@ export async function inviteMemberAction(
       email: parsed.data.email,
       role: parsed.data.role,
       invited_by: user?.id ?? null,
+      locale,
     })
     .select("token")
     .single()
@@ -100,13 +119,12 @@ export async function inviteMemberAction(
     templateKey: "member_invite",
     to: parsed.data.email,
     vars: { tenant: active.tenant.name, link },
+    locale,
   })
 
   revalidatePath("/app/configuracoes")
   return {
-    success: result.sent
-      ? "Convite enviado por e-mail."
-      : "Convite criado. Copie o link abaixo e envie ao convidado.",
+    success: result.sent ? t("sent") : t("createdCopyLink"),
     inviteLink: link,
   }
 }
@@ -204,29 +222,44 @@ export async function acceptInvitationAction(
   formData: FormData,
 ): Promise<TeamFormState> {
   const token = String(formData.get("token") ?? "")
-  if (!token) return { error: "Convite inválido." }
-
-  const parsed = acceptInvitationSchema.safeParse({
-    full_name: formData.get("full_name"),
-    password: formData.get("password"),
-  })
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
-  }
+  if (!token)
+    return { error: (await getTranslations("auth.errors"))("inviteInvalid") }
 
   const admin = createAdminClient()
   const { data: invitation } = await admin
     .from("invitations")
-    .select("id, tenant_id, email, role, accepted_at, expires_at")
+    .select("id, tenant_id, email, role, locale, accepted_at, expires_at")
     .eq("token", token)
     .maybeSingle()
 
-  if (!invitation) return { error: "Convite inválido." }
+  const locale = await getInviteLocale(invitation?.locale)
+  const t = await getTranslations("auth.errors")
+
+  if (!invitation) return { error: t("inviteInvalid") }
   if (invitation.accepted_at) {
-    return { error: "Este convite já foi utilizado." }
+    return { error: t("inviteUsed") }
   }
   if (new Date(invitation.expires_at) < new Date()) {
-    return { error: "Este convite expirou." }
+    return { error: t("inviteExpired") }
+  }
+
+  const parsed = acceptInvitationSchema.safeParse(
+    {
+      full_name: formData.get("full_name"),
+      password: formData.get("password"),
+    },
+    { error: zodErrorMap(locale) },
+  )
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    // Os schemas têm mensagens próprias (pt-BR): traduzidas por campo.
+    if (issue?.code === "too_small" && issue.path[0] === "full_name") {
+      return { error: t("nameRequired") }
+    }
+    if (issue?.code === "too_small" && issue.path[0] === "password") {
+      return { error: t("passwordMin") }
+    }
+    return { error: issue?.message ?? t("invalidData") }
   }
 
   const email = invitation.email.toLowerCase()
@@ -246,7 +279,7 @@ export async function acceptInvitationAction(
     })
     if (signInError) {
       return {
-        error: "E-mail já cadastrado. Informe a senha correta da sua conta.",
+        error: t("accountExists"),
       }
     }
   } else {
@@ -258,24 +291,22 @@ export async function acceptInvitationAction(
         user_metadata: { full_name: parsed.data.full_name },
       })
     if (createError || !created.user) {
-      return dbError(
-        "team.accept.create_user",
-        createError,
-        "Não foi possível criar a conta.",
-      )
+      return dbError("team.accept.create_user", createError, t("createFailed"))
     }
     userId = created.user.id
+
+    // Perfil novo: começa no idioma do convite.
+    await admin
+      .from("profiles")
+      .update({ locale: invitationLocale(invitation.locale) })
+      .eq("id", userId)
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email,
       password: parsed.data.password,
     })
     if (signInError)
-      return dbError(
-        "team.accept.sign_in",
-        signInError,
-        "Não foi possível entrar.",
-      )
+      return dbError("team.accept.sign_in", signInError, t("signInFailed"))
   }
 
   await admin.from("memberships").upsert(

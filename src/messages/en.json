@@ -80,6 +80,114 @@
       "emailReminders": "Receive email reminders (tasks coming due and overdue invoices)",
       "inAppNote": "In-app notifications appear in real time, regardless of this option."
     },
-    "saved": "Preferences updated."
+    "saved": "Preferences updated.",
+    "team": {
+      "invite": "Invite",
+      "dialogTitle": "Invite member",
+      "email": "Email *",
+      "role": "Role",
+      "roleMember": "Member",
+      "roleAdmin": "Administrator",
+      "language": "Language",
+      "close": "Close",
+      "send": "Send invitation",
+      "sending": "Sending...",
+      "sent": "Invitation sent by email.",
+      "createdCopyLink": "Invitation created. Copy the link below and send it to the invitee.",
+      "errors": {
+        "noTenant": "No active company.",
+        "noPermission": "You do not have permission to invite members.",
+        "invalidEmail": "Invalid email",
+        "invalidData": "Invalid data.",
+        "alreadyMember": "This email is already a member of the company.",
+        "pendingExists": "There is already a pending invitation for this email."
+      }
+    }
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Clients, projects and finances in one place.",
+      "subtitle": "Organize deliveries, track hours and invoice in a few clicks.",
+      "terms": "Terms of Use",
+      "privacy": "Privacy"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "consent": {
+      "signIn": "By signing in, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.",
+      "acceptInvite": "By accepting the invitation, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+    },
+    "login": {
+      "metaTitle": "Sign in",
+      "subtitle": "Sign in to your account to continue.",
+      "email": "Email",
+      "emailPlaceholder": "you@company.com",
+      "password": "Password",
+      "forgot": "Forgot my password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "portalPrompt": "Are you a client?",
+      "portalLink": "Go to the portal",
+      "demoLabel": "Demo access (team) — other users: bruno@ / carla@ / diego@orbit.demo"
+    },
+    "forgot": {
+      "metaTitle": "Forgot my password",
+      "title": "Forgot my password",
+      "description": "Enter your account email and we will send you a link to create a new password.",
+      "send": "Send link",
+      "sending": "Sending...",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "metaTitle": "New password",
+      "title": "Create a new password",
+      "description": "Choose the new password for your account.",
+      "incomplete": "This link is incomplete. Request a new reset link.",
+      "requestNew": "Request a new link",
+      "save": "Save new password",
+      "saving": "Saving..."
+    },
+    "password": {
+      "new": "New password",
+      "min": "At least 8 characters.",
+      "confirm": "Confirm password"
+    },
+    "invite": {
+      "title": "Invitation",
+      "goLogin": "Go to sign in",
+      "accept": "Accept invitation",
+      "invitedTo": "You have been invited to <b>{tenant}</b>.",
+      "invitedAs": "You have been invited to <b>{tenant}</b> as <b>{email}</b>. Set your name and a password to sign in.",
+      "name": "Your name *",
+      "password": "Password *",
+      "min": "At least 8 characters.",
+      "submit": "Accept and sign in",
+      "submitting": "Signing in...",
+      "fallbackTenant": "the company"
+    },
+    "errors": {
+      "signInInvalid": "Enter a valid email and password.",
+      "tooManyAttempts": "Too many attempts. Please try again shortly.",
+      "badCredentials": "Invalid credentials.",
+      "invalidEmail": "Enter a valid email address.",
+      "genericSent": "If an account exists for that email, we sent a link to create a new password. Check your inbox (and spam).",
+      "tooManyRequests": "Too many requests. Please try again later.",
+      "invalidLink": "Invalid link. Request a new one.",
+      "expiredLink": "This link is invalid or has expired. Request a new one.",
+      "samePassword": "The new password must be different from the current one. Request a new link and try another.",
+      "saveFailed": "Could not save the new password. Request a new link.",
+      "mismatch": "The passwords do not match.",
+      "passwordMin": "The password must be at least 8 characters long.",
+      "passwordMax": "The password must be at most 72 characters long.",
+      "invalidData": "Invalid data.",
+      "inviteInvalid": "Invalid invitation.",
+      "inviteUsed": "This invitation has already been used.",
+      "inviteExpired": "This invitation has expired.",
+      "accountExists": "This email is already registered. Enter the correct password for your account.",
+      "createFailed": "Could not create the account.",
+      "signInFailed": "Could not sign in.",
+      "nameRequired": "Enter your name."
+    }
   }
 }

@@ -8,18 +8,12 @@ import { Button } from "@/components/ui/button"
 import { updateUserPrefsAction } from "@/server/actions/profile"
 import {
   LOCALES,
+  LOCALE_LABELS,
   TEXT_SCALES,
   type Locale,
   type TextScale,
   type UserPrefs,
 } from "@/lib/user-prefs"
-
-// Nomes nativos: cada pessoa reconhece o seu idioma em qualquer tela.
-const LOCALE_LABELS: Record<Locale, string> = {
-  "pt-BR": "Português (Brasil)",
-  "de-DE": "Deutsch",
-  en: "English",
-}
 
 const SELECT_CLASS =
   "border-input bg-background h-9 w-full rounded-lg border px-3 text-sm"

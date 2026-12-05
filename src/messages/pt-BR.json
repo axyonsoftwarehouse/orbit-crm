@@ -80,6 +80,114 @@
       "emailReminders": "Receber lembretes por e-mail (tarefas vencendo e faturas vencidas)",
       "inAppNote": "As notificações no app aparecem em tempo real, independentemente desta opção."
     },
-    "saved": "Preferências atualizadas."
+    "saved": "Preferências atualizadas.",
+    "team": {
+      "invite": "Convidar",
+      "dialogTitle": "Convidar membro",
+      "email": "E-mail *",
+      "role": "Papel",
+      "roleMember": "Membro",
+      "roleAdmin": "Administrador",
+      "language": "Idioma",
+      "close": "Fechar",
+      "send": "Enviar convite",
+      "sending": "Enviando...",
+      "sent": "Convite enviado por e-mail.",
+      "createdCopyLink": "Convite criado. Copie o link abaixo e envie ao convidado.",
+      "errors": {
+        "noTenant": "Nenhuma empresa ativa.",
+        "noPermission": "Você não tem permissão para convidar membros.",
+        "invalidEmail": "E-mail inválido",
+        "invalidData": "Dados inválidos.",
+        "alreadyMember": "Esse e-mail já é membro da empresa.",
+        "pendingExists": "Já existe um convite pendente para este e-mail."
+      }
+    }
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Clientes, projetos e finanças em um só lugar.",
+      "subtitle": "Organize entregas, acompanhe horas e fature com poucos cliques.",
+      "terms": "Termos de uso",
+      "privacy": "Privacidade"
+    },
+    "language": {
+      "label": "Idioma"
+    },
+    "consent": {
+      "signIn": "Ao entrar, você concorda com os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+      "acceptInvite": "Ao aceitar o convite, você concorda com os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>."
+    },
+    "login": {
+      "metaTitle": "Entrar",
+      "subtitle": "Acesse sua conta para continuar.",
+      "email": "E-mail",
+      "emailPlaceholder": "voce@empresa.com",
+      "password": "Senha",
+      "forgot": "Esqueci minha senha",
+      "submit": "Entrar",
+      "submitting": "Entrando...",
+      "portalPrompt": "É cliente?",
+      "portalLink": "Acesse o portal",
+      "demoLabel": "Acesso de demonstração (equipe) — outros usuários: bruno@ / carla@ / diego@orbit.demo"
+    },
+    "forgot": {
+      "metaTitle": "Esqueci minha senha",
+      "title": "Esqueci minha senha",
+      "description": "Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.",
+      "send": "Enviar link",
+      "sending": "Enviando...",
+      "backToLogin": "Voltar para o login"
+    },
+    "reset": {
+      "metaTitle": "Nova senha",
+      "title": "Criar nova senha",
+      "description": "Escolha a nova senha da sua conta.",
+      "incomplete": "Este link está incompleto. Peça um novo link de redefinição.",
+      "requestNew": "Pedir novo link",
+      "save": "Salvar nova senha",
+      "saving": "Salvando..."
+    },
+    "password": {
+      "new": "Nova senha",
+      "min": "Mínimo de 8 caracteres.",
+      "confirm": "Confirme a senha"
+    },
+    "invite": {
+      "title": "Convite",
+      "goLogin": "Ir para o login",
+      "accept": "Aceitar convite",
+      "invitedTo": "Você foi convidado para <b>{tenant}</b>.",
+      "invitedAs": "Você foi convidado para <b>{tenant}</b> como <b>{email}</b>. Defina seu nome e uma senha para entrar.",
+      "name": "Seu nome *",
+      "password": "Senha *",
+      "min": "Mínimo de 8 caracteres.",
+      "submit": "Aceitar e entrar",
+      "submitting": "Entrando...",
+      "fallbackTenant": "a empresa"
+    },
+    "errors": {
+      "signInInvalid": "Informe um e-mail e senha válidos.",
+      "tooManyAttempts": "Muitas tentativas. Tente novamente em instantes.",
+      "badCredentials": "Credenciais inválidas.",
+      "invalidEmail": "Informe um e-mail válido.",
+      "genericSent": "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira sua caixa de entrada (e o spam).",
+      "tooManyRequests": "Muitos pedidos. Tente novamente mais tarde.",
+      "invalidLink": "Link inválido. Peça um novo.",
+      "expiredLink": "Este link é inválido ou expirou. Peça um novo.",
+      "samePassword": "A nova senha precisa ser diferente da atual. Peça um novo link e tente outra.",
+      "saveFailed": "Não foi possível salvar a nova senha. Peça um novo link.",
+      "mismatch": "As senhas não conferem.",
+      "passwordMin": "A senha deve ter ao menos 8 caracteres",
+      "passwordMax": "A senha deve ter no máximo 72 caracteres",
+      "invalidData": "Dados inválidos.",
+      "inviteInvalid": "Convite inválido.",
+      "inviteUsed": "Este convite já foi utilizado.",
+      "inviteExpired": "Este convite expirou.",
+      "accountExists": "E-mail já cadastrado. Informe a senha correta da sua conta.",
+      "createFailed": "Não foi possível criar a conta.",
+      "signInFailed": "Não foi possível entrar.",
+      "nameRequired": "Informe seu nome"
+    }
   }
 }

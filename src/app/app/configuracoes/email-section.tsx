@@ -32,7 +32,8 @@ export function EmailSection({
           Modelos de e-mail
         </h2>
         <ul className="divide-y rounded-2xl border">
-          {Object.entries(EMAIL_TEMPLATES).map(([key, definition]) => {
+          {Object.entries(EMAIL_TEMPLATES).map(([key, entry]) => {
+            const definition = entry["pt-BR"]
             const custom = templates[key]
             const subject = custom?.subject ?? definition.subject
             const body = custom?.body ?? definition.body

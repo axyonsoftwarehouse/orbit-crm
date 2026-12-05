@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Locale } from "@/lib/user-prefs"
 import { sendEmail, type EmailAttachment } from "@/lib/email"
 import {
-  EMAIL_TEMPLATES,
+  emailTemplateDefault,
   escapeHtml,
   renderTemplate,
 } from "@/lib/email-templates"
@@ -14,9 +15,11 @@ export async function sendTenantEmail(
     to: string
     vars: Record<string, string>
     attachments?: EmailAttachment[]
+    /** Idioma do modelo padrão (o modelo personalizado do tenant vale como está). */
+    locale?: Locale
   },
 ): Promise<{ sent: boolean; skipped?: boolean }> {
-  const { tenantId, templateKey, to, vars, attachments } = params
+  const { tenantId, templateKey, to, vars, attachments, locale } = params
 
   const { data: custom } = await supabase
     .from("email_templates")
@@ -25,7 +28,7 @@ export async function sendTenantEmail(
     .eq("key", templateKey)
     .maybeSingle()
 
-  const fallback = EMAIL_TEMPLATES[templateKey]
+  const fallback = emailTemplateDefault(templateKey, locale ?? "pt-BR")
   const subject = renderTemplate(
     custom?.subject ?? fallback?.subject ?? "",
     vars,

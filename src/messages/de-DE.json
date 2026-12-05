@@ -80,6 +80,114 @@
       "emailReminders": "Erinnerungen per E-Mail erhalten (fällige Aufgaben und überfällige Rechnungen)",
       "inAppNote": "Benachrichtigungen in der App erscheinen in Echtzeit, unabhängig von dieser Option."
     },
-    "saved": "Einstellungen aktualisiert."
+    "saved": "Einstellungen aktualisiert.",
+    "team": {
+      "invite": "Einladen",
+      "dialogTitle": "Mitglied einladen",
+      "email": "E-Mail *",
+      "role": "Rolle",
+      "roleMember": "Mitglied",
+      "roleAdmin": "Administrator",
+      "language": "Sprache",
+      "close": "Schließen",
+      "send": "Einladung senden",
+      "sending": "Wird gesendet...",
+      "sent": "Einladung per E-Mail gesendet.",
+      "createdCopyLink": "Einladung erstellt. Kopieren Sie den Link unten und senden Sie ihn an die eingeladene Person.",
+      "errors": {
+        "noTenant": "Kein aktives Unternehmen.",
+        "noPermission": "Sie haben keine Berechtigung, Mitglieder einzuladen.",
+        "invalidEmail": "Ungültige E-Mail-Adresse",
+        "invalidData": "Ungültige Angaben.",
+        "alreadyMember": "Diese E-Mail-Adresse gehört bereits zum Unternehmen.",
+        "pendingExists": "Für diese E-Mail-Adresse liegt bereits eine offene Einladung vor."
+      }
+    }
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Kunden, Projekte und Finanzen an einem Ort.",
+      "subtitle": "Lieferungen organisieren, Stunden erfassen und mit wenigen Klicks abrechnen.",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutz"
+    },
+    "language": {
+      "label": "Sprache"
+    },
+    "consent": {
+      "signIn": "Mit der Anmeldung stimmen Sie den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
+      "acceptInvite": "Mit der Annahme der Einladung stimmen Sie den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu."
+    },
+    "login": {
+      "metaTitle": "Anmelden",
+      "subtitle": "Melden Sie sich an, um fortzufahren.",
+      "email": "E-Mail",
+      "emailPlaceholder": "name@firma.de",
+      "password": "Passwort",
+      "forgot": "Passwort vergessen?",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft...",
+      "portalPrompt": "Sie sind Kunde?",
+      "portalLink": "Zum Kundenportal",
+      "demoLabel": "Demo-Zugang (Team) — weitere Nutzer: bruno@ / carla@ / diego@orbit.demo"
+    },
+    "forgot": {
+      "metaTitle": "Passwort vergessen",
+      "title": "Passwort vergessen",
+      "description": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.",
+      "send": "Link senden",
+      "sending": "Wird gesendet...",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "reset": {
+      "metaTitle": "Neues Passwort",
+      "title": "Neues Passwort festlegen",
+      "description": "Wählen Sie das neue Passwort für Ihr Konto.",
+      "incomplete": "Dieser Link ist unvollständig. Fordern Sie einen neuen Link zum Zurücksetzen an.",
+      "requestNew": "Neuen Link anfordern",
+      "save": "Neues Passwort speichern",
+      "saving": "Wird gespeichert..."
+    },
+    "password": {
+      "new": "Neues Passwort",
+      "min": "Mindestens 8 Zeichen.",
+      "confirm": "Passwort bestätigen"
+    },
+    "invite": {
+      "title": "Einladung",
+      "goLogin": "Zur Anmeldung",
+      "accept": "Einladung annehmen",
+      "invitedTo": "Sie wurden zu <b>{tenant}</b> eingeladen.",
+      "invitedAs": "Sie wurden zu <b>{tenant}</b> als <b>{email}</b> eingeladen. Legen Sie Ihren Namen und ein Passwort fest, um sich anzumelden.",
+      "name": "Ihr Name *",
+      "password": "Passwort *",
+      "min": "Mindestens 8 Zeichen.",
+      "submit": "Annehmen und anmelden",
+      "submitting": "Anmeldung läuft...",
+      "fallbackTenant": "einem Unternehmen"
+    },
+    "errors": {
+      "signInInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse und ein Passwort ein.",
+      "tooManyAttempts": "Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut.",
+      "badCredentials": "Ungültige Zugangsdaten.",
+      "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "genericSent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link zum Festlegen eines neuen Passworts gesendet. Prüfen Sie Ihren Posteingang (und den Spam-Ordner).",
+      "tooManyRequests": "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
+      "invalidLink": "Ungültiger Link. Bitte fordern Sie einen neuen an.",
+      "expiredLink": "Dieser Link ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.",
+      "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden. Fordern Sie einen neuen Link an und wählen Sie ein anderes.",
+      "saveFailed": "Das neue Passwort konnte nicht gespeichert werden. Fordern Sie einen neuen Link an.",
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "passwordMin": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+      "passwordMax": "Das Passwort darf höchstens 72 Zeichen lang sein.",
+      "invalidData": "Ungültige Angaben.",
+      "inviteInvalid": "Ungültige Einladung.",
+      "inviteUsed": "Diese Einladung wurde bereits verwendet.",
+      "inviteExpired": "Diese Einladung ist abgelaufen.",
+      "accountExists": "Diese E-Mail-Adresse ist bereits registriert. Geben Sie das richtige Passwort Ihres Kontos ein.",
+      "createFailed": "Das Konto konnte nicht erstellt werden.",
+      "signInFailed": "Die Anmeldung war nicht möglich.",
+      "nameRequired": "Bitte geben Sie Ihren Namen ein."
+    }
   }
 }

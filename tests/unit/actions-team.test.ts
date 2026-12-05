@@ -14,13 +14,15 @@ const state = vi.hoisted(() => ({
   admin: null as unknown,
   emailSent: true,
   ownerCount: 2,
+  user: { id: "22222222-2222-4222-8222-222222222222" } as { id: string } | null,
+  cookieLocale: undefined as string | undefined,
 }))
 
 vi.mock("@/lib/tenant", () => ({
   getActiveMembership: async () => state.membership,
 }))
 vi.mock("@/lib/auth", () => ({
-  getUser: async () => ({ id: "22222222-2222-4222-8222-222222222222" }),
+  getUser: async () => state.user,
 }))
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => state.supabase,
@@ -31,7 +33,24 @@ vi.mock("@/lib/supabase/admin", () => ({
 vi.mock("@/server/email", () => ({
   sendTenantEmail: vi.fn(async () => ({ sent: state.emailSent })),
 }))
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({
+    get: (name: string) =>
+      name === "orbit_locale" && state.cookieLocale
+        ? { value: state.cookieLocale }
+        : undefined,
+  }),
+}))
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const messages = (await import("@/messages/pt-BR.json")).default
+  return {
+    getLocale: async () => "pt-BR",
+    getTranslations: async (namespace: string) =>
+      createTranslator({ locale: "pt-BR", messages, namespace }),
+  }
+})
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
@@ -43,7 +62,11 @@ vi.mock("@/lib/logger", () => ({
 }))
 
 import { sendTenantEmail } from "@/server/email"
-import { inviteMemberAction, removeMemberAction } from "@/server/actions/team"
+import {
+  acceptInvitationAction,
+  inviteMemberAction,
+  removeMemberAction,
+} from "@/server/actions/team"
 
 function form(values: Record<string, string>) {
   const data = new FormData()
@@ -189,6 +212,144 @@ describe("inviteMemberAction", () => {
 
     expect(result?.error).toBeTruthy()
     expect(sendTenantEmail).not.toHaveBeenCalled()
+  })
+})
+
+describe("idioma do convite", () => {
+  beforeEach(() => {
+    as("admin")
+    state.emailSent = true
+    process.env.NEXT_PUBLIC_SITE_URL = "https://crm.test"
+    vi.mocked(sendTenantEmail).mockClear()
+  })
+
+  function setup() {
+    const admin = createSupabaseMock({ profiles: { data: null, error: null } })
+    const mock = createSupabaseMock({
+      memberships: { data: null, error: null },
+      invitations: (calls) =>
+        calls.some((call) => call.method === "insert")
+          ? { data: { token: "tok-123" }, error: null }
+          : { data: null, error: null },
+    })
+    state.admin = admin.client
+    state.supabase = mock.client
+    return mock
+  }
+
+  function inserted(mock: ReturnType<typeof setup>) {
+    return mock
+      .callsFor("invitations")
+      .flat()
+      .find((call) => call.method === "insert")?.args[0]
+  }
+
+  it("convite gravado com locale do formulário e e-mail nesse idioma", async () => {
+    const mock = setup()
+
+    await inviteMemberAction(
+      undefined,
+      form({ email: "novo@acme.test", role: "member", locale: "de-DE" }),
+    )
+
+    expect(inserted(mock)).toMatchObject({ locale: "de-DE" })
+    expect(sendTenantEmail).toHaveBeenCalledWith(
+      mock.client,
+      expect.objectContaining({
+        templateKey: "member_invite",
+        locale: "de-DE",
+      }),
+    )
+  })
+
+  it("convite com locale ausente ou inválido cai para pt-BR", async () => {
+    const mock = setup()
+
+    await inviteMemberAction(
+      undefined,
+      form({ email: "a@acme.test", role: "member" }),
+    )
+    expect(inserted(mock)).toMatchObject({ locale: "pt-BR" })
+
+    const other = setup()
+    await inviteMemberAction(
+      undefined,
+      form({ email: "b@acme.test", role: "member", locale: "fr-FR" }),
+    )
+    expect(inserted(other)).toMatchObject({ locale: "pt-BR" })
+  })
+})
+
+describe("acceptInvitationAction", () => {
+  const invitation = {
+    id: "inv-1",
+    tenant_id: TENANT,
+    email: "novo@acme.test",
+    role: "member",
+    locale: "de-DE",
+    accepted_at: null,
+    expires_at: "2999-01-01T00:00:00Z",
+  }
+
+  function setup(overrides: Record<string, unknown> = {}) {
+    const admin = createSupabaseMock({
+      invitations: { data: { ...invitation, ...overrides }, error: null },
+      profiles: { data: null, error: null },
+    })
+    Object.assign(admin.client, {
+      auth: {
+        admin: {
+          createUser: vi.fn(async () => ({
+            data: { user: { id: OTHER } },
+            error: null,
+          })),
+        },
+      },
+    })
+    const supabase = createSupabaseMock()
+    Object.assign(supabase.client, {
+      auth: { signInWithPassword: vi.fn(async () => ({ error: null })) },
+    })
+    state.admin = admin.client
+    state.supabase = supabase.client
+    state.user = null
+    state.cookieLocale = undefined
+    return admin
+  }
+
+  const accept = () =>
+    acceptInvitationAction(
+      undefined,
+      form({ token: "tok", full_name: "Ana", password: "senha-forte-1" }),
+    )
+
+  it("aceite grava profiles.locale = invitations.locale", async () => {
+    const admin = setup()
+
+    await expect(accept()).rejects.toThrow("REDIRECT:/app")
+
+    const update = admin
+      .callsFor("profiles")
+      .flat()
+      .find((call) => call.method === "update")
+    expect(update?.args[0]).toEqual({ locale: "de-DE" })
+    expect(
+      admin
+        .callsFor("profiles")
+        .some((calls) => hasCall(calls, "eq", "id", OTHER)),
+    ).toBe(true)
+  })
+
+  it("convite sem locale válido cria o perfil em pt-BR", async () => {
+    const admin = setup({ locale: null })
+
+    await expect(accept()).rejects.toThrow("REDIRECT:/app")
+
+    const update = admin
+      .callsFor("profiles")
+      .flat()
+      .find((call) => call.method === "update")
+    expect(update?.args[0]).toEqual({ locale: "pt-BR" })
   })
 })
 

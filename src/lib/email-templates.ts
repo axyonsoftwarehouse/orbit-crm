@@ -1,3 +1,5 @@
+import { type Locale } from "@/lib/user-prefs"
+
 export type EmailTemplateDefault = {
   label: string
   description: string
@@ -5,7 +7,7 @@ export type EmailTemplateDefault = {
   body: string
 }
 
-export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
+const PT_TEMPLATES: Record<string, EmailTemplateDefault> = {
   task_due: {
     label: "Tarefa vencendo",
     description:
@@ -30,7 +32,7 @@ export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
     label: "Convite de equipe",
     description: "Enviado ao convidado com o link de aceite.",
     subject: "Convite para {{tenant}}",
-    body: '<p>VocǦ foi convidado para a empresa <strong>{{tenant}}</strong> no Orbit CRM.</p><p><a href="{{link}}">Aceitar convite</a></p><p>Ou copie e cole no navegador:<br />{{link}}</p>',
+    body: '<p>Você foi convidado para a empresa <strong>{{tenant}}</strong> no Orbit CRM.</p><p><a href="{{link}}">Aceitar convite</a></p><p>Ou copie e cole no navegador:<br />{{link}}</p>',
   },
   portal_invite: {
     label: "Convite do portal do cliente",
@@ -109,6 +111,100 @@ export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
     subject: "[{{tenant}}] Resposta no ticket {{number}}",
     body: '<p>Há uma nova resposta no seu ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Ver no portal</a></p>',
   },
+}
+
+/**
+ * Traduções dos modelos internos da equipe. Os modelos para clientes (portal,
+ * documentos, contratos) ficam só em pt-BR por enquanto.
+ */
+const TRANSLATIONS: Record<
+  string,
+  Partial<Record<Exclude<Locale, "pt-BR">, EmailTemplateDefault>>
+> = {
+  task_due: {
+    "de-DE": {
+      label: "Fällige Aufgabe",
+      description:
+        "Erinnerung an die verantwortliche Person, wenn die Aufgabe bald fällig ist.",
+      subject: "[Orbit CRM] Aufgabe fällig: {{task}}",
+      body: '<p>Ihre Aufgabe <strong>{{task}}</strong> ist am {{due_date}} fällig.</p><p><a href="{{url}}">Aufgabe öffnen</a></p>',
+    },
+    en: {
+      label: "Task due",
+      description:
+        "Reminder sent to the assignee when a task is about to be due.",
+      subject: "[Orbit CRM] Task due: {{task}}",
+      body: '<p>Your task <strong>{{task}}</strong> is due on {{due_date}}.</p><p><a href="{{url}}">Open task</a></p>',
+    },
+  },
+  lead_next_step: {
+    "de-DE": {
+      label: "Nächster Schritt beim Lead",
+      description:
+        "Erinnerung am Morgen an die verantwortliche Person am Tag des nächsten Schritts.",
+      subject: "[Orbit CRM] Nächster Schritt: {{lead}}",
+      body: '<p>Nächster Schritt bei <strong>{{lead}}</strong>: {{when}}.</p><p>{{note}}</p><p><a href="{{url}}">Lead öffnen</a></p>',
+    },
+    en: {
+      label: "Lead next step",
+      description:
+        "Reminder sent in the morning to the assignee on the day of the next step.",
+      subject: "[Orbit CRM] Next step: {{lead}}",
+      body: '<p>Next step with <strong>{{lead}}</strong>: {{when}}.</p><p>{{note}}</p><p><a href="{{url}}">Open lead</a></p>',
+    },
+  },
+  invoice_overdue: {
+    "de-DE": {
+      label: "Überfällige Rechnung",
+      description:
+        "Hinweis an die Administratoren, wenn eine Rechnung überfällig wird.",
+      subject: "[Orbit CRM] Rechnung überfällig {{number}}",
+      body: '<p>Die Rechnung <strong>{{number}}</strong> war am {{due_date}} fällig.</p><p><a href="{{url}}">Rechnung öffnen</a></p>',
+    },
+    en: {
+      label: "Overdue invoice",
+      description:
+        "Notice sent to administrators when an invoice becomes overdue.",
+      subject: "[Orbit CRM] Invoice overdue {{number}}",
+      body: '<p>Invoice <strong>{{number}}</strong> was due on {{due_date}}.</p><p><a href="{{url}}">Open invoice</a></p>',
+    },
+  },
+  member_invite: {
+    "de-DE": {
+      label: "Teameinladung",
+      description:
+        "Wird an die eingeladene Person mit dem Link zur Annahme gesendet.",
+      subject: "Einladung zu {{tenant}}",
+      body: '<p>Sie wurden zum Unternehmen <strong>{{tenant}}</strong> in Orbit CRM eingeladen.</p><p><a href="{{link}}">Einladung annehmen</a></p><p>Oder kopieren Sie den Link in den Browser:<br />{{link}}</p>',
+    },
+    en: {
+      label: "Team invitation",
+      description: "Sent to the invitee with the link to accept.",
+      subject: "Invitation to {{tenant}}",
+      body: '<p>You have been invited to the company <strong>{{tenant}}</strong> on Orbit CRM.</p><p><a href="{{link}}">Accept invitation</a></p><p>Or copy and paste this into your browser:<br />{{link}}</p>',
+    },
+  },
+}
+
+export type EmailTemplateLocales = { "pt-BR": EmailTemplateDefault } & Partial<
+  Record<Locale, EmailTemplateDefault>
+>
+
+export const EMAIL_TEMPLATES: Record<string, EmailTemplateLocales> =
+  Object.fromEntries(
+    Object.entries(PT_TEMPLATES).map(([key, ptBR]) => [
+      key,
+      { "pt-BR": ptBR, ...TRANSLATIONS[key] },
+    ]),
+  )
+
+/** Modelo padrão no idioma pedido; cai para pt-BR se não houver tradução. */
+export function emailTemplateDefault(
+  key: string,
+  locale: Locale = "pt-BR",
+): EmailTemplateDefault | undefined {
+  const entry = EMAIL_TEMPLATES[key]
+  return entry?.[locale] ?? entry?.["pt-BR"]
 }
 
 export function renderTemplate(

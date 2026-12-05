@@ -24,6 +24,15 @@ vi.mock("@/server/rate-limit", () => ({
   ),
 }))
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const messages = (await import("@/messages/pt-BR.json")).default
+  return {
+    getLocale: async () => "pt-BR",
+    getTranslations: async (namespace: string) =>
+      createTranslator({ locale: "pt-BR", messages, namespace }),
+  }
+})
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`REDIRECT:${url}`)

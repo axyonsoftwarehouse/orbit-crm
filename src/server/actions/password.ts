@@ -1,11 +1,14 @@
 "use server"
 
 import { redirect } from "next/navigation"
+import { getLocale, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sendEmail } from "@/lib/email"
 import { escapeHtml } from "@/lib/email-templates"
 import { logger } from "@/lib/logger"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
+import type { Locale } from "@/i18n/config"
 import {
   emailSchema,
   newPasswordSchema,
@@ -17,9 +20,6 @@ import { getClientIp, hashIdentifier, isRateLimited } from "@/server/rate-limit"
 
 export type PasswordFormState =
   { error?: string; success?: string; needsNewLink?: boolean } | undefined
-
-const GENERIC_SENT =
-  "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira sua caixa de entrada (e o spam)."
 
 function areaPrefix(area: AuthArea) {
   return area === "portal" ? "/portal" : ""
@@ -40,9 +40,10 @@ export async function requestPasswordResetAction(
   _prevState: PasswordFormState,
   formData: FormData,
 ): Promise<PasswordFormState> {
+  const t = await getTranslations("auth.errors")
   const area = parseArea(formData.get("area"))
   const parsed = emailSchema.safeParse(formData.get("email"))
-  if (!parsed.success) return { error: "Informe um e-mail válido." }
+  if (!parsed.success) return { error: t("invalidEmail") }
   const email = parsed.data
 
   const ip = await getClientIp()
@@ -50,7 +51,7 @@ export async function requestPasswordResetAction(
     (await isRateLimited(`reset:ip:${ip}`, 10, 3600)) ||
     (await isRateLimited(`reset:email:${hashIdentifier(email)}`, 3, 3600))
   ) {
-    return { error: "Muitos pedidos. Tente novamente mais tarde." }
+    return { error: t("tooManyRequests") }
   }
 
   try {
@@ -65,7 +66,7 @@ export async function requestPasswordResetAction(
       logger.info("auth.password_reset.no_link", {
         error: error?.message ?? "sem token",
       })
-      return { success: GENERIC_SENT }
+      return { success: t("genericSent") }
     }
 
     const link = `${await getBaseUrl()}${areaPrefix(area)}/redefinir-senha?token=${encodeURIComponent(tokenHash)}`
@@ -90,7 +91,7 @@ export async function requestPasswordResetAction(
     })
   }
 
-  return { success: GENERIC_SENT }
+  return { success: t("genericSent") }
 }
 
 /**
@@ -102,18 +103,32 @@ export async function resetPasswordAction(
   _prevState: PasswordFormState,
   formData: FormData,
 ): Promise<PasswordFormState> {
+  const t = await getTranslations("auth.errors")
+  const locale = (await getLocale()) as Locale
   const area = parseArea(formData.get("area"))
   const token = String(formData.get("token") ?? "")
   if (!token) {
-    return { error: "Link inválido. Peça um novo.", needsNewLink: true }
+    return { error: t("invalidLink"), needsNewLink: true }
   }
 
-  const parsed = newPasswordSchema.safeParse({
-    password: formData.get("password"),
-    confirm: formData.get("confirm"),
-  })
+  const parsed = newPasswordSchema.safeParse(
+    {
+      password: formData.get("password"),
+      confirm: formData.get("confirm"),
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    const issue = parsed.error.issues[0]
+    // O schema tem mensagens próprias (pt-BR): traduzidas por campo.
+    if (issue?.path[0] === "password" && issue.code === "too_small") {
+      return { error: t("passwordMin") }
+    }
+    if (issue?.path[0] === "password" && issue.code === "too_big") {
+      return { error: t("passwordMax") }
+    }
+    if (issue?.path[0] === "confirm") return { error: t("mismatch") }
+    return { error: issue?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -123,7 +138,7 @@ export async function resetPasswordAction(
   })
   if (verifyError) {
     return {
-      error: "Este link é inválido ou expirou. Peça um novo.",
+      error: t("expiredLink"),
       needsNewLink: true,
     }
   }
@@ -138,9 +153,7 @@ export async function resetPasswordAction(
     })
     return {
       error:
-        error.code === "same_password"
-          ? "A nova senha precisa ser diferente da atual. Peça um novo link e tente outra."
-          : "Não foi possível salvar a nova senha. Peça um novo link.",
+        error.code === "same_password" ? t("samePassword") : t("saveFailed"),
       needsNewLink: true,
     }
   }
