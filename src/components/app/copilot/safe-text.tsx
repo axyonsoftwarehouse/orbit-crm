@@ -1,21 +1,11 @@
 import Link from "next/link"
+import { isInternalHref } from "@/lib/safe-href"
 
 /** Link markdown ou negrito; o que vier primeiro no texto ganha. */
 const INLINE_PATTERN =
   /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*/g
 const BULLET_PATTERN = /^\s*[-*]\s+(.*)$/
 const NUMBERED_PATTERN = /^\s*(\d+)\.\s+(.*)$/
-
-/** Só caminhos internos do app; nada de `..`, barras duplas ou outros esquemas. */
-function isInternalHref(href: string): boolean {
-  return (
-    href.startsWith("/app/") &&
-    !href.includes("..") &&
-    !href.includes("\\") &&
-    !href.includes("//") &&
-    !href.includes("%")
-  )
-}
 
 /** Links `/app/...` e negrito, só com elementos React (nunca HTML). */
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {

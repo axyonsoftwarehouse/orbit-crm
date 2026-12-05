@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button"
 import { AppSidebar } from "@/components/app/app-sidebar"
 import { ThemeToggle } from "@/components/app/theme-toggle"
 import { CommandPalette } from "@/components/app/command-palette"
+import { ServiceWorkerRegister } from "@/components/app/service-worker-register"
 import { NewMenu } from "@/components/app/new-menu"
 import { UserMenu } from "@/components/app/user-menu"
 import { NotificationsBell } from "@/components/app/notifications-bell"
 import { listNotifications, unreadCount } from "@/server/queries/notifications"
 import { getActiveTenant } from "@/lib/tenant"
 import { getMemberships, getProfile, requireUser } from "@/lib/auth"
-import { signOutAction } from "@/server/actions/auth"
+import { SignOutButton } from "@/components/app/sign-out-button"
 import { isCopilotEnabled } from "@/server/queries/copilot-gate"
 
 export default async function AppLayout({
@@ -52,11 +53,7 @@ export default async function AppLayout({
               Ir para a plataforma
             </Button>
           ) : null}
-          <form action={signOutAction}>
-            <Button type="submit" variant="outline">
-              Sair
-            </Button>
-          </form>
+          <SignOutButton />
         </div>
       </div>
     )
@@ -82,6 +79,7 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider style={brandingStyle}>
+      <ServiceWorkerRegister />
       <AppSidebar
         memberships={memberships}
         activeTenantId={active.tenant.id}

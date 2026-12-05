@@ -9,12 +9,16 @@ import { listEmailLog, listEmailTemplates } from "@/server/queries/email"
 import { listLeadSources } from "@/server/queries/leads"
 import { listPendingInvitations, listTeamMembers } from "@/server/queries/team"
 import { getAssistantSettings } from "@/server/queries/assistant-settings"
+import { DEFAULT_PREFS } from "@/lib/user-prefs"
 import { getUserPrefs } from "@/server/queries/user-prefs"
 import { TagsSection } from "./tags-section"
 import { CustomFieldsSection } from "./custom-fields-section"
 import { CompanySettingsForm } from "./company-settings-form"
 import { TeamSection } from "./team-section"
 import { NotificationPrefsForm } from "./notification-prefs-form"
+import { PushSection } from "./push-section"
+import { getVapidConfig } from "@/server/push/config"
+import { listMyDevices } from "@/server/queries/push"
 import { EmailSection } from "./email-section"
 import { WebToLeadForm } from "./web-to-lead-form"
 import { checkAiBudget } from "@/server/ai/usage"
@@ -78,7 +82,10 @@ export default async function ConfiguracoesPage({
       ) : tab === "campos" ? (
         <CustomFieldsContent tenantId={active.tenant.id} />
       ) : tab === "notificacoes" ? (
-        <NotificationPrefsForm notifyEmail={profile?.notify_email ?? true} />
+        <NotificationsContent
+          userId={profile?.id ?? null}
+          notifyEmail={profile?.notify_email ?? true}
+        />
       ) : tab === "email" ? (
         <EmailContent tenantId={active.tenant.id} canManage={canManage} />
       ) : tab === "captacao" ? (
@@ -103,6 +110,29 @@ export default async function ConfiguracoesPage({
           canEdit={canManage}
         />
       )}
+    </div>
+  )
+}
+
+async function NotificationsContent({
+  userId,
+  notifyEmail,
+}: {
+  userId: string | null
+  notifyEmail: boolean
+}) {
+  const [devices, prefs] = await Promise.all([
+    listMyDevices(),
+    userId ? getUserPrefs(userId) : Promise.resolve(null),
+  ])
+  return (
+    <div className="space-y-6">
+      <PushSection
+        vapidPublicKey={getVapidConfig()?.publicKey ?? null}
+        devices={devices}
+        timeZone={prefs?.timeZone ?? DEFAULT_PREFS.timeZone}
+      />
+      <NotificationPrefsForm notifyEmail={notifyEmail} />
     </div>
   )
 }

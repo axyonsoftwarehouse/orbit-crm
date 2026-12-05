@@ -102,3 +102,16 @@ export function formatInZone(
     timeStyle: "short",
   }).format(new Date(iso))
 }
+
+/** Só a hora curta (ex.: "15:30") de um instante ISO, no fuso e idioma da pessoa. */
+export function formatTimeInZone(
+  iso: string,
+  timeZone: string,
+  locale: Locale,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso))
+}

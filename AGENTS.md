@@ -57,6 +57,11 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   `anthropic/claude-opus-5.5`) e `OPENROUTER_BRIEFING_MODEL` (padrão
   `deepseek/deepseek-v4.1-flash-1017`). Toda chamada de IA passa por `getChatModel()` em
   `src/server/ai/model.ts`, que força provedores sem retenção de dados.
+- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (server-only) e `VAPID_SUBJECT` (formato
+  `mailto:...`; obrigatório se `SUPPORT_EMAIL` não estiver definida, que serve de
+  padrão): chaves do Web Push; sem as três (ou o e-mail de suporte) o push fica desligado
+  sem erro e os avisos seguem só no sininho. Geradas uma vez com
+  `npx web-push generate-vapid-keys`.
 - `ASSISTANT_TENANT_ENABLED` (flag global do assistente do tenant; padrão `false`; o flag
   por tenant fica em `assistant_settings`)
 - `EASYPROSPECT_TENANT_ID` e `EASYPROSPECT_WEBHOOK_SECRET` (integração Easy Prospect; sem os
@@ -80,6 +85,39 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   `NEXT_PUBLIC_SUPABASE_URL` não for `127.0.0.1`/`localhost`); exporte as variáveis do
   `npx supabase status -o env`, `ASSISTANT_TENANT_ENABLED=true` e `OPENROUTER_API_KEY=`
   vazio antes de `npm run test:e2e`.
+
+## Notificações push (app instalável)
+
+- Todo aviso do sininho (`notifications`) também vira push nos aparelhos da pessoa,
+  mais o lembrete de compromisso (`event_soon`, só para quem criou o evento, de 0 a
+  20 min antes do `start_at`). O app é instalável (`src/app/manifest.ts`,
+  `public/sw.js`, sem cache de dados); no iPhone o push só funciona com o app
+  instalado (Compartilhar → Adicionar à Tela de Início).
+- Tabelas: `push_subscriptions` (uma por navegador/aparelho, por `user_id`; RLS só
+  do próprio usuário) e `push_queue` (itens esperando envio; só service role).
+  `calendar_events.reminded_at` evita lembrete duplicado (um trigger zera quando o
+  `start_at` muda). Um trigger `after insert` em `notifications` só enfileira (e só
+  se a pessoa tem inscrição); quem envia é sempre o Node, via `web-push`.
+- Envio: `createNotification` dispara o envio imediato com `after()`; o que ficar
+  para trás sai no cron. A reivindicação dos itens é a RPC `claim_push_queue`
+  (`for update skip locked`), então o imediato e o cron nunca mandam o mesmo item
+  duas vezes. Falha temporária recua 10 min × tentativas; após 5 tentativas o item é
+  descartado (o aviso continua no sininho). 404/410 apaga a inscrição na hora, e 10
+  falhas seguidas também.
+- **Silêncio das 22h às 7h** no `profiles.time_zone` de cada pessoa
+  (`QUIET_HOURS`): o aviso fica no sininho e o push sai às 7h locais.
+- **Cron**: `GET /api/cron/push` (`Authorization: Bearer CRON_SECRET`) cria os
+  lembretes de compromisso e entrega a fila. Como a Vercel Hobby só tem cron diário,
+  quem chama é o **cron-job.org, a cada 10 minutos**.
+- Aparelho compartilhado: quem ativar por último num navegador fica com a inscrição
+  daquele `endpoint`; no logout o cliente remove a inscrição.
+- **Previews usam o banco de produção**: `/api/cron/push` não faz nada se
+  `VERCEL_ENV` estiver definido e for diferente de `production`. **Não** ative nem
+  teste push a partir de um Preview com usuários reais.
+- Logs nunca incluem título, corpo ou endpoint completo.
+- E2E (`tests/e2e/push.spec.ts`): só roda contra o Supabase **local**; exporte
+  `VAPID_PUBLIC_KEY=` e `VAPID_PRIVATE_KEY=` vazias para a aba mostrar
+  "Notificações indisponíveis no momento.".
 
 ## Arquitetura e regras
 
