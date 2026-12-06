@@ -7,6 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { manualEntrySchema } from "@/lib/validations/time"
 
 export type ManualEntryState = { error?: string; success?: string } | undefined
@@ -136,23 +138,27 @@ export async function addManualEntryAction(
   _prevState: ManualEntryState,
   formData: FormData,
 ): Promise<ManualEntryState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   const user = await getUser()
-  if (!user) return { error: "Sessão inválida." }
+  if (!user) return { error: t("invalidSession") }
 
-  const parsed = manualEntrySchema.safeParse({
-    project_id: formData.get("project_id") || undefined,
-    task_id: formData.get("task_id") || undefined,
-    date: formData.get("date"),
-    hours: formData.get("hours"),
-    note: formData.get("note") || undefined,
-    is_billable: formData.get("is_billable") === "on",
-    rate: formData.get("rate"),
-  })
+  const parsed = manualEntrySchema.safeParse(
+    {
+      project_id: formData.get("project_id") || undefined,
+      task_id: formData.get("task_id") || undefined,
+      date: formData.get("date"),
+      hours: formData.get("hours"),
+      note: formData.get("note") || undefined,
+      is_billable: formData.get("is_billable") === "on",
+      rate: formData.get("rate"),
+    },
+    { error: zodErrorMap(locale) },
+  )
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const startedAt = new Date(`${parsed.data.date}T09:00:00`)
@@ -181,10 +187,10 @@ export async function addManualEntryAction(
     note: parsed.data.note ?? null,
   })
 
-  if (error) return dbError("time", error)
+  if (error) return dbError("time", error, t("operationFailed"))
 
   revalidatePath("/app/timesheet")
-  return { success: "Lançamento adicionado." }
+  return { success: t("time.entryAdded") }
 }
 
 export async function deleteTimeEntryAction(formData: FormData) {

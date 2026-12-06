@@ -29,6 +29,8 @@ import {
 import { getPortalContact } from "@/server/queries/portal"
 import { validatePostTargets } from "@/lib/social-accounts"
 import { resolveRequiresApproval } from "@/lib/social-approval"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import {
   APPROVAL_RESET_VALUES,
   editResetsApproval,
@@ -58,10 +60,11 @@ export async function updateSocialSettingsAction(
   _prevState: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!isManager(active.role)) {
-    return { error: "Apenas owner/admin podem alterar as configurações." }
+    return { error: t("social.onlyManagersSettings") }
   }
 
   const supabase = await createClient()
@@ -73,25 +76,26 @@ export async function updateSocialSettingsAction(
     { onConflict: "tenant_id" },
   )
 
-  if (error) return dbError("social_settings", error)
+  if (error) return dbError("social_settings", error, t("operationFailed"))
 
   revalidatePath("/app/social")
   revalidatePath("/app/social/configuracoes")
-  return { success: "Configurações salvas." }
+  return { success: t("social.settingsSaved") }
 }
 
 export async function createSocialAccountAction(
   _prevState: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!isManager(active.role)) {
-    return { error: "Apenas owner/admin podem conectar contas." }
+    return { error: t("social.onlyManagersConnect") }
   }
 
   const limit = await checkPlanLimit(active.tenantId, "social_accounts")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
   const provider = String(formData.get("provider") ?? "")
   if (
@@ -99,19 +103,21 @@ export async function createSocialAccountAction(
     (provider === "instagram" || provider === "linkedin")
   ) {
     return {
-      error:
-        "Use o botão Conectar conta para Instagram e LinkedIn; o cadastro manual é só para as demais redes.",
+      error: t("social.useConnectButton"),
     }
   }
 
-  const parsed = socialAccountSchema.safeParse({
-    provider: formData.get("provider"),
-    provider_account_id: formData.get("provider_account_id"),
-    display_name: formData.get("display_name"),
-    company_id: formData.get("company_id") || undefined,
-  })
+  const parsed = socialAccountSchema.safeParse(
+    {
+      provider: formData.get("provider"),
+      provider_account_id: formData.get("provider_account_id"),
+      display_name: formData.get("display_name"),
+      company_id: formData.get("company_id") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -125,10 +131,10 @@ export async function createSocialAccountAction(
     connected_by: user?.id ?? null,
   })
 
-  if (error) return dbError("social_accounts", error)
+  if (error) return dbError("social_accounts", error, t("operationFailed"))
 
   revalidatePath("/app/social/contas")
-  return { success: "Conta adicionada." }
+  return { success: t("social.accountAdded") }
 }
 
 export async function deleteSocialAccountAction(formData: FormData) {
@@ -177,6 +183,7 @@ async function resolvePostTargets(
   tenantId: string,
   requestedIds: string[],
   companyId: string,
+  t: Awaited<ReturnType<typeof getActionI18n>>["t"],
 ): Promise<{ ids: string[] } | { error: string }> {
   const targetIds = [...new Set(requestedIds)]
   const { data: accounts, error } = await supabase
@@ -186,15 +193,15 @@ async function resolvePostTargets(
     .is("deleted_at", null)
     .in("id", targetIds)
 
-  if (error) return dbError("social_accounts", error)
+  if (error) return dbError("social_accounts", error, t("operationFailed"))
 
   const targets = validatePostTargets(targetIds, accounts ?? [], companyId)
   if (!targets.ok) {
     return {
       error:
         targets.reason === "other_company"
-          ? "Selecione apenas contas deste cliente ou da agência."
-          : "Selecione contas válidas da empresa.",
+          ? t("social.targetsOtherCompany")
+          : t("social.targetsInvalid"),
     }
   }
   return { ids: targetIds }
@@ -231,20 +238,24 @@ export async function createSocialPostAction(
   _prevState: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "social_posts_month")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
-  const parsed = socialPostSchema.safeParse({
-    company_id: formData.get("company_id"),
-    content: formData.get("content"),
-    target_ids: formData.getAll("target_ids").map(String),
-    requires_approval: formData.get("requires_approval") === "on",
-  })
+  const parsed = socialPostSchema.safeParse(
+    {
+      company_id: formData.get("company_id"),
+      content: formData.get("content"),
+      target_ids: formData.getAll("target_ids").map(String),
+      requires_approval: formData.get("requires_approval") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -253,6 +264,7 @@ export async function createSocialPostAction(
     active.tenantId,
     parsed.data.target_ids,
     parsed.data.company_id,
+    t,
   )
   if ("error" in targets) return targets
   const targetIds = targets.ids
@@ -277,7 +289,8 @@ export async function createSocialPostAction(
     .select("id")
     .single()
 
-  if (error || !post) return dbError("social_posts", error)
+  if (error || !post)
+    return dbError("social_posts", error, t("operationFailed"))
 
   const { error: targetsError } = await supabase
     .from("social_post_targets")
@@ -289,7 +302,8 @@ export async function createSocialPostAction(
       })),
     )
 
-  if (targetsError) return dbError("social_post_targets", targetsError)
+  if (targetsError)
+    return dbError("social_post_targets", targetsError, t("operationFailed"))
 
   await recordEvent(active.tenantId, post.id, "created", user?.id ?? null)
 
@@ -297,8 +311,8 @@ export async function createSocialPostAction(
   revalidatePath(`/app/social/${post.id}`)
   return {
     success: requiresApproval
-      ? "Post criado como rascunho."
-      : "Post aprovado e pronto para agendar.",
+      ? t("social.postCreatedDraft")
+      : t("social.postCreatedApproved"),
   }
 }
 
@@ -306,16 +320,20 @@ export async function updateSocialPostAction(
   _prevState: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = socialPostUpdateSchema.safeParse({
-    id: formData.get("id"),
-    content: formData.get("content"),
-    target_ids: formData.getAll("target_ids").map(String),
-  })
+  const parsed = socialPostUpdateSchema.safeParse(
+    {
+      id: formData.get("id"),
+      content: formData.get("content"),
+      target_ids: formData.getAll("target_ids").map(String),
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
   const { id } = parsed.data
 
@@ -328,22 +346,23 @@ export async function updateSocialPostAction(
     .is("deleted_at", null)
     .maybeSingle()
 
-  if (!post) return { error: "Post não encontrado." }
+  if (!post) return { error: t("social.postNotFound") }
   if (!isSocialPostEditable(post.status)) {
     return {
       error:
         post.status === "pending_approval"
-          ? "O post está com o cliente para aprovação e não pode ser editado agora."
-          : "Este post não pode mais ser editado.",
+          ? t("social.postPendingApprovalLocked")
+          : t("social.postNotEditable"),
     }
   }
-  if (!post.company_id) return { error: "Post sem cliente." }
+  if (!post.company_id) return { error: t("social.postWithoutCompany") }
 
   const targets = await resolvePostTargets(
     supabase,
     active.tenantId,
     parsed.data.target_ids,
     post.company_id,
+    t,
   )
   if ("error" in targets) return targets
 
@@ -360,9 +379,10 @@ export async function updateSocialPostAction(
     .eq("status", post.status)
     .select("id")
 
-  if (updateError) return dbError("social_posts", updateError)
+  if (updateError)
+    return dbError("social_posts", updateError, t("operationFailed"))
   if (!updated?.length) {
-    return { error: "O post mudou enquanto você editava. Recarregue a página." }
+    return { error: t("social.postConflict") }
   }
 
   const { error: deleteError } = await supabase
@@ -370,7 +390,8 @@ export async function updateSocialPostAction(
     .delete()
     .eq("tenant_id", active.tenantId)
     .eq("post_id", id)
-  if (deleteError) return dbError("social_post_targets", deleteError)
+  if (deleteError)
+    return dbError("social_post_targets", deleteError, t("operationFailed"))
 
   const { error: targetsError } = await supabase
     .from("social_post_targets")
@@ -381,7 +402,8 @@ export async function updateSocialPostAction(
         account_id: accountId,
       })),
     )
-  if (targetsError) return dbError("social_post_targets", targetsError)
+  if (targetsError)
+    return dbError("social_post_targets", targetsError, t("operationFailed"))
 
   const user = await getUser()
   await recordEvent(active.tenantId, id, "edited", user?.id ?? null)
@@ -395,8 +417,8 @@ export async function updateSocialPostAction(
   revalidatePath(`/app/social/${id}`)
   return {
     success: resetsApproval
-      ? "Post salvo. Ele voltou para rascunho: envie de novo para aprovação."
-      : "Post salvo.",
+      ? t("social.postSavedResetApproval")
+      : t("social.postSaved"),
   }
 }
 
@@ -757,14 +779,15 @@ export async function registerSocialMediaAction(input: {
   mimeType: string | null
   sizeBytes: number
 }): Promise<{ error?: string }> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (
     !input.storagePath.startsWith(
       socialMediaFolder(active.tenantId, input.postId),
     )
   ) {
-    return { error: "Caminho de arquivo inválido." }
+    return { error: t("invalidFilePath") }
   }
 
   const supabase = await createClient()
@@ -776,11 +799,11 @@ export async function registerSocialMediaAction(input: {
     .is("deleted_at", null)
     .maybeSingle()
 
-  if (!post) return { error: "Post inválido." }
+  if (!post) return { error: t("social.postInvalid") }
   if (!isSocialPostEditable(post.status)) {
     // O arquivo já subiu pela URL assinada; remove para não sobrar no bucket.
     await supabase.storage.from("social_media").remove([input.storagePath])
-    return { error: "A mídia deste post não pode mais ser alterada." }
+    return { error: t("social.mediaNotEditable") }
   }
 
   const verified = await verifyUploadedFile(supabase, {
@@ -802,7 +825,7 @@ export async function registerSocialMediaAction(input: {
     created_by: user?.id ?? null,
   })
 
-  if (error) return dbError("social_media", error)
+  if (error) return dbError("social_media", error, t("operationFailed"))
 
   await resetApprovalAfterMediaChange(
     supabase,

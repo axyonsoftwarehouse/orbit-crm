@@ -5,6 +5,7 @@ import { dbError } from "@/lib/db-error"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import { isManager } from "@/server/permissions"
 import { revalidateEntity } from "@/lib/revalidate"
 import { verifyUploadedFile } from "@/server/storage-quota"
@@ -22,18 +23,19 @@ export type RegisterAttachmentInput = {
 export async function registerAttachmentAction(
   input: RegisterAttachmentInput,
 ): Promise<{ error?: string }> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   if (!attachmentEntityTable(input.entityType)) {
-    return { error: "Entidade inválida." }
+    return { error: t("invalidEntity") }
   }
   if (
     !input.storagePath.startsWith(
       attachmentFolder(active.tenantId, input.entityType, input.entityId),
     )
   ) {
-    return { error: "Caminho de arquivo inválido." }
+    return { error: t("invalidFilePath") }
   }
 
   const user = await getUser()
@@ -58,7 +60,7 @@ export async function registerAttachmentAction(
     uploaded_by: user?.id ?? null,
   })
 
-  if (error) return dbError("attachments", error)
+  if (error) return dbError("attachments", error, t("operationFailed"))
 
   revalidateEntity(input.entityType, input.entityId)
   return {}

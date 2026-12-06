@@ -5,6 +5,9 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { ticketReplySchema, ticketSchema } from "@/lib/validations/tickets"
 import { checkPlanLimit } from "@/server/plan-limits"
 import { dbError } from "@/lib/db-error"
@@ -16,34 +19,38 @@ function formatNumber(prefix: string, number: number) {
   return `${prefix}${String(number).padStart(6, "0")}`
 }
 
-function parseTicket(formData: FormData) {
-  return ticketSchema.safeParse({
-    subject: formData.get("subject"),
-    details: formData.get("details") || undefined,
-    status: formData.get("status") ?? 1,
-    priority: formData.get("priority") ?? 2,
-    type: formData.get("type") ?? 3,
-    department_id: formData.get("department_id") || undefined,
-    company_id: formData.get("company_id") || undefined,
-    contact_id: formData.get("contact_id") || undefined,
-    assignee_id: formData.get("assignee_id") || undefined,
-    project_id: formData.get("project_id") || undefined,
-  })
+function parseTicket(formData: FormData, locale: Locale) {
+  return ticketSchema.safeParse(
+    {
+      subject: formData.get("subject"),
+      details: formData.get("details") || undefined,
+      status: formData.get("status") ?? 1,
+      priority: formData.get("priority") ?? 2,
+      type: formData.get("type") ?? 3,
+      department_id: formData.get("department_id") || undefined,
+      company_id: formData.get("company_id") || undefined,
+      contact_id: formData.get("contact_id") || undefined,
+      assignee_id: formData.get("assignee_id") || undefined,
+      project_id: formData.get("project_id") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createTicketAction(
   _prevState: TicketFormState,
   formData: FormData,
 ): Promise<TicketFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "tickets")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
-  const parsed = parseTicket(formData)
+  const parsed = parseTicket(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -54,7 +61,7 @@ export async function createTicketAction(
     { p_tenant: active.tenantId, p_kind: "ticket" },
   )
   if (numberError || number === null) {
-    return dbError("tickets.number", numberError, "Falha ao gerar o número.")
+    return dbError("tickets.number", numberError, t("generateNumberFailed"))
   }
 
   const { data: tenant } = await supabase
@@ -82,25 +89,26 @@ export async function createTicketAction(
     created_by: user?.id ?? null,
   })
 
-  if (error) return dbError("tickets", error)
+  if (error) return dbError("tickets", error, t("operationFailed"))
 
   revalidatePath("/app/tickets")
-  return { success: "Ticket criado." }
+  return { success: t("tickets.created") }
 }
 
 export async function updateTicketAction(
   _prevState: TicketFormState,
   formData: FormData,
 ): Promise<TicketFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Ticket inválido." }
+  if (!id) return { error: t("tickets.invalid") }
 
-  const parsed = parseTicket(formData)
+  const parsed = parseTicket(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -125,11 +133,11 @@ export async function updateTicketAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("tickets", error)
+  if (error) return dbError("tickets", error, t("operationFailed"))
 
   revalidatePath("/app/tickets")
   revalidatePath(`/app/tickets/${id}`)
-  return { success: "Ticket atualizado." }
+  return { success: t("tickets.updated") }
 }
 
 export async function updateTicketStatusAction(formData: FormData) {

@@ -18,6 +18,7 @@ import {
 } from "@/server/documents"
 import { addDaysIso, todayIso } from "@/lib/format"
 import { parseRecurrenceInput } from "@/lib/recurrence"
+import { getActionI18n } from "@/lib/i18n/server-action"
 
 function readRecurrence(formData: FormData, invoiceDate: string) {
   return parseRecurrenceInput(
@@ -74,12 +75,13 @@ export async function createInvoiceAction(
   _prevState: InvoiceFormState,
   formData: FormData,
 ): Promise<InvoiceFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = parseDocumentForm(formData)
+  const parsed = parseDocumentForm(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const recurrence = readRecurrence(formData, parsed.data.date)
@@ -94,7 +96,7 @@ export async function createInvoiceAction(
     { p_tenant: active.tenantId, p_kind: "invoice" },
   )
   if (numberError || number === null) {
-    return dbError("invoices.number", numberError, "Falha ao gerar o número.")
+    return dbError("invoices.number", numberError, t("generateNumberFailed"))
   }
 
   const values = buildDocumentValues(parsed.data)
@@ -115,7 +117,7 @@ export async function createInvoiceAction(
     .single()
 
   if (error || !invoice) {
-    return dbError("invoices.create", error, "Falha ao criar a fatura.")
+    return dbError("invoices.create", error, t("invoices.createFailed"))
   }
 
   const itemsResult = await replaceDocumentItems(
@@ -127,28 +129,28 @@ export async function createInvoiceAction(
   )
   if (itemsResult.error) {
     return {
-      error:
-        "Fatura criada, mas os itens não foram salvos. Edite a fatura e tente de novo.",
+      error: t("invoices.itemsNotSaved"),
     }
   }
 
   revalidatePath("/app/faturas")
-  return { success: "Fatura criada." }
+  return { success: t("invoices.created") }
 }
 
 export async function updateInvoiceAction(
   _prevState: InvoiceFormState,
   formData: FormData,
 ): Promise<InvoiceFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Fatura inválida." }
+  if (!id) return { error: t("invoices.invalid") }
 
-  const parsed = parseDocumentForm(formData)
+  const parsed = parseDocumentForm(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const values = buildDocumentValues(parsed.data)
@@ -161,7 +163,7 @@ export async function updateInvoiceAction(
     .eq("tenant_id", active.tenantId)
     .is("deleted_at", null)
     .maybeSingle()
-  if (!current) return { error: "Fatura não encontrada." }
+  if (!current) return { error: t("invoices.notFound") }
 
   // Fatura gerada por uma recorrência não vira modelo de outra série.
   let recurrenceValues = {}
@@ -181,7 +183,7 @@ export async function updateInvoiceAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("invoices", error)
+  if (error) return dbError("invoices", error, t("operationFailed"))
 
   const itemsResult = await replaceDocumentItems(
     supabase,
@@ -196,7 +198,7 @@ export async function updateInvoiceAction(
 
   revalidatePath("/app/faturas")
   revalidatePath(`/app/faturas/${id}`)
-  return { success: "Fatura atualizada." }
+  return { success: t("invoices.updated") }
 }
 
 /** Para a recorrência: o modelo deixa de gerar faturas (as geradas ficam). */
@@ -267,8 +269,9 @@ export async function recordPaymentAction(
   _prevState: InvoiceFormState,
   formData: FormData,
 ): Promise<InvoiceFormState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const invoiceId = String(formData.get("invoice_id") ?? "")
   const amount = Number(formData.get("amount"))
@@ -279,9 +282,9 @@ export async function recordPaymentAction(
   const note = String(formData.get("note") ?? "").trim() || null
 
   if (!invoiceId || !amount || amount <= 0) {
-    return { error: "Informe um valor válido." }
+    return { error: t("invoices.invalidAmount") }
   }
-  if (!paymentDate) return { error: "Informe a data do pagamento." }
+  if (!paymentDate) return { error: t("invoices.paymentDateRequired") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -296,13 +299,13 @@ export async function recordPaymentAction(
     created_by: user?.id ?? null,
   })
 
-  if (error) return dbError("invoices", error)
+  if (error) return dbError("invoices", error, t("operationFailed"))
 
   await recomputeInvoiceStatus(supabase, active.tenantId, invoiceId)
 
   revalidatePath("/app/faturas")
   revalidatePath(`/app/faturas/${invoiceId}`)
-  return { success: "Pagamento registrado." }
+  return { success: t("invoices.paymentRecorded") }
 }
 
 export async function deletePaymentAction(formData: FormData) {

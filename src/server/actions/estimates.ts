@@ -17,6 +17,7 @@ import {
 } from "@/server/documents"
 import { getEstimate, listDocumentItems } from "@/server/queries/documents"
 import { addDaysIso } from "@/lib/format"
+import { getActionI18n } from "@/lib/i18n/server-action"
 
 export type EstimateFormState = { error?: string; success?: string } | undefined
 
@@ -24,12 +25,13 @@ export async function createEstimateAction(
   _prevState: EstimateFormState,
   formData: FormData,
 ): Promise<EstimateFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = parseDocumentForm(formData)
+  const parsed = parseDocumentForm(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -41,7 +43,7 @@ export async function createEstimateAction(
     { p_tenant: active.tenantId, p_kind: "estimate" },
   )
   if (numberError || number === null) {
-    return dbError("estimates.number", numberError, "Falha ao gerar o número.")
+    return dbError("estimates.number", numberError, t("generateNumberFailed"))
   }
 
   const values = buildDocumentValues(parsed.data)
@@ -61,7 +63,7 @@ export async function createEstimateAction(
     .single()
 
   if (error || !estimate) {
-    return dbError("estimates.create", error, "Falha ao criar o orçamento.")
+    return dbError("estimates.create", error, t("estimates.createFailed"))
   }
 
   const itemsResult = await replaceDocumentItems(
@@ -73,28 +75,28 @@ export async function createEstimateAction(
   )
   if (itemsResult.error) {
     return {
-      error:
-        "Orçamento criado, mas os itens não foram salvos. Edite o orçamento e tente de novo.",
+      error: t("estimates.itemsNotSaved"),
     }
   }
 
   revalidatePath("/app/orcamentos")
-  return { success: "Orçamento criado." }
+  return { success: t("estimates.created") }
 }
 
 export async function updateEstimateAction(
   _prevState: EstimateFormState,
   formData: FormData,
 ): Promise<EstimateFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Orçamento inválido." }
+  if (!id) return { error: t("estimates.invalid") }
 
-  const parsed = parseDocumentForm(formData)
+  const parsed = parseDocumentForm(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const values = buildDocumentValues(parsed.data)
@@ -105,7 +107,7 @@ export async function updateEstimateAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("estimates", error)
+  if (error) return dbError("estimates", error, t("operationFailed"))
 
   const itemsResult = await replaceDocumentItems(
     supabase,
@@ -118,7 +120,7 @@ export async function updateEstimateAction(
 
   revalidatePath("/app/orcamentos")
   revalidatePath(`/app/orcamentos/${id}`)
-  return { success: "Orçamento atualizado." }
+  return { success: t("estimates.updated") }
 }
 
 export async function updateEstimateStatusAction(formData: FormData) {

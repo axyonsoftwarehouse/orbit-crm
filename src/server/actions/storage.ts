@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { getActiveMembership } from "@/lib/tenant"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import { logger } from "@/lib/logger"
 import { checkStorageLimit } from "@/server/plan-limits"
 import {
@@ -27,10 +28,11 @@ export type UploadUrlResult =
 export async function createUploadUrlAction(
   input: UploadUrlInput,
 ): Promise<UploadUrlResult> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!Number.isFinite(input.sizeBytes) || input.sizeBytes < 0) {
-    return { error: "Arquivo inválido." }
+    return { error: t("storage.invalidFile") }
   }
 
   const supabase = await createClient()
@@ -39,7 +41,7 @@ export async function createUploadUrlAction(
 
   if (input.kind === "attachment") {
     const table = attachmentEntityTable(input.entityType)
-    if (!table) return { error: "Entidade inválida." }
+    if (!table) return { error: t("invalidEntity") }
     const { data: entity } = await supabase
       .from(table)
       .select("id")
@@ -47,15 +49,15 @@ export async function createUploadUrlAction(
       .eq("tenant_id", active.tenantId)
       .is("deleted_at", null)
       .maybeSingle()
-    if (!entity) return { error: "Registro não encontrado." }
+    if (!entity) return { error: t("recordNotFound") }
     bucket = "attachments"
     folder = `${input.entityType}/${input.entityId}`
   } else {
     if (!input.mimeType.startsWith("image/")) {
-      return { error: "Envie apenas imagens." }
+      return { error: t("storage.imagesOnly") }
     }
     if (input.sizeBytes > SOCIAL_IMAGE_MAX_BYTES) {
-      return { error: "A imagem deve ter no máximo 10 MB." }
+      return { error: t("storage.imageTooLarge") }
     }
     const { data: post } = await supabase
       .from("social_posts")
@@ -64,13 +66,13 @@ export async function createUploadUrlAction(
       .eq("tenant_id", active.tenantId)
       .is("deleted_at", null)
       .maybeSingle()
-    if (!post) return { error: "Post inválido." }
+    if (!post) return { error: t("storage.invalidPost") }
     bucket = "social_media"
     folder = `social/${input.postId}`
   }
 
   const limit = await checkStorageLimit(active.tenantId, input.sizeBytes)
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
   const path = storageObjectPath(active.tenantId, folder, input.fileName)
   const { data, error } = await supabase.storage
@@ -82,7 +84,7 @@ export async function createUploadUrlAction(
       bucket,
       error: error?.message ?? "sem token",
     })
-    return { error: "Não foi possível preparar o envio. Tente novamente." }
+    return { error: t("storage.prepareUploadFailed") }
   }
 
   return { bucket, path, token: data.token }

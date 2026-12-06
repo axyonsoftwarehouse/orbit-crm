@@ -8,6 +8,7 @@ import {
   DOCUMENT_KIND,
   deliverDocumentEmail,
 } from "@/server/document-sharing/deliver"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import type { DocumentKind } from "@/server/queries/documents"
 
 const MAX_RECIPIENTS = 20
@@ -30,15 +31,16 @@ export async function sendDocumentAction(input: {
   contactIds: string[]
   message?: string
 }): Promise<SendDocumentResult> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const config = DOCUMENT_KIND[input.kind]
-  if (!config) return { error: "Documento inválido." }
+  if (!config) return { error: t("documents.invalid") }
 
   const contactIds = [...new Set(input.contactIds)].slice(0, MAX_RECIPIENTS)
   if (contactIds.length === 0) {
-    return { error: "Selecione pelo menos um contato." }
+    return { error: t("selectAtLeastOneContact") }
   }
 
   const supabase = await createClient()
@@ -62,12 +64,12 @@ export async function sendDocumentAction(input: {
     expiry_date?: string | null
     due_date?: string | null
   } | null
-  if (!row) return { error: "Documento não encontrado." }
+  if (!row) return { error: t("documents.notFound") }
   if (!row.company_id) {
-    return { error: "Defina o cliente do documento antes de enviar." }
+    return { error: t("documents.defineClientBeforeSend") }
   }
   if (!(config.sendable as readonly number[]).includes(row.status)) {
-    return { error: "Este documento não pode mais ser enviado." }
+    return { error: t("documents.cannotSendAnymore") }
   }
 
   const { data: contactRows } = await supabase
@@ -86,7 +88,7 @@ export async function sendDocumentAction(input: {
     }[]
   ).filter((contact) => Boolean(contact.email?.trim()))
   if (recipients.length !== contactIds.length) {
-    return { error: "Selecione contatos deste cliente com e-mail." }
+    return { error: t("selectClientContactsWithEmail") }
   }
 
   const user = await getUser()
@@ -110,7 +112,7 @@ export async function sendDocumentAction(input: {
     sent,
     success:
       sent === total
-        ? `Enviado para ${sent} contato(s).`
-        : `Enviado para ${sent} de ${total} contato(s).`,
+        ? t("sentToContacts", { count: sent })
+        : t("sentToContactsPartial", { sent, total }),
   }
 }

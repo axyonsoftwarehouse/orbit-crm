@@ -1,9 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { computeTotals, type LineItemInput } from "@/lib/documents/totals"
 import { dbError } from "@/lib/db-error"
+import type { Locale } from "@/i18n/config"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { documentSchema, type DocumentInput } from "@/lib/validations/documents"
 
-export function parseDocumentForm(formData: FormData) {
+export function parseDocumentForm(
+  formData: FormData,
+  locale: Locale = "pt-BR",
+) {
   let items: unknown = []
   try {
     items = JSON.parse(String(formData.get("items") ?? "[]"))
@@ -11,22 +16,25 @@ export function parseDocumentForm(formData: FormData) {
     items = []
   }
 
-  return documentSchema.safeParse({
-    company_id: formData.get("company_id") || undefined,
-    project_id: formData.get("project_id") || undefined,
-    date: formData.get("date"),
-    due_date: formData.get("due_date") || undefined,
-    expiry_date: formData.get("expiry_date") || undefined,
-    currency: formData.get("currency") || undefined,
-    discount_type: formData.get("discount_type") || undefined,
-    discount_percent: formData.get("discount_percent"),
-    discount_total: formData.get("discount_total"),
-    adjustment: formData.get("adjustment"),
-    reference_no: formData.get("reference_no") || undefined,
-    client_note: formData.get("client_note") || undefined,
-    terms: formData.get("terms") || undefined,
-    items,
-  })
+  return documentSchema.safeParse(
+    {
+      company_id: formData.get("company_id") || undefined,
+      project_id: formData.get("project_id") || undefined,
+      date: formData.get("date"),
+      due_date: formData.get("due_date") || undefined,
+      expiry_date: formData.get("expiry_date") || undefined,
+      currency: formData.get("currency") || undefined,
+      discount_type: formData.get("discount_type") || undefined,
+      discount_percent: formData.get("discount_percent"),
+      discount_total: formData.get("discount_total"),
+      adjustment: formData.get("adjustment"),
+      reference_no: formData.get("reference_no") || undefined,
+      client_note: formData.get("client_note") || undefined,
+      terms: formData.get("terms") || undefined,
+      items,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export function buildDocumentValues(data: DocumentInput) {

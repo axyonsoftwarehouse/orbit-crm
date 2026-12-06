@@ -10,6 +10,9 @@ import {
   DEFAULT_LEAD_SOURCES,
   DEFAULT_LEAD_STATUSES,
 } from "@/lib/leads-defaults"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { createTenantSchema } from "@/lib/validations/auth"
 import { planSchema } from "@/lib/validations/plan"
 import { PLAN_LIMIT_FIELDS } from "@/lib/constants"
@@ -21,20 +24,24 @@ export async function updateTenantAction(
   _prevState: UpdateTenantState,
   formData: FormData,
 ): Promise<UpdateTenantState> {
+  const { t, locale } = await getActionI18n()
   const profile = await getProfile()
   if (!profile?.is_super_admin) {
-    return { error: "Apenas super-admins podem editar empresas." }
+    return { error: t("platform.onlySuperAdminEdit") }
   }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Empresa inválida." }
+  if (!id) return { error: t("platform.invalidTenant") }
 
-  const parsed = createTenantSchema.safeParse({
-    name: formData.get("name"),
-    slug: formData.get("slug") || undefined,
-  })
+  const parsed = createTenantSchema.safeParse(
+    {
+      name: formData.get("name"),
+      slug: formData.get("slug") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const slug = parsed.data.slug ?? slugify(parsed.data.name)
@@ -46,18 +53,18 @@ export async function updateTenantAction(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Este slug já está em uso por outra empresa." }
+      return { error: t("platform.slugInUse") }
     }
     return dbError(
       "platform.update_tenant",
       error,
-      "Não foi possível atualizar a empresa.",
+      t("platform.updateTenantFailed"),
     )
   }
 
   revalidatePath("/plataforma")
   revalidatePath("/app", "layout")
-  return { success: "Empresa atualizada." }
+  return { success: t("platform.tenantUpdated") }
 }
 
 function slugify(value: string) {
@@ -73,18 +80,22 @@ export async function createTenantAction(
   _prevState: CreateTenantState,
   formData: FormData,
 ): Promise<CreateTenantState> {
+  const { t, locale } = await getActionI18n()
   const profile = await getProfile()
   if (!profile?.is_super_admin) {
-    return { error: "Apenas super-admins podem criar empresas." }
+    return { error: t("platform.onlySuperAdminCreate") }
   }
 
-  const parsed = createTenantSchema.safeParse({
-    name: formData.get("name"),
-    slug: formData.get("slug") || undefined,
-  })
+  const parsed = createTenantSchema.safeParse(
+    {
+      name: formData.get("name"),
+      slug: formData.get("slug") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const slug = parsed.data.slug ?? slugify(parsed.data.name)
@@ -100,7 +111,7 @@ export async function createTenantAction(
     return dbError(
       "platform.create_tenant",
       error,
-      "Não foi possível criar a empresa.",
+      t("platform.createTenantFailed"),
     )
   }
 
@@ -117,7 +128,7 @@ export async function createTenantAction(
       return dbError(
         "platform.create_tenant.membership",
         memberError,
-        "Empresa criada, mas falhou incluir você como proprietário.",
+        t("platform.ownerMembershipFailed"),
       )
     }
   }
@@ -144,26 +155,29 @@ export async function createTenantAction(
     .insert(DEFAULT_DEPARTMENTS.map((name) => ({ tenant_id: tenant.id, name })))
 
   revalidatePath("/plataforma")
-  return { success: `Empresa "${parsed.data.name}" criada.` }
+  return { success: t("platform.tenantCreated", { name: parsed.data.name }) }
 }
 
 export type PlanFormState = { error?: string; success?: string } | undefined
 
-function parsePlan(formData: FormData) {
-  return planSchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description") || undefined,
-    price: formData.get("price") ?? 0,
-    interval: formData.get("interval") || "monthly",
-    trial_days: formData.get("trial_days") ?? 0,
-    most_popular: formData.get("most_popular") === "on",
-    limits: Object.fromEntries(
-      PLAN_LIMIT_FIELDS.map((field) => [
-        field.key,
-        formData.get(`limits_${field.key}`),
-      ]),
-    ),
-  })
+function parsePlan(formData: FormData, locale: Locale) {
+  return planSchema.safeParse(
+    {
+      name: formData.get("name"),
+      description: formData.get("description") || undefined,
+      price: formData.get("price") ?? 0,
+      interval: formData.get("interval") || "monthly",
+      trial_days: formData.get("trial_days") ?? 0,
+      most_popular: formData.get("most_popular") === "on",
+      limits: Object.fromEntries(
+        PLAN_LIMIT_FIELDS.map((field) => [
+          field.key,
+          formData.get(`limits_${field.key}`),
+        ]),
+      ),
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 async function requireSuperAdminOrError() {
@@ -175,13 +189,14 @@ export async function createPlanAction(
   _prevState: PlanFormState,
   formData: FormData,
 ): Promise<PlanFormState> {
+  const { t, locale } = await getActionI18n()
   if (!(await requireSuperAdminOrError())) {
-    return { error: "Apenas super-admins podem gerenciar planos." }
+    return { error: t("platform.onlySuperAdminPlans") }
   }
 
-  const parsed = parsePlan(formData)
+  const parsed = parsePlan(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -194,26 +209,27 @@ export async function createPlanAction(
     most_popular: parsed.data.most_popular,
     limits: parsed.data.limits,
   })
-  if (error) return dbError("platform", error)
+  if (error) return dbError("platform", error, t("operationFailed"))
 
   revalidatePath("/plataforma")
-  return { success: "Plano criado." }
+  return { success: t("platform.planCreated") }
 }
 
 export async function updatePlanAction(
   _prevState: PlanFormState,
   formData: FormData,
 ): Promise<PlanFormState> {
+  const { t, locale } = await getActionI18n()
   if (!(await requireSuperAdminOrError())) {
-    return { error: "Apenas super-admins podem gerenciar planos." }
+    return { error: t("platform.onlySuperAdminPlans") }
   }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Plano inválido." }
+  if (!id) return { error: t("platform.invalidPlan") }
 
-  const parsed = parsePlan(formData)
+  const parsed = parsePlan(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -229,10 +245,10 @@ export async function updatePlanAction(
       limits: parsed.data.limits,
     })
     .eq("id", id)
-  if (error) return dbError("platform", error)
+  if (error) return dbError("platform", error, t("operationFailed"))
 
   revalidatePath("/plataforma")
-  return { success: "Plano atualizado." }
+  return { success: t("platform.planUpdated") }
 }
 
 export async function deletePlanAction(formData: FormData) {

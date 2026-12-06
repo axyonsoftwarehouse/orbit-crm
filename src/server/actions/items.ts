@@ -12,6 +12,9 @@ import {
   importItemRowSchema,
   itemSchema,
 } from "@/lib/validations/items"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { normalizeItemKey } from "@/lib/items/import"
 
 export type ItemFormState = { error?: string; success?: string } | undefined
@@ -29,18 +32,21 @@ export type ItemImportState =
 
 const PATHS = ["/app/itens", "/app/itens/grupos"]
 
-function invalid(formData: FormData) {
-  return itemSchema.safeParse({
-    description: formData.get("description"),
-    long_description: formData.get("long_description") || undefined,
-    group_id: formData.get("group_id") || undefined,
-    rate: formData.get("rate"),
-    purchase_price: formData.get("purchase_price") || undefined,
-    unit: formData.get("unit") || undefined,
-    tax_name: formData.get("tax_name") || undefined,
-    tax_rate: formData.get("tax_rate") || undefined,
-    active: formData.get("active") === "on",
-  })
+function invalid(formData: FormData, locale: Locale) {
+  return itemSchema.safeParse(
+    {
+      description: formData.get("description"),
+      long_description: formData.get("long_description") || undefined,
+      group_id: formData.get("group_id") || undefined,
+      rate: formData.get("rate"),
+      purchase_price: formData.get("purchase_price") || undefined,
+      unit: formData.get("unit") || undefined,
+      tax_name: formData.get("tax_name") || undefined,
+      tax_rate: formData.get("tax_rate") || undefined,
+      active: formData.get("active") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 function itemValues(data: ReturnType<typeof invalid>) {
@@ -67,15 +73,16 @@ export async function createItemAction(
   _prevState: ItemFormState,
   formData: FormData,
 ): Promise<ItemFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = invalid(formData)
+  const parsed = invalid(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
   const values = itemValues(parsed)
-  if (!values) return { error: "Dados inválidos." }
+  if (!values) return { error: t("invalidData") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -84,28 +91,29 @@ export async function createItemAction(
     created_by: user?.id ?? null,
     ...values,
   })
-  if (error) return dbError("items.create", error, "Falha ao criar o item.")
+  if (error) return dbError("items.create", error, t("items.createFailed"))
 
   revalidateItems()
-  return { success: "Item criado." }
+  return { success: t("items.created") }
 }
 
 export async function updateItemAction(
   _prevState: ItemFormState,
   formData: FormData,
 ): Promise<ItemFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Item inválido." }
+  if (!id) return { error: t("items.invalid") }
 
-  const parsed = invalid(formData)
+  const parsed = invalid(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
   const values = itemValues(parsed)
-  if (!values) return { error: "Dados inválidos." }
+  if (!values) return { error: t("invalidData") }
 
   const supabase = await createClient()
   const { error } = await supabase
@@ -113,10 +121,10 @@ export async function updateItemAction(
     .update(values)
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
-  if (error) return dbError("items.update", error, "Falha ao atualizar o item.")
+  if (error) return dbError("items.update", error, t("items.updateFailed"))
 
   revalidateItems()
-  return { success: "Item atualizado." }
+  return { success: t("items.updated") }
 }
 
 export async function deleteItemAction(formData: FormData): Promise<void> {
@@ -212,12 +220,16 @@ export async function createItemGroupAction(
   _prevState: ItemGroupFormState,
   formData: FormData,
 ): Promise<ItemGroupFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = itemGroupSchema.safeParse({ name: formData.get("name") })
+  const parsed = itemGroupSchema.safeParse(
+    { name: formData.get("name") },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -227,28 +239,32 @@ export async function createItemGroupAction(
   })
   if (error) {
     if (isDuplicateName(error)) {
-      return { error: "Já existe um grupo com esse nome." }
+      return { error: t("items.groupDuplicate") }
     }
-    return dbError("item_groups.create", error, "Falha ao criar o grupo.")
+    return dbError("item_groups.create", error, t("items.groupCreateFailed"))
   }
 
   revalidateItems()
-  return { success: "Grupo criado." }
+  return { success: t("items.groupCreated") }
 }
 
 export async function updateItemGroupAction(
   _prevState: ItemGroupFormState,
   formData: FormData,
 ): Promise<ItemGroupFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Grupo inválido." }
+  if (!id) return { error: t("items.groupInvalid") }
 
-  const parsed = itemGroupSchema.safeParse({ name: formData.get("name") })
+  const parsed = itemGroupSchema.safeParse(
+    { name: formData.get("name") },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -259,33 +275,34 @@ export async function updateItemGroupAction(
     .eq("tenant_id", active.tenantId)
   if (error) {
     if (isDuplicateName(error)) {
-      return { error: "Já existe um grupo com esse nome." }
+      return { error: t("items.groupDuplicate") }
     }
-    return dbError("item_groups.update", error, "Falha ao atualizar o grupo.")
+    return dbError("item_groups.update", error, t("items.groupUpdateFailed"))
   }
 
   revalidateItems()
-  return { success: "Grupo atualizado." }
+  return { success: t("items.groupUpdated") }
 }
 
 export async function deleteItemGroupAction(
   _prevState: ItemGroupFormState,
   formData: FormData,
 ): Promise<ItemGroupFormState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!isManager(active.role)) {
-    return { error: "Só owner/admin podem excluir grupos." }
+    return { error: t("items.onlyManagersDeleteGroups") }
   }
 
   const id = String(formData.get("id") ?? "")
   const mode = String(formData.get("mode") ?? "block")
   const target = String(formData.get("target_group_id") ?? "")
   if (!z.string().uuid().safeParse(id).success) {
-    return { error: "Grupo inválido." }
+    return { error: t("items.groupInvalid") }
   }
   if (target && !z.string().uuid().safeParse(target).success) {
-    return { error: "Grupo de destino inválido." }
+    return { error: t("items.targetGroupInvalid") }
   }
 
   const supabase = await createClient()
@@ -299,7 +316,7 @@ export async function deleteItemGroupAction(
 
   if ((count ?? 0) > 0) {
     if (mode !== "move") {
-      return { error: "Mova os itens antes de excluir o grupo." }
+      return { error: t("items.moveItemsBeforeDelete") }
     }
 
     const { error } = await supabase
@@ -308,11 +325,7 @@ export async function deleteItemGroupAction(
       .eq("tenant_id", active.tenantId)
       .eq("group_id", id)
     if (error) {
-      return dbError(
-        "item_groups.move",
-        error,
-        "Não foi possível mover os itens do grupo.",
-      )
+      return dbError("item_groups.move", error, t("items.moveItemsFailed"))
     }
   }
 
@@ -322,35 +335,32 @@ export async function deleteItemGroupAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
   if (error) {
-    return dbError(
-      "item_groups.delete",
-      error,
-      "Não foi possível excluir o grupo.",
-    )
+    return dbError("item_groups.delete", error, t("items.groupDeleteFailed"))
   }
 
   revalidateItems()
-  return { success: "Grupo excluído." }
+  return { success: t("items.groupDeleted") }
 }
 
 export async function importItemsAction(
   _prevState: ItemImportState,
   formData: FormData,
 ): Promise<ItemImportState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   let payload: unknown
   try {
     payload = JSON.parse(String(formData.get("rows") ?? "[]"))
   } catch {
-    return { error: "Não foi possível ler as linhas do arquivo." }
+    return { error: t("items.readRowsFailed") }
   }
   if (!Array.isArray(payload)) {
-    return { error: "Não foi possível ler as linhas do arquivo." }
+    return { error: t("items.readRowsFailed") }
   }
   if (payload.length > 1000) {
-    return { error: "A importação passa de 1000 linhas. Divida o arquivo." }
+    return { error: t("items.tooManyRows") }
   }
 
   const rows: {
@@ -364,10 +374,13 @@ export async function importItemsAction(
   }[] = []
 
   for (const [index, row] of payload.entries()) {
-    const parsed = importItemRowSchema.safeParse(row)
+    const parsed = importItemRowSchema.safeParse(row, {
+      error: zodErrorMap(locale),
+    })
     if (!parsed.success) {
-      const message = parsed.error.issues[0]?.message ?? "dados inválidos"
-      return { error: `Linha ${index + 1}: ${message}` }
+      const message =
+        parsed.error.issues[0]?.message ?? t("items.invalidRowData")
+      return { error: t("items.rowError", { line: index + 1, message }) }
     }
     rows.push({
       description: parsed.data.description,
@@ -415,7 +428,7 @@ export async function importItemsAction(
   const skipped = rows.length - selected.length
 
   if (selected.length === 0) {
-    return { error: "Nenhuma linha válida para importar." }
+    return { error: t("items.noValidRows") }
   }
 
   const missingGroups = new Map<string, string>()
@@ -439,7 +452,7 @@ export async function importItemsAction(
       )
       .select("id, name")
     if (error) {
-      return dbError("item_groups.import", error, "Falha ao criar os grupos.")
+      return dbError("item_groups.import", error, t("items.importGroupsFailed"))
     }
     for (const group of (data ?? []) as { id: string; name: string }[]) {
       groupByName.set(normalizeItemKey(group.name), group.id)
@@ -470,12 +483,12 @@ export async function importItemsAction(
     if (createdGroupIds.length > 0) {
       await supabase.from("item_groups").delete().in("id", createdGroupIds)
     }
-    return dbError("items.import", error, "Falha ao importar os itens.")
+    return dbError("items.import", error, t("items.importFailed"))
   }
 
   revalidateItems()
   return {
-    success: `${selected.length} item(ns) importado(s), ${skipped} ignorado(s).`,
+    success: t("items.importSuccess", { created: selected.length, skipped }),
     created: selected.length,
     skipped,
     groupsCreated: createdGroupIds.length,

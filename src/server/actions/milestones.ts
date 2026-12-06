@@ -7,38 +7,45 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { milestoneSchema } from "@/lib/validations/milestones"
 import { checkPlanLimit } from "@/server/plan-limits"
 
 export type MilestoneFormState =
   { error?: string; success?: string } | undefined
 
-function parseMilestone(formData: FormData) {
-  return milestoneSchema.safeParse({
-    project_id: formData.get("project_id"),
-    name: formData.get("name"),
-    description: formData.get("description") || undefined,
-    status: formData.get("status") ?? 1,
-    color: formData.get("color") || undefined,
-    start_date: formData.get("start_date") || undefined,
-    due_date: formData.get("due_date") || undefined,
-  })
+function parseMilestone(formData: FormData, locale: Locale) {
+  return milestoneSchema.safeParse(
+    {
+      project_id: formData.get("project_id"),
+      name: formData.get("name"),
+      description: formData.get("description") || undefined,
+      status: formData.get("status") ?? 1,
+      color: formData.get("color") || undefined,
+      start_date: formData.get("start_date") || undefined,
+      due_date: formData.get("due_date") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createMilestoneAction(
   _prevState: MilestoneFormState,
   formData: FormData,
 ): Promise<MilestoneFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = parseMilestone(formData)
+  const parsed = parseMilestone(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const limit = await checkPlanLimit(active.tenantId, "milestones")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -58,25 +65,26 @@ export async function createMilestoneAction(
     date_finished: parsed.data.status === 3 ? new Date().toISOString() : null,
   })
 
-  if (error) return dbError("milestones", error)
+  if (error) return dbError("milestones", error, t("operationFailed"))
 
   revalidatePath(`/app/projetos/${parsed.data.project_id}`)
-  return { success: "Marco criado." }
+  return { success: t("milestones.created") }
 }
 
 export async function updateMilestoneAction(
   _prevState: MilestoneFormState,
   formData: FormData,
 ): Promise<MilestoneFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Marco inválido." }
+  if (!id) return { error: t("milestones.invalid") }
 
-  const parsed = parseMilestone(formData)
+  const parsed = parseMilestone(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -89,10 +97,10 @@ export async function updateMilestoneAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("milestones", error)
+  if (error) return dbError("milestones", error, t("operationFailed"))
 
   revalidatePath(`/app/projetos/${parsed.data.project_id}`)
-  return { success: "Marco atualizado." }
+  return { success: t("milestones.updated") }
 }
 
 export async function deleteMilestoneAction(formData: FormData) {

@@ -2440,5 +2440,243 @@
       "category": "Categoria",
       "person": "Pessoa"
     }
+  },
+  "serverActions": {
+    "noActiveTenant": "Nenhuma empresa ativa.",
+    "invalidData": "Dados inválidos.",
+    "planLimitReached": "Limite do plano atingido.",
+    "operationFailed": "Não foi possível concluir a operação. Tente novamente.",
+    "noPermission": "Sem permissão.",
+    "sessionExpired": "Sessão expirada.",
+    "sessionExpiredSignIn": "Sessão expirada. Entre novamente.",
+    "invalidSession": "Sessão inválida.",
+    "notAuthenticated": "Não autenticado.",
+    "invalidEntity": "Entidade inválida.",
+    "invalidFilePath": "Caminho de arquivo inválido.",
+    "recordNotFound": "Registro não encontrado.",
+    "generateNumberFailed": "Falha ao gerar o número.",
+    "selectAtLeastOneContact": "Selecione pelo menos um contato.",
+    "selectClientContactsWithEmail": "Selecione contatos deste cliente com e-mail.",
+    "sentToContacts": "Enviado para {count} contato(s).",
+    "sentToContactsPartial": "Enviado para {sent} de {total} contato(s).",
+    "estimates": {
+      "createFailed": "Falha ao criar o orçamento.",
+      "itemsNotSaved": "Orçamento criado, mas os itens não foram salvos. Edite o orçamento e tente de novo.",
+      "created": "Orçamento criado.",
+      "invalid": "Orçamento inválido.",
+      "updated": "Orçamento atualizado."
+    },
+    "invoices": {
+      "createFailed": "Falha ao criar a fatura.",
+      "itemsNotSaved": "Fatura criada, mas os itens não foram salvos. Edite a fatura e tente de novo.",
+      "created": "Fatura criada.",
+      "invalid": "Fatura inválida.",
+      "notFound": "Fatura não encontrada.",
+      "updated": "Fatura atualizada.",
+      "invalidAmount": "Informe um valor válido.",
+      "paymentDateRequired": "Informe a data do pagamento.",
+      "paymentRecorded": "Pagamento registrado."
+    },
+    "contracts": {
+      "created": "Contrato criado.",
+      "invalid": "Contrato inválido.",
+      "updated": "Contrato atualizado.",
+      "notFound": "Contrato não encontrado.",
+      "alreadySigned": "Este contrato já está assinado.",
+      "defineClientBeforeSend": "Defina o cliente do contrato antes de enviar.",
+      "emailNotConfigured": "E-mail não configurado. Configure o Resend para enviar contratos.",
+      "emailSendFailed": "Não foi possível enviar o e-mail. Tente novamente."
+    },
+    "documents": {
+      "invalid": "Documento inválido.",
+      "notFound": "Documento não encontrado.",
+      "defineClientBeforeSend": "Defina o cliente do documento antes de enviar.",
+      "cannotSendAnymore": "Este documento não pode mais ser enviado."
+    },
+    "expenses": {
+      "created": "Despesa criada.",
+      "invalid": "Despesa inválida.",
+      "updated": "Despesa atualizada."
+    },
+    "projects": {
+      "created": "Projeto criado.",
+      "invalid": "Projeto inválido.",
+      "updated": "Projeto atualizado."
+    },
+    "milestones": {
+      "created": "Marco criado.",
+      "invalid": "Marco inválido.",
+      "updated": "Marco atualizado."
+    },
+    "gantt": {
+      "invalidTask": "Tarefa inválida.",
+      "invalidDates": "Datas inválidas.",
+      "startAfterEnd": "A data de início não pode ser após o término.",
+      "scheduleUpdated": "Cronograma atualizado.",
+      "selfDependency": "Uma tarefa não pode depender de si mesma.",
+      "cycleDependency": "Essa dependência criaria um ciclo.",
+      "duplicateDependency": "Dependência já existe.",
+      "dependencyAdded": "Dependência adicionada.",
+      "dependencyRemoved": "Dependência removida."
+    },
+    "time": {
+      "entryAdded": "Lançamento adicionado."
+    },
+    "items": {
+      "createFailed": "Falha ao criar o item.",
+      "created": "Item criado.",
+      "invalid": "Item inválido.",
+      "updateFailed": "Falha ao atualizar o item.",
+      "updated": "Item atualizado.",
+      "groupDuplicate": "Já existe um grupo com esse nome.",
+      "groupCreateFailed": "Falha ao criar o grupo.",
+      "groupCreated": "Grupo criado.",
+      "groupInvalid": "Grupo inválido.",
+      "groupUpdateFailed": "Falha ao atualizar o grupo.",
+      "groupUpdated": "Grupo atualizado.",
+      "onlyManagersDeleteGroups": "Só owner/admin podem excluir grupos.",
+      "targetGroupInvalid": "Grupo de destino inválido.",
+      "moveItemsBeforeDelete": "Mova os itens antes de excluir o grupo.",
+      "moveItemsFailed": "Não foi possível mover os itens do grupo.",
+      "groupDeleteFailed": "Não foi possível excluir o grupo.",
+      "groupDeleted": "Grupo excluído.",
+      "readRowsFailed": "Não foi possível ler as linhas do arquivo.",
+      "tooManyRows": "A importação passa de 1000 linhas. Divida o arquivo.",
+      "rowError": "Linha {line}: {message}",
+      "invalidRowData": "dados inválidos",
+      "noValidRows": "Nenhuma linha válida para importar.",
+      "importGroupsFailed": "Falha ao criar os grupos.",
+      "importFailed": "Falha ao importar os itens.",
+      "importSuccess": "{created} item(ns) importado(s), {skipped} ignorado(s)."
+    },
+    "tickets": {
+      "created": "Ticket criado.",
+      "invalid": "Ticket inválido.",
+      "updated": "Ticket atualizado."
+    },
+    "kb": {
+      "categoryCreated": "Categoria criada.",
+      "articleInvalid": "Artigo inválido.",
+      "articleUpdated": "Artigo atualizado.",
+      "faqAdded": "FAQ adicionada."
+    },
+    "seo": {
+      "siteAdded": "Site adicionado ao monitoramento.",
+      "auditFailed": "Não foi possível executar a auditoria.",
+      "auditInvalid": "Auditoria inválida.",
+      "completedAuditNotFound": "Auditoria concluída não encontrada.",
+      "aiSummaryGenerated": "Resumo com IA gerado.",
+      "aiSummaryFailed": "Não foi possível gerar o resumo."
+    },
+    "goals": {
+      "created": "Meta criada.",
+      "invalid": "Meta inválida.",
+      "updated": "Meta atualizada."
+    },
+    "import": {
+      "selectCsv": "Selecione um arquivo CSV.",
+      "fileTooLarge": "Arquivo muito grande (máximo 2 MB).",
+      "readFileFailed": "Falha ao ler o arquivo.",
+      "noNameColumn": "Nenhuma linha com 'Nome' encontrada.",
+      "planLimitStopped": "Limite do plano atingido; importação interrompida.",
+      "rowFailed": "{name}: não foi possível importar",
+      "completed": "Importação concluída: {created} criado(s), {skipped} ignorado(s)."
+    },
+    "tags": {
+      "duplicateName": "Já existe uma tag com esse nome.",
+      "created": "Tag criada.",
+      "invalid": "Tag inválida.",
+      "updated": "Tag atualizada."
+    },
+    "customFields": {
+      "duplicateKey": "Já existe um campo com essa chave nessa entidade.",
+      "created": "Campo criado.",
+      "invalid": "Campo inválido.",
+      "updated": "Campo atualizado."
+    },
+    "storage": {
+      "invalidFile": "Arquivo inválido.",
+      "imagesOnly": "Envie apenas imagens.",
+      "imageTooLarge": "A imagem deve ter no máximo 10 MB.",
+      "invalidPost": "Post inválido.",
+      "prepareUploadFailed": "Não foi possível preparar o envio. Tente novamente."
+    },
+    "email": {
+      "noPermission": "Você não tem permissão para editar modelos.",
+      "invalidTemplate": "Modelo inválido.",
+      "subjectRequired": "Informe o assunto.",
+      "bodyRequired": "Informe o corpo do e-mail.",
+      "saved": "Modelo salvo."
+    },
+    "tenant": {
+      "noAccess": "Você não tem acesso a esta empresa.",
+      "noPermission": "Você não tem permissão para editar a empresa.",
+      "settingsSaved": "Configuração salva.",
+      "logoTooLarge": "O logo deve ter no máximo 2 MB.",
+      "imageFileRequired": "Envie um arquivo de imagem.",
+      "logoUploadFailed": "Não foi possível enviar o logo.",
+      "updated": "Empresa atualizada."
+    },
+    "platform": {
+      "onlySuperAdminEdit": "Apenas super-admins podem editar empresas.",
+      "onlySuperAdminCreate": "Apenas super-admins podem criar empresas.",
+      "onlySuperAdminPlans": "Apenas super-admins podem gerenciar planos.",
+      "invalidTenant": "Empresa inválida.",
+      "slugInUse": "Este slug já está em uso por outra empresa.",
+      "updateTenantFailed": "Não foi possível atualizar a empresa.",
+      "tenantUpdated": "Empresa atualizada.",
+      "createTenantFailed": "Não foi possível criar a empresa.",
+      "ownerMembershipFailed": "Empresa criada, mas falhou incluir você como proprietário.",
+      "tenantCreated": "Empresa \"{name}\" criada.",
+      "planCreated": "Plano criado.",
+      "invalidPlan": "Plano inválido.",
+      "planUpdated": "Plano atualizado."
+    },
+    "social": {
+      "onlyManagersSettings": "Apenas owner/admin podem alterar as configurações.",
+      "settingsSaved": "Configurações salvas.",
+      "onlyManagersConnect": "Apenas owner/admin podem conectar contas.",
+      "useConnectButton": "Use o botão Conectar conta para Instagram e LinkedIn; o cadastro manual é só para as demais redes.",
+      "accountAdded": "Conta adicionada.",
+      "targetsOtherCompany": "Selecione apenas contas deste cliente ou da agência.",
+      "targetsInvalid": "Selecione contas válidas da empresa.",
+      "postCreatedDraft": "Post criado como rascunho.",
+      "postCreatedApproved": "Post aprovado e pronto para agendar.",
+      "postNotFound": "Post não encontrado.",
+      "postPendingApprovalLocked": "O post está com o cliente para aprovação e não pode ser editado agora.",
+      "postNotEditable": "Este post não pode mais ser editado.",
+      "postWithoutCompany": "Post sem cliente.",
+      "postConflict": "O post mudou enquanto você editava. Recarregue a página.",
+      "postSavedResetApproval": "Post salvo. Ele voltou para rascunho: envie de novo para aprovação.",
+      "postSaved": "Post salvo.",
+      "postInvalid": "Post inválido.",
+      "mediaNotEditable": "A mídia deste post não pode mais ser alterada."
+    },
+    "assistant": {
+      "noPermission": "Você não tem permissão para alterar o assistente.",
+      "invalidBudget": "Informe um teto mensal válido (US$ 0 a 99999999,99).",
+      "enabled": "Assistente ativado.",
+      "disabled": "Assistente desativado.",
+      "projectNotFoundForClient": "Projeto não encontrado para este cliente.",
+      "invalidAssignee": "Responsável inválido."
+    },
+    "copilot": {
+      "busy": "Esta ação já está sendo processada.",
+      "notReady": "Aguarde um instante e tente de novo.",
+      "invalidCard": "Cartão inválido.",
+      "stageNotFound": "Etapa não encontrada.",
+      "sourceNotFound": "Origem não encontrada.",
+      "leadNotFound": "Lead não encontrado.",
+      "projectNotFound": "Projeto não encontrado.",
+      "clientNotFound": "Cliente não encontrado.",
+      "invalidStartDate": "Data de início inválida.",
+      "invalidEndDate": "Data de fim inválida.",
+      "endBeforeStart": "O fim deve ser depois do início.",
+      "threadNotFound": "Conversa não encontrada.",
+      "unavailable": "O assistente não está disponível.",
+      "invalidTitle": "Título inválido.",
+      "titleRequired": "Informe um título.",
+      "titleTooLong": "O título aceita até {max} caracteres."
+    }
   }
 }

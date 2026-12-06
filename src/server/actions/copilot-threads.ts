@@ -6,20 +6,15 @@ import { getUser } from "@/lib/auth"
 import { dbError } from "@/lib/db-error"
 import { createClient } from "@/lib/supabase/server"
 import { getActiveMembership } from "@/lib/tenant"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import { isCopilotEnabled } from "@/server/queries/copilot-gate"
 
 export type ThreadActionResult = { ok: true } | { ok: false; error: string }
 
 const TITLE_MAX = 120
 const idSchema = z.string().uuid()
-const titleSchema = z
-  .string()
-  .trim()
-  .min(1, "Informe um título.")
-  .max(TITLE_MAX, `O título aceita até ${TITLE_MAX} caracteres.`)
 
-const FAILED = "Não foi possível concluir a operação. Tente novamente."
-const NOT_FOUND = "Conversa não encontrada."
+type ActionT = Awaited<ReturnType<typeof getActionI18n>>["t"]
 
 const fail = (error: string): ThreadActionResult => ({ ok: false, error })
 
@@ -35,16 +30,19 @@ type ThreadContext =
       tenantId: string
     }
 
-async function threadContext(threadId: unknown): Promise<ThreadContext> {
+async function threadContext(
+  threadId: unknown,
+  t: ActionT,
+): Promise<ThreadContext> {
   if (!idSchema.safeParse(threadId).success)
-    return { ok: false, error: NOT_FOUND }
+    return { ok: false, error: t("copilot.threadNotFound") }
   const user = await getUser()
-  if (!user) return { ok: false, error: "Sessão expirada. Entre novamente." }
+  if (!user) return { ok: false, error: t("sessionExpiredSignIn") }
   const membership = await getActiveMembership()
-  if (!membership) return { ok: false, error: "Nenhuma empresa ativa." }
+  if (!membership) return { ok: false, error: t("noActiveTenant") }
   const supabase = await createClient()
   if (!(await isCopilotEnabled(membership.tenantId, supabase))) {
-    return { ok: false, error: "O assistente não está disponível." }
+    return { ok: false, error: t("copilot.unavailable") }
   }
   return { ok: true, supabase, tenantId: membership.tenantId }
 }
@@ -54,10 +52,16 @@ type Mutation = {
   error: { message: string } | null
 }
 
-function finish(context: string, result: Mutation): ThreadActionResult {
-  if (result.error) return fail(dbError(context, result.error, FAILED).error)
+function finish(
+  context: string,
+  result: Mutation,
+  t: ActionT,
+): ThreadActionResult {
+  if (result.error)
+    return fail(dbError(context, result.error, t("operationFailed")).error)
   // RLS filtra em silêncio: zero linhas = não existe ou não é do usuário.
-  if (!result.data || result.data.length === 0) return fail(NOT_FOUND)
+  if (!result.data || result.data.length === 0)
+    return fail(t("copilot.threadNotFound"))
   revalidatePath("/app/assistente", "layout")
   return { ok: true }
 }
@@ -66,11 +70,17 @@ export async function renameThreadAction(
   threadId: string,
   title: string,
 ): Promise<ThreadActionResult> {
+  const { t } = await getActionI18n()
+  const titleSchema = z
+    .string()
+    .trim()
+    .min(1, t("copilot.titleRequired"))
+    .max(TITLE_MAX, t("copilot.titleTooLong", { max: TITLE_MAX }))
   const parsed = titleSchema.safeParse(title)
   if (!parsed.success) {
-    return fail(parsed.error.issues[0]?.message ?? "Título inválido.")
+    return fail(parsed.error.issues[0]?.message ?? t("copilot.invalidTitle"))
   }
-  const ctx = await threadContext(threadId)
+  const ctx = await threadContext(threadId, t)
   if (!ctx.ok) return fail(ctx.error)
 
   const result = await ctx.supabase
@@ -79,14 +89,15 @@ export async function renameThreadAction(
     .eq("id", threadId)
     .eq("tenant_id", ctx.tenantId)
     .select("id")
-  return finish("assistant_threads.rename", result)
+  return finish("assistant_threads.rename", result, t)
 }
 
 export async function archiveThreadAction(
   threadId: string,
   archived: boolean,
 ): Promise<ThreadActionResult> {
-  const ctx = await threadContext(threadId)
+  const { t } = await getActionI18n()
+  const ctx = await threadContext(threadId, t)
   if (!ctx.ok) return fail(ctx.error)
 
   const result = await ctx.supabase
@@ -95,13 +106,14 @@ export async function archiveThreadAction(
     .eq("id", threadId)
     .eq("tenant_id", ctx.tenantId)
     .select("id")
-  return finish("assistant_threads.archive", result)
+  return finish("assistant_threads.archive", result, t)
 }
 
 export async function deleteThreadAction(
   threadId: string,
 ): Promise<ThreadActionResult> {
-  const ctx = await threadContext(threadId)
+  const { t } = await getActionI18n()
+  const ctx = await threadContext(threadId, t)
   if (!ctx.ok) return fail(ctx.error)
 
   const result = await ctx.supabase
@@ -110,5 +122,5 @@ export async function deleteThreadAction(
     .eq("id", threadId)
     .eq("tenant_id", ctx.tenantId)
     .select("id")
-  return finish("assistant_threads.delete", result)
+  return finish("assistant_threads.delete", result, t)
 }
