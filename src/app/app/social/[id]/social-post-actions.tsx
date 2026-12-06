@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -25,6 +26,9 @@ export function SocialPostActions({
   /** Botão "Editar" (diálogo), quando o post pode ser editado. */
   editSlot?: ReactNode
 }) {
+  const t = useTranslations("social.detail.actions")
+  const tc = useTranslations("common")
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +37,7 @@ export function SocialPostActions({
           <form action={submitSocialPostAction}>
             <input type="hidden" name="id" value={id} />
             <Button type="submit" size="sm">
-              Enviar para aprovação
+              {t("submitForApproval")}
             </Button>
           </form>
         ) : null}
@@ -42,7 +46,7 @@ export function SocialPostActions({
           <form action={approveSocialPostAction}>
             <input type="hidden" name="id" value={id} />
             <Button type="submit" size="sm">
-              Aprovar
+              {t("approve")}
             </Button>
           </form>
         ) : null}
@@ -58,7 +62,7 @@ export function SocialPostActions({
                 htmlFor="social-schedule"
                 className="text-muted-foreground text-xs"
               >
-                Data e hora
+                {t("dateTimeLabel")}
               </label>
               <Input
                 id="social-schedule"
@@ -69,7 +73,7 @@ export function SocialPostActions({
               />
             </div>
             <Button type="submit" size="sm">
-              Agendar
+              {t("schedule")}
             </Button>
           </form>
         ) : null}
@@ -78,7 +82,7 @@ export function SocialPostActions({
           <form action={retrySocialPostAction}>
             <input type="hidden" name="id" value={id} />
             <Button type="submit" size="sm" variant="outline">
-              Tentar novamente
+              {t("retry")}
             </Button>
           </form>
         ) : null}
@@ -89,12 +93,12 @@ export function SocialPostActions({
           <form
             action={cancelSocialPostAction}
             onSubmit={(event) => {
-              if (!confirm("Cancelar este post?")) event.preventDefault()
+              if (!confirm(t("confirmCancel"))) event.preventDefault()
             }}
           >
             <input type="hidden" name="id" value={id} />
             <Button type="submit" size="sm" variant="outline">
-              Cancelar
+              {tc("cancel")}
             </Button>
           </form>
         ) : null}
@@ -103,7 +107,7 @@ export function SocialPostActions({
           <form
             action={deleteSocialPostAction}
             onSubmit={(event) => {
-              if (!confirm("Excluir este post?")) event.preventDefault()
+              if (!confirm(t("confirmDelete"))) event.preventDefault()
             }}
           >
             <input type="hidden" name="id" value={id} />
@@ -113,7 +117,7 @@ export function SocialPostActions({
               variant="ghost"
               className="text-muted-foreground hover:text-destructive"
             >
-              Excluir
+              {tc("delete")}
             </Button>
           </form>
         ) : null}
@@ -130,17 +134,17 @@ export function SocialPostActions({
               htmlFor="social-reject-note"
               className="text-muted-foreground text-xs"
             >
-              Motivo da rejeição
+              {t("rejectReasonLabel")}
             </label>
             <Input
               id="social-reject-note"
               name="note"
-              placeholder="Opcional"
+              placeholder={t("rejectReasonPlaceholder")}
               className="h-8"
             />
           </div>
           <Button type="submit" size="sm" variant="destructive">
-            Rejeitar
+            {t("reject")}
           </Button>
         </form>
       ) : null}

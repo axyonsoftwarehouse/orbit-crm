@@ -1,13 +1,12 @@
 import Link from "next/link"
+import { getLocale, getTranslations } from "next-intl/server"
 import {
   addMonths,
   buildCalendarDays,
   dateKeyInTimeZone,
   monthKey,
-  monthLabel,
   monthRangeInTimeZone,
   parseMonth,
-  WEEKDAY_NAMES,
 } from "@/lib/social-calendar"
 import { SOCIAL_POST_STATUSES, type SocialPostStatus } from "@/lib/constants"
 import { getMemberships } from "@/lib/auth"
@@ -21,9 +20,11 @@ import {
 } from "@/server/queries/social"
 import { SocialPostFormDialog } from "../social-post-form-dialog"
 
-function time(value: string | null, timeZone: string) {
+const WEEKDAY_KEYS = ["0", "1", "2", "3", "4", "5", "6"] as const
+
+function time(value: string | null, timeZone: string, locale: string) {
   if (!value) return ""
-  return new Date(value).toLocaleTimeString("pt-BR", {
+  return new Date(value).toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone,
@@ -41,7 +42,16 @@ export default async function SocialCalendarPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const settings = await getSocialSettings(active.tenantId)
+  const [locale, t, settings] = await Promise.all([
+    getLocale(),
+    getTranslations("social.calendar"),
+    getSocialSettings(active.tenantId),
+  ])
+  const currentMonthLabel = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(current.year, current.month - 1, 1)))
   const range = monthRangeInTimeZone(current, settings.default_timezone)
   const [posts, companies, accounts] = await Promise.all([
     listSocialCalendar(active.tenantId, range.start, range.end),
@@ -66,9 +76,9 @@ export default async function SocialCalendarPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Calendário</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {posts.length} post(s) agendado(s) em {monthLabel(current)}.
+            {t("subtitle", { count: posts.length, month: currentMonthLabel })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -76,7 +86,7 @@ export default async function SocialCalendarPage({
             href="/app/social"
             className="text-muted-foreground hover:text-foreground text-sm"
           >
-            Lista
+            {t("listLink")}
           </Link>
           <SocialPostFormDialog
             companies={companies.map((company) => ({
@@ -95,34 +105,34 @@ export default async function SocialCalendarPage({
             href={`/app/social/calendario?month=${monthKey(previous)}`}
             className="hover:bg-muted rounded-lg border px-3 py-1.5 text-sm"
           >
-            Anterior
+            {t("previous")}
           </Link>
           <Link
             href={`/app/social/calendario?month=${monthKey(next)}`}
             className="hover:bg-muted rounded-lg border px-3 py-1.5 text-sm"
           >
-            Próximo
+            {t("next")}
           </Link>
           <Link
             href="/app/social/calendario"
             className="text-muted-foreground hover:text-foreground text-sm"
           >
-            Hoje
+            {t("today")}
           </Link>
         </div>
         <p className="font-heading text-sm font-semibold capitalize">
-          {monthLabel(current)}
+          {currentMonthLabel}
         </p>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border">
         <div className="grid min-w-[700px] grid-cols-7">
-          {WEEKDAY_NAMES.map((weekday) => (
+          {WEEKDAY_KEYS.map((weekday) => (
             <div
               key={weekday}
               className="bg-muted/40 text-muted-foreground border-b px-2 py-2 text-center text-xs font-medium"
             >
-              {weekday}
+              {t(`weekdays.${weekday}`)}
             </div>
           ))}
           {days.map((day) => {
@@ -155,12 +165,16 @@ export default async function SocialCalendarPage({
                             style={{ backgroundColor: config.color }}
                           />
                           <span className="truncate text-[11px] font-medium">
-                            {time(post.scheduled_at, settings.default_timezone)}{" "}
+                            {time(
+                              post.scheduled_at,
+                              settings.default_timezone,
+                              locale,
+                            )}{" "}
                             · {post.content}
                           </span>
                         </div>
                         <div className="text-muted-foreground mt-0.5 truncate text-[10px]">
-                          {post.company?.name ?? "Sem cliente"} ·{" "}
+                          {post.company?.name ?? t("noClient")} ·{" "}
                           {post.targets
                             .map((target) => target.provider)
                             .join(", ")}
@@ -170,7 +184,7 @@ export default async function SocialCalendarPage({
                   })}
                   {dayPosts.length > 4 ? (
                     <p className="text-muted-foreground text-[10px]">
-                      +{dayPosts.length - 4} post(s)
+                      {t("morePosts", { count: dayPosts.length - 4 })}
                     </p>
                   ) : null}
                 </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +14,8 @@ export function SocialSettingsForm({
 }: {
   approvalRequired: boolean
 }) {
+  const t = useTranslations("social.settings")
+  const tc = useTranslations("common")
   const [state, formAction, isPending] = useActionState<
     SocialFormState,
     FormData
@@ -26,11 +29,11 @@ export function SocialSettingsForm({
   return (
     <form action={formAction} className="space-y-4 rounded-2xl border p-5">
       <div>
-        <h2 className="font-heading text-sm font-semibold">Aprovação</h2>
+        <h2 className="font-heading text-sm font-semibold">
+          {t("approvalTitle")}
+        </h2>
         <p className="text-muted-foreground text-xs">
-          Com a opção ligada, todo post vai para aprovação do cliente no portal
-          antes de ser agendado. O cliente recebe um e-mail quando há post
-          aguardando.
+          {t("approvalDescription")}
         </p>
       </div>
 
@@ -41,11 +44,11 @@ export function SocialSettingsForm({
           defaultChecked={approvalRequired}
           className="accent-primary size-4"
         />
-        Exigir aprovação do cliente em todos os posts
+        {t("approvalCheckbox")}
       </label>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Salvando..." : "Salvar"}
+        {isPending ? tc("saving") : tc("save")}
       </Button>
     </form>
   )

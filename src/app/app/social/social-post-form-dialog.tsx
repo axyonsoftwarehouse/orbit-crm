@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Pencil, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -49,6 +50,8 @@ export function SocialPostFormDialog({
   approvalRequired?: boolean
   post?: EditableSocialPost
 }) {
+  const t = useTranslations("social.postForm")
+  const tc = useTranslations("common")
   const isEdit = Boolean(post)
   const [open, setOpen] = useState(false)
   const [companyId, setCompanyId] = useState(post?.company.id ?? "")
@@ -105,29 +108,28 @@ export function SocialPostFormDialog({
       {isEdit ? (
         <DialogTrigger render={<Button size="sm" variant="outline" />}>
           <Pencil className="size-3.5" />
-          Editar
+          {tc("edit")}
         </DialogTrigger>
       ) : (
         <DialogTrigger render={<Button />}>
           <Plus className="size-4" />
-          Novo post
+          {t("new")}
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar post" : "Novo post"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {post ? <input type="hidden" name="id" value={post.id} /> : null}
           {post?.resetsApproval ? (
             <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-              Este post já foi aprovado. Ao salvar, ele volta para rascunho,
-              perde o agendamento e precisa ser enviado de novo para aprovação.
+              {t("resetsApprovalWarning")}
             </p>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="social-company">Cliente *</Label>
+              <Label htmlFor="social-company">{t("client")}</Label>
               {post ? (
                 <p id="social-company" className="py-1.5 text-sm">
                   {post.company.name}
@@ -144,7 +146,7 @@ export function SocialPostFormDialog({
                   }}
                   className={fieldClass}
                 >
-                  <option value="">Selecione</option>
+                  <option value="">{t("selectClient")}</option>
                   {companies.map((company) => (
                     <option key={company.id} value={company.id}>
                       {company.name}
@@ -154,7 +156,7 @@ export function SocialPostFormDialog({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="social-content">Conteúdo *</Label>
+              <Label htmlFor="social-content">{t("content")}</Label>
               <Textarea
                 id="social-content"
                 name="content"
@@ -163,17 +165,15 @@ export function SocialPostFormDialog({
                 required
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
-                placeholder="Escreva o texto do post..."
+                placeholder={t("contentPlaceholder")}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Contas de destino *</Label>
+            <Label>{t("targets")}</Label>
             {visibleAccounts.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Nenhuma conta disponível. Cadastre uma conta em “Contas”.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noAccounts")}</p>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 {visibleAccounts.map((account) => (
@@ -203,8 +203,7 @@ export function SocialPostFormDialog({
           {isEdit ? null : approvalRequired ? (
             <p className="text-muted-foreground text-xs">
               <input type="hidden" name="requires_approval" value="on" />
-              Aprovação do cliente obrigatória. Owner/admin podem mudar em
-              Social &gt; Configurações.
+              {t("approvalForcedHint")}
             </p>
           ) : (
             <label className="flex items-center gap-2 text-sm">
@@ -213,20 +212,19 @@ export function SocialPostFormDialog({
                 name="requires_approval"
                 className="size-4"
               />
-              Exigir aprovação do cliente antes de publicar
+              {t("requireApprovalCheckbox")}
             </label>
           )}
 
           {hasInstagramTarget ? (
             <p className="text-muted-foreground text-xs">
-              O Instagram exige uma imagem. Anexe a imagem na página do post
-              antes de agendar.
+              {t("instagramImageHint")}
             </p>
           ) : null}
 
           {selectedAccounts.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-sm font-medium">Prévia por rede</p>
+              <p className="text-sm font-medium">{t("previewHeading")}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {selectedAccounts.map((account) => (
                   <SocialPreview
@@ -245,16 +243,16 @@ export function SocialPostFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending
                 ? isEdit
-                  ? "Salvando..."
-                  : "Criando..."
+                  ? tc("saving")
+                  : tc("creating")
                 : isEdit
-                  ? "Salvar"
-                  : "Criar post"}
+                  ? tc("save")
+                  : t("create")}
             </Button>
           </DialogFooter>
         </form>

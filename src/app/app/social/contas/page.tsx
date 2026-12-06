@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { SocialProviderBadge } from "@/components/app/social-bits"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,28 +20,37 @@ import { getSocialProvider } from "@/server/social"
 import { DeleteSocialAccountButton } from "./delete-social-account-button"
 import { SocialAccountFormDialog } from "./social-account-form-dialog"
 
-const ERROR_MESSAGES: Record<string, string> = {
-  permission: "Apenas owner/admin podem conectar contas.",
-  disabled: "A publicação nativa está desativada no ambiente.",
-  provider: "Provedor não suportado ou não configurado.",
-  not_configured: "Configure as credenciais do app no ambiente.",
-  account_type: "Tipo de conta inválido para esta rede.",
-  denied: "A autorização foi cancelada.",
-  state: "A sessão de conexão expirou. Tente novamente.",
-  code: "O provedor não retornou o código de autorização.",
-  oauth: "Não foi possível concluir a conexão.",
-}
+const ERROR_KEYS = new Set([
+  "permission",
+  "disabled",
+  "provider",
+  "not_configured",
+  "account_type",
+  "denied",
+  "state",
+  "code",
+  "oauth",
+])
 
-function accountStatus(account: {
+const DETAIL_KEYS = new Set([
+  "invalid_scope",
+  "unauthorized_scope_error",
+  "insufficient_developer_role",
+  "linkedin_organization",
+  "instagram_tester",
+])
+
+function accountStatusKey(account: {
   status: number
   token_expires_at: string | null
-}) {
-  if (account.status !== 1) return "Desconectada"
-  if (!account.token_expires_at) return "Manual"
+}):
+  "statusDisconnected" | "statusManual" | "statusExpired" | "statusConnected" {
+  if (account.status !== 1) return "statusDisconnected"
+  if (!account.token_expires_at) return "statusManual"
   if (new Date(account.token_expires_at).getTime() < Date.now()) {
-    return "Token expirado"
+    return "statusExpired"
   }
-  return "Conectada"
+  return "statusConnected"
 }
 
 export default async function SocialAccountsPage({
@@ -57,7 +67,8 @@ export default async function SocialAccountsPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const [companies, accounts] = await Promise.all([
+  const [t, companies, accounts] = await Promise.all([
+    getTranslations("social.accounts"),
     listCompanies(active.tenantId),
     listSocialAccounts(active.tenantId),
   ])
@@ -75,35 +86,27 @@ export default async function SocialAccountsPage({
   const linkedin = getSocialProvider("linkedin")
   const nativeConfigured =
     Boolean(instagram?.isConfigured) || Boolean(linkedin?.isConfigured)
-  const detailMessages: Record<string, string> = {
-    invalid_scope:
-      "O app LinkedIn ainda não tem acesso à Página (Marketing Developer Platform).",
-    unauthorized_scope_error:
-      "O app LinkedIn ainda não tem acesso à Página (Marketing Developer Platform).",
-    insufficient_developer_role:
-      "Adicione a conta como tester no app Meta e aceite o convite no Instagram.",
-    linkedin_organization:
-      "Não foi possível acessar a Página. Confirme o Marketing Developer Platform e que você é admin da Página.",
-    instagram_tester:
-      "Adicione a conta como tester no app Meta e aceite o convite no Instagram.",
-  }
   const errorMessage =
-    (detail && detailMessages[detail]) ??
+    (detail && DETAIL_KEYS.has(detail)
+      ? t(
+          `details.${detail as "invalid_scope" | "unauthorized_scope_error" | "insufficient_developer_role" | "linkedin_organization" | "instagram_tester"}`,
+        )
+      : null) ??
     (error === "plan_limit"
-      ? `Seu plano não permite mais contas sociais. ${upgradeHint("manager")}`
-      : error
-        ? ERROR_MESSAGES[error]
+      ? t("planLimitError", { hint: upgradeHint("manager") })
+      : error && ERROR_KEYS.has(error)
+        ? t(
+            `errors.${error as "permission" | "disabled" | "provider" | "not_configured" | "account_type" | "denied" | "state" | "code" | "oauth"}`,
+          )
         : null)
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            Contas sociais
-          </h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {accounts.length} conta(s) cadastrada(s) para o tenant.
+            {t("subtitle", { count: accounts.length })}
           </p>
         </div>
         {isManager(active.role) ? (
@@ -121,41 +124,40 @@ export default async function SocialAccountsPage({
       ) : null}
       {connected ? (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-          Conta conectada com sucesso.
+          {t("connectedSuccess")}
         </div>
       ) : null}
 
       {nativeEnabled && isManager(active.role) ? (
         <div className="bg-card space-y-3 rounded-2xl border p-4">
           <div>
-            <h2 className="text-sm font-semibold">Publicação automática</h2>
+            <h2 className="text-sm font-semibold">{t("autoPublishTitle")}</h2>
             <p className="text-muted-foreground text-sm">
-              Conecte por OAuth para publicar direto pelo Instagram e LinkedIn.
+              {t("autoPublishDescription")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <form action="/api/social/connect/instagram">
               <Button type="submit" size="sm">
-                Conectar Instagram
+                {t("connectInstagram")}
               </Button>
             </form>
             <form action="/api/social/connect/linkedin">
               <input type="hidden" name="type" value="member" />
               <Button type="submit" size="sm" variant="outline">
-                Conectar LinkedIn (perfil)
+                {t("connectLinkedinMember")}
               </Button>
             </form>
             <form action="/api/social/connect/linkedin">
               <input type="hidden" name="type" value="organization" />
               <Button type="submit" size="sm" variant="outline">
-                Conectar LinkedIn (Página)
+                {t("connectLinkedinOrg")}
               </Button>
             </form>
           </div>
           {!nativeConfigured ? (
             <p className="text-muted-foreground text-xs">
-              Antes de conectar, configure INSTAGRAM_APP_ID/INSTAGRAM_APP_SECRET
-              e LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET no ambiente.
+              {t("nativeNotConfigured")}
             </p>
           ) : null}
         </div>
@@ -165,10 +167,10 @@ export default async function SocialAccountsPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Conta</TableHead>
-              <TableHead>Rede</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("colAccount")}</TableHead>
+              <TableHead>{t("colNetwork")}</TableHead>
+              <TableHead>{t("colClient")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -179,8 +181,7 @@ export default async function SocialAccountsPage({
                   colSpan={5}
                   className="text-muted-foreground h-24 text-center text-sm"
                 >
-                  Nenhuma conta cadastrada. Conecte ou adicione uma conta para
-                  começar.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -190,9 +191,9 @@ export default async function SocialAccountsPage({
                     <div>{account.display_name}</div>
                     <div className="text-muted-foreground text-xs">
                       {account.account_type === "organization"
-                        ? "Página"
+                        ? t("typeOrganization")
                         : account.account_type === "member"
-                          ? "Perfil"
+                          ? t("typeMember")
                           : account.account_type}
                     </div>
                   </TableCell>
@@ -202,10 +203,10 @@ export default async function SocialAccountsPage({
                   <TableCell className="text-muted-foreground">
                     {account.company_id
                       ? (companyMap.get(account.company_id) ?? "—")
-                      : "Agência"}
+                      : t("agency")}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {accountStatus(account)}
+                    {t(accountStatusKey(account))}
                   </TableCell>
                   <TableCell className="text-right">
                     {isManager(active.role) ? (
