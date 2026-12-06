@@ -2154,5 +2154,129 @@
         "markPublished": "Marcar como publicado"
       }
     }
+  },
+  "analytics": {
+    "goals": {
+      "title": "Metas",
+      "subtitle": "{total, plural, one {# meta} other {# metas}} · acompanhe o alcance por período.",
+      "new": "Nova meta",
+      "edit": "Editar meta",
+      "empty": "Nenhuma meta cadastrada ainda.",
+      "ofTarget": "de {target}",
+      "percentOfGoal": "{progress}% da meta",
+      "confirmDelete": "Excluir esta meta?",
+      "metrics": {
+        "revenue": "Faturamento",
+        "revenueOption": "Faturamento (R$)",
+        "leads": "Novos leads",
+        "hours": "Horas faturáveis"
+      },
+      "form": {
+        "title": "Título",
+        "metric": "Métrica",
+        "startDate": "Início *",
+        "endDate": "Fim *",
+        "target": "Meta *"
+      }
+    },
+    "reports": {
+      "title": "Relatórios",
+      "subtitle": "Funil de leads, financeiro, rentabilidade, produtividade, despesas e horas.",
+      "ranges": {
+        "30": "30 dias",
+        "90": "90 dias",
+        "365": "12 meses"
+      },
+      "allClients": "Todos os clientes",
+      "allProjects": "Todos os projetos",
+      "filter": "Filtrar",
+      "clear": "Limpar",
+      "noData": "Sem dados.",
+      "leads": {
+        "title": "Funil de leads",
+        "statLeads": "Leads",
+        "statWon": "Ganhos ({rate}%)",
+        "statPipeline": "Valor no pipeline",
+        "conversionBySource": "Conversão por origem",
+        "colSource": "Origem",
+        "colLeads": "Leads",
+        "colWon": "Ganhos",
+        "colConversion": "Conversão",
+        "colWonValue": "Valor ganho"
+      },
+      "finance": {
+        "title": "Financeiro ({days}d)",
+        "statBilled": "Faturado",
+        "statReceived": "Recebido",
+        "statOpen": "Em aberto",
+        "revenue6Months": "Faturamento (6 meses)",
+        "topClients": "Top clientes por faturamento"
+      },
+      "profitability": {
+        "title": "Rentabilidade ({days}d)",
+        "byProject": "Por projeto",
+        "byClient": "Por cliente",
+        "colProject": "Projeto",
+        "colClient": "Cliente",
+        "colBilled": "Faturado",
+        "colExpenses": "Despesas",
+        "colMargin": "Margem"
+      },
+      "productivity": {
+        "title": "Produtividade da equipe ({days}d)",
+        "colPerson": "Pessoa",
+        "colTasksDone": "Tarefas concluídas",
+        "colHours": "Horas",
+        "colBillable": "Valor faturável"
+      },
+      "expenses": {
+        "title": "Despesas ({days}d)",
+        "statTotal": "Total",
+        "statBillable": "Faturáveis",
+        "statCount": "Lançamentos",
+        "byCategory": "Por categoria",
+        "byProject": "Por projeto"
+      },
+      "hours": {
+        "title": "Horas ({days}d)",
+        "statTotal": "Horas totais",
+        "statBillable": "Faturáveis",
+        "statBillableValue": "Valor faturável",
+        "byProject": "Por projeto",
+        "byPerson": "Por pessoa"
+      }
+    },
+    "activities": {
+      "title": "Atividades",
+      "subtitle": "{total, plural, one {# registro} other {# registros}} · trilha de auditoria da empresa.",
+      "allEntities": "Todas as entidades",
+      "filter": "Filtrar",
+      "clear": "Limpar",
+      "colDate": "Data",
+      "colUser": "Usuário",
+      "colEntity": "Entidade",
+      "colAction": "Ação",
+      "empty": "Nenhuma atividade registrada ainda.",
+      "systemActor": "Sistema",
+      "view": "Ver",
+      "entities": {
+        "companies": "Cliente",
+        "contacts": "Contato",
+        "projects": "Projeto",
+        "tasks": "Tarefa",
+        "invoices": "Fatura",
+        "payments": "Pagamento",
+        "estimates": "Orçamento",
+        "expenses": "Despesa",
+        "contracts": "Contrato",
+        "leads": "Lead",
+        "tickets": "Ticket"
+      },
+      "actions": {
+        "insert": "criou",
+        "update": "atualizou",
+        "delete": "excluiu"
+      }
+    }
   }
 }

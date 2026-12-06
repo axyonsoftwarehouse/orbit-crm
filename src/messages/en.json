@@ -2154,5 +2154,129 @@
         "markPublished": "Mark as published"
       }
     }
+  },
+  "analytics": {
+    "goals": {
+      "title": "Goals",
+      "subtitle": "{total, plural, one {# goal} other {# goals}} · track attainment by period.",
+      "new": "New goal",
+      "edit": "Edit goal",
+      "empty": "No goals yet.",
+      "ofTarget": "of {target}",
+      "percentOfGoal": "{progress}% of goal",
+      "confirmDelete": "Delete this goal?",
+      "metrics": {
+        "revenue": "Revenue",
+        "revenueOption": "Revenue (R$)",
+        "leads": "New leads",
+        "hours": "Billable hours"
+      },
+      "form": {
+        "title": "Title",
+        "metric": "Metric",
+        "startDate": "Start *",
+        "endDate": "End *",
+        "target": "Target *"
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Lead funnel, finance, profitability, productivity, expenses, and hours.",
+      "ranges": {
+        "30": "30 days",
+        "90": "90 days",
+        "365": "12 months"
+      },
+      "allClients": "All clients",
+      "allProjects": "All projects",
+      "filter": "Filter",
+      "clear": "Clear",
+      "noData": "No data.",
+      "leads": {
+        "title": "Lead funnel",
+        "statLeads": "Leads",
+        "statWon": "Won ({rate}%)",
+        "statPipeline": "Pipeline value",
+        "conversionBySource": "Conversion by source",
+        "colSource": "Source",
+        "colLeads": "Leads",
+        "colWon": "Won",
+        "colConversion": "Conversion",
+        "colWonValue": "Won value"
+      },
+      "finance": {
+        "title": "Finance ({days}d)",
+        "statBilled": "Billed",
+        "statReceived": "Received",
+        "statOpen": "Open",
+        "revenue6Months": "Revenue (6 months)",
+        "topClients": "Top clients by revenue"
+      },
+      "profitability": {
+        "title": "Profitability ({days}d)",
+        "byProject": "By project",
+        "byClient": "By client",
+        "colProject": "Project",
+        "colClient": "Client",
+        "colBilled": "Billed",
+        "colExpenses": "Expenses",
+        "colMargin": "Margin"
+      },
+      "productivity": {
+        "title": "Team productivity ({days}d)",
+        "colPerson": "Person",
+        "colTasksDone": "Completed tasks",
+        "colHours": "Hours",
+        "colBillable": "Billable value"
+      },
+      "expenses": {
+        "title": "Expenses ({days}d)",
+        "statTotal": "Total",
+        "statBillable": "Billable",
+        "statCount": "Entries",
+        "byCategory": "By category",
+        "byProject": "By project"
+      },
+      "hours": {
+        "title": "Hours ({days}d)",
+        "statTotal": "Total hours",
+        "statBillable": "Billable",
+        "statBillableValue": "Billable value",
+        "byProject": "By project",
+        "byPerson": "By person"
+      }
+    },
+    "activities": {
+      "title": "Activities",
+      "subtitle": "{total, plural, one {# record} other {# records}} · organization audit trail.",
+      "allEntities": "All entities",
+      "filter": "Filter",
+      "clear": "Clear",
+      "colDate": "Date",
+      "colUser": "User",
+      "colEntity": "Entity",
+      "colAction": "Action",
+      "empty": "No activity recorded yet.",
+      "systemActor": "System",
+      "view": "View",
+      "entities": {
+        "companies": "Client",
+        "contacts": "Contact",
+        "projects": "Project",
+        "tasks": "Task",
+        "invoices": "Invoice",
+        "payments": "Payment",
+        "estimates": "Estimate",
+        "expenses": "Expense",
+        "contracts": "Contract",
+        "leads": "Lead",
+        "tickets": "Ticket"
+      },
+      "actions": {
+        "insert": "created",
+        "update": "updated",
+        "delete": "deleted"
+      }
+    }
   }
 }

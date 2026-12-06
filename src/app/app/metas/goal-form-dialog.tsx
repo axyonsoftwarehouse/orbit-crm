@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,8 @@ export function GoalFormDialog({
   goal?: Goal
   label: string
 }) {
+  const t = useTranslations("analytics.goals")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = goal ? updateGoalAction : createGoalAction
   const [state, formAction, isPending] = useActionState<
@@ -72,13 +75,13 @@ export function GoalFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{goal ? "Editar meta" : "Nova meta"}</DialogTitle>
+          <DialogTitle>{goal ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {goal ? <input type="hidden" name="id" value={goal.id} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="goal-title">Título</Label>
+            <Label htmlFor="goal-title">{t("form.title")}</Label>
             <Input
               id="goal-title"
               name="title"
@@ -87,22 +90,22 @@ export function GoalFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="goal-metric">Métrica</Label>
+            <Label htmlFor="goal-metric">{t("form.metric")}</Label>
             <select
               id="goal-metric"
               name="metric"
               defaultValue={goal?.metric ?? "revenue"}
               className={fieldClass}
             >
-              <option value="revenue">Faturamento (R$)</option>
-              <option value="leads">Novos leads</option>
-              <option value="hours">Horas faturáveis</option>
+              <option value="revenue">{t("metrics.revenueOption")}</option>
+              <option value="leads">{t("metrics.leads")}</option>
+              <option value="hours">{t("metrics.hours")}</option>
             </select>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="goal-start">Início *</Label>
+              <Label htmlFor="goal-start">{t("form.startDate")}</Label>
               <Input
                 id="goal-start"
                 name="period_start"
@@ -112,7 +115,7 @@ export function GoalFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="goal-end">Fim *</Label>
+              <Label htmlFor="goal-end">{t("form.endDate")}</Label>
               <Input
                 id="goal-end"
                 name="period_end"
@@ -124,7 +127,7 @@ export function GoalFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="goal-target">Meta *</Label>
+            <Label htmlFor="goal-target">{t("form.target")}</Label>
             <Input
               id="goal-target"
               name="target"
@@ -142,10 +145,10 @@ export function GoalFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>
