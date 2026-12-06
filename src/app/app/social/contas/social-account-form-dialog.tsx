@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,8 @@ export function SocialAccountFormDialog({
   companies: { id: string; name: string }[]
   nativeEnabled: boolean
 }) {
+  const t = useTranslations("social.accounts.form")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
     SocialFormState,
@@ -49,16 +52,16 @@ export function SocialAccountFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <Plus className="size-4" />
-        Adicionar conta
+        {t("title")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Adicionar conta</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="social-provider">Rede *</Label>
+              <Label htmlFor="social-provider">{t("network")}</Label>
               <select
                 id="social-provider"
                 name="provider"
@@ -81,13 +84,13 @@ export function SocialAccountFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="social-company">Cliente</Label>
+              <Label htmlFor="social-company">{t("client")}</Label>
               <select
                 id="social-company"
                 name="company_id"
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -98,29 +101,26 @@ export function SocialAccountFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="social-display-name">Nome exibido *</Label>
+            <Label htmlFor="social-display-name">{t("displayName")}</Label>
             <Input
               id="social-display-name"
               name="display_name"
-              placeholder="Ex.: @orbitcrm"
+              placeholder={t("displayNamePlaceholder")}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="social-account-id">ID da conta na rede *</Label>
+            <Label htmlFor="social-account-id">{t("accountId")}</Label>
             <Input
               id="social-account-id"
               name="provider_account_id"
-              placeholder="ID retornado pelo provedor"
+              placeholder={t("accountIdPlaceholder")}
               required
             />
           </div>
 
-          <p className="text-muted-foreground text-xs">
-            Cadastro manual para redes sem integração nativa. Para Instagram e
-            LinkedIn, use os botões “Conectar conta”.
-          </p>
+          <p className="text-muted-foreground text-xs">{t("hint")}</p>
 
           <DialogFooter>
             <Button
@@ -128,10 +128,10 @@ export function SocialAccountFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Adicionando..." : "Adicionar"}
+              {isPending ? t("adding") : t("add")}
             </Button>
           </DialogFooter>
         </form>

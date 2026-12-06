@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { listSocialMedia } from "@/server/queries/social"
 import { DeleteSocialMediaButton } from "./delete-social-media-button"
@@ -13,20 +14,21 @@ export async function SocialMediaSection({
   /** Fora dos status editáveis, a mídia fica só para consulta. */
   editable: boolean
 }) {
-  const media = await listSocialMedia(tenantId, postId)
+  const [t, media] = await Promise.all([
+    getTranslations("social.detail.media"),
+    listSocialMedia(tenantId, postId),
+  ])
 
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">Mídia</CardTitle>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
         {editable ? <SocialMediaUploader postId={postId} /> : null}
       </CardHeader>
       <CardContent>
         {media.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {editable
-              ? "Nenhuma imagem adicionada. Use “Adicionar imagem” para preparar o post."
-              : "Nenhuma imagem adicionada."}
+            {editable ? t("emptyEditable") : t("emptyReadOnly")}
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

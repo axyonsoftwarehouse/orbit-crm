@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl"
 import { SOCIAL_PROVIDER_LIMITS, SOCIAL_PROVIDERS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,7 @@ export function SocialPreview({
   content: string
   media?: PreviewMedia[]
 }) {
+  const t = useTranslations("social.preview")
   const key = provider as keyof typeof SOCIAL_PROVIDERS
   const label = SOCIAL_PROVIDERS[key]?.label ?? provider
   const limit = SOCIAL_PROVIDER_LIMITS[key] ?? 5000
@@ -36,7 +38,7 @@ export function SocialPreview({
       </div>
       <div className="space-y-2 p-3">
         <p className="line-clamp-6 text-sm whitespace-pre-wrap">
-          {content || "O conteúdo do post aparecerá aqui."}
+          {content || t("placeholder")}
         </p>
         {images.length > 0 ? (
           <div
@@ -50,16 +52,14 @@ export function SocialPreview({
               <img
                 key={index}
                 src={item.url ?? ""}
-                alt={item.alt ?? `Imagem ${index + 1}`}
+                alt={item.alt ?? t("imageAlt", { index: index + 1 })}
                 className="max-h-48 w-full rounded-lg object-cover"
               />
             ))}
           </div>
         ) : null}
         {over ? (
-          <p className="text-destructive text-[10px]">
-            O texto excede o limite desta rede.
-          </p>
+          <p className="text-destructive text-[10px]">{t("overLimit")}</p>
         ) : null}
       </div>
     </div>

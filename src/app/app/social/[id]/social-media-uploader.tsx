@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { ImagePlus } from "lucide-react"
 import { uploadWithSignedUrl } from "@/lib/upload-client"
@@ -10,6 +11,7 @@ import { registerSocialMediaAction } from "@/server/actions/social"
 import { UserFacingError, userMessage } from "@/lib/errors"
 
 export function SocialMediaUploader({ postId }: { postId: string }) {
+  const t = useTranslations("social.detail.media")
   const [isUploading, setIsUploading] = useState(false)
   const router = useRouter()
 
@@ -18,12 +20,12 @@ export function SocialMediaUploader({ postId }: { postId: string }) {
     if (!file) return
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Envie apenas imagens.")
+      toast.error(t("onlyImagesError"))
       event.target.value = ""
       return
     }
     if (file.size > SOCIAL_IMAGE_MAX_BYTES) {
-      toast.error("A imagem deve ter no máximo 10 MB.")
+      toast.error(t("tooLargeError"))
       event.target.value = ""
       return
     }
@@ -44,15 +46,10 @@ export function SocialMediaUploader({ postId }: { postId: string }) {
       })
       if (result?.error) throw new UserFacingError(result.error)
 
-      toast.success("Imagem enviada.")
+      toast.success(t("uploadedSuccess"))
       router.refresh()
     } catch (error) {
-      toast.error(
-        userMessage(
-          error,
-          "Não foi possível enviar a imagem. Tente novamente.",
-        ),
-      )
+      toast.error(userMessage(error, t("uploadErrorFallback")))
     } finally {
       setIsUploading(false)
       event.target.value = ""
@@ -62,7 +59,7 @@ export function SocialMediaUploader({ postId }: { postId: string }) {
   return (
     <label className="hover:bg-accent inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium">
       <ImagePlus className="size-3.5" />
-      {isUploading ? "Enviando..." : "Adicionar imagem"}
+      {isUploading ? t("uploading") : t("addImage")}
       <input
         type="file"
         accept="image/*"

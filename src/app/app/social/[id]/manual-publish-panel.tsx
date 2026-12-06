@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Copy, ExternalLink, Share2, CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -13,14 +14,15 @@ export function ManualPublishPanel({
   postId: string
   content: string
 }) {
+  const t = useTranslations("social.detail.manualPublish")
   const links = buildSocialShareLinks(content)
 
   async function copyContent() {
     try {
       await navigator.clipboard.writeText(content)
-      toast.success("Conteúdo copiado.")
+      toast.success(t("copiedSuccess"))
     } catch {
-      toast.error("Não foi possível copiar o conteúdo.")
+      toast.error(t("copyError"))
     }
   }
 
@@ -40,10 +42,8 @@ export function ManualPublishPanel({
     <div className="bg-card space-y-4 rounded-xl border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold">Publicação manual</p>
-          <p className="text-muted-foreground text-xs">
-            Copie o conteúdo ou abra a rede, publique e confirme abaixo.
-          </p>
+          <p className="text-sm font-semibold">{t("title")}</p>
+          <p className="text-muted-foreground text-xs">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -53,7 +53,7 @@ export function ManualPublishPanel({
             onClick={copyContent}
           >
             <Copy className="size-3.5" />
-            Copiar conteúdo
+            {t("copy")}
           </Button>
           <Button
             type="button"
@@ -62,7 +62,7 @@ export function ManualPublishPanel({
             onClick={shareContent}
           >
             <Share2 className="size-3.5" />
-            Compartilhar
+            {t("share")}
           </Button>
         </div>
       </div>
@@ -82,17 +82,13 @@ export function ManualPublishPanel({
         ))}
       </div>
 
-      <p className="text-muted-foreground text-xs">
-        Instagram e TikTok não possuem link de composição: copie o conteúdo e
-        publique pelo app. Facebook e LinkedIn aparecem como compartilhamento de
-        link quando o post contém uma URL.
-      </p>
+      <p className="text-muted-foreground text-xs">{t("hint")}</p>
 
       <form action={markSocialPostPublishedAction}>
         <input type="hidden" name="id" value={postId} />
         <Button type="submit" size="sm">
           <CheckCircle2 className="size-3.5" />
-          Marcar como publicado
+          {t("markPublished")}
         </Button>
       </form>
     </div>

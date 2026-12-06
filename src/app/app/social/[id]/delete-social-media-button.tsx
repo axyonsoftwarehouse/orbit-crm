@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { deleteSocialMediaAction } from "@/server/actions/social"
@@ -11,11 +12,13 @@ export function DeleteSocialMediaButton({
   id: string
   postId: string
 }) {
+  const t = useTranslations("social.detail.media")
+
   return (
     <form
       action={deleteSocialMediaAction}
       onSubmit={(event) => {
-        if (!confirm("Remover esta imagem?")) event.preventDefault()
+        if (!confirm(t("confirmRemove"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -24,7 +27,7 @@ export function DeleteSocialMediaButton({
         type="submit"
         size="icon-xs"
         variant="destructive"
-        aria-label="Remover imagem"
+        aria-label={t("removeAria")}
       >
         <Trash2 className="size-3" />
       </Button>

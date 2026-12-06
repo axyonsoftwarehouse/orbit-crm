@@ -16,10 +16,11 @@ import {
   SocialStatusBadge,
 } from "@/components/app/social-bits"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { statusLabel } from "@/lib/i18n/status"
 import { SOCIAL_POST_STATUSES } from "@/lib/constants"
 import { isManager } from "@/server/permissions"
@@ -39,7 +40,12 @@ export default async function SocialPage({
 }: {
   searchParams: Promise<{ page?: string; status?: string; company?: string }>
 }) {
-  const ts = await getTranslations("status")
+  const [rawLocale, t, ts] = await Promise.all([
+    getLocale(),
+    getTranslations("social"),
+    getTranslations("status"),
+  ])
+  const locale = rawLocale as Locale
   const { page: pageParam, status, company } = await searchParams
   const page = parsePage(pageParam)
   const memberships = await getMemberships()
@@ -68,9 +74,9 @@ export default async function SocialPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Social</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} post(s) e {accounts.length} conta(s) conectada(s).
+            {t("subtitle", { posts: total, accounts: accounts.length })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -81,7 +87,7 @@ export default async function SocialPage({
             nativeButton={false}
             render={<Link href="/app/social/calendario" />}
           >
-            Calendário
+            {t("calendarButton")}
           </Button>
           <Button
             variant="outline"
@@ -89,7 +95,7 @@ export default async function SocialPage({
             nativeButton={false}
             render={<Link href="/app/social/contas" />}
           >
-            Contas
+            {t("accountsButton")}
           </Button>
           {isManager(active.role) ? (
             <Button
@@ -98,7 +104,7 @@ export default async function SocialPage({
               nativeButton={false}
               render={<Link href="/app/social/configuracoes" />}
             >
-              Configurações
+              {t("settingsButton")}
             </Button>
           ) : null}
           <SocialPostFormDialog
@@ -119,7 +125,7 @@ export default async function SocialPage({
           defaultValue={company ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os clientes</option>
+          <option value="">{t("allClients")}</option>
           {companyOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -131,7 +137,7 @@ export default async function SocialPage({
           defaultValue={status ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os status</option>
+          <option value="">{t("allStatuses")}</option>
           {Object.keys(SOCIAL_POST_STATUSES).map((value) => (
             <option key={value} value={value}>
               {statusLabel(ts, "socialPost", value)}
@@ -139,14 +145,14 @@ export default async function SocialPage({
           ))}
         </select>
         <Button type="submit" variant="outline" size="sm">
-          Filtrar
+          {t("filter")}
         </Button>
         {company || status ? (
           <Link
             href="/app/social"
             className="text-muted-foreground text-sm hover:underline"
           >
-            Limpar
+            {t("clear")}
           </Link>
         ) : null}
       </form>
@@ -155,11 +161,11 @@ export default async function SocialPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Post</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Redes</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Agendado</TableHead>
+              <TableHead>{t("colPost")}</TableHead>
+              <TableHead>{t("colClient")}</TableHead>
+              <TableHead>{t("colNetworks")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead>{t("colScheduled")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -169,7 +175,7 @@ export default async function SocialPage({
                 <TableCell colSpan={6} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <MessageSquare className="size-5" />
-                    Nenhum post cadastrado ainda.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
@@ -201,7 +207,11 @@ export default async function SocialPage({
                     <SocialStatusBadge status={post.status} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(post.scheduled_at, settings.default_timezone)}
+                    {formatDate(
+                      post.scheduled_at,
+                      settings.default_timezone,
+                      locale,
+                    )}
                   </TableCell>
                   <TableCell>
                     <Button
@@ -210,7 +220,7 @@ export default async function SocialPage({
                       nativeButton={false}
                       render={<Link href={`/app/social/${post.id}`} />}
                     >
-                      Abrir
+                      {t("open")}
                     </Button>
                   </TableCell>
                 </TableRow>
