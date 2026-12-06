@@ -5,10 +5,12 @@ import { logger } from "@/lib/logger"
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { translatorFor } from "@/i18n/config"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getPortalContact } from "@/server/queries/portal"
 import { checkPlanLimitWith } from "@/server/plan-limits"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { isLoginRateLimited } from "@/server/rate-limit"
 import { signInSchema } from "@/lib/validations/auth"
 import {
@@ -23,23 +25,24 @@ export async function portalSignInAction(
   _prevState: PortalAuthState,
   formData: FormData,
 ): Promise<PortalAuthState> {
+  const t = await translatorFor(await resolvePublicLocale(), "portal.actions")
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   })
 
   if (!parsed.success) {
-    return { error: "Informe um e-mail e senha válidos." }
+    return { error: t("invalidCredentialsInput") }
   }
 
   if (await isLoginRateLimited(parsed.data.email)) {
-    return { error: "Muitas tentativas. Tente novamente em instantes." }
+    return { error: t("tooManyAttempts") }
   }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
 
-  if (error) return { error: "Credenciais inválidas." }
+  if (error) return { error: t("invalidCredentials") }
 
   redirect("/portal")
 }
@@ -74,25 +77,23 @@ export async function createPortalTicketAction(
   _prevState: PortalTicketState,
   formData: FormData,
 ): Promise<PortalTicketState> {
+  const t = await translatorFor(await resolvePublicLocale(), "portal.actions")
   const contact = await getPortalContact()
-  if (!contact) return { error: "Sem acesso ao portal." }
+  if (!contact) return { error: t("noPortalAccess") }
 
   const subject = String(formData.get("subject") ?? "").trim()
   const details = String(formData.get("details") ?? "").trim() || null
   const priority = Number(formData.get("priority") ?? 2)
   const type = Number(formData.get("type") ?? 3)
 
-  if (subject.length < 3) return { error: "Informe o assunto." }
+  if (subject.length < 3) return { error: t("subjectRequired") }
 
   const admin = createAdminClient()
   const limit = await checkPlanLimitWith(admin, contact.tenant_id, "tickets")
   if (!limit.ok) {
     // O cliente do portal não precisa saber do plano da agência.
     logger.warn("portal.ticket_plan_limit", { tenantId: contact.tenant_id })
-    return {
-      error:
-        "Não foi possível abrir o chamado agora. Entre em contato com a equipe por outro canal.",
-    }
+    return { error: t("ticketLimitError") }
   }
 
   const supabase = await createClient()
@@ -101,11 +102,7 @@ export async function createPortalTicketAction(
     { p_tenant: contact.tenant_id, p_kind: "ticket" },
   )
   if (numberError || number === null) {
-    return dbError(
-      "portal.ticket.number",
-      numberError,
-      "Falha ao gerar o número.",
-    )
+    return dbError("portal.ticket.number", numberError, t("ticketNumberFailed"))
   }
 
   const { data: tenant } = await supabase
@@ -134,7 +131,7 @@ export async function createPortalTicketAction(
     .single()
 
   if (error || !ticket) {
-    return dbError("portal.ticket.create", error, "Falha ao abrir o ticket.")
+    return dbError("portal.ticket.create", error, t("ticketCreateFailed"))
   }
 
   if (contact.company_id) {

@@ -1,11 +1,14 @@
 "use server"
 
 import { redirect } from "next/navigation"
+import { translatorFor } from "@/i18n/config"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { logger } from "@/lib/logger"
 import { newPasswordSchema } from "@/lib/validations/auth"
 import { lookupPortalInvitation } from "@/server/portal-invitations"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { isLoginRateLimited } from "@/server/rate-limit"
 
 export type AcceptPortalInviteState = { error?: string } | undefined
@@ -19,17 +22,34 @@ export async function acceptPortalInvitationAction(
   _prevState: AcceptPortalInviteState,
   formData: FormData,
 ): Promise<AcceptPortalInviteState> {
+  const locale = await resolvePublicLocale()
+  const [t, tActions, tAuthErr] = await Promise.all([
+    translatorFor(locale, "portal.auth"),
+    translatorFor(locale, "portal.actions"),
+    translatorFor(locale, "auth.errors"),
+  ])
   const token = String(formData.get("token") ?? "")
-  const parsed = newPasswordSchema.safeParse({
-    password: formData.get("password"),
-    confirm: formData.get("confirm"),
-  })
+  const parsed = newPasswordSchema.safeParse(
+    {
+      password: formData.get("password"),
+      confirm: formData.get("confirm"),
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    const issue = parsed.error.issues[0]
+    if (issue?.path[0] === "password" && issue.code === "too_small") {
+      return { error: tAuthErr("passwordMin") }
+    }
+    if (issue?.path[0] === "password" && issue.code === "too_big") {
+      return { error: tAuthErr("passwordMax") }
+    }
+    if (issue?.path[0] === "confirm") return { error: tAuthErr("mismatch") }
+    return { error: issue?.message ?? tAuthErr("invalidData") }
   }
 
   const admin = createAdminClient()
-  const lookup = await lookupPortalInvitation(admin, token)
+  const lookup = await lookupPortalInvitation(admin, token, locale)
   if (!lookup.ok) return { error: lookup.message }
   const { invitation } = lookup
   const password = parsed.data.password
@@ -44,17 +64,14 @@ export async function acceptPortalInvitationAction(
 
   if (userId) {
     if (await isLoginRateLimited(invitation.email)) {
-      return { error: "Muitas tentativas. Tente novamente em instantes." }
+      return { error: tActions("tooManyAttempts") }
     }
     const { error } = await supabase.auth.signInWithPassword({
       email: invitation.email,
       password,
     })
     if (error) {
-      return {
-        error:
-          "Este e-mail já tem uma conta. Informe a senha atual dela (ou use “Esqueci minha senha” no login do portal).",
-      }
+      return { error: t("inviteExistingAccountWrongPassword") }
     }
   } else {
     const { data: created, error: createError } =
@@ -68,7 +85,7 @@ export async function acceptPortalInvitationAction(
       logger.error("portal.invite.create_user_failed", {
         error: createError?.message ?? "sem usuário",
       })
-      return { error: "Não foi possível criar o acesso. Tente novamente." }
+      return { error: t("inviteCreateFailed") }
     }
     userId = created.user.id
 
@@ -83,7 +100,7 @@ export async function acceptPortalInvitationAction(
     })
     if (error) {
       logger.error("portal.invite.sign_in_failed", { error: error.message })
-      return { error: "Acesso criado, mas não foi possível entrar." }
+      return { error: t("inviteSignInFailed") }
     }
   }
 
@@ -100,7 +117,7 @@ export async function acceptPortalInvitationAction(
       error: linkError?.message ?? "contato já vinculado",
     })
     await supabase.auth.signOut()
-    return { error: "Não foi possível liberar o acesso. Peça um novo convite." }
+    return { error: t("inviteLinkFailed") }
   }
 
   await admin

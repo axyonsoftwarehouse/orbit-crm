@@ -1,7 +1,9 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { MessageSquare } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { SocialStatusBadge } from "@/components/app/social-bits"
+import type { Locale } from "@/i18n/config"
 import { formatDate } from "@/lib/format"
 import { getPortalContact } from "@/server/queries/portal"
 import { listPortalSocialPosts } from "@/server/queries/social"
@@ -10,22 +12,26 @@ export default async function PortalSocialPage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const posts = await listPortalSocialPosts(contact.company_id)
+  const [posts, t, localeName, timeZone] = await Promise.all([
+    listPortalSocialPosts(contact.company_id),
+    getTranslations("portal.social"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-xl font-semibold tracking-tight">
-          Social
+          {t("title")}
         </h1>
-        <p className="text-muted-foreground text-sm">
-          Acompanhe e aprove os posts das suas redes sociais.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </div>
 
       {posts.length === 0 ? (
         <div className="text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
-          Nenhum post disponível ainda.
+          {t("empty")}
         </div>
       ) : (
         <div className="grid gap-4">
@@ -44,12 +50,14 @@ export default async function PortalSocialPage() {
                 <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
                   <span className="inline-flex items-center gap-1">
                     <MessageSquare className="size-3.5" />
-                    {post.target_count} rede(s)
+                    {t("networksCount", { count: post.target_count })}
                   </span>
                   <span>
                     {post.scheduled_at
-                      ? `Agendado para ${formatDate(post.scheduled_at)}`
-                      : "Sem data agendada"}
+                      ? t("scheduledFor", {
+                          date: formatDate(post.scheduled_at, timeZone, locale),
+                        })
+                      : t("unscheduled")}
                   </span>
                   {post.rejection_note ? (
                     <span className="text-destructive">

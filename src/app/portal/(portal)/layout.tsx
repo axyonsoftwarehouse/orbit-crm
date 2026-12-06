@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { Button } from "@/components/ui/button"
+import { PortalLanguageSwitcher } from "@/components/portal/portal-language-switcher"
 import { getUser } from "@/lib/auth"
 import { getPortalContact } from "@/server/queries/portal"
 import { portalSignOutAction } from "@/server/actions/portal"
@@ -14,22 +16,24 @@ export default async function PortalLayout({
   const user = await getUser()
   if (!user) redirect("/portal/login")
 
-  const contact = await getPortalContact()
+  const [contact, t] = await Promise.all([
+    getPortalContact(),
+    getTranslations("portal.shell"),
+  ])
 
   if (!contact) {
     return (
       <div className="flex min-h-svh items-center justify-center p-4">
         <div className="max-w-sm space-y-4 text-center">
           <h1 className="font-heading text-lg font-semibold">
-            Sem acesso ao portal
+            {t("noAccessTitle")}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Sua conta não está vinculada a nenhum cliente. Fale com a empresa
-            responsável.
+            {t("noAccessDescription")}
           </p>
           <form action={portalSignOutAction}>
             <Button type="submit" variant="outline">
-              Sair
+              {t("signOut")}
             </Button>
           </form>
         </div>
@@ -47,7 +51,7 @@ export default async function PortalLayout({
             </div>
             <div className="leading-tight">
               <div className="font-heading text-sm font-semibold">
-                Portal do cliente
+                {t("brandTitle")}
               </div>
               <div className="text-muted-foreground text-xs">
                 {contact.company_name}
@@ -55,12 +59,13 @@ export default async function PortalLayout({
             </div>
           </Link>
           <div className="ml-auto flex items-center gap-3">
+            <PortalLanguageSwitcher />
             <span className="text-muted-foreground hidden text-sm sm:block">
               {contact.first_name}
             </span>
             <form action={portalSignOutAction}>
               <Button type="submit" variant="outline" size="sm">
-                Sair
+                {t("signOut")}
               </Button>
             </form>
           </div>

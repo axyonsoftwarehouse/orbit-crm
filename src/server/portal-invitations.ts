@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import type { Locale } from "@/i18n/config"
+import { DEFAULT_LOCALE, translatorFor, type Locale } from "@/i18n/config"
 import { resolveClientLocale } from "@/lib/i18n/client-locale"
 
 export type PortalInvitation = {
@@ -42,8 +42,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export async function lookupPortalInvitation(
   admin: SupabaseClient,
   token: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<PortalInvitationLookup> {
-  const invalid = { ok: false as const, message: "Convite inválido." }
+  const t = await translatorFor(locale, "portal.auth")
+  const invalid = { ok: false as const, message: t("inviteInvalid") }
   if (!UUID.test(token)) return invalid
 
   const { data } = await admin
@@ -57,16 +59,16 @@ export async function lookupPortalInvitation(
 
   if (!row || !row.contact || row.contact.deleted_at) return invalid
   if (row.accepted_at) {
-    return { ok: false, message: "Este convite já foi utilizado." }
+    return { ok: false, message: t("inviteUsed") }
   }
   if (new Date(row.expires_at) < new Date()) {
     return {
       ok: false,
-      message: "Este convite expirou. Peça um novo à agência.",
+      message: t("inviteExpired"),
     }
   }
   if (row.contact.user_id) {
-    return { ok: false, message: "Este contato já possui acesso ao portal." }
+    return { ok: false, message: t("inviteAlreadyActive") }
   }
   if (row.contact.email?.trim().toLowerCase() !== row.email.toLowerCase()) {
     return invalid
@@ -80,7 +82,7 @@ export async function lookupPortalInvitation(
       contact_id: row.contact_id,
       email: row.email,
       locale: resolveClientLocale({ contactLocale: row.locale }),
-      tenantName: row.tenant?.name ?? "a agência",
+      tenantName: row.tenant?.name ?? t("inviteAgencyFallback"),
       contactName: row.contact.first_name,
     },
   }

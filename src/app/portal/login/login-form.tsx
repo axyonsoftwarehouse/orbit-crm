@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useActionState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,6 +12,7 @@ import {
 } from "@/server/actions/portal"
 
 export function PortalLoginForm() {
+  const t = useTranslations("portal.auth")
   const [state, formAction, isPending] = useActionState<
     PortalAuthState,
     FormData
@@ -19,24 +21,24 @@ export function PortalLoginForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input
           id="email"
           name="email"
           type="email"
-          placeholder="voce@empresa.com"
+          placeholder={t("emailPlaceholder")}
           autoComplete="email"
           required
         />
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Senha</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Link
             href="/portal/esqueci-senha"
             className="text-muted-foreground text-xs hover:underline"
           >
-            Esqueci minha senha
+            {t("forgotPassword")}
           </Link>
         </div>
         <Input
@@ -55,7 +57,7 @@ export function PortalLoginForm() {
       ) : null}
 
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? "Entrando..." : "Entrar no portal"}
+        {isPending ? t("signingIn") : t("signIn")}
       </Button>
     </form>
   )

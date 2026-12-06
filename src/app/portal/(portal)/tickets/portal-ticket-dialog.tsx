@@ -27,6 +27,8 @@ const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
 
 export function PortalTicketDialog() {
+  const t = useTranslations("portal.tickets")
+  const tc = useTranslations("common")
   const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
@@ -42,20 +44,20 @@ export function PortalTicketDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <Plus className="size-4" />
-        Novo ticket
+        {t("newTicket")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Abrir ticket</DialogTitle>
+          <DialogTitle>{t("openTicket")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="pt-subject">Assunto *</Label>
+            <Label htmlFor="pt-subject">{t("subject")}</Label>
             <Input id="pt-subject" name="subject" required />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="pt-priority">Prioridade</Label>
+              <Label htmlFor="pt-priority">{t("priority")}</Label>
               <select
                 id="pt-priority"
                 name="priority"
@@ -70,7 +72,7 @@ export function PortalTicketDialog() {
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pt-type">Tipo</Label>
+              <Label htmlFor="pt-type">{t("type")}</Label>
               <select
                 id="pt-type"
                 name="type"
@@ -86,7 +88,7 @@ export function PortalTicketDialog() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="pt-details">Descrição</Label>
+            <Label htmlFor="pt-details">{t("description")}</Label>
             <Textarea id="pt-details" name="details" rows={4} />
           </div>
           {state?.error ? (
@@ -98,10 +100,10 @@ export function PortalTicketDialog() {
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Enviando..." : "Abrir ticket"}
+              {isPending ? t("sending") : t("openTicket")}
             </Button>
           </DialogFooter>
         </form>

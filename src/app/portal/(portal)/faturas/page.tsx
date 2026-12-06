@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import {
   Table,
   TableBody,
@@ -8,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { InvoiceStatusBadge } from "@/components/app/document-status-badge"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
 import { getPortalContact, listPortalInvoices } from "@/server/queries/portal"
 
@@ -15,23 +17,29 @@ export default async function PortalInvoicesPage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const invoices = await listPortalInvoices(contact.company_id)
+  const [invoices, t, localeName, timeZone] = await Promise.all([
+    listPortalInvoices(contact.company_id),
+    getTranslations("portal.invoices"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <h1 className="font-heading text-xl font-semibold tracking-tight">
-        Faturas
+        {t("title")}
       </h1>
 
       <div className="bg-card overflow-hidden rounded-2xl border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Número</TableHead>
-              <TableHead>Data</TableHead>
-              <TableHead>Vencimento</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Total</TableHead>
+              <TableHead>{t("colNumber")}</TableHead>
+              <TableHead>{t("colDate")}</TableHead>
+              <TableHead>{t("colDueDate")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead className="text-right">{t("colTotal")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -41,7 +49,7 @@ export default async function PortalInvoicesPage() {
                   colSpan={5}
                   className="text-muted-foreground text-center text-sm"
                 >
-                  Nenhuma fatura ainda.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -56,10 +64,10 @@ export default async function PortalInvoicesPage() {
                     </Link>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(invoice.date)}
+                    {formatDate(invoice.date, timeZone, locale)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(invoice.due_date)}
+                    {formatDate(invoice.due_date, timeZone, locale)}
                   </TableCell>
                   <TableCell>
                     <InvoiceStatusBadge
@@ -68,7 +76,7 @@ export default async function PortalInvoicesPage() {
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(invoice.total))}
+                    {formatMoney(Number(invoice.total), "BRL", locale)}
                   </TableCell>
                 </TableRow>
               ))

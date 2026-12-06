@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { LegalConsentNote } from "@/components/legal/legal-page"
 import { Input } from "@/components/ui/input"
@@ -18,6 +19,8 @@ export function AcceptPortalInviteForm({
   token: string
   email: string
 }) {
+  const t = useTranslations("portal.auth")
+  const tLegal = useTranslations("auth.legal")
   const [state, formAction, isPending] = useActionState<
     AcceptPortalInviteState,
     FormData
@@ -27,7 +30,7 @@ export function AcceptPortalInviteForm({
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input
           id="email"
           value={email}
@@ -45,9 +48,9 @@ export function AcceptPortalInviteForm({
       ) : null}
 
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? "Criando acesso..." : "Criar senha e entrar"}
+        {isPending ? t("creatingAccess") : t("createPasswordAndSignIn")}
       </Button>
-      <LegalConsentNote action="criar seu acesso" />
+      <LegalConsentNote action={tLegal("acceptInviteAction")} />
     </form>
   )
 }

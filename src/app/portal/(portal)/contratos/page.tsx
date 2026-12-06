@@ -1,3 +1,4 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import {
   Table,
   TableBody,
@@ -10,6 +11,7 @@ import {
   ContractSignatureBadge,
   ContractStatusBadge,
 } from "@/components/app/contract-bits"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
 import { getPortalContact, listPortalContracts } from "@/server/queries/portal"
 
@@ -17,24 +19,30 @@ export default async function PortalContractsPage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const contracts = await listPortalContracts(contact.company_id)
+  const [contracts, t, localeName, timeZone] = await Promise.all([
+    listPortalContracts(contact.company_id),
+    getTranslations("portal.contracts"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <h1 className="font-heading text-xl font-semibold tracking-tight">
-        Contratos
+        {t("title")}
       </h1>
 
       <div className="bg-card overflow-hidden rounded-2xl border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Título</TableHead>
-              <TableHead>Início</TableHead>
-              <TableHead>Término</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Assinatura</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>{t("colTitle")}</TableHead>
+              <TableHead>{t("colStart")}</TableHead>
+              <TableHead>{t("colEnd")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead>{t("colSignature")}</TableHead>
+              <TableHead className="text-right">{t("colValue")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -44,7 +52,7 @@ export default async function PortalContractsPage() {
                   colSpan={6}
                   className="text-muted-foreground text-center text-sm"
                 >
-                  Nenhum contrato ainda.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -59,10 +67,10 @@ export default async function PortalContractsPage() {
                     ) : null}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(contract.start_date)}
+                    {formatDate(contract.start_date, timeZone, locale)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(contract.end_date)}
+                    {formatDate(contract.end_date, timeZone, locale)}
                   </TableCell>
                   <TableCell>
                     <ContractStatusBadge
@@ -77,7 +85,7 @@ export default async function PortalContractsPage() {
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(contract.value)}
+                    {formatMoney(contract.value, "BRL", locale)}
                   </TableCell>
                 </TableRow>
               ))

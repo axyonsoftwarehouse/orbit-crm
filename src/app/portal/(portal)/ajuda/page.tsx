@@ -1,32 +1,34 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { BookOpen } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import type { Locale } from "@/i18n/config"
 import { formatDate } from "@/lib/format"
 import { listPortalArticles, listPortalFaqs } from "@/server/queries/portal"
 
 export default async function PortalHelpPage() {
-  const [articles, faqs] = await Promise.all([
+  const [articles, faqs, t, localeName, timeZone] = await Promise.all([
     listPortalArticles(),
     listPortalFaqs(),
+    getTranslations("portal.help"),
+    getLocale(),
+    getTimeZone(),
   ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-xl font-semibold tracking-tight">
-          Central de ajuda
+          {t("title")}
         </h1>
-        <p className="text-muted-foreground text-sm">
-          Artigos e perguntas frequentes.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {articles.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Nenhum artigo disponível ainda.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           articles.map((article) => (
             <Card key={article.id}>
@@ -49,7 +51,9 @@ export default async function PortalHelpPage() {
                   {article.category ? (
                     <Badge variant="outline">{article.category.name}</Badge>
                   ) : null}
-                  <span>{formatDate(article.updated_at)}</span>
+                  <span>
+                    {formatDate(article.updated_at, timeZone, locale)}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -60,7 +64,7 @@ export default async function PortalHelpPage() {
       {faqs.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Perguntas frequentes</CardTitle>
+            <CardTitle className="text-base">{t("faqTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {faqs.map((faq) => (

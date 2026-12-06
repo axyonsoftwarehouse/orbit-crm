@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { FileText, FolderKanban, Receipt } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { StatCard } from "@/components/app/stat-card"
@@ -7,6 +8,7 @@ import {
   EstimateStatusBadge,
   InvoiceStatusBadge,
 } from "@/components/app/document-status-badge"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
 import {
   getPortalContact,
@@ -19,11 +21,17 @@ export default async function PortalHomePage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const [projects, estimates, invoices] = await Promise.all([
-    listPortalProjects(contact.company_id),
-    listPortalEstimates(contact.company_id),
-    listPortalInvoices(contact.company_id),
-  ])
+  const [projects, estimates, invoices, t, tNav, localeName, timeZone] =
+    await Promise.all([
+      listPortalProjects(contact.company_id),
+      listPortalEstimates(contact.company_id),
+      listPortalInvoices(contact.company_id),
+      getTranslations("portal.home"),
+      getTranslations("portal.shell.nav"),
+      getLocale(),
+      getTimeZone(),
+    ])
+  const locale = localeName as Locale
 
   const activeProjects = projects.filter(
     (p) => p.status === 2 || p.status === 1,
@@ -42,29 +50,29 @@ export default async function PortalHomePage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-xl font-semibold tracking-tight">
-          Olá, {contact.first_name}!
+          {t("greeting", { name: contact.first_name })}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Acompanhe {contact.company_name}.
+          {t("subtitle", { company: contact.company_name })}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
-          label="Projetos ativos"
+          label={t("activeProjects")}
           value={String(activeProjects.length)}
           icon={FolderKanban}
           tone="primary"
         />
         <StatCard
-          label="Orçamentos pendentes"
+          label={t("pendingEstimates")}
           value={String(pendingEstimates.length)}
           icon={FileText}
           tone="yellow"
         />
         <StatCard
-          label="Em aberto"
-          value={formatMoney(openAmount)}
+          label={t("openAmount")}
+          value={formatMoney(openAmount, "BRL", locale)}
           icon={Receipt}
           tone="green"
         />
@@ -73,12 +81,12 @@ export default async function PortalHomePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-base">Projetos</CardTitle>
+            <CardTitle className="text-base">{tNav("projects")}</CardTitle>
             <Link
               href="/portal/projetos"
               className="text-primary text-xs hover:underline"
             >
-              Ver todos
+              {t("viewAll")}
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -100,21 +108,19 @@ export default async function PortalHomePage() {
               </div>
             ))}
             {projects.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Nenhum projeto ainda.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noProjects")}</p>
             ) : null}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-base">Faturas</CardTitle>
+            <CardTitle className="text-base">{tNav("invoices")}</CardTitle>
             <Link
               href="/portal/faturas"
               className="text-primary text-xs hover:underline"
             >
-              Ver todas
+              {t("viewAllFem")}
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -130,21 +136,19 @@ export default async function PortalHomePage() {
                   {invoice.formatted_number}
                 </Link>
                 <span className="text-muted-foreground text-xs">
-                  {formatDate(invoice.due_date)}
+                  {formatDate(invoice.due_date, timeZone, locale)}
                 </span>
                 <InvoiceStatusBadge
                   status={invoice.status}
                   dueDate={invoice.due_date}
                 />
                 <span className="w-24 text-right">
-                  {formatMoney(Number(invoice.total))}
+                  {formatMoney(Number(invoice.total), "BRL", locale)}
                 </span>
               </div>
             ))}
             {invoices.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Nenhuma fatura ainda.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noInvoices")}</p>
             ) : null}
           </CardContent>
         </Card>
@@ -153,12 +157,12 @@ export default async function PortalHomePage() {
       {estimates.length > 0 ? (
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-base">Orçamentos</CardTitle>
+            <CardTitle className="text-base">{tNav("estimates")}</CardTitle>
             <Link
               href="/portal/orcamentos"
               className="text-primary text-xs hover:underline"
             >
-              Ver todos
+              {t("viewAll")}
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -174,11 +178,11 @@ export default async function PortalHomePage() {
                   {estimate.formatted_number}
                 </Link>
                 <span className="text-muted-foreground text-xs">
-                  {formatDate(estimate.date)}
+                  {formatDate(estimate.date, timeZone, locale)}
                 </span>
                 <EstimateStatusBadge status={estimate.status} />
                 <span className="w-24 text-right">
-                  {formatMoney(Number(estimate.total))}
+                  {formatMoney(Number(estimate.total), "BRL", locale)}
                 </span>
               </div>
             ))}
