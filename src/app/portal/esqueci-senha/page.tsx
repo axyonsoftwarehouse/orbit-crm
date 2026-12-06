@@ -1,16 +1,18 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { PortalAuthCard } from "@/components/auth/portal-auth-card"
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form"
 
 export const metadata: Metadata = {
-  title: "Esqueci minha senha · Portal do cliente",
+  title: "Forgot password · Client portal",
 }
 
-export default function PortalEsqueciSenhaPage() {
+export default async function PortalEsqueciSenhaPage() {
+  const t = await getTranslations("portal.auth")
   return (
     <PortalAuthCard
-      title="Esqueci minha senha"
-      description="Informe o e-mail que você usa no portal e enviaremos um link para criar uma nova senha."
+      title={t("forgotTitle")}
+      description={t("forgotDescription")}
     >
       <ForgotPasswordForm area="portal" />
     </PortalAuthCard>

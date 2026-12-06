@@ -1,8 +1,10 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { InvoiceStatusBadge } from "@/components/app/document-status-badge"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
 import { getPortalContact } from "@/server/queries/portal"
 import {
@@ -24,12 +26,15 @@ export default async function PortalInvoiceDetailPage({
   const invoice = await getInvoice(contact.tenant_id, id)
   if (!invoice) notFound()
 
-  const [items, payments, paid] = await Promise.all([
+  const [items, payments, paid, t, localeName, timeZone] = await Promise.all([
     listDocumentItems(contact.tenant_id, "invoice", id),
     listPayments(contact.tenant_id, id),
     sumPayments(contact.tenant_id, id),
+    getTranslations("portal.invoices"),
+    getLocale(),
+    getTimeZone(),
   ])
-
+  const locale = localeName as Locale
   const currency = invoice.currency
   const amountDue = Number(invoice.total) - paid
 
@@ -40,7 +45,7 @@ export default async function PortalInvoiceDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Faturas
+        {t("title")}
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -56,7 +61,7 @@ export default async function PortalInvoiceDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Itens</CardTitle>
+            <CardTitle className="text-base">{t("itemsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {items.map((item) => (
@@ -71,7 +76,11 @@ export default async function PortalInvoiceDetailPage({
                   </span>
                 </span>
                 <span>
-                  {formatMoney(Number(item.qty) * Number(item.rate), currency)}
+                  {formatMoney(
+                    Number(item.qty) * Number(item.rate),
+                    currency,
+                    locale,
+                  )}
                 </span>
               </div>
             ))}
@@ -80,32 +89,38 @@ export default async function PortalInvoiceDetailPage({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Resumo</CardTitle>
+            <CardTitle className="text-base">{t("summaryTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatMoney(Number(invoice.subtotal), currency)}</span>
+              <span className="text-muted-foreground">{t("subtotal")}</span>
+              <span>
+                {formatMoney(Number(invoice.subtotal), currency, locale)}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Impostos</span>
-              <span>{formatMoney(Number(invoice.total_tax), currency)}</span>
+              <span className="text-muted-foreground">{t("taxes")}</span>
+              <span>
+                {formatMoney(Number(invoice.total_tax), currency, locale)}
+              </span>
             </div>
             <div className="flex justify-between border-t pt-1 font-medium">
-              <span>Total</span>
-              <span>{formatMoney(Number(invoice.total), currency)}</span>
+              <span>{t("total")}</span>
+              <span>
+                {formatMoney(Number(invoice.total), currency, locale)}
+              </span>
             </div>
             <div className="flex justify-between text-[#12a06b] dark:text-[#3dd598]">
-              <span>Pago</span>
-              <span>{formatMoney(paid, currency)}</span>
+              <span>{t("paid")}</span>
+              <span>{formatMoney(paid, currency, locale)}</span>
             </div>
             <div className="flex justify-between font-medium">
-              <span>Em aberto</span>
-              <span>{formatMoney(amountDue, currency)}</span>
+              <span>{t("balanceDue")}</span>
+              <span>{formatMoney(amountDue, currency, locale)}</span>
             </div>
             <div className="text-muted-foreground flex justify-between pt-2 text-xs">
-              <span>Vencimento</span>
-              <span>{formatDate(invoice.due_date)}</span>
+              <span>{t("dueDate")}</span>
+              <span>{formatDate(invoice.due_date, timeZone, locale)}</span>
             </div>
           </CardContent>
         </Card>
@@ -114,7 +129,7 @@ export default async function PortalInvoiceDetailPage({
       {payments.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Pagamentos</CardTitle>
+            <CardTitle className="text-base">{t("paymentsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {payments.map((payment) => (
@@ -123,10 +138,12 @@ export default async function PortalInvoiceDetailPage({
                 className="flex items-center justify-between gap-3 text-sm"
               >
                 <span className="text-muted-foreground">
-                  {formatDate(payment.payment_date)}
+                  {formatDate(payment.payment_date, timeZone, locale)}
                 </span>
                 <span className="flex-1">{payment.payment_mode ?? "—"}</span>
-                <span>{formatMoney(Number(payment.amount), currency)}</span>
+                <span>
+                  {formatMoney(Number(payment.amount), currency, locale)}
+                </span>
               </div>
             ))}
           </CardContent>

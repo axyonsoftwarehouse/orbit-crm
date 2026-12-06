@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import {
   Table,
   TableBody,
@@ -11,6 +12,7 @@ import {
   TicketPriorityBadge,
   TicketStatusBadge,
 } from "@/components/app/ticket-bits"
+import type { Locale } from "@/i18n/config"
 import { formatDate } from "@/lib/format"
 import { getPortalContact, listPortalTickets } from "@/server/queries/portal"
 import { PortalTicketDialog } from "./portal-ticket-dialog"
@@ -19,18 +21,22 @@ export default async function PortalTicketsPage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const tickets = await listPortalTickets(contact.company_id)
+  const [tickets, t, localeName, timeZone] = await Promise.all([
+    listPortalTickets(contact.company_id),
+    getTranslations("portal.tickets"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading text-xl font-semibold tracking-tight">
-            Tickets
+            {t("title")}
           </h1>
-          <p className="text-muted-foreground text-sm">
-            Abra e acompanhe seus chamados de suporte.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
         <PortalTicketDialog />
       </div>
@@ -39,11 +45,11 @@ export default async function PortalTicketsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Número</TableHead>
-              <TableHead>Assunto</TableHead>
-              <TableHead>Prioridade</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Atualizado</TableHead>
+              <TableHead>{t("colNumber")}</TableHead>
+              <TableHead>{t("colSubject")}</TableHead>
+              <TableHead>{t("colPriority")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead>{t("colUpdated")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -53,7 +59,7 @@ export default async function PortalTicketsPage() {
                   colSpan={5}
                   className="text-muted-foreground text-center text-sm"
                 >
-                  Nenhum ticket ainda.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -77,7 +83,7 @@ export default async function PortalTicketsPage() {
                     <TicketStatusBadge status={ticket.status} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(ticket.updated_at)}
+                    {formatDate(ticket.updated_at, timeZone, locale)}
                   </TableCell>
                 </TableRow>
               ))

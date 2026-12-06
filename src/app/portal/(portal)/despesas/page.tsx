@@ -1,3 +1,4 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import {
   Table,
   TableBody,
@@ -6,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatMoney } from "@/lib/format"
 import { getPortalContact, listPortalExpenses } from "@/server/queries/portal"
 
@@ -13,28 +15,32 @@ export default async function PortalExpensesPage() {
   const contact = await getPortalContact()
   if (!contact) return null
 
-  const expenses = await listPortalExpenses(contact.company_id)
+  const [expenses, t, localeName, timeZone] = await Promise.all([
+    listPortalExpenses(contact.company_id),
+    getTranslations("portal.expenses"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-xl font-semibold tracking-tight">
-          Despesas faturáveis
+          {t("title")}
         </h1>
-        <p className="text-muted-foreground text-sm">
-          Custos repassados vinculados aos seus projetos.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </div>
 
       <div className="bg-card overflow-hidden rounded-2xl border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Descrição</TableHead>
-              <TableHead>Categoria</TableHead>
-              <TableHead>Projeto</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>{t("colDate")}</TableHead>
+              <TableHead>{t("colDescription")}</TableHead>
+              <TableHead>{t("colCategory")}</TableHead>
+              <TableHead>{t("colProject")}</TableHead>
+              <TableHead className="text-right">{t("colAmount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -44,14 +50,14 @@ export default async function PortalExpensesPage() {
                   colSpan={5}
                   className="text-muted-foreground text-center text-sm"
                 >
-                  Nenhuma despesa faturável ainda.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
               expenses.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(expense.date)}
+                    {formatDate(expense.date, timeZone, locale)}
                   </TableCell>
                   <TableCell className="font-medium">{expense.title}</TableCell>
                   <TableCell className="text-muted-foreground">
@@ -61,7 +67,7 @@ export default async function PortalExpensesPage() {
                     {expense.project?.name ?? "—"}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(expense.amount))}
+                    {formatMoney(Number(expense.amount), "BRL", locale)}
                   </TableCell>
                 </TableRow>
               ))

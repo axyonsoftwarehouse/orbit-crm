@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft, FileText } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ProgressBar, ProjectStatusBadge } from "@/components/app/project-bits"
 import { MilestoneStatusBadge } from "@/components/app/milestone-bits"
 import { TaskStatusBadge } from "@/components/app/task-bits"
+import type { Locale } from "@/i18n/config"
 import { formatDate } from "@/lib/format"
 import {
   getPortalContact,
@@ -26,11 +28,16 @@ export default async function PortalProjectDetailPage({
   const project = await getPortalProject(contact.company_id, id)
   if (!project) notFound()
 
-  const [tasks, milestones, attachments] = await Promise.all([
-    listPortalTasks(project.id),
-    listPortalMilestones(project.id),
-    listAttachments(contact.tenant_id, "project", project.id),
-  ])
+  const [tasks, milestones, attachments, t, localeName, timeZone] =
+    await Promise.all([
+      listPortalTasks(project.id),
+      listPortalMilestones(project.id),
+      listAttachments(contact.tenant_id, "project", project.id),
+      getTranslations("portal.projects"),
+      getLocale(),
+      getTimeZone(),
+    ])
+  const locale = localeName as Locale
 
   return (
     <div className="space-y-6">
@@ -39,7 +46,7 @@ export default async function PortalProjectDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Projetos
+        {t("title")}
       </Link>
 
       <div className="space-y-2">
@@ -50,7 +57,9 @@ export default async function PortalProjectDetailPage({
           <ProjectStatusBadge status={project.status} />
           <ProgressBar value={project.progress} />
           <span className="text-muted-foreground text-xs">
-            Prazo: {formatDate(project.deadline)}
+            {t("deadline", {
+              date: formatDate(project.deadline, timeZone, locale),
+            })}
           </span>
         </div>
       </div>
@@ -63,13 +72,11 @@ export default async function PortalProjectDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Tarefas</CardTitle>
+          <CardTitle className="text-base">{t("tasksTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {tasks.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              Nenhuma tarefa neste projeto.
-            </p>
+            <p className="text-muted-foreground text-sm">{t("noTasks")}</p>
           ) : (
             tasks.map((task) => (
               <div
@@ -79,7 +86,7 @@ export default async function PortalProjectDetailPage({
                 <span className="text-sm">{task.name}</span>
                 <div className="flex items-center gap-3">
                   <span className="text-muted-foreground text-xs">
-                    {formatDate(task.due_date)}
+                    {formatDate(task.due_date, timeZone, locale)}
                   </span>
                   <TaskStatusBadge status={task.status} />
                 </div>
@@ -92,7 +99,7 @@ export default async function PortalProjectDetailPage({
       {milestones.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Marcos</CardTitle>
+            <CardTitle className="text-base">{t("milestonesTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {milestones.map((milestone) => (
@@ -109,7 +116,7 @@ export default async function PortalProjectDetailPage({
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-muted-foreground text-xs">
-                    {formatDate(milestone.due_date)}
+                    {formatDate(milestone.due_date, timeZone, locale)}
                   </span>
                   <MilestoneStatusBadge status={milestone.status} />
                 </div>
@@ -122,7 +129,7 @@ export default async function PortalProjectDetailPage({
       {attachments.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Arquivos</CardTitle>
+            <CardTitle className="text-base">{t("filesTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {attachments.map((file) => (

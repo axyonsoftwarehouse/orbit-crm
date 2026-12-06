@@ -2,26 +2,28 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
 const ITEMS = [
-  { href: "/portal", label: "Visão geral" },
-  { href: "/portal/projetos", label: "Projetos" },
-  { href: "/portal/orcamentos", label: "Orçamentos" },
-  { href: "/portal/faturas", label: "Faturas" },
-  { href: "/portal/contratos", label: "Contratos" },
-  { href: "/portal/despesas", label: "Despesas" },
-  { href: "/portal/seo", label: "SEO" },
-  { href: "/portal/social", label: "Social" },
-  { href: "/portal/tickets", label: "Tickets" },
-  { href: "/portal/ajuda", label: "Ajuda" },
-]
+  { href: "/portal", key: "home" },
+  { href: "/portal/projetos", key: "projects" },
+  { href: "/portal/orcamentos", key: "estimates" },
+  { href: "/portal/faturas", key: "invoices" },
+  { href: "/portal/contratos", key: "contracts" },
+  { href: "/portal/despesas", key: "expenses" },
+  { href: "/portal/seo", key: "seo" },
+  { href: "/portal/social", key: "social" },
+  { href: "/portal/tickets", key: "tickets" },
+  { href: "/portal/ajuda", key: "help" },
+] as const
 
 export function PortalNav() {
   const pathname = usePathname()
+  const t = useTranslations("portal.shell.nav")
 
   return (
-    <nav className="-mb-px flex gap-1">
+    <nav className="-mb-px flex gap-1 overflow-x-auto">
       {ITEMS.map((item) => {
         const active =
           item.href === "/portal"
@@ -32,13 +34,13 @@ export function PortalNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "border-b-2 px-3 py-2.5 text-sm",
+              "shrink-0 border-b-2 px-3 py-2.5 text-sm",
               active
                 ? "border-primary text-primary font-medium"
                 : "text-muted-foreground hover:text-foreground border-transparent",
             )}
           >
-            {item.label}
+            {t(item.key)}
           </Link>
         )
       })}

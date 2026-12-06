@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { PortalAuthCard } from "@/components/auth/portal-auth-card"
 import { ResetPasswordForm } from "@/components/auth/reset-password-form"
 
 export const metadata: Metadata = {
-  title: "Nova senha · Portal do cliente",
+  title: "New password · Client portal",
 }
 
 export default async function PortalRedefinirSenhaPage({
@@ -11,12 +12,12 @@ export default async function PortalRedefinirSenhaPage({
 }: {
   searchParams: Promise<{ token?: string }>
 }) {
-  const { token } = await searchParams
+  const [{ token }, t] = await Promise.all([
+    searchParams,
+    getTranslations("portal.auth"),
+  ])
   return (
-    <PortalAuthCard
-      title="Criar nova senha"
-      description="Escolha a nova senha do portal."
-    >
+    <PortalAuthCard title={t("resetTitle")} description={t("resetDescription")}>
       <ResetPasswordForm area="portal" token={token ?? ""} />
     </PortalAuthCard>
   )
