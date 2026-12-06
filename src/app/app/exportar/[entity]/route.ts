@@ -1,13 +1,16 @@
 import type { NextRequest } from "next/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { toCsv } from "@/lib/csv"
 import {
-  INVOICE_STATUSES,
   ESTIMATE_STATUSES,
+  INVOICE_STATUSES,
   SOCIAL_POST_STATUSES,
   SOCIAL_PROVIDERS,
 } from "@/lib/constants"
+import { statusLabel } from "@/lib/i18n/status"
+import type { Locale } from "@/i18n/config"
 import { listCompanies } from "@/server/queries/companies"
 import { listLeads } from "@/server/queries/leads"
 import { listEstimates, listInvoices } from "@/server/queries/documents"
@@ -31,10 +34,20 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ entity: string }> },
 ) {
-  const memberships = await getMemberships()
+  const [rawLocale, timeZone, t, tc, ts, tSeoBadges, memberships] =
+    await Promise.all([
+      getLocale(),
+      getTimeZone(),
+      getTranslations("exports"),
+      getTranslations("common"),
+      getTranslations("status"),
+      getTranslations("supportSeo.seo.badges"),
+      getMemberships(),
+    ])
+  const locale = rawLocale as Locale
   const active = await getActiveTenant(memberships)
   if (!active) {
-    return new Response("Não autorizado", { status: 401 })
+    return new Response(t("unauthorized"), { status: 401 })
   }
 
   const { entity } = await params
@@ -46,7 +59,13 @@ export async function GET(
     case "clientes": {
       const rows = await listCompanies(tenantId)
       const csv = toCsv(
-        ["Nome", "Telefone", "Site", "Cidade", "País"],
+        [
+          t("columns.name"),
+          t("columns.phone"),
+          t("columns.website"),
+          t("columns.city"),
+          t("columns.country"),
+        ],
         rows.map((row) => [
           row.name,
           row.phone,
@@ -63,7 +82,14 @@ export async function GET(
         statusId: search.get("status") ?? undefined,
       })
       const csv = toCsv(
-        ["Nome", "Empresa", "E-mail", "Status", "Responsável", "Valor"],
+        [
+          t("columns.name"),
+          t("columns.company"),
+          t("columns.email"),
+          t("columns.status"),
+          t("columns.assignee"),
+          t("columns.value"),
+        ],
         rows.map((row) => [
           row.name,
           row.company,
@@ -79,14 +105,22 @@ export async function GET(
     case "orcamentos": {
       const rows = await listEstimates(tenantId)
       const csv = toCsv(
-        ["Número", "Cliente", "Data", "Validade", "Status", "Total"],
+        [
+          t("columns.number"),
+          t("columns.client"),
+          t("columns.date"),
+          t("columns.expiryDate"),
+          t("columns.status"),
+          t("columns.total"),
+        ],
         rows.map((row) => [
           row.formatted_number,
           row.company?.name ?? null,
           row.date,
           row.expiry_date,
-          ESTIMATE_STATUSES[row.status as keyof typeof ESTIMATE_STATUSES]
-            ?.label ?? String(row.status),
+          row.status in ESTIMATE_STATUSES
+            ? statusLabel(ts, "estimate", row.status)
+            : String(row.status),
           row.total,
         ]),
       )
@@ -96,14 +130,22 @@ export async function GET(
     case "faturas": {
       const rows = await listInvoices(tenantId)
       const csv = toCsv(
-        ["Número", "Cliente", "Data", "Vencimento", "Status", "Total"],
+        [
+          t("columns.number"),
+          t("columns.client"),
+          t("columns.date"),
+          t("columns.dueDate"),
+          t("columns.status"),
+          t("columns.total"),
+        ],
         rows.map((row) => [
           row.formatted_number,
           row.company?.name ?? null,
           row.date,
           row.due_date,
-          INVOICE_STATUSES[row.status as keyof typeof INVOICE_STATUSES]
-            ?.label ?? String(row.status),
+          row.status in INVOICE_STATUSES
+            ? statusLabel(ts, "invoice", row.status)
+            : String(row.status),
           row.total,
         ]),
       )
@@ -117,13 +159,13 @@ export async function GET(
       })
       const csv = toCsv(
         [
-          "Data",
-          "Descrição",
-          "Categoria",
-          "Projeto",
-          "Cliente",
-          "Faturável",
-          "Valor",
+          t("columns.date"),
+          t("columns.description"),
+          t("columns.category"),
+          t("columns.project"),
+          t("columns.client"),
+          t("columns.billable"),
+          t("columns.value"),
         ],
         rows.map((row) => [
           row.date,
@@ -131,7 +173,7 @@ export async function GET(
           row.category,
           row.project?.name ?? null,
           row.company?.name ?? null,
-          row.billable ? "Sim" : "Não",
+          row.billable ? tc("yes") : tc("no"),
           row.amount,
         ]),
       )
@@ -141,27 +183,27 @@ export async function GET(
     case "seo": {
       const rows = await listSeoAuditsForExport(tenantId)
       const statusLabels: Record<number, string> = {
-        1: "Executando",
-        2: "Concluída",
-        3: "Erro",
+        1: tSeoBadges("running"),
+        2: tSeoBadges("completed"),
+        3: tSeoBadges("error"),
       }
       const csv = toCsv(
         [
-          "Site",
-          "URL",
-          "Data",
-          "Status",
-          "Score",
-          "Verificações",
-          "Problemas",
-          "Críticos",
-          "Moderados",
-          "Leves",
+          t("columns.site"),
+          t("columns.url"),
+          t("columns.date"),
+          t("columns.status"),
+          t("columns.score"),
+          t("columns.checks"),
+          t("columns.issues"),
+          t("columns.majorIssues"),
+          t("columns.moderateIssues"),
+          t("columns.minorIssues"),
         ],
         rows.map((row) => [
           row.site_label,
           row.url,
-          formatDateTime(row.created_at),
+          formatDateTime(row.created_at, undefined, timeZone, locale),
           statusLabels[row.status] ?? String(row.status),
           row.score,
           row.checks_total,
@@ -178,13 +220,13 @@ export async function GET(
       const rows = await listSocialPostsForExport(tenantId)
       const csv = toCsv(
         [
-          "Conteúdo",
-          "Cliente",
-          "Redes",
-          "Status",
-          "Agendado",
-          "Publicado",
-          "Criado",
+          t("columns.content"),
+          t("columns.client"),
+          t("columns.networks"),
+          t("columns.status"),
+          t("columns.scheduled"),
+          t("columns.published"),
+          t("columns.created"),
         ],
         rows.map((row) => [
           row.content,
@@ -197,11 +239,16 @@ export async function GET(
                 ]?.label ?? target.provider,
             )
             .join(", "),
-          SOCIAL_POST_STATUSES[row.status as keyof typeof SOCIAL_POST_STATUSES]
-            ?.label ?? row.status,
-          row.scheduled_at ? formatDateTime(row.scheduled_at) : null,
-          row.published_at ? formatDateTime(row.published_at) : null,
-          formatDateTime(row.created_at),
+          row.status in SOCIAL_POST_STATUSES
+            ? statusLabel(ts, "socialPost", row.status)
+            : row.status,
+          row.scheduled_at
+            ? formatDateTime(row.scheduled_at, undefined, timeZone, locale)
+            : null,
+          row.published_at
+            ? formatDateTime(row.published_at, undefined, timeZone, locale)
+            : null,
+          formatDateTime(row.created_at, undefined, timeZone, locale),
         ]),
       )
       return csvResponse(`social-${stamp}.csv`, csv)
@@ -211,13 +258,13 @@ export async function GET(
       const rows = await listTimeEntries(tenantId)
       const csv = toCsv(
         [
-          "Data",
-          "Usuário",
-          "Projeto",
-          "Tarefa",
-          "Duração",
-          "Faturável",
-          "Valor",
+          t("columns.date"),
+          t("columns.user"),
+          t("columns.project"),
+          t("columns.task"),
+          t("columns.duration"),
+          t("columns.billable"),
+          t("columns.value"),
         ],
         rows.map((row) => {
           const seconds =
@@ -233,12 +280,12 @@ export async function GET(
               ? Number(((seconds / 3600) * Number(row.rate)).toFixed(2))
               : null
           return [
-            formatDate(row.started_at),
+            formatDate(row.started_at, timeZone, locale),
             row.user_name,
             row.project?.name ?? null,
             row.task?.name ?? null,
             formatDuration(seconds),
-            row.is_billable ? "Sim" : "Não",
+            row.is_billable ? tc("yes") : tc("no"),
             value,
           ]
         }),
@@ -260,13 +307,13 @@ export async function GET(
       switch (report) {
         case "leads": {
           headers = [
-            "Origem",
-            "Leads",
-            "Ganhos",
-            "Perdidos",
-            "Abertos",
-            "Conversão (%)",
-            "Valor ganho",
+            t("columns.source"),
+            t("columns.leads"),
+            t("columns.won"),
+            t("columns.lost"),
+            t("columns.open"),
+            t("columns.conversionPct"),
+            t("columns.wonValue"),
           ]
           rows = data.conversionRows.map((row) => [
             row.source,
@@ -280,22 +327,28 @@ export async function GET(
           break
         }
         case "financeiro": {
-          headers = ["Mês", "Faturamento"]
+          headers = [t("columns.month"), t("columns.revenue")]
           rows = data.months.map((month) => [month.label, month.total])
           break
         }
         case "rentabilidade": {
-          headers = ["Escopo", "Nome", "Faturado", "Despesas", "Margem"]
+          headers = [
+            t("columns.scope"),
+            t("columns.name"),
+            t("columns.billed"),
+            t("columns.expenses"),
+            t("columns.margin"),
+          ]
           rows = [
             ...data.profitByProject.map((row) => [
-              "Projeto",
+              t("scopes.project"),
               row.label,
               row.revenue,
               row.expense,
               row.margin,
             ]),
             ...data.profitByClient.map((row) => [
-              "Cliente",
+              t("scopes.client"),
               row.label,
               row.revenue,
               row.expense,
@@ -305,7 +358,12 @@ export async function GET(
           break
         }
         case "produtividade": {
-          headers = ["Pessoa", "Tarefas concluídas", "Horas", "Valor faturável"]
+          headers = [
+            t("columns.person"),
+            t("columns.tasksDone"),
+            t("columns.hours"),
+            t("columns.billableValue"),
+          ]
           rows = data.productivity.map((row) => [
             row.name,
             row.tasksDone,
@@ -315,15 +373,15 @@ export async function GET(
           break
         }
         case "despesas": {
-          headers = ["Escopo", "Nome", "Valor"]
+          headers = [t("columns.scope"), t("columns.name"), t("columns.value")]
           rows = [
             ...data.topCategories.map(([name, value]) => [
-              "Categoria",
+              t("scopes.category"),
               name,
               value,
             ]),
             ...data.topExpenseProjects.map(([name, value]) => [
-              "Projeto",
+              t("scopes.project"),
               name,
               value,
             ]),
@@ -331,15 +389,19 @@ export async function GET(
           break
         }
         case "horas": {
-          headers = ["Escopo", "Nome", "Duração"]
+          headers = [
+            t("columns.scope"),
+            t("columns.name"),
+            t("columns.duration"),
+          ]
           rows = [
             ...data.topProjects.map(([name, seconds]) => [
-              "Projeto",
+              t("scopes.project"),
               name,
               formatDuration(seconds),
             ]),
             ...data.topUsers.map(([name, seconds]) => [
-              "Pessoa",
+              t("scopes.person"),
               name,
               formatDuration(seconds),
             ]),
@@ -347,7 +409,7 @@ export async function GET(
           break
         }
         default:
-          return new Response("Relatório não encontrado", { status: 404 })
+          return new Response(t("reportNotFound"), { status: 404 })
       }
 
       const csv = toCsv(headers, rows)
@@ -355,6 +417,6 @@ export async function GET(
     }
 
     default:
-      return new Response("Recurso não encontrado", { status: 404 })
+      return new Response(t("resourceNotFound"), { status: 404 })
   }
 }

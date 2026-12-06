@@ -1,4 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { getLatestSeoAudit, getSeoSite } from "@/server/queries/seo"
@@ -53,21 +55,28 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const memberships = await getMemberships()
+  const [rawLocale, timeZone, t, tCat, memberships] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("supportSeo.seo.pdf"),
+    getTranslations("supportSeo.seo.categories"),
+    getMemberships(),
+  ])
+  const locale = rawLocale as Locale
   const active = await getActiveTenant(memberships)
   if (!active) {
-    return new Response("Não autorizado", { status: 401 })
+    return new Response(t("unauthorized"), { status: 401 })
   }
 
   const { id } = await params
   const site = await getSeoSite(active.tenantId, id)
   if (!site) {
-    return new Response("Site não encontrado", { status: 404 })
+    return new Response(t("siteNotFound"), { status: 404 })
   }
 
   const audit = await getLatestSeoAudit(active.tenantId, site.id)
   if (!audit?.result || audit.status !== 2) {
-    return new Response("Relatório indisponível", { status: 404 })
+    return new Response(t("unavailable"), { status: 404 })
   }
 
   const doc = await PDFDocument.create()
@@ -131,9 +140,9 @@ export async function GET(
     if (y - height < MARGIN + 20) newPage()
   }
 
-  doc.setTitle(`Relatório SEO — ${site.label}`)
+  doc.setTitle(t("docTitle", { label: site.label }))
   doc.setAuthor(active.tenant.name)
-  doc.setSubject("Auditoria SEO")
+  doc.setSubject(t("docSubject"))
 
   // Cabeçalho white-label
   page.drawText(active.tenant.name, {
@@ -144,7 +153,7 @@ export async function GET(
     color: primary,
   })
   y -= 22
-  page.drawText("Relatório de Auditoria SEO", {
+  page.drawText(t("headerSubtitle"), {
     x: MARGIN,
     y,
     size: 10,
@@ -162,10 +171,15 @@ export async function GET(
 
   drawText(site.label, { size: 20, bold: true })
   drawText(site.url, { size: 9, color: gray })
-  drawText(`Auditoria concluída em ${formatDateTime(audit.created_at)}`, {
-    size: 9,
-    color: gray,
-  })
+  drawText(
+    t("completedAt", {
+      date: formatDateTime(audit.created_at, undefined, timeZone, locale),
+    }),
+    {
+      size: 9,
+      color: gray,
+    },
+  )
   y -= 8
 
   // Score
@@ -186,7 +200,7 @@ export async function GET(
     font: bold,
     color: primary,
   })
-  page.drawText("de 100", {
+  page.drawText(t("of100"), {
     x: MARGIN + 86,
     y: y - 38,
     size: 9,
@@ -194,7 +208,10 @@ export async function GET(
     color: gray,
   })
   page.drawText(
-    `${audit.checks_total} verificações · ${audit.issues_total} problema(s)`,
+    t("checksAndIssues", {
+      checks: audit.checks_total,
+      issues: audit.issues_total,
+    }),
     {
       x: MARGIN + 160,
       y: y - 24,
@@ -204,7 +221,11 @@ export async function GET(
     },
   )
   page.drawText(
-    `${audit.major_issues} crítico(s) · ${audit.moderate_issues} moderado(s) · ${audit.minor_issues} leve(s)`,
+    t("severityBreakdown", {
+      major: audit.major_issues,
+      moderate: audit.moderate_issues,
+      minor: audit.minor_issues,
+    }),
     {
       x: MARGIN + 160,
       y: y - 42,
@@ -218,7 +239,7 @@ export async function GET(
   // Resumo com IA
   if (audit.ai_summary) {
     ensureSpace(40)
-    drawText("Resumo com IA", { size: 14, bold: true, color: primary })
+    drawText(t("aiSummary"), { size: 14, bold: true, color: primary })
     y -= 2
     drawText(audit.ai_summary, { size: 10, color: dark })
     y -= 10
@@ -226,7 +247,7 @@ export async function GET(
 
   // Problemas
   const issues = audit.result.checks.filter((check) => check.status !== "pass")
-  drawText("Problemas encontrados", {
+  drawText(t("issuesFound"), {
     size: 14,
     bold: true,
     color: primary,
@@ -234,7 +255,7 @@ export async function GET(
   y -= 4
 
   if (issues.length === 0) {
-    drawText("Nenhum problema encontrado nesta auditoria.", {
+    drawText(t("noIssues"), {
       size: 10,
       color: green,
     })
@@ -246,11 +267,11 @@ export async function GET(
       if (categoryIssues.length === 0) continue
 
       ensureSpace(45)
-      drawText(category, { size: 11, bold: true, color: dark })
+      drawText(tCat(category), { size: 11, bold: true, color: dark })
       for (const check of categoryIssues) {
         ensureSpace(40)
         drawText(
-          `${check.label} — ${check.status === "fail" ? "falha" : "atenção"}`,
+          `${check.label} — ${check.status === "fail" ? t("statusFail") : t("statusWarn")}`,
           {
             size: 10,
             bold: true,
@@ -268,7 +289,10 @@ export async function GET(
   const pages = doc.getPages()
   pages.forEach((current, index) => {
     current.drawText(
-      `Gerado por ${active.tenant.name} · ${formatDate(todayIso())}`,
+      t("footerGeneratedBy", {
+        tenant: active.tenant.name,
+        date: formatDate(todayIso(), timeZone, locale),
+      }),
       {
         x: MARGIN,
         y: 24,
@@ -277,13 +301,16 @@ export async function GET(
         color: gray,
       },
     )
-    current.drawText(`Página ${index + 1} de ${pages.length}`, {
-      x: PAGE_WIDTH - MARGIN - 72,
-      y: 24,
-      size: 8,
-      font: regular,
-      color: gray,
-    })
+    current.drawText(
+      t("footerPage", { page: index + 1, total: pages.length }),
+      {
+        x: PAGE_WIDTH - MARGIN - 72,
+        y: 24,
+        size: 8,
+        font: regular,
+        color: gray,
+      },
+    )
   })
 
   const bytes = await doc.save()
