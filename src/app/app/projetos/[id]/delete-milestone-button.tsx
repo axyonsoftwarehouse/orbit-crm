@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { deleteMilestoneAction } from "@/server/actions/milestones"
 
@@ -10,11 +11,14 @@ export function DeleteMilestoneButton({
   id: string
   projectId: string
 }) {
+  const t = useTranslations("operations.projects.milestoneForm")
+  const tc = useTranslations("common")
+
   return (
     <form
       action={deleteMilestoneAction}
       onSubmit={(event) => {
-        if (!confirm("Excluir este marco?")) event.preventDefault()
+        if (!confirm(t("confirmDelete"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -25,7 +29,7 @@ export function DeleteMilestoneButton({
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Excluir
+        {tc("delete")}
       </Button>
     </form>
   )

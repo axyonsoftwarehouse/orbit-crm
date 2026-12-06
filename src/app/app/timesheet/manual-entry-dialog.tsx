@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,8 @@ export function ManualEntryDialog({
   projects: { id: string; name: string }[]
   tasks: { id: string; name: string; project_id: string }[]
 }) {
+  const t = useTranslations("operations.timesheet.manual")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [projectId, setProjectId] = useState("")
   const [state, formAction, isPending] = useActionState<
@@ -62,16 +65,16 @@ export function ManualEntryDialog({
     >
       <DialogTrigger render={<Button variant="outline" />}>
         <Plus className="size-4" />
-        Lançamento manual
+        {t("title")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Lançamento manual</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="entry-project">Projeto *</Label>
+              <Label htmlFor="entry-project">{t("project")}</Label>
               <select
                 id="entry-project"
                 name="project_id"
@@ -81,7 +84,7 @@ export function ManualEntryDialog({
                 className={fieldClass}
               >
                 <option value="" disabled>
-                  Selecione…
+                  {t("selectPlaceholder")}
                 </option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
@@ -91,14 +94,14 @@ export function ManualEntryDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="entry-task">Tarefa</Label>
+              <Label htmlFor="entry-task">{t("task")}</Label>
               <select
                 id="entry-task"
                 name="task_id"
                 className={fieldClass}
                 defaultValue=""
               >
-                <option value="">Sem tarefa</option>
+                <option value="">{t("noTask")}</option>
                 {filteredTasks.map((task) => (
                   <option key={task.id} value={task.id}>
                     {task.name}
@@ -107,7 +110,7 @@ export function ManualEntryDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="entry-date">Data *</Label>
+              <Label htmlFor="entry-date">{t("date")}</Label>
               <Input
                 id="entry-date"
                 name="date"
@@ -117,7 +120,7 @@ export function ManualEntryDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="entry-hours">Horas *</Label>
+              <Label htmlFor="entry-hours">{t("hours")}</Label>
               <Input
                 id="entry-hours"
                 name="hours"
@@ -130,7 +133,7 @@ export function ManualEntryDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="entry-rate">Valor/hora</Label>
+              <Label htmlFor="entry-rate">{t("rate")}</Label>
               <Input
                 id="entry-rate"
                 name="rate"
@@ -145,12 +148,12 @@ export function ManualEntryDialog({
                 name="is_billable"
                 className="accent-primary size-4"
               />
-              Faturável
+              {t("billable")}
             </label>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="entry-note">Nota</Label>
+            <Label htmlFor="entry-note">{t("note")}</Label>
             <Textarea id="entry-note" name="note" rows={2} />
           </div>
 
@@ -160,10 +163,10 @@ export function ManualEntryDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

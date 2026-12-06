@@ -1,14 +1,18 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { deleteItemAction } from "@/server/actions/items"
 
 export function DeleteItemButton({ id }: { id: string }) {
+  const t = useTranslations("operations.items")
+  const tc = useTranslations("common")
+
   return (
     <form
       action={deleteItemAction}
       onSubmit={(event) => {
-        if (!confirm("Excluir este item? Documentos emitidos não mudam.")) {
+        if (!confirm(t("confirmDelete"))) {
           event.preventDefault()
         }
       }}
@@ -20,7 +24,7 @@ export function DeleteItemButton({ id }: { id: string }) {
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Excluir
+        {tc("delete")}
       </Button>
     </form>
   )

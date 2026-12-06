@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
+import ptMessages from "@/messages/pt-BR.json"
 
 vi.mock("@/server/actions/items", () => ({
   importItemsAction: vi.fn(),
@@ -10,7 +12,11 @@ import { ImportItemsDialog } from "@/app/app/itens/import-items-dialog"
 
 describe("ImportItemsDialog", () => {
   it("bloqueia a importação quando há linha inválida", async () => {
-    render(<ImportItemsDialog descriptions={["Instalação"]} groups={[]} />)
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptMessages}>
+        <ImportItemsDialog descriptions={["Instalação"]} groups={[]} />
+      </NextIntlClientProvider>,
+    )
 
     await userEvent.click(screen.getByRole("button", { name: /importar csv/i }))
     const file = new File(

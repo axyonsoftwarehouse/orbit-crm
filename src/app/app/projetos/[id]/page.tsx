@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -21,13 +22,13 @@ import { CommentsSection } from "@/components/app/comments-section"
 import { AttachmentsSection } from "@/components/app/attachments-section"
 import { TimeEntriesTable } from "@/components/app/time-entries-table"
 import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import {
   formatDuration,
   listUnbilledBillableEntries,
   summarizeBillable,
 } from "@/server/queries/time"
 import { InvoiceTimeButton } from "./invoice-time-button"
-import { PROJECT_BILLING_TYPES, type ProjectBillingType } from "@/lib/constants"
 import { getMemberships, getUser } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { getCompany, listCompanies } from "@/server/queries/companies"
@@ -70,24 +71,26 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
   )
 }
 
-function money(value: number | null) {
-  if (value === null || value === undefined) return null
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(Number(value))
-}
-
-function date(value: string | null) {
-  return value ? formatDate(value) : null
-}
-
 export default async function ProjectDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const [rawLocale, timeZone, t, tc, tTimesheet] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("operations.projects"),
+    getTranslations("common"),
+    getTranslations("operations.timesheet"),
+  ])
+  const locale = rawLocale as Locale
+  const money = (value: number | null) =>
+    value === null || value === undefined
+      ? null
+      : formatMoney(Number(value), "BRL", locale)
+  const date = (value: string | null) =>
+    value ? formatDate(value, timeZone, locale) : null
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
   if (!active) return null
@@ -159,7 +162,7 @@ export default async function ProjectDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Projetos
+        {t("title")}
       </Link>
 
       <div className="flex items-start justify-between gap-4">
@@ -184,7 +187,7 @@ export default async function ProjectDetailPage({
             companies={companies}
             customFields={projectCustomFields}
             customValues={projectCustomValues}
-            label="Editar"
+            label={tc("edit")}
           />
           {isManager(active.role) && <DeleteProjectButton id={project.id} />}
         </div>
@@ -192,32 +195,43 @@ export default async function ProjectDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Visão geral</CardTitle>
+          <CardTitle className="text-base">{t("detail.overview")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-3">
-            <DetailRow label="Cliente" value={company?.name ?? null} />
+            <DetailRow label={t("form.client")} value={company?.name ?? null} />
             <DetailRow
-              label="Tipo de cobrança"
+              label={t("form.billingType")}
               value={
-                PROJECT_BILLING_TYPES[
-                  project.billing_type as ProjectBillingType
-                ]?.label ?? null
+                project.billing_type === 1 ||
+                project.billing_type === 2 ||
+                project.billing_type === 3
+                  ? t(`billingTypes.${project.billing_type}`)
+                  : null
               }
             />
-            <DetailRow label="Valor fixo" value={money(project.project_cost)} />
             <DetailRow
-              label="Valor/hora"
+              label={t("form.projectCost")}
+              value={money(project.project_cost)}
+            />
+            <DetailRow
+              label={t("form.ratePerHour")}
               value={money(project.rate_per_hour)}
             />
             <DetailRow
-              label="Horas estimadas"
+              label={t("form.estimatedHours")}
               value={project.estimated_hours?.toString() ?? null}
             />
-            <DetailRow label="Início" value={date(project.start_date)} />
-            <DetailRow label="Prazo" value={date(project.deadline)} />
             <DetailRow
-              label="Concluído em"
+              label={t("form.startDate")}
+              value={date(project.start_date)}
+            />
+            <DetailRow
+              label={t("form.deadline")}
+              value={date(project.deadline)}
+            />
+            <DetailRow
+              label={t("detail.finishedAt")}
               value={date(project.date_finished)}
             />
           </dl>
@@ -232,7 +246,7 @@ export default async function ProjectDetailPage({
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="text-base">
-            Marcos
+            {t("detail.milestones")}
             {milestones.length > 0 ? (
               <span className="text-muted-foreground ml-2 text-xs font-normal">
                 {milestones.filter((item) => item.status === 3).length}/
@@ -240,12 +254,15 @@ export default async function ProjectDetailPage({
               </span>
             ) : null}
           </CardTitle>
-          <MilestoneFormDialog projectId={project.id} label="Novo marco" />
+          <MilestoneFormDialog
+            projectId={project.id}
+            label={t("detail.newMilestone")}
+          />
         </CardHeader>
         <CardContent className="px-0">
           {milestones.length === 0 ? (
             <p className="text-muted-foreground px-6 py-4 text-sm">
-              Nenhum marco definido neste projeto.
+              {t("detail.noMilestones")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -263,10 +280,15 @@ export default async function ProjectDetailPage({
                       <p className="text-sm font-medium">{milestone.name}</p>
                       <p className="text-muted-foreground text-xs">
                         {milestone.due_date
-                          ? `Prazo ${date(milestone.due_date)}`
-                          : "Sem prazo"}
+                          ? t("detail.milestoneDue", {
+                              date: date(milestone.due_date) ?? "",
+                            })
+                          : t("detail.milestoneNoDue")}
                         {milestone.task_count > 0
-                          ? ` · ${milestone.done_count}/${milestone.task_count} tarefas`
+                          ? ` · ${t("detail.milestoneTasks", {
+                              done: milestone.done_count,
+                              total: milestone.task_count,
+                            })}`
                           : ""}
                       </p>
                     </div>
@@ -277,7 +299,7 @@ export default async function ProjectDetailPage({
                     <MilestoneFormDialog
                       projectId={project.id}
                       milestone={milestone}
-                      label="Editar"
+                      label={tc("edit")}
                     />
                     <DeleteMilestoneButton
                       id={milestone.id}
@@ -294,7 +316,7 @@ export default async function ProjectDetailPage({
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="text-base">
-            Tarefas
+            {t("detail.tasks")}
             {tasks.length > 0 ? (
               <span className="text-muted-foreground ml-2 text-xs font-normal">
                 {doneTasks}/{tasks.length}
@@ -307,17 +329,17 @@ export default async function ProjectDetailPage({
             milestones={milestoneOptions}
             customFields={taskCustomFields}
             defaultProjectId={project.id}
-            label="Nova tarefa"
+            label={t("detail.newTask")}
           />
         </CardHeader>
         <CardContent className="px-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tarefa</TableHead>
-                <TableHead>Responsável</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Prazo</TableHead>
+                <TableHead>{t("detail.colTask")}</TableHead>
+                <TableHead>{t("detail.colAssignee")}</TableHead>
+                <TableHead>{t("detail.colStatus")}</TableHead>
+                <TableHead>{t("detail.colDeadline")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -327,7 +349,7 @@ export default async function ProjectDetailPage({
                     colSpan={4}
                     className="text-muted-foreground h-20 text-center text-sm"
                   >
-                    Nenhuma tarefa neste projeto.
+                    {t("detail.noTasks")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -348,7 +370,9 @@ export default async function ProjectDetailPage({
                       <TaskStatusBadge status={task.status} />
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {task.due_date ? formatDate(task.due_date) : "—"}
+                      {task.due_date
+                        ? formatDate(task.due_date, timeZone, locale)
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))
@@ -360,7 +384,7 @@ export default async function ProjectDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Cronograma</CardTitle>
+          <CardTitle className="text-base">{t("detail.gantt")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ProjectGantt
@@ -376,12 +400,12 @@ export default async function ProjectDetailPage({
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-base">Equipe</CardTitle>
+          <CardTitle className="text-base">{t("detail.team")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {members.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              Nenhum membro atribuído.
+              {t("detail.noMembers")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -391,7 +415,7 @@ export default async function ProjectDetailPage({
                   className="flex items-center justify-between py-2"
                 >
                   <span className="text-sm">
-                    {member.full_name ?? "Usuário"}
+                    {member.full_name ?? t("detail.userFallback")}
                   </span>
                   <RemoveMemberButton
                     projectId={project.id}
@@ -415,7 +439,7 @@ export default async function ProjectDetailPage({
                 className={fieldClass}
               >
                 <option value="" disabled>
-                  Selecione um membro…
+                  {t("detail.selectMember")}
                 </option>
                 {available.map((member) => (
                   <option key={member.user_id} value={member.user_id}>
@@ -424,12 +448,12 @@ export default async function ProjectDetailPage({
                 ))}
               </select>
               <Button type="submit" variant="outline" size="sm">
-                Adicionar
+                {t("detail.addMember")}
               </Button>
             </form>
           ) : (
             <p className="text-muted-foreground text-xs">
-              Todos os membros da empresa já estão no projeto.
+              {t("detail.allMembersAdded")}
             </p>
           )}
         </CardContent>
@@ -438,9 +462,11 @@ export default async function ProjectDetailPage({
       {billable.count > 0 ? (
         <div className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
           <p className="text-sm">
-            <span className="font-medium">{billable.count}</span> apontamento(s)
-            faturável(is) não faturado(s) · {formatDuration(billable.seconds)} ·{" "}
-            {formatMoney(billable.amount)}
+            {t("detail.unbilledSummary", {
+              count: billable.count,
+              duration: formatDuration(billable.seconds),
+              amount: formatMoney(billable.amount, "BRL", locale),
+            })}
           </p>
           <InvoiceTimeButton projectId={project.id} />
         </div>
@@ -449,7 +475,7 @@ export default async function ProjectDetailPage({
       <TimeEntriesTable
         tenantId={active.tenantId}
         projectId={project.id}
-        title="Timesheet"
+        title={tTimesheet("title")}
       />
 
       <CustomFieldsCard
@@ -463,8 +489,8 @@ export default async function ProjectDetailPage({
           body={{ projectId: project.id }}
           enabled={isAiConfigured()}
           defaultModel={getAssistantModelId()}
-          intro="Peça um resumo do status, os riscos do projeto, uma tarefa nova ou um e-mail de atualização para o cliente."
-          placeholder="Ex.: como está o projeto e o que está atrasado?"
+          intro={t("detail.assistantIntro")}
+          placeholder={t("detail.assistantPlaceholder")}
           tasks={
             company
               ? {
@@ -472,7 +498,7 @@ export default async function ProjectDetailPage({
                   projects: [{ id: project.id, name: project.name }],
                   members: tenantMembers.map((member) => ({
                     user_id: member.user_id,
-                    label: member.full_name || "Membro",
+                    label: member.full_name || t("detail.memberFallback"),
                   })),
                   currentUserId: user.id,
                 }

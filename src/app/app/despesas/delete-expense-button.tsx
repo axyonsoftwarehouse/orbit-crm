@@ -1,14 +1,18 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { deleteExpenseAction } from "@/server/actions/expenses"
 
 export function DeleteExpenseButton({ id }: { id: string }) {
+  const t = useTranslations("operations.expenses")
+  const tc = useTranslations("common")
+
   return (
     <form
       action={deleteExpenseAction}
       onSubmit={(event) => {
-        if (!confirm("Excluir esta despesa?")) event.preventDefault()
+        if (!confirm(t("confirmDelete"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -18,7 +22,7 @@ export function DeleteExpenseButton({ id }: { id: string }) {
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Excluir
+        {tc("delete")}
       </Button>
     </form>
   )

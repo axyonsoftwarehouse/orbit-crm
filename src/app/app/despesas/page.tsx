@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Wallet } from "lucide-react"
 import {
   Table,
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Pagination } from "@/components/app/pagination"
 import { ExportButton } from "@/components/app/export-button"
 import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
@@ -35,7 +37,19 @@ export default async function DespesasPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const [projects, companies, { rows: expenses, total }] = await Promise.all([
+  const [
+    rawLocale,
+    timeZone,
+    t,
+    tc,
+    projects,
+    companies,
+    { rows: expenses, total },
+  ] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("operations.expenses"),
+    getTranslations("common"),
     listProjects(active.tenantId),
     listCompanies(active.tenantId),
     listExpensesPage(active.tenantId, {
@@ -45,6 +59,7 @@ export default async function DespesasPage({
       companyId: company,
     }),
   ])
+  const locale = rawLocale as Locale
 
   const projectOptions = projects.map((item) => ({
     id: item.id,
@@ -67,9 +82,9 @@ export default async function DespesasPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Despesas</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} despesa(s) · custos por projeto e cliente.
+            {t("subtitle", { total })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -77,7 +92,7 @@ export default async function DespesasPage({
           <ExpenseFormDialog
             projects={projectOptions}
             companies={companyOptions}
-            label="Nova despesa"
+            label={t("new")}
           />
         </div>
       </div>
@@ -92,7 +107,7 @@ export default async function DespesasPage({
           defaultValue={project ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os projetos</option>
+          <option value="">{t("allProjects")}</option>
           {projectOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -104,7 +119,7 @@ export default async function DespesasPage({
           defaultValue={company ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os clientes</option>
+          <option value="">{t("allClients")}</option>
           {companyOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -112,14 +127,14 @@ export default async function DespesasPage({
           ))}
         </select>
         <Button type="submit" variant="outline" size="sm">
-          Filtrar
+          {t("filter")}
         </Button>
         {project || company ? (
           <Link
             href="/app/despesas"
             className="text-muted-foreground text-sm hover:underline"
           >
-            Limpar
+            {t("clear")}
           </Link>
         ) : null}
       </form>
@@ -128,13 +143,13 @@ export default async function DespesasPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Descrição</TableHead>
-              <TableHead>Categoria</TableHead>
-              <TableHead>Projeto</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Faturável</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>{t("colDate")}</TableHead>
+              <TableHead>{t("colDescription")}</TableHead>
+              <TableHead>{t("colCategory")}</TableHead>
+              <TableHead>{t("colProject")}</TableHead>
+              <TableHead>{t("colClient")}</TableHead>
+              <TableHead>{t("colBillable")}</TableHead>
+              <TableHead className="text-right">{t("colAmount")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -144,7 +159,7 @@ export default async function DespesasPage({
                 <TableCell colSpan={8} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <Wallet className="size-5" />
-                    Nenhuma despesa cadastrada ainda.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
@@ -152,7 +167,7 @@ export default async function DespesasPage({
               expenses.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(expense.date)}
+                    {formatDate(expense.date, timeZone, locale)}
                   </TableCell>
                   <TableCell className="font-medium">{expense.title}</TableCell>
                   <TableCell className="text-muted-foreground">
@@ -165,10 +180,10 @@ export default async function DespesasPage({
                     {expense.company?.name ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {expense.billable ? "Sim" : "Não"}
+                    {expense.billable ? t("yes") : t("no")}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(expense.amount))}
+                    {formatMoney(Number(expense.amount), "BRL", locale)}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
@@ -176,7 +191,7 @@ export default async function DespesasPage({
                         expense={expense}
                         projects={projectOptions}
                         companies={companyOptions}
-                        label="Editar"
+                        label={tc("edit")}
                       />
                       <DeleteExpenseButton id={expense.id} />
                     </div>

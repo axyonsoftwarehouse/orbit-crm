@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,6 +28,8 @@ export function DeleteGroupDialog({
   group: { id: string; name: string; count: number }
   groups: { id: string; name: string }[]
 }) {
+  const t = useTranslations("operations.items.groups")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const others = groups.filter((item) => item.id !== group.id)
   const [state, formAction, isPending] = useActionState<
@@ -54,30 +57,31 @@ export function DeleteGroupDialog({
           />
         }
       >
-        Excluir
+        {tc("delete")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Excluir grupo</DialogTitle>
+          <DialogTitle>{t("deleteTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="id" value={group.id} />
           {group.count > 0 ? (
             <>
               <p className="text-muted-foreground text-sm">
-                Este grupo tem {group.count} item(ns). Escolha para onde mover
-                antes de excluir.
+                {t("deleteWithItems", { count: group.count })}
               </p>
               <input type="hidden" name="mode" value="move" />
               <div className="space-y-2">
-                <Label htmlFor={`group-target-${group.id}`}>Mover para</Label>
+                <Label htmlFor={`group-target-${group.id}`}>
+                  {t("moveTo")}
+                </Label>
                 <select
                   id={`group-target-${group.id}`}
                   name="target_group_id"
                   defaultValue=""
                   className={fieldClass}
                 >
-                  <option value="">Sem grupo</option>
+                  <option value="">{t("noGroup")}</option>
                   {others.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
@@ -88,8 +92,7 @@ export function DeleteGroupDialog({
             </>
           ) : (
             <p className="text-muted-foreground text-sm">
-              Excluir o grupo &quot;{group.name}&quot;? Nenhum item será
-              apagado.
+              {t("deleteEmptyConfirm", { name: group.name })}
             </p>
           )}
           <DialogFooter>
@@ -100,10 +103,10 @@ export function DeleteGroupDialog({
               disabled={isPending}
             >
               {isPending
-                ? "Excluindo..."
+                ? t("deleting")
                 : group.count > 0
-                  ? "Mover e excluir"
-                  : "Excluir grupo"}
+                  ? t("moveAndDelete")
+                  : t("deleteGroup")}
             </Button>
           </DialogFooter>
         </form>

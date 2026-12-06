@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +27,8 @@ export function GroupFormDialog({
   group?: { id: string; name: string }
   label: string
 }) {
+  const t = useTranslations("operations.items.groups")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = group ? updateItemGroupAction : createItemGroupAction
   const [state, formAction, isPending] = useActionState<
@@ -51,12 +54,12 @@ export function GroupFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{group ? "Editar grupo" : "Novo grupo"}</DialogTitle>
+          <DialogTitle>{group ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {group ? <input type="hidden" name="id" value={group.id} /> : null}
           <div className="space-y-2">
-            <Label htmlFor="group-name">Nome *</Label>
+            <Label htmlFor="group-name">{t("name")}</Label>
             <Input
               id="group-name"
               name="name"
@@ -67,7 +70,7 @@ export function GroupFormDialog({
           </div>
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

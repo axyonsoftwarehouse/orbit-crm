@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,8 @@ export function ExpenseFormDialog({
   companies: { id: string; name: string }[]
   label: string
 }) {
+  const t = useTranslations("operations.expenses")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = expense ? updateExpenseAction : createExpenseAction
   const [state, formAction, isPending] = useActionState<
@@ -71,9 +74,7 @@ export function ExpenseFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {expense ? "Editar despesa" : "Nova despesa"}
-          </DialogTitle>
+          <DialogTitle>{expense ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {expense ? (
@@ -81,7 +82,7 @@ export function ExpenseFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="expense-title">Descrição *</Label>
+            <Label htmlFor="expense-title">{t("form.description")}</Label>
             <Input
               id="expense-title"
               name="title"
@@ -92,7 +93,7 @@ export function ExpenseFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="expense-category">Categoria</Label>
+              <Label htmlFor="expense-category">{t("form.category")}</Label>
               <Input
                 id="expense-category"
                 name="category"
@@ -106,7 +107,7 @@ export function ExpenseFormDialog({
               </datalist>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="expense-amount">Valor *</Label>
+              <Label htmlFor="expense-amount">{t("form.amount")}</Label>
               <Input
                 id="expense-amount"
                 name="amount"
@@ -118,7 +119,7 @@ export function ExpenseFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="expense-date">Data *</Label>
+              <Label htmlFor="expense-date">{t("form.date")}</Label>
               <Input
                 id="expense-date"
                 name="date"
@@ -134,17 +135,17 @@ export function ExpenseFormDialog({
                 defaultChecked={expense?.billable ?? false}
                 className="accent-primary size-4"
               />
-              Faturável
+              {t("form.billable")}
             </label>
             <div className="space-y-2">
-              <Label htmlFor="expense-project">Projeto</Label>
+              <Label htmlFor="expense-project">{t("form.project")}</Label>
               <select
                 id="expense-project"
                 name="project_id"
                 defaultValue={expense?.project_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -153,14 +154,14 @@ export function ExpenseFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="expense-company">Cliente</Label>
+              <Label htmlFor="expense-company">{t("form.client")}</Label>
               <select
                 id="expense-company"
                 name="company_id"
                 defaultValue={expense?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -171,7 +172,7 @@ export function ExpenseFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="expense-note">Observações</Label>
+            <Label htmlFor="expense-note">{t("form.notes")}</Label>
             <Textarea
               id="expense-note"
               name="note"
@@ -186,10 +187,10 @@ export function ExpenseFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

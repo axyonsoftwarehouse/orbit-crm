@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -30,6 +31,7 @@ export function ImportItemsDialog({
   descriptions: string[]
   groups: string[]
 }) {
+  const t = useTranslations("operations.items.import")
   const [open, setOpen] = useState(false)
   const [rows, setRows] = useState<ItemImportRow[]>([])
   const [newGroups, setNewGroups] = useState<string[]>([])
@@ -62,7 +64,7 @@ export function ImportItemsDialog({
     if (!file) return
 
     if (file.size > MAX_BYTES) {
-      setParseError("Arquivo muito grande (máximo 2 MB).")
+      setParseError(t("fileTooLarge"))
       return
     }
 
@@ -99,18 +101,18 @@ export function ImportItemsDialog({
       }}
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        Importar CSV
+        {t("trigger")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Importar itens</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="rows" value={payload} />
 
           <div className="space-y-2">
-            <Label htmlFor="items-csv">Arquivo CSV</Label>
+            <Label htmlFor="items-csv">{t("fileLabel")}</Label>
             <Input
               id="items-csv"
               type="file"
@@ -119,7 +121,7 @@ export function ImportItemsDialog({
             />
             <div className="flex items-center justify-between gap-2">
               <p className="text-muted-foreground text-xs">
-                Até {ITEM_IMPORT_MAX_ROWS} linhas e 2 MB.
+                {t("limits", { max: ITEM_IMPORT_MAX_ROWS })}
               </p>
               <Button
                 type="button"
@@ -127,7 +129,7 @@ export function ImportItemsDialog({
                 size="sm"
                 onClick={downloadTemplate}
               >
-                Baixar modelo
+                {t("downloadTemplate")}
               </Button>
             </div>
           </div>
@@ -141,16 +143,15 @@ export function ImportItemsDialog({
           {rows.length > 0 ? (
             <>
               <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <span>{valid.length} válida(s)</span>
-                <span>{duplicates.length} duplicada(s)</span>
-                <span>{invalid.length} inválida(s)</span>
-                <span>{newGroups.length} grupo(s) novo(s)</span>
+                <span>{t("validCount", { count: valid.length })}</span>
+                <span>{t("duplicateCount", { count: duplicates.length })}</span>
+                <span>{t("invalidCount", { count: invalid.length })}</span>
+                <span>{t("newGroupsCount", { count: newGroups.length })}</span>
               </div>
 
               {invalid.length > 0 ? (
                 <p className="text-destructive text-sm" role="alert">
-                  Corrija as linhas inválidas no arquivo e envie de novo. Nada é
-                  importado enquanto houver erro.
+                  {t("fixInvalidHint")}
                 </p>
               ) : null}
 
@@ -158,9 +159,9 @@ export function ImportItemsDialog({
                 <table className="w-full text-left text-sm">
                   <thead className="bg-muted/50 text-muted-foreground text-xs">
                     <tr>
-                      <th className="px-2 py-1.5">Linha</th>
-                      <th className="px-2 py-1.5">Descrição</th>
-                      <th className="px-2 py-1.5">Situação</th>
+                      <th className="px-2 py-1.5">{t("colLine")}</th>
+                      <th className="px-2 py-1.5">{t("colDescription")}</th>
+                      <th className="px-2 py-1.5">{t("colStatus")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -174,10 +175,10 @@ export function ImportItemsDialog({
                         </td>
                         <td className="px-2 py-1.5">
                           {row.status === "ok"
-                            ? "Válida"
+                            ? t("statusValid")
                             : row.status === "duplicate"
-                              ? "Duplicada"
-                              : (row.message ?? "Inválida")}
+                              ? t("statusDuplicate")
+                              : (row.message ?? t("statusInvalid"))}
                         </td>
                       </tr>
                     ))}
@@ -186,8 +187,10 @@ export function ImportItemsDialog({
               </div>
               {rows.length > preview.length ? (
                 <p className="text-muted-foreground text-xs">
-                  Mostrando as primeiras {preview.length} linhas de{" "}
-                  {rows.length}.
+                  {t("previewTruncated", {
+                    shown: preview.length,
+                    total: rows.length,
+                  })}
                 </p>
               ) : null}
             </>
@@ -199,8 +202,8 @@ export function ImportItemsDialog({
               disabled={isPending || valid.length === 0 || invalid.length > 0}
             >
               {isPending
-                ? "Importando..."
-                : `Importar ${valid.length} item(ns)`}
+                ? t("importing")
+                : t("submit", { count: valid.length })}
             </Button>
           </DialogFooter>
         </form>

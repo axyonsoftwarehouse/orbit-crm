@@ -43,6 +43,8 @@ export function ProjectFormDialog({
   customValues?: Record<string, string>
   label: string
 }) {
+  const t = useTranslations("operations.projects")
+  const tc = useTranslations("common")
   const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const action = project ? updateProjectAction : createProjectAction
@@ -75,9 +77,7 @@ export function ProjectFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>
-            {project ? "Editar projeto" : "Novo projeto"}
-          </DialogTitle>
+          <DialogTitle>{project ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {project ? (
@@ -85,7 +85,7 @@ export function ProjectFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="project-name">Nome *</Label>
+            <Label htmlFor="project-name">{t("form.name")}</Label>
             <Input
               id="project-name"
               name="name"
@@ -96,14 +96,14 @@ export function ProjectFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="project-company">Cliente</Label>
+              <Label htmlFor="project-company">{t("form.client")}</Label>
               <select
                 id="project-company"
                 name="company_id"
                 defaultValue={project?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum (interno) —</option>
+                <option value="">{t("form.noneInternal")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -112,7 +112,7 @@ export function ProjectFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-status">Status</Label>
+              <Label htmlFor="project-status">{t("form.status")}</Label>
               <select
                 id="project-status"
                 name="status"
@@ -127,24 +127,24 @@ export function ProjectFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-billing">Tipo de cobrança</Label>
+              <Label htmlFor="project-billing">{t("form.billingType")}</Label>
               <select
                 id="project-billing"
                 name="billing_type"
                 defaultValue={String(project?.billing_type ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(PROJECT_BILLING_TYPES).map(
-                  ([value, config]) => (
-                    <option key={value} value={value}>
-                      {config.label}
-                    </option>
-                  ),
-                )}
+                {Object.keys(PROJECT_BILLING_TYPES).map((value) => (
+                  <option key={value} value={value}>
+                    {t(`billingTypes.${value as "1" | "2" | "3"}`)}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-estimated">Horas estimadas</Label>
+              <Label htmlFor="project-estimated">
+                {t("form.estimatedHours")}
+              </Label>
               <Input
                 id="project-estimated"
                 name="estimated_hours"
@@ -155,7 +155,7 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-start">Início</Label>
+              <Label htmlFor="project-start">{t("form.startDate")}</Label>
               <Input
                 id="project-start"
                 name="start_date"
@@ -164,7 +164,7 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-deadline">Prazo</Label>
+              <Label htmlFor="project-deadline">{t("form.deadline")}</Label>
               <Input
                 id="project-deadline"
                 name="deadline"
@@ -173,7 +173,7 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-cost">Valor fixo</Label>
+              <Label htmlFor="project-cost">{t("form.projectCost")}</Label>
               <Input
                 id="project-cost"
                 name="project_cost"
@@ -184,7 +184,7 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="project-rate">Valor/hora</Label>
+              <Label htmlFor="project-rate">{t("form.ratePerHour")}</Label>
               <Input
                 id="project-rate"
                 name="rate_per_hour"
@@ -198,7 +198,7 @@ export function ProjectFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="project-progress">Progresso (%)</Label>
+              <Label htmlFor="project-progress">{t("form.progress")}</Label>
               <Input
                 id="project-progress"
                 name="progress"
@@ -215,12 +215,12 @@ export function ProjectFormDialog({
                 defaultChecked={project?.progress_from_tasks ?? false}
                 className="accent-primary size-4"
               />
-              Calcular progresso pelas tarefas
+              {t("form.progressFromTasks")}
             </label>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="project-description">Descrição</Label>
+            <Label htmlFor="project-description">{t("form.description")}</Label>
             <Textarea
               id="project-description"
               name="description"
@@ -240,10 +240,10 @@ export function ProjectFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

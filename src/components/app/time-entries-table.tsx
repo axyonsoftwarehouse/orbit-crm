@@ -1,3 +1,4 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
@@ -16,18 +17,17 @@ import {
   summarizeTimeEntries,
 } from "@/server/queries/time"
 import { DeleteTimeEntryButton } from "./delete-time-entry-button"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 
-function currency(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value)
-}
-
-function entryValue(seconds: number, isBillable: boolean, rate: number | null) {
+function entryValue(
+  seconds: number,
+  isBillable: boolean,
+  rate: number | null,
+  locale: Locale,
+) {
   if (!isBillable || !rate) return "—"
-  return currency((seconds / 3600) * Number(rate))
+  return formatMoney((seconds / 3600) * Number(rate), "BRL", locale)
 }
 
 export async function TimeEntriesTable({
@@ -35,7 +35,7 @@ export async function TimeEntriesTable({
   projectId,
   taskId,
   showUser = false,
-  title = "Apontamentos",
+  title,
   page,
   paginationBasePath,
 }: {
@@ -47,6 +47,13 @@ export async function TimeEntriesTable({
   page?: number
   paginationBasePath?: string
 }) {
+  const [rawLocale, timeZone, t] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("operations.timesheet"),
+  ])
+  const locale = rawLocale as Locale
+  const heading = title ?? t("entriesTitle")
   const paginated = page !== undefined
   const pageResult = paginated
     ? await listTimeEntriesPage(tenantId, {
@@ -71,18 +78,18 @@ export async function TimeEntriesTable({
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="text-base">{heading}</CardTitle>
         <div className="text-muted-foreground flex items-center gap-4 text-xs">
           <span>
-            Total:{" "}
+            {t("totalLabel")}{" "}
             <span className="text-foreground font-medium">
               {formatDuration(total)}
             </span>
           </span>
           <span>
-            Faturável:{" "}
+            {t("billableLabel")}{" "}
             <span className="text-foreground font-medium">
-              {currency(amount)}
+              {formatMoney(amount, "BRL", locale)}
             </span>
           </span>
         </div>
@@ -91,13 +98,13 @@ export async function TimeEntriesTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              {showUser ? <TableHead>Usuário</TableHead> : null}
-              {!projectId ? <TableHead>Projeto</TableHead> : null}
-              {!taskId ? <TableHead>Tarefa</TableHead> : null}
-              <TableHead>Duração</TableHead>
-              <TableHead>Faturável</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>{t("colDate")}</TableHead>
+              {showUser ? <TableHead>{t("colUser")}</TableHead> : null}
+              {!projectId ? <TableHead>{t("colProject")}</TableHead> : null}
+              {!taskId ? <TableHead>{t("colTask")}</TableHead> : null}
+              <TableHead>{t("colDuration")}</TableHead>
+              <TableHead>{t("colBillable")}</TableHead>
+              <TableHead className="text-right">{t("colAmount")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -108,7 +115,7 @@ export async function TimeEntriesTable({
                   colSpan={8}
                   className="text-muted-foreground h-20 text-center text-sm"
                 >
-                  Nenhum apontamento registrado.
+                  {t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -125,7 +132,7 @@ export async function TimeEntriesTable({
                 return (
                   <TableRow key={entry.id}>
                     <TableCell className="text-muted-foreground">
-                      {formatDate(entry.started_at)}
+                      {formatDate(entry.started_at, timeZone, locale)}
                     </TableCell>
                     {showUser ? (
                       <TableCell>{entry.user_name ?? "—"}</TableCell>
@@ -144,13 +151,20 @@ export async function TimeEntriesTable({
                       {formatDuration(seconds)}
                       {entry.ended_at === null ? (
                         <span className="text-muted-foreground ml-1">
-                          (em andamento)
+                          {t("runningSuffix")}
                         </span>
                       ) : null}
                     </TableCell>
-                    <TableCell>{entry.is_billable ? "Sim" : "Não"}</TableCell>
+                    <TableCell>
+                      {entry.is_billable ? t("yes") : t("no")}
+                    </TableCell>
                     <TableCell className="text-right">
-                      {entryValue(seconds, entry.is_billable, entry.rate)}
+                      {entryValue(
+                        seconds,
+                        entry.is_billable,
+                        entry.rate,
+                        locale,
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <DeleteTimeEntryButton id={entry.id} />

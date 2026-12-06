@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { CheckSquare, Clock } from "lucide-react"
 import { AvatarStack } from "@/components/app/avatar-stack"
 import { TagFilter } from "@/components/app/tag-filter"
@@ -17,14 +18,25 @@ import { listCustomFieldDefinitions } from "@/server/queries/custom-fields"
 import { ProjectFormDialog } from "./project-form-dialog"
 import type { ProjectListRow } from "@/server/queries/projects"
 
-const GROUPS: { key: string; label: string; statuses: number[] }[] = [
-  { key: "pending", label: "Pendentes", statuses: [1] },
-  { key: "run", label: "Em andamento", statuses: [2, 3] },
-  { key: "done", label: "Concluídos", statuses: [4] },
-  { key: "cancelled", label: "Cancelados", statuses: [5] },
+const GROUPS: {
+  key: "pending" | "run" | "done" | "cancelled"
+  statuses: number[]
+}[] = [
+  { key: "pending", statuses: [1] },
+  { key: "run", statuses: [2, 3] },
+  { key: "done", statuses: [4] },
+  { key: "cancelled", statuses: [5] },
 ]
 
-function DeadlinePill({ date }: { date: string | null }) {
+function DeadlinePill({
+  date,
+  overdueLabel,
+  remainingLabel,
+}: {
+  date: string | null
+  overdueLabel: (days: number) => string
+  remainingLabel: (days: number) => string
+}) {
   if (!date) return null
 
   const due = new Date(`${date}T00:00:00`)
@@ -34,9 +46,7 @@ function DeadlinePill({ date }: { date: string | null }) {
 
   const overdue = days < 0
   const urgent = days <= 3
-  const label = overdue
-    ? `${Math.abs(days)} dias atrasado`
-    : `${days} dias restantes`
+  const label = overdue ? overdueLabel(Math.abs(days)) : remainingLabel(days)
 
   return (
     <span
@@ -56,10 +66,16 @@ function ProjectRow({
   project,
   members,
   counts,
+  internalLabel,
+  overdueLabel,
+  remainingLabel,
 }: {
   project: ProjectListRow
   members: { user_id: string; full_name: string | null }[]
   counts: { done: number; total: number } | undefined
+  internalLabel: string
+  overdueLabel: (days: number) => string
+  remainingLabel: (days: number) => string
 }) {
   const total = counts?.total ?? 0
   const done = counts?.done ?? 0
@@ -74,7 +90,7 @@ function ProjectRow({
           {project.name}
         </Link>
         <div className="text-muted-foreground text-xs">
-          {project.company?.name ?? "Interno"}
+          {project.company?.name ?? internalLabel}
         </div>
       </div>
 
@@ -85,7 +101,11 @@ function ProjectRow({
             {done}/{total}
           </span>
         ) : null}
-        <DeadlinePill date={project.deadline} />
+        <DeadlinePill
+          date={project.deadline}
+          overdueLabel={overdueLabel}
+          remainingLabel={remainingLabel}
+        />
       </div>
 
       <div className="flex w-44 items-center gap-2">
@@ -120,6 +140,7 @@ export default async function ProjetosPage({
     ? await entityIdsByTag(active.tenantId, "project", tag)
     : undefined
 
+  const t = await getTranslations("operations.projects")
   const [
     { rows: projects, total },
     membersByProject,
@@ -144,15 +165,15 @@ export default async function ProjetosPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Projetos</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} projeto(s) · prazos, progresso e equipe.
+            {t("subtitle", { total })}
           </p>
         </div>
         <ProjectFormDialog
           companies={companies}
           customFields={customFields}
-          label="Novo projeto"
+          label={t("new")}
         />
       </div>
 
@@ -166,7 +187,7 @@ export default async function ProjetosPage({
 
       {projects.length === 0 ? (
         <div className="text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
-          Nenhum projeto cadastrado ainda.
+          {t("empty")}
         </div>
       ) : (
         GROUPS.map((group) => {
@@ -182,7 +203,7 @@ export default async function ProjetosPage({
             >
               <div className="flex items-center justify-between border-b px-5 py-3">
                 <h2 className="font-heading text-sm font-semibold">
-                  {group.label}
+                  {t(`groups.${group.key}`)}
                 </h2>
                 <span className="text-muted-foreground text-xs">
                   {items.length}
@@ -195,6 +216,9 @@ export default async function ProjetosPage({
                     project={project}
                     members={membersByProject[project.id] ?? []}
                     counts={taskCounts[project.id]}
+                    internalLabel={t("internal")}
+                    overdueLabel={(days) => t("overdueDays", { days })}
+                    remainingLabel={(days) => t("remainingDays", { days })}
                   />
                 ))}
               </div>
