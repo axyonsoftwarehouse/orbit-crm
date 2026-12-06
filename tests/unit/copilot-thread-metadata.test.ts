@@ -5,6 +5,18 @@ const mocks = vi.hoisted(() => ({
   getThread: vi.fn(),
 }))
 
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const ptBR = (await import("@/messages/pt-BR.json")).default
+  return {
+    getTranslations: async (namespace?: string) =>
+      createTranslator({
+        locale: "pt-BR",
+        messages: ptBR,
+        namespace: namespace as never,
+      }),
+  }
+})
 vi.mock("@/app/app/assistente/context", () => ({
   requireCopilotContext: mocks.requireCopilotContext,
   loadChatEnvironment: vi.fn(),

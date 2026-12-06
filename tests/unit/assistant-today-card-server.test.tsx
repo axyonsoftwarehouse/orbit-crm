@@ -20,6 +20,9 @@ const {
   loggerWarn: vi.fn(),
 }))
 
+vi.mock("next-intl/server", () => ({
+  getTimeZone: async () => "America/Sao_Paulo",
+}))
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => supabaseClient,
 }))

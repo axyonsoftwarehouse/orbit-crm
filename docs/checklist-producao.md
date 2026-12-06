@@ -135,10 +135,14 @@ os e-mails. Para virar a versão final:
       gateway, então a troca de plano é manual em `/plataforma`. O upgrade é
       pedido pelo `SUPPORT_EMAIL`.
 - [ ] Copiloto (chat do assistente): em Configurações → Assistente, ligar o chat
-      no tenant (`chat_enabled`), conferir o teto mensal (`monthly_budget_usd`,
-      padrão US$ 30) e pedir a cada pessoa que ajuste idioma, fuso e tamanho do
-      texto na mesma aba. Lembrar que a voz usa o navegador (Chrome/Edge enviam o
+      no tenant (`chat_enabled`) e conferir o teto mensal (`monthly_budget_usd`,
+      padrão US$ 30). Lembrar que a voz usa o navegador (Chrome/Edge enviam o
       áudio ao Google/Microsoft).
+- [ ] Idioma e fuso (equipes internacionais): em Configurações → Perfil, definir
+      o idioma (`pt-BR`, `de-DE` ou `en`), o fuso horário e o tamanho do texto de
+      cada pessoa. Se o tenant atender usuários fora do Brasil, renomear para
+      inglês as etapas do funil, origens, categorias e tags já existentes (dados
+      do tenant não são traduzidos automaticamente).
 
 ## 8. Teste rápido depois de configurar (produção)
 
