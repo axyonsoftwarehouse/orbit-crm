@@ -6,10 +6,27 @@ export default defineConfig({
   // transformado (runtime automático do React).
   oxc: { jsx: { runtime: "automatic" } },
   test: {
-    environment: "jsdom",
-    globals: true,
-    include: ["tests/unit/**/*.{test,spec}.{ts,tsx}"],
-    setupFiles: ["tests/setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          globals: true,
+          include: ["tests/unit/**/*.{test,spec}.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "dom",
+          environment: "jsdom",
+          globals: true,
+          include: ["tests/unit/**/*.{test,spec}.tsx"],
+          setupFiles: ["tests/setup.ts"],
+        },
+      },
+    ],
   },
   resolve: {
     alias: {
