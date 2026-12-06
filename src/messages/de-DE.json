@@ -2685,5 +2685,58 @@
       "titleRequired": "Geben Sie einen Titel ein.",
       "titleTooLong": "Der Titel darf höchstens {max} Zeichen enthalten."
     }
+  },
+  "platform": {
+    "health": {
+      "title": "Umgebungsdiagnose",
+      "subtitle": "Status der Integrationen und Produktionsvariablen (es werden keine Geheimnisse angezeigt).",
+      "requiredSummary": "{ok}/{total} Pflicht ok",
+      "optionalSummary": "{ok}/{total} optional aktiv",
+      "statusOk": "OK",
+      "statusMissing": "Ausstehend",
+      "statusInactive": "Deaktiviert",
+      "items": {
+        "supabase": {
+          "label": "Supabase (Auth & DB)",
+          "hint": "URL, Anon-Key und Service-Role."
+        },
+        "email": {
+          "label": "E-Mail (Resend)",
+          "hint": "Einladungen, Passwort-Reset und Versand."
+        },
+        "cron": {
+          "label": "Cron-Secret",
+          "hint": "Schützt /api/cron/reminders, push und seo."
+        },
+        "superAdmins": {
+          "label": "Super-Admins",
+          "hint": "SUPER_ADMIN_EMAILS-Liste."
+        },
+        "demoLoginSafe": {
+          "label": "Demo-Login deaktiviert",
+          "hint": "NEXT_PUBLIC_DEMO_LOGIN muss deaktiviert sein."
+        },
+        "ai": {
+          "label": "KI (OpenRouter)",
+          "hint": "SEO-Zusammenfassung und Objekt-Assistenten."
+        },
+        "copilot": {
+          "label": "Copilot global",
+          "hint": "ASSISTANT_TENANT_ENABLED + OpenRouter."
+        },
+        "push": {
+          "label": "Push-Benachrichtigungen (VAPID)",
+          "hint": "VAPID-Schlüssel + Kontakt-E-Mail."
+        },
+        "sentry": {
+          "label": "Monitoring (Sentry)",
+          "hint": "Fehlererfassung in Produktion."
+        },
+        "socialNative": {
+          "label": "Natives Social-Publishing",
+          "hint": "SOCIAL_NATIVE_ENABLED + Meta/LinkedIn."
+        }
+      }
+    }
   }
 }
