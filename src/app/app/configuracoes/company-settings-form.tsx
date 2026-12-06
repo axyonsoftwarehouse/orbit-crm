@@ -22,12 +22,18 @@ export function CompanySettingsForm({
   primaryColor,
   logoUrl,
   currency = DEFAULT_CURRENCY,
+  invoicePrefix = "INV-",
+  estimatePrefix = "EST-",
+  ticketPrefix = "TCK-",
   canEdit,
 }: {
   name: string
   primaryColor: string | null
   logoUrl: string | null
   currency?: Currency
+  invoicePrefix?: string
+  estimatePrefix?: string
+  ticketPrefix?: string
   canEdit: boolean
 }) {
   const t = useTranslations("settings.company")
@@ -56,6 +62,13 @@ export function CompanySettingsForm({
         <div>
           <p className="text-muted-foreground text-xs">{t("currency")}</p>
           <p className="text-sm">{CURRENCY_LABELS[currency]}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground text-xs">{t("prefixesTitle")}</p>
+          <p className="text-sm">
+            {t("invoicePrefix")}: {invoicePrefix} · {t("estimatePrefix")}:{" "}
+            {estimatePrefix} · {t("ticketPrefix")}: {ticketPrefix}
+          </p>
         </div>
         <div>
           <p className="text-muted-foreground text-xs">{t("primaryColor")}</p>
@@ -110,6 +123,58 @@ export function CompanySettingsForm({
           ))}
         </select>
         <p className="text-muted-foreground text-xs">{t("currencyHint")}</p>
+      </div>
+
+      <div className="space-y-2">
+        <Label>{t("prefixesTitle")}</Label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1">
+            <Label
+              htmlFor="tenant-invoice-prefix"
+              className="text-muted-foreground text-xs font-normal"
+            >
+              {t("invoicePrefix")}
+            </Label>
+            <Input
+              id="tenant-invoice-prefix"
+              name="invoice_prefix"
+              defaultValue={invoicePrefix}
+              maxLength={12}
+              placeholder="INV-"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label
+              htmlFor="tenant-estimate-prefix"
+              className="text-muted-foreground text-xs font-normal"
+            >
+              {t("estimatePrefix")}
+            </Label>
+            <Input
+              id="tenant-estimate-prefix"
+              name="estimate_prefix"
+              defaultValue={estimatePrefix}
+              maxLength={12}
+              placeholder="EST-"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label
+              htmlFor="tenant-ticket-prefix"
+              className="text-muted-foreground text-xs font-normal"
+            >
+              {t("ticketPrefix")}
+            </Label>
+            <Input
+              id="tenant-ticket-prefix"
+              name="ticket_prefix"
+              defaultValue={ticketPrefix}
+              maxLength={12}
+              placeholder="TCK-"
+            />
+          </div>
+        </div>
+        <p className="text-muted-foreground text-xs">{t("prefixesHint")}</p>
       </div>
 
       <div className="space-y-2">

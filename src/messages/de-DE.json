@@ -312,7 +312,12 @@
       "logo": "Logo",
       "logoHint": "PNG, JPG oder SVG · bis 2 MB.",
       "currency": "Standardwährung",
-      "currencyHint": "Wird für Berichte, Ziele, Leads, Ausgaben, Verträge und neue Dokumente verwendet."
+      "currencyHint": "Wird für Berichte, Ziele, Leads, Ausgaben, Verträge und neue Dokumente verwendet.",
+      "prefixesTitle": "Nummernpräfixe",
+      "prefixesHint": "Gilt für neue Dokumente und Tickets (z. B. RE-000001). Nur Buchstaben, Zahlen, Bindestrich oder _.",
+      "invoicePrefix": "Rechnungen",
+      "estimatePrefix": "Angebote",
+      "ticketPrefix": "Tickets"
     },
     "tags": {
       "subtitle": "{total, plural, one {# Tag} other {# Tags}} · klicken Sie in Datensätzen auf ein Tag, um es zuzuweisen.",

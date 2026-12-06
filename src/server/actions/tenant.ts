@@ -85,6 +85,9 @@ export async function updateTenantSettingsAction(
       name: formData.get("name"),
       primary_color: formData.get("primary_color") || undefined,
       currency: formData.get("currency") || undefined,
+      invoice_prefix: formData.get("invoice_prefix") || undefined,
+      estimate_prefix: formData.get("estimate_prefix") || undefined,
+      ticket_prefix: formData.get("ticket_prefix") || undefined,
     },
     { error: zodErrorMap(locale) },
   )
@@ -131,6 +134,9 @@ export async function updateTenantSettingsAction(
       name: parsed.data.name,
       primary_color: parsed.data.primary_color,
       currency: parsed.data.currency,
+      invoice_prefix: parsed.data.invoice_prefix,
+      estimate_prefix: parsed.data.estimate_prefix,
+      ticket_prefix: parsed.data.ticket_prefix,
       ...(logoUrl ? { logo_url: logoUrl } : {}),
     })
     .eq("id", active.tenantId)
