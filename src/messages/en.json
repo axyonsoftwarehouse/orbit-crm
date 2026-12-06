@@ -283,6 +283,13 @@
       "role": "Role",
       "roleMember": "Member",
       "roleAdmin": "Administrator",
+      "roleOwner": "Owner",
+      "membersHeading": "Members",
+      "pendingInvitations": "Pending invitations",
+      "expiresAt": "Expires on {date}",
+      "confirmRemoveMember": "Remove this member from the company?",
+      "confirmRevoke": "Revoke this invitation?",
+      "revoke": "Revoke",
       "language": "Language",
       "close": "Close",
       "send": "Send invitation",
@@ -297,6 +304,76 @@
         "alreadyMember": "This email is already a member of the company.",
         "pendingExists": "There is already a pending invitation for this email."
       }
+    },
+    "company": {
+      "name": "Name",
+      "nameLabel": "Company name *",
+      "primaryColor": "Primary color",
+      "logo": "Logo",
+      "logoHint": "PNG, JPG or SVG · up to 2 MB."
+    },
+    "tags": {
+      "subtitle": "{total, plural, one {# tag} other {# tags}} · click a tag on records to assign it.",
+      "new": "New tag",
+      "edit": "Edit tag",
+      "empty": "No tags created yet.",
+      "name": "Name *",
+      "color": "Color",
+      "confirmDelete": "Delete tag \"{name}\"?"
+    },
+    "customFields": {
+      "new": "New field",
+      "newTitle": "New custom field",
+      "editTitle": "Edit field",
+      "empty": "No fields.",
+      "label": "Label *",
+      "key": "Key *",
+      "type": "Type",
+      "position": "Order",
+      "options": "Options (one per line)",
+      "required": "Required",
+      "confirmDelete": "Delete field \"{label}\" and all its values?",
+      "entities": {
+        "company": "Clients",
+        "project": "Projects",
+        "task": "Tasks",
+        "lead": "Leads"
+      },
+      "types": {
+        "text": "Text",
+        "textarea": "Long text",
+        "number": "Number",
+        "date": "Date",
+        "select": "Select",
+        "checkbox": "Checkbox"
+      }
+    },
+    "email": {
+      "templatesHeading": "Email templates",
+      "customBadge": "custom",
+      "recentHeading": "Recent deliveries",
+      "emptyLog": "No emails logged yet.",
+      "subject": "Subject",
+      "bodyHtml": "Body (HTML)",
+      "variables": "Available variables: {list}",
+      "confirmReset": "Restore the default template?",
+      "reset": "Restore",
+      "statuses": {
+        "sent": "Sent",
+        "skipped": "Skipped",
+        "error": "Error"
+      }
+    },
+    "webToLead": {
+      "readOnlyStatus": "Public form: {status}",
+      "statusActive": "active",
+      "statusInactive": "inactive",
+      "title": "Public form (web-to-lead)",
+      "description": "Capture leads through a public page; submissions arrive as leads.",
+      "enableCheckbox": "Enable public form",
+      "sourceLabel": "Source for captured leads",
+      "noSource": "— None —",
+      "linkLabel": "Form link"
     }
   },
   "auth": {

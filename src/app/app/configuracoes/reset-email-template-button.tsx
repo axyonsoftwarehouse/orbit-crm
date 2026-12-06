@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { resetEmailTemplateAction } from "@/server/actions/email"
 
@@ -8,11 +9,13 @@ export function ResetEmailTemplateButton({
 }: {
   templateKey: string
 }) {
+  const t = useTranslations("settings.email")
+
   return (
     <form
       action={resetEmailTemplateAction}
       onSubmit={(event) => {
-        if (!confirm("Restaurar o modelo padrão?")) event.preventDefault()
+        if (!confirm(t("confirmReset"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="key" value={templateKey} />
@@ -22,7 +25,7 @@ export function ResetEmailTemplateButton({
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Restaurar
+        {t("reset")}
       </Button>
     </form>
   )

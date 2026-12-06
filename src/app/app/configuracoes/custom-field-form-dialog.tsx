@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { CUSTOM_FIELD_TYPES, type CustomFieldEntity } from "@/lib/constants"
+import {
+  CUSTOM_FIELD_TYPES,
+  type CustomFieldEntity,
+  type CustomFieldType,
+} from "@/lib/constants"
 import {
   createCustomFieldAction,
   updateCustomFieldAction,
@@ -45,6 +50,8 @@ export function CustomFieldFormDialog({
   field?: CustomFieldDefinition
   label: string
 }) {
+  const t = useTranslations("settings.customFields")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<string>(field?.field_type ?? "text")
   const [keyValue, setKeyValue] = useState(field?.key ?? "")
@@ -72,9 +79,7 @@ export function CustomFieldFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {field ? "Editar campo" : "Novo campo personalizado"}
-          </DialogTitle>
+          <DialogTitle>{field ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="entity_type" value={entityType} />
@@ -82,7 +87,7 @@ export function CustomFieldFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="cf-label">Rótulo *</Label>
+              <Label htmlFor="cf-label">{t("label")}</Label>
               <Input
                 id="cf-label"
                 name="label"
@@ -94,7 +99,7 @@ export function CustomFieldFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cf-key">Chave *</Label>
+              <Label htmlFor="cf-key">{t("key")}</Label>
               <Input
                 id="cf-key"
                 name="key"
@@ -107,7 +112,7 @@ export function CustomFieldFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cf-type">Tipo</Label>
+              <Label htmlFor="cf-type">{t("type")}</Label>
               <select
                 id="cf-type"
                 name="field_type"
@@ -115,15 +120,17 @@ export function CustomFieldFormDialog({
                 onChange={(event) => setType(event.target.value)}
                 className={fieldClass}
               >
-                {Object.entries(CUSTOM_FIELD_TYPES).map(([value, config]) => (
-                  <option key={value} value={value}>
-                    {config.label}
-                  </option>
-                ))}
+                {(Object.keys(CUSTOM_FIELD_TYPES) as CustomFieldType[]).map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {t(`types.${value}`)}
+                    </option>
+                  ),
+                )}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cf-position">Ordem</Label>
+              <Label htmlFor="cf-position">{t("position")}</Label>
               <Input
                 id="cf-position"
                 name="position"
@@ -136,7 +143,7 @@ export function CustomFieldFormDialog({
 
           {type === "select" ? (
             <div className="space-y-2">
-              <Label htmlFor="cf-options">Opções (uma por linha)</Label>
+              <Label htmlFor="cf-options">{t("options")}</Label>
               <Textarea
                 id="cf-options"
                 name="options"
@@ -153,7 +160,7 @@ export function CustomFieldFormDialog({
               defaultChecked={field?.required ?? false}
               className="accent-primary size-4"
             />
-            Obrigatório
+            {t("required")}
           </label>
 
           <DialogFooter>
@@ -162,10 +169,10 @@ export function CustomFieldFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

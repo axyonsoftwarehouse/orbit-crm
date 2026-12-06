@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +35,8 @@ export function EmailTemplateDialog({
   body: string
   variables: string[]
 }) {
+  const t = useTranslations("settings.email")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
     EmailTemplateState,
@@ -52,7 +55,7 @@ export function EmailTemplateDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        Editar
+        {tc("edit")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
@@ -63,7 +66,7 @@ export function EmailTemplateDialog({
           <p className="text-muted-foreground text-xs">{description}</p>
 
           <div className="space-y-2">
-            <Label htmlFor="template-subject">Assunto</Label>
+            <Label htmlFor="template-subject">{t("subject")}</Label>
             <Input
               id="template-subject"
               name="subject"
@@ -73,7 +76,7 @@ export function EmailTemplateDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="template-body">Corpo (HTML)</Label>
+            <Label htmlFor="template-body">{t("bodyHtml")}</Label>
             <Textarea
               id="template-body"
               name="body"
@@ -85,8 +88,9 @@ export function EmailTemplateDialog({
 
           {variables.length > 0 ? (
             <p className="text-muted-foreground text-xs">
-              Variáveis disponíveis:{" "}
-              {variables.map((v) => `{{${v}}}`).join(", ")}
+              {t("variables", {
+                list: variables.map((v) => `{{${v}}}`).join(", "),
+              })}
             </p>
           ) : null}
 
@@ -96,10 +100,10 @@ export function EmailTemplateDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

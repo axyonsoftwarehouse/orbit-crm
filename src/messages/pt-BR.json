@@ -283,6 +283,13 @@
       "role": "Papel",
       "roleMember": "Membro",
       "roleAdmin": "Administrador",
+      "roleOwner": "Proprietário",
+      "membersHeading": "Membros",
+      "pendingInvitations": "Convites pendentes",
+      "expiresAt": "Expira em {date}",
+      "confirmRemoveMember": "Remover este membro da empresa?",
+      "confirmRevoke": "Revogar este convite?",
+      "revoke": "Revogar",
       "language": "Idioma",
       "close": "Fechar",
       "send": "Enviar convite",
@@ -297,6 +304,76 @@
         "alreadyMember": "Esse e-mail já é membro da empresa.",
         "pendingExists": "Já existe um convite pendente para este e-mail."
       }
+    },
+    "company": {
+      "name": "Nome",
+      "nameLabel": "Nome da empresa *",
+      "primaryColor": "Cor primária",
+      "logo": "Logo",
+      "logoHint": "PNG, JPG ou SVG · até 2 MB."
+    },
+    "tags": {
+      "subtitle": "{total, plural, one {# tag} other {# tags}} · clique em uma tag nos registros para associar.",
+      "new": "Nova tag",
+      "edit": "Editar tag",
+      "empty": "Nenhuma tag criada ainda.",
+      "name": "Nome *",
+      "color": "Cor",
+      "confirmDelete": "Excluir a tag \"{name}\"?"
+    },
+    "customFields": {
+      "new": "Novo campo",
+      "newTitle": "Novo campo personalizado",
+      "editTitle": "Editar campo",
+      "empty": "Nenhum campo.",
+      "label": "Rótulo *",
+      "key": "Chave *",
+      "type": "Tipo",
+      "position": "Ordem",
+      "options": "Opções (uma por linha)",
+      "required": "Obrigatório",
+      "confirmDelete": "Excluir o campo \"{label}\" e seus valores?",
+      "entities": {
+        "company": "Clientes",
+        "project": "Projetos",
+        "task": "Tarefas",
+        "lead": "Leads"
+      },
+      "types": {
+        "text": "Texto",
+        "textarea": "Texto longo",
+        "number": "Número",
+        "date": "Data",
+        "select": "Seleção",
+        "checkbox": "Checkbox"
+      }
+    },
+    "email": {
+      "templatesHeading": "Modelos de e-mail",
+      "customBadge": "personalizado",
+      "recentHeading": "Envios recentes",
+      "emptyLog": "Nenhum e-mail registrado ainda.",
+      "subject": "Assunto",
+      "bodyHtml": "Corpo (HTML)",
+      "variables": "Variáveis disponíveis: {list}",
+      "confirmReset": "Restaurar o modelo padrão?",
+      "reset": "Restaurar",
+      "statuses": {
+        "sent": "Enviado",
+        "skipped": "Ignorado",
+        "error": "Erro"
+      }
+    },
+    "webToLead": {
+      "readOnlyStatus": "Formulário público: {status}",
+      "statusActive": "ativo",
+      "statusInactive": "inativo",
+      "title": "Formulário público (web-to-lead)",
+      "description": "Capture leads por uma página pública; os envios entram como leads.",
+      "enableCheckbox": "Ativar formulário público",
+      "sourceLabel": "Origem dos leads captados",
+      "noSource": "— Nenhuma —",
+      "linkLabel": "Link do formulário"
     }
   },
   "auth": {

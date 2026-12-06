@@ -1,6 +1,7 @@
 "use client"
 
 import { useTransition } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import {
   removeMemberAction,
@@ -19,16 +20,18 @@ export function MemberRowActions({
   role: string
   canManage: boolean
 }) {
+  const t = useTranslations("settings.team")
+  const tc = useTranslations("common")
   const [isPending, startTransition] = useTransition()
 
   if (!canManage) {
     return (
       <span className="text-muted-foreground text-xs">
         {role === "owner"
-          ? "Proprietário"
+          ? t("roleOwner")
           : role === "admin"
-            ? "Administrador"
-            : "Membro"}
+            ? t("roleAdmin")
+            : t("roleMember")}
       </span>
     )
   }
@@ -45,15 +48,14 @@ export function MemberRowActions({
         }
         className={fieldClass}
       >
-        <option value="owner">Proprietário</option>
-        <option value="admin">Administrador</option>
-        <option value="member">Membro</option>
+        <option value="owner">{t("roleOwner")}</option>
+        <option value="admin">{t("roleAdmin")}</option>
+        <option value="member">{t("roleMember")}</option>
       </select>
       <form
         action={removeMemberAction}
         onSubmit={(event) => {
-          if (!confirm("Remover este membro da empresa?"))
-            event.preventDefault()
+          if (!confirm(t("confirmRemoveMember"))) event.preventDefault()
         }}
       >
         <input type="hidden" name="user_id" value={userId} />
@@ -63,7 +65,7 @@ export function MemberRowActions({
           size="sm"
           className="text-muted-foreground hover:text-destructive"
         >
-          Remover
+          {tc("remove")}
         </Button>
       </form>
     </div>

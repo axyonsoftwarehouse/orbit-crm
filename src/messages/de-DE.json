@@ -283,6 +283,13 @@
       "role": "Rolle",
       "roleMember": "Mitglied",
       "roleAdmin": "Administrator",
+      "roleOwner": "Eigentümer",
+      "membersHeading": "Mitglieder",
+      "pendingInvitations": "Offene Einladungen",
+      "expiresAt": "Läuft ab am {date}",
+      "confirmRemoveMember": "Dieses Mitglied aus dem Unternehmen entfernen?",
+      "confirmRevoke": "Diese Einladung widerrufen?",
+      "revoke": "Widerrufen",
       "language": "Sprache",
       "close": "Schließen",
       "send": "Einladung senden",
@@ -297,6 +304,76 @@
         "alreadyMember": "Diese E-Mail-Adresse gehört bereits zum Unternehmen.",
         "pendingExists": "Für diese E-Mail-Adresse liegt bereits eine offene Einladung vor."
       }
+    },
+    "company": {
+      "name": "Name",
+      "nameLabel": "Unternehmensname *",
+      "primaryColor": "Primärfarbe",
+      "logo": "Logo",
+      "logoHint": "PNG, JPG oder SVG · bis 2 MB."
+    },
+    "tags": {
+      "subtitle": "{total, plural, one {# Tag} other {# Tags}} · klicken Sie in Datensätzen auf ein Tag, um es zuzuweisen.",
+      "new": "Neues Tag",
+      "edit": "Tag bearbeiten",
+      "empty": "Noch keine Tags erstellt.",
+      "name": "Name *",
+      "color": "Farbe",
+      "confirmDelete": "Tag „{name}“ löschen?"
+    },
+    "customFields": {
+      "new": "Neues Feld",
+      "newTitle": "Neues benutzerdefiniertes Feld",
+      "editTitle": "Feld bearbeiten",
+      "empty": "Keine Felder.",
+      "label": "Bezeichnung *",
+      "key": "Schlüssel *",
+      "type": "Typ",
+      "position": "Reihenfolge",
+      "options": "Optionen (eine pro Zeile)",
+      "required": "Pflichtfeld",
+      "confirmDelete": "Feld „{label}“ und alle gespeicherten Werte löschen?",
+      "entities": {
+        "company": "Kunden",
+        "project": "Projekte",
+        "task": "Aufgaben",
+        "lead": "Leads"
+      },
+      "types": {
+        "text": "Text",
+        "textarea": "Langer Text",
+        "number": "Zahl",
+        "date": "Datum",
+        "select": "Auswahl",
+        "checkbox": "Checkbox"
+      }
+    },
+    "email": {
+      "templatesHeading": "E-Mail-Vorlagen",
+      "customBadge": "angepasst",
+      "recentHeading": "Letzte Sendungen",
+      "emptyLog": "Noch keine E-Mails protokolliert.",
+      "subject": "Betreff",
+      "bodyHtml": "Inhalt (HTML)",
+      "variables": "Verfügbare Variablen: {list}",
+      "confirmReset": "Standardvorlage wiederherstellen?",
+      "reset": "Zurücksetzen",
+      "statuses": {
+        "sent": "Gesendet",
+        "skipped": "Übersprungen",
+        "error": "Fehler"
+      }
+    },
+    "webToLead": {
+      "readOnlyStatus": "Öffentliches Formular: {status}",
+      "statusActive": "aktiv",
+      "statusInactive": "inaktiv",
+      "title": "Öffentliches Formular (Web-to-Lead)",
+      "description": "Erfassen Sie Leads über eine öffentliche Seite; Einsendungen werden als Leads angelegt.",
+      "enableCheckbox": "Öffentliches Formular aktivieren",
+      "sourceLabel": "Quelle der erfassten Leads",
+      "noSource": "— Keine —",
+      "linkLabel": "Formular-Link"
     }
   },
   "auth": {
