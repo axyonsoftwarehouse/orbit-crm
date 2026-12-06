@@ -2440,5 +2440,243 @@
       "category": "Category",
       "person": "Person"
     }
+  },
+  "serverActions": {
+    "noActiveTenant": "No active company.",
+    "invalidData": "Invalid data.",
+    "planLimitReached": "Plan limit reached.",
+    "operationFailed": "Could not complete the operation. Please try again.",
+    "noPermission": "No permission.",
+    "sessionExpired": "Session expired.",
+    "sessionExpiredSignIn": "Session expired. Please sign in again.",
+    "invalidSession": "Invalid session.",
+    "notAuthenticated": "Not authenticated.",
+    "invalidEntity": "Invalid entity.",
+    "invalidFilePath": "Invalid file path.",
+    "recordNotFound": "Record not found.",
+    "generateNumberFailed": "Failed to generate number.",
+    "selectAtLeastOneContact": "Select at least one contact.",
+    "selectClientContactsWithEmail": "Select contacts of this client with an email address.",
+    "sentToContacts": "Sent to {count} contact(s).",
+    "sentToContactsPartial": "Sent to {sent} of {total} contact(s).",
+    "estimates": {
+      "createFailed": "Failed to create estimate.",
+      "itemsNotSaved": "Estimate created, but items were not saved. Edit the estimate and try again.",
+      "created": "Estimate created.",
+      "invalid": "Invalid estimate.",
+      "updated": "Estimate updated."
+    },
+    "invoices": {
+      "createFailed": "Failed to create invoice.",
+      "itemsNotSaved": "Invoice created, but items were not saved. Edit the invoice and try again.",
+      "created": "Invoice created.",
+      "invalid": "Invalid invoice.",
+      "notFound": "Invoice not found.",
+      "updated": "Invoice updated.",
+      "invalidAmount": "Enter a valid amount.",
+      "paymentDateRequired": "Enter the payment date.",
+      "paymentRecorded": "Payment recorded."
+    },
+    "contracts": {
+      "created": "Contract created.",
+      "invalid": "Invalid contract.",
+      "updated": "Contract updated.",
+      "notFound": "Contract not found.",
+      "alreadySigned": "This contract is already signed.",
+      "defineClientBeforeSend": "Set the contract's client before sending.",
+      "emailNotConfigured": "Email not configured. Set up Resend to send contracts.",
+      "emailSendFailed": "Could not send email. Please try again."
+    },
+    "documents": {
+      "invalid": "Invalid document.",
+      "notFound": "Document not found.",
+      "defineClientBeforeSend": "Set the document's client before sending.",
+      "cannotSendAnymore": "This document can no longer be sent."
+    },
+    "expenses": {
+      "created": "Expense created.",
+      "invalid": "Invalid expense.",
+      "updated": "Expense updated."
+    },
+    "projects": {
+      "created": "Project created.",
+      "invalid": "Invalid project.",
+      "updated": "Project updated."
+    },
+    "milestones": {
+      "created": "Milestone created.",
+      "invalid": "Invalid milestone.",
+      "updated": "Milestone updated."
+    },
+    "gantt": {
+      "invalidTask": "Invalid task.",
+      "invalidDates": "Invalid dates.",
+      "startAfterEnd": "Start date cannot be after end date.",
+      "scheduleUpdated": "Schedule updated.",
+      "selfDependency": "A task cannot depend on itself.",
+      "cycleDependency": "This dependency would create a cycle.",
+      "duplicateDependency": "Dependency already exists.",
+      "dependencyAdded": "Dependency added.",
+      "dependencyRemoved": "Dependency removed."
+    },
+    "time": {
+      "entryAdded": "Time entry added."
+    },
+    "items": {
+      "createFailed": "Failed to create item.",
+      "created": "Item created.",
+      "invalid": "Invalid item.",
+      "updateFailed": "Failed to update item.",
+      "updated": "Item updated.",
+      "groupDuplicate": "A group with this name already exists.",
+      "groupCreateFailed": "Failed to create group.",
+      "groupCreated": "Group created.",
+      "groupInvalid": "Invalid group.",
+      "groupUpdateFailed": "Failed to update group.",
+      "groupUpdated": "Group updated.",
+      "onlyManagersDeleteGroups": "Only owners/admins can delete groups.",
+      "targetGroupInvalid": "Invalid target group.",
+      "moveItemsBeforeDelete": "Move items before deleting the group.",
+      "moveItemsFailed": "Could not move the group's items.",
+      "groupDeleteFailed": "Could not delete the group.",
+      "groupDeleted": "Group deleted.",
+      "readRowsFailed": "Could not read file rows.",
+      "tooManyRows": "Import exceeds 1,000 rows. Split the file.",
+      "rowError": "Row {line}: {message}",
+      "invalidRowData": "invalid data",
+      "noValidRows": "No valid row to import.",
+      "importGroupsFailed": "Failed to create groups.",
+      "importFailed": "Failed to import items.",
+      "importSuccess": "{created} item(s) imported, {skipped} skipped."
+    },
+    "tickets": {
+      "created": "Ticket created.",
+      "invalid": "Invalid ticket.",
+      "updated": "Ticket updated."
+    },
+    "kb": {
+      "categoryCreated": "Category created.",
+      "articleInvalid": "Invalid article.",
+      "articleUpdated": "Article updated.",
+      "faqAdded": "FAQ added."
+    },
+    "seo": {
+      "siteAdded": "Site added to monitoring.",
+      "auditFailed": "Could not run the audit.",
+      "auditInvalid": "Invalid audit.",
+      "completedAuditNotFound": "Completed audit not found.",
+      "aiSummaryGenerated": "AI summary generated.",
+      "aiSummaryFailed": "Could not generate the summary."
+    },
+    "goals": {
+      "created": "Goal created.",
+      "invalid": "Invalid goal.",
+      "updated": "Goal updated."
+    },
+    "import": {
+      "selectCsv": "Select a CSV file.",
+      "fileTooLarge": "File too large (max 2 MB).",
+      "readFileFailed": "Failed to read file.",
+      "noNameColumn": "No row with 'Name' found.",
+      "planLimitStopped": "Plan limit reached; import stopped.",
+      "rowFailed": "{name}: could not be imported",
+      "completed": "Import complete: {created} created, {skipped} skipped."
+    },
+    "tags": {
+      "duplicateName": "A tag with this name already exists.",
+      "created": "Tag created.",
+      "invalid": "Invalid tag.",
+      "updated": "Tag updated."
+    },
+    "customFields": {
+      "duplicateKey": "A field with this key already exists for this entity.",
+      "created": "Field created.",
+      "invalid": "Invalid field.",
+      "updated": "Field updated."
+    },
+    "storage": {
+      "invalidFile": "Invalid file.",
+      "imagesOnly": "Upload images only.",
+      "imageTooLarge": "Image must be at most 10 MB.",
+      "invalidPost": "Invalid post.",
+      "prepareUploadFailed": "Could not prepare upload. Please try again."
+    },
+    "email": {
+      "noPermission": "You do not have permission to edit templates.",
+      "invalidTemplate": "Invalid template.",
+      "subjectRequired": "Enter a subject.",
+      "bodyRequired": "Enter the email body.",
+      "saved": "Template saved."
+    },
+    "tenant": {
+      "noAccess": "You do not have access to this company.",
+      "noPermission": "You do not have permission to edit the company.",
+      "settingsSaved": "Settings saved.",
+      "logoTooLarge": "Logo must be at most 2 MB.",
+      "imageFileRequired": "Upload an image file.",
+      "logoUploadFailed": "Could not upload logo.",
+      "updated": "Company updated."
+    },
+    "platform": {
+      "onlySuperAdminEdit": "Only super-admins can edit companies.",
+      "onlySuperAdminCreate": "Only super-admins can create companies.",
+      "onlySuperAdminPlans": "Only super-admins can manage plans.",
+      "invalidTenant": "Invalid company.",
+      "slugInUse": "This slug is already in use by another company.",
+      "updateTenantFailed": "Could not update company.",
+      "tenantUpdated": "Company updated.",
+      "createTenantFailed": "Could not create company.",
+      "ownerMembershipFailed": "Company created, but failed to add you as owner.",
+      "tenantCreated": "Company \"{name}\" created.",
+      "planCreated": "Plan created.",
+      "invalidPlan": "Invalid plan.",
+      "planUpdated": "Plan updated."
+    },
+    "social": {
+      "onlyManagersSettings": "Only owners/admins can change settings.",
+      "settingsSaved": "Settings saved.",
+      "onlyManagersConnect": "Only owners/admins can connect accounts.",
+      "useConnectButton": "Use the Connect account button for Instagram and LinkedIn; manual entry is only for other networks.",
+      "accountAdded": "Account added.",
+      "targetsOtherCompany": "Select only accounts of this client or the agency.",
+      "targetsInvalid": "Select valid company accounts.",
+      "postCreatedDraft": "Post created as draft.",
+      "postCreatedApproved": "Post approved and ready to schedule.",
+      "postNotFound": "Post not found.",
+      "postPendingApprovalLocked": "This post is with the client for approval and cannot be edited right now.",
+      "postNotEditable": "This post can no longer be edited.",
+      "postWithoutCompany": "Post has no client.",
+      "postConflict": "The post changed while you were editing. Reload the page.",
+      "postSavedResetApproval": "Post saved. It returned to draft: send it for approval again.",
+      "postSaved": "Post saved.",
+      "postInvalid": "Invalid post.",
+      "mediaNotEditable": "This post's media can no longer be changed."
+    },
+    "assistant": {
+      "noPermission": "You do not have permission to change the assistant.",
+      "invalidBudget": "Enter a valid monthly cap (US$ 0 to 99999999.99).",
+      "enabled": "Assistant enabled.",
+      "disabled": "Assistant disabled.",
+      "projectNotFoundForClient": "Project not found for this client.",
+      "invalidAssignee": "Invalid assignee."
+    },
+    "copilot": {
+      "busy": "This action is already being processed.",
+      "notReady": "Please wait a moment and try again.",
+      "invalidCard": "Invalid card.",
+      "stageNotFound": "Stage not found.",
+      "sourceNotFound": "Source not found.",
+      "leadNotFound": "Lead not found.",
+      "projectNotFound": "Project not found.",
+      "clientNotFound": "Client not found.",
+      "invalidStartDate": "Invalid start date.",
+      "invalidEndDate": "Invalid end date.",
+      "endBeforeStart": "End must be after start.",
+      "threadNotFound": "Conversation not found.",
+      "unavailable": "The assistant is not available.",
+      "invalidTitle": "Invalid title.",
+      "titleRequired": "Enter a title.",
+      "titleTooLong": "Title may be at most {max} characters."
+    }
   }
 }

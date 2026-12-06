@@ -5,6 +5,9 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { projectSchema } from "@/lib/validations/projects"
 import { saveCustomFieldValues } from "@/server/custom-fields"
 import { checkPlanLimit } from "@/server/plan-limits"
@@ -13,36 +16,40 @@ import { dbError } from "@/lib/db-error"
 
 export type ProjectFormState = { error?: string; success?: string } | undefined
 
-function parseProject(formData: FormData) {
-  return projectSchema.safeParse({
-    name: formData.get("name"),
-    company_id: formData.get("company_id") || undefined,
-    description: formData.get("description") || undefined,
-    status: formData.get("status") ?? 1,
-    billing_type: formData.get("billing_type") ?? 1,
-    start_date: formData.get("start_date") || undefined,
-    deadline: formData.get("deadline") || undefined,
-    progress: formData.get("progress") ?? 0,
-    progress_from_tasks: formData.get("progress_from_tasks") === "on",
-    project_cost: formData.get("project_cost"),
-    rate_per_hour: formData.get("rate_per_hour"),
-    estimated_hours: formData.get("estimated_hours"),
-  })
+function parseProject(formData: FormData, locale: Locale) {
+  return projectSchema.safeParse(
+    {
+      name: formData.get("name"),
+      company_id: formData.get("company_id") || undefined,
+      description: formData.get("description") || undefined,
+      status: formData.get("status") ?? 1,
+      billing_type: formData.get("billing_type") ?? 1,
+      start_date: formData.get("start_date") || undefined,
+      deadline: formData.get("deadline") || undefined,
+      progress: formData.get("progress") ?? 0,
+      progress_from_tasks: formData.get("progress_from_tasks") === "on",
+      project_cost: formData.get("project_cost"),
+      rate_per_hour: formData.get("rate_per_hour"),
+      estimated_hours: formData.get("estimated_hours"),
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createProjectAction(
   _prevState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "projects")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
-  const parsed = parseProject(formData)
+  const parsed = parseProject(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -58,7 +65,7 @@ export async function createProjectAction(
     .select("id")
     .single()
 
-  if (error) return dbError("projects", error)
+  if (error) return dbError("projects", error, t("operationFailed"))
 
   await saveCustomFieldValues(
     supabase,
@@ -69,22 +76,23 @@ export async function createProjectAction(
   )
 
   revalidatePath("/app/projetos")
-  return { success: "Projeto criado." }
+  return { success: t("projects.created") }
 }
 
 export async function updateProjectAction(
   _prevState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Projeto inválido." }
+  if (!id) return { error: t("projects.invalid") }
 
-  const parsed = parseProject(formData)
+  const parsed = parseProject(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -97,7 +105,7 @@ export async function updateProjectAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("projects", error)
+  if (error) return dbError("projects", error, t("operationFailed"))
 
   await saveCustomFieldValues(
     supabase,
@@ -109,7 +117,7 @@ export async function updateProjectAction(
 
   revalidatePath("/app/projetos")
   revalidatePath(`/app/projetos/${id}`)
-  return { success: "Projeto atualizado." }
+  return { success: t("projects.updated") }
 }
 
 export async function deleteProjectAction(formData: FormData) {

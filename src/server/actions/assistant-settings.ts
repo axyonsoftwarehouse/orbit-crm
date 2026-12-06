@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
+import { getActionI18n } from "@/lib/i18n/server-action"
 
 export type AssistantSettingsState =
   { error?: string; success?: string } | undefined
@@ -14,10 +15,11 @@ export async function updateAssistantEnabledAction(
   _prevState: AssistantSettingsState,
   formData: FormData,
 ): Promise<AssistantSettingsState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!["owner", "admin"].includes(active.role)) {
-    return { error: "Você não tem permissão para alterar o assistente." }
+    return { error: t("assistant.noPermission") }
   }
 
   const enabled = formData.get("enabled") === "on"
@@ -36,7 +38,7 @@ export async function updateAssistantEnabledAction(
       monthlyBudget < 100_000_000 &&
       Math.round(monthlyBudget * 100) / 100 === monthlyBudget
     if (!valid) {
-      return { error: "Informe um teto mensal válido (US$ 0 a 99999999,99)." }
+      return { error: t("assistant.invalidBudget") }
     }
   }
 
@@ -56,9 +58,11 @@ export async function updateAssistantEnabledAction(
     { onConflict: "tenant_id" },
   )
 
-  if (error) return dbError("assistant.settings", error)
+  if (error) return dbError("assistant.settings", error, t("operationFailed"))
 
   revalidatePath("/app", "layout")
   revalidatePath("/app/configuracoes")
-  return { success: enabled ? "Assistente ativado." : "Assistente desativado." }
+  return {
+    success: enabled ? t("assistant.enabled") : t("assistant.disabled"),
+  }
 }

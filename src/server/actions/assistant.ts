@@ -6,6 +6,8 @@ import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { assistantTaskSchema } from "@/lib/ai/assistant-schemas"
 import { taskSchema } from "@/lib/validations/tasks"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { insertTask } from "@/server/tasks/insert-task"
 
 export type AssistantTaskResult =
@@ -19,19 +21,22 @@ export type AssistantTaskResult =
 export async function createAssistantTaskAction(
   input: unknown,
 ): Promise<AssistantTaskResult> {
-  const parsed = assistantTaskSchema.safeParse(input)
+  const { t, locale } = await getActionI18n()
+  const parsed = assistantTaskSchema.safeParse(input, {
+    error: zodErrorMap(locale),
+  })
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Dados inválidos.",
+      error: parsed.error.issues[0]?.message ?? t("invalidData"),
     }
   }
 
   const active = await getActiveMembership()
-  if (!active) return { ok: false, error: "Nenhuma empresa ativa." }
+  if (!active) return { ok: false, error: t("noActiveTenant") }
 
   const user = await getUser()
-  if (!user) return { ok: false, error: "Sessão expirada." }
+  if (!user) return { ok: false, error: t("sessionExpired") }
 
   const { company_id, assignee_id, ...task } = parsed.data
   const supabase = await createClient()
@@ -45,7 +50,7 @@ export async function createAssistantTaskAction(
     .is("deleted_at", null)
     .maybeSingle()
   if (!project) {
-    return { ok: false, error: "Projeto não encontrado para este cliente." }
+    return { ok: false, error: t("assistant.projectNotFoundForClient") }
   }
 
   const assignee = assignee_id ?? user.id
@@ -57,19 +62,22 @@ export async function createAssistantTaskAction(
       .eq("user_id", assignee)
       .eq("status", "active")
       .maybeSingle()
-    if (!member) return { ok: false, error: "Responsável inválido." }
+    if (!member) return { ok: false, error: t("assistant.invalidAssignee") }
   }
 
-  const taskInput = taskSchema.safeParse({
-    ...task,
-    status: 1,
-    billable: false,
-    assignee_id: assignee,
-  })
+  const taskInput = taskSchema.safeParse(
+    {
+      ...task,
+      status: 1,
+      billable: false,
+      assignee_id: assignee,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!taskInput.success) {
     return {
       ok: false,
-      error: taskInput.error.issues[0]?.message ?? "Dados inválidos.",
+      error: taskInput.error.issues[0]?.message ?? t("invalidData"),
     }
   }
 

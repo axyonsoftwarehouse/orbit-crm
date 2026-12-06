@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { isManager } from "@/server/permissions"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { slugify } from "@/lib/slug"
 import {
   faqSchema,
@@ -21,15 +23,19 @@ export async function createKbCategoryAction(
   _prevState: KbFormState,
   formData: FormData,
 ): Promise<KbFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = kbCategorySchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description") || undefined,
-  })
+  const parsed = kbCategorySchema.safeParse(
+    {
+      name: formData.get("name"),
+      description: formData.get("description") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -38,10 +44,10 @@ export async function createKbCategoryAction(
     name: parsed.data.name,
     description: parsed.data.description ?? null,
   })
-  if (error) return dbError("kb", error)
+  if (error) return dbError("kb", error, t("operationFailed"))
 
   revalidatePath("/app/base-conhecimento")
-  return { success: "Categoria criada." }
+  return { success: t("kb.categoryCreated") }
 }
 
 export async function deleteKbCategoryAction(formData: FormData) {
@@ -80,18 +86,22 @@ export async function createKbArticleAction(
   _prevState: KbFormState,
   formData: FormData,
 ): Promise<KbFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = kbArticleSchema.safeParse({
-    title: formData.get("title"),
-    category_id: formData.get("category_id") || undefined,
-    excerpt: formData.get("excerpt") || undefined,
-    content: formData.get("content") || undefined,
-    is_published: formData.get("is_published") === "on",
-  })
+  const parsed = kbArticleSchema.safeParse(
+    {
+      title: formData.get("title"),
+      category_id: formData.get("category_id") || undefined,
+      excerpt: formData.get("excerpt") || undefined,
+      content: formData.get("content") || undefined,
+      is_published: formData.get("is_published") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -112,7 +122,7 @@ export async function createKbArticleAction(
     })
     .select("id")
     .single()
-  if (error) return dbError("kb", error)
+  if (error) return dbError("kb", error, t("operationFailed"))
 
   revalidatePath("/app/base-conhecimento")
   redirect(`/app/base-conhecimento/${data.id}`)
@@ -122,21 +132,25 @@ export async function updateKbArticleAction(
   _prevState: KbFormState,
   formData: FormData,
 ): Promise<KbFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Artigo inválido." }
+  if (!id) return { error: t("kb.articleInvalid") }
 
-  const parsed = kbArticleSchema.safeParse({
-    title: formData.get("title"),
-    category_id: formData.get("category_id") || undefined,
-    excerpt: formData.get("excerpt") || undefined,
-    content: formData.get("content") || undefined,
-    is_published: formData.get("is_published") === "on",
-  })
+  const parsed = kbArticleSchema.safeParse(
+    {
+      title: formData.get("title"),
+      category_id: formData.get("category_id") || undefined,
+      excerpt: formData.get("excerpt") || undefined,
+      content: formData.get("content") || undefined,
+      is_published: formData.get("is_published") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -154,11 +168,11 @@ export async function updateKbArticleAction(
     })
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
-  if (error) return dbError("kb", error)
+  if (error) return dbError("kb", error, t("operationFailed"))
 
   revalidatePath("/app/base-conhecimento")
   revalidatePath(`/app/base-conhecimento/${id}`)
-  return { success: "Artigo atualizado." }
+  return { success: t("kb.articleUpdated") }
 }
 
 export async function deleteKbArticleAction(formData: FormData) {
@@ -182,16 +196,20 @@ export async function createFaqAction(
   _prevState: KbFormState,
   formData: FormData,
 ): Promise<KbFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = faqSchema.safeParse({
-    question: formData.get("question"),
-    answer: formData.get("answer") || undefined,
-    is_published: formData.get("is_published") === "on",
-  })
+  const parsed = faqSchema.safeParse(
+    {
+      question: formData.get("question"),
+      answer: formData.get("answer") || undefined,
+      is_published: formData.get("is_published") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -201,10 +219,10 @@ export async function createFaqAction(
     answer: parsed.data.answer ?? null,
     is_published: parsed.data.is_published,
   })
-  if (error) return dbError("kb", error)
+  if (error) return dbError("kb", error, t("operationFailed"))
 
   revalidatePath("/app/base-conhecimento")
-  return { success: "FAQ adicionada." }
+  return { success: t("kb.faqAdded") }
 }
 
 export async function deleteFaqAction(formData: FormData) {

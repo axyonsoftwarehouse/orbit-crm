@@ -6,6 +6,9 @@ import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { getActiveMembership } from "@/lib/tenant"
 import { isManager } from "@/server/permissions"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { tagSchema } from "@/lib/validations/tags"
 import { checkPlanLimit } from "@/server/plan-limits"
 import type { TaggedEntityType } from "@/server/queries/tags"
@@ -36,27 +39,31 @@ function revalidateTagUsage() {
   revalidatePath("/app/configuracoes")
 }
 
-function parseTag(formData: FormData) {
-  return tagSchema.safeParse({
-    name: formData.get("name"),
-    color: formData.get("color") || undefined,
-  })
+function parseTag(formData: FormData, locale: Locale) {
+  return tagSchema.safeParse(
+    {
+      name: formData.get("name"),
+      color: formData.get("color") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createTagAction(
   _prevState: TagFormState,
   formData: FormData,
 ): Promise<TagFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = parseTag(formData)
+  const parsed = parseTag(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const limit = await checkPlanLimit(active.tenantId, "tags")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
   const supabase = await createClient()
   const { error } = await supabase
@@ -64,28 +71,28 @@ export async function createTagAction(
     .insert({ tenant_id: active.tenantId, ...parsed.data })
 
   if (error) {
-    if (error.code === "23505")
-      return { error: "Já existe uma tag com esse nome." }
-    return dbError("tags", error)
+    if (error.code === "23505") return { error: t("tags.duplicateName") }
+    return dbError("tags", error, t("operationFailed"))
   }
 
   revalidatePath("/app/configuracoes")
-  return { success: "Tag criada." }
+  return { success: t("tags.created") }
 }
 
 export async function updateTagAction(
   _prevState: TagFormState,
   formData: FormData,
 ): Promise<TagFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Tag inválida." }
+  if (!id) return { error: t("tags.invalid") }
 
-  const parsed = parseTag(formData)
+  const parsed = parseTag(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -96,13 +103,12 @@ export async function updateTagAction(
     .eq("tenant_id", active.tenantId)
 
   if (error) {
-    if (error.code === "23505")
-      return { error: "Já existe uma tag com esse nome." }
-    return dbError("tags", error)
+    if (error.code === "23505") return { error: t("tags.duplicateName") }
+    return dbError("tags", error, t("operationFailed"))
   }
 
   revalidateTagUsage()
-  return { success: "Tag atualizada." }
+  return { success: t("tags.updated") }
 }
 
 export async function deleteTagAction(formData: FormData) {
@@ -162,22 +168,23 @@ export async function createTagForEntityAction(
   _prevState: TagFormState,
   formData: FormData,
 ): Promise<TagFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const entityType = String(formData.get("entity_type") ?? "")
   const entityId = String(formData.get("entity_id") ?? "")
   if (!isEntityType(entityType) || !entityId) {
-    return { error: "Entidade inválida." }
+    return { error: t("invalidEntity") }
   }
 
-  const parsed = parseTag(formData)
+  const parsed = parseTag(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const limit = await checkPlanLimit(active.tenantId, "tags")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
   const supabase = await createClient()
   const { data, error } = await supabase
@@ -187,9 +194,8 @@ export async function createTagForEntityAction(
     .single()
 
   if (error) {
-    if (error.code === "23505")
-      return { error: "Já existe uma tag com esse nome." }
-    return dbError("tags", error)
+    if (error.code === "23505") return { error: t("tags.duplicateName") }
+    return dbError("tags", error, t("operationFailed"))
   }
 
   await supabase.from("taggables").insert({
@@ -200,5 +206,5 @@ export async function createTagForEntityAction(
   })
 
   revalidateEntity(entityType, entityId)
-  return { success: "Tag criada." }
+  return { success: t("tags.created") }
 }

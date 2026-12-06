@@ -6,6 +6,7 @@ import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { parseCsv } from "@/lib/csv"
 import { checkPlanLimit } from "@/server/plan-limits"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import { logger } from "@/lib/logger"
 
 export type ImportState =
@@ -71,46 +72,50 @@ function mapRows(
   })
 }
 
-async function readCsv(formData: FormData) {
+async function readCsv(
+  formData: FormData,
+  t: Awaited<ReturnType<typeof getActionI18n>>["t"],
+) {
   const file = formData.get("file")
   if (!(file instanceof File) || file.size === 0) {
-    return { error: "Selecione um arquivo CSV." as string, rows: null }
+    return { error: t("import.selectCsv") as string, rows: null }
   }
   if (file.size > MAX_BYTES) {
-    return { error: "Arquivo muito grande (máximo 2 MB).", rows: null }
+    return { error: t("import.fileTooLarge"), rows: null }
   }
   const text = await file.text()
   return { error: null, rows: parseCsv(text) }
 }
 
 const COMPANY_COLUMNS: ColumnSpec[] = [
-  { key: "name", aliases: ["nome", "cliente", "empresa"] },
-  { key: "phone", aliases: ["telefone", "celular"] },
+  { key: "name", aliases: ["nome", "cliente", "empresa", "company", "firma"] },
+  { key: "phone", aliases: ["telefone", "celular", "telefon"] },
   { key: "website", aliases: ["site", "url"] },
-  { key: "city", aliases: ["cidade"] },
-  { key: "country", aliases: ["pais", "country"] },
+  { key: "city", aliases: ["cidade", "stadt"] },
+  { key: "country", aliases: ["pais", "country", "land"] },
 ]
 
 export async function importCompaniesAction(
   _prevState: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "clients")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
   const remaining = limit.remaining
 
-  const { error: readError, rows } = await readCsv(formData)
+  const { error: readError, rows } = await readCsv(formData, t)
   if (readError || !rows)
-    return { error: readError ?? "Falha ao ler o arquivo." }
+    return { error: readError ?? t("import.readFileFailed") }
 
   const records = mapRows(rows, COMPANY_COLUMNS).filter(
     (record) => record.name !== "",
   )
   if (records.length === 0) {
-    return { error: "Nenhuma linha com 'Nome' encontrada." }
+    return { error: t("import.noNameColumn") }
   }
 
   const supabase = await createClient()
@@ -131,7 +136,7 @@ export async function importCompaniesAction(
 
   for (const record of records) {
     if (remaining !== undefined && created >= remaining) {
-      errors.push("Limite do plano atingido; importação interrompida.")
+      errors.push(t("import.planLimitStopped"))
       break
     }
     const name = record.name
@@ -153,7 +158,7 @@ export async function importCompaniesAction(
     })
     if (error) {
       logger.error("import.companies.row_failed", { error: error.message })
-      errors.push(`${name}: não foi possível importar`)
+      errors.push(t("import.rowFailed", { name }))
       continue
     }
     created++
@@ -161,7 +166,7 @@ export async function importCompaniesAction(
 
   revalidatePath("/app/clientes")
   return {
-    success: `Importação concluída: ${created} criado(s), ${skipped} ignorado(s).`,
+    success: t("import.completed", { created, skipped }),
     created,
     skipped,
     errors,
@@ -170,31 +175,32 @@ export async function importCompaniesAction(
 
 const LEAD_COLUMNS: ColumnSpec[] = [
   { key: "name", aliases: ["nome", "lead"] },
-  { key: "company", aliases: ["empresa"] },
+  { key: "company", aliases: ["empresa", "unternehmen", "firma"] },
   { key: "email", aliases: ["e-mail"] },
-  { key: "value", aliases: ["valor"] },
+  { key: "value", aliases: ["valor", "wert"] },
 ]
 
 export async function importLeadsAction(
   _prevState: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "leads")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
   const remaining = limit.remaining
 
-  const { error: readError, rows } = await readCsv(formData)
+  const { error: readError, rows } = await readCsv(formData, t)
   if (readError || !rows)
-    return { error: readError ?? "Falha ao ler o arquivo." }
+    return { error: readError ?? t("import.readFileFailed") }
 
   const records = mapRows(rows, LEAD_COLUMNS).filter(
     (record) => record.name !== "",
   )
   if (records.length === 0) {
-    return { error: "Nenhuma linha com 'Nome' encontrada." }
+    return { error: t("import.noNameColumn") }
   }
 
   const supabase = await createClient()
@@ -215,7 +221,7 @@ export async function importLeadsAction(
 
   for (const record of records) {
     if (remaining !== undefined && created >= remaining) {
-      errors.push("Limite do plano atingido; importação interrompida.")
+      errors.push(t("import.planLimitStopped"))
       break
     }
     const key = (record.email || record.name).toLowerCase()
@@ -237,7 +243,7 @@ export async function importLeadsAction(
     })
     if (error) {
       logger.error("import.leads.row_failed", { error: error.message })
-      errors.push(`${record.name}: não foi possível importar`)
+      errors.push(t("import.rowFailed", { name: record.name }))
       continue
     }
     created++
@@ -245,7 +251,7 @@ export async function importLeadsAction(
 
   revalidatePath("/app/leads")
   return {
-    success: `Importação concluída: ${created} criado(s), ${skipped} ignorado(s).`,
+    success: t("import.completed", { created, skipped }),
     created,
     skipped,
     errors,

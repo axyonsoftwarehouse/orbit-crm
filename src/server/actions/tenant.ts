@@ -9,6 +9,8 @@ import { TENANT_COOKIE } from "@/lib/constants"
 import { getMemberships } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { tenantSettingsSchema } from "@/lib/validations/tenant"
 
 export async function setActiveTenantAction(tenantId: string) {
@@ -18,7 +20,8 @@ export async function setActiveTenantAction(tenantId: string) {
   )
 
   if (!allowed) {
-    throw new Error("Você não tem acesso a esta empresa.")
+    const { t } = await getActionI18n()
+    throw new Error(t("tenant.noAccess"))
   }
 
   const store = await cookies()
@@ -39,10 +42,11 @@ export async function updateWebToLeadAction(
   _prevState: TenantSettingsState,
   formData: FormData,
 ): Promise<TenantSettingsState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!["owner", "admin"].includes(active.role)) {
-    return { error: "Você não tem permissão para editar a empresa." }
+    return { error: t("tenant.noPermission") }
   }
 
   const enabled = formData.get("web_to_lead_enabled") === "on"
@@ -57,10 +61,10 @@ export async function updateWebToLeadAction(
     })
     .eq("id", active.tenantId)
 
-  if (error) return dbError("tenant", error)
+  if (error) return dbError("tenant", error, t("operationFailed"))
 
   revalidatePath("/app/configuracoes")
-  return { success: "Configuração salva." }
+  return { success: t("tenant.settingsSaved") }
 }
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
@@ -69,18 +73,22 @@ export async function updateTenantSettingsAction(
   _prevState: TenantSettingsState,
   formData: FormData,
 ): Promise<TenantSettingsState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!["owner", "admin"].includes(active.role)) {
-    return { error: "Você não tem permissão para editar a empresa." }
+    return { error: t("tenant.noPermission") }
   }
 
-  const parsed = tenantSettingsSchema.safeParse({
-    name: formData.get("name"),
-    primary_color: formData.get("primary_color") || undefined,
-  })
+  const parsed = tenantSettingsSchema.safeParse(
+    {
+      name: formData.get("name"),
+      primary_color: formData.get("primary_color") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -89,10 +97,10 @@ export async function updateTenantSettingsAction(
   const logo = formData.get("logo")
   if (logo instanceof File && logo.size > 0) {
     if (logo.size > MAX_LOGO_BYTES) {
-      return { error: "O logo deve ter no máximo 2 MB." }
+      return { error: t("tenant.logoTooLarge") }
     }
     if (!logo.type.startsWith("image/")) {
-      return { error: "Envie um arquivo de imagem." }
+      return { error: t("tenant.imageFileRequired") }
     }
 
     const ext =
@@ -109,7 +117,7 @@ export async function updateTenantSettingsAction(
       return dbError(
         "tenant.branding.upload",
         uploadError,
-        "Não foi possível enviar o logo.",
+        t("tenant.logoUploadFailed"),
       )
 
     const { data } = supabase.storage.from("branding").getPublicUrl(path)
@@ -125,8 +133,8 @@ export async function updateTenantSettingsAction(
     })
     .eq("id", active.tenantId)
 
-  if (error) return dbError("tenant", error)
+  if (error) return dbError("tenant", error, t("operationFailed"))
 
   revalidatePath("/app", "layout")
-  return { success: "Empresa atualizada." }
+  return { success: t("tenant.updated") }
 }

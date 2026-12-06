@@ -14,6 +14,8 @@ import { isManager } from "@/server/permissions"
 import { runSeoAudit, type SeoAuditResult } from "@/server/seo/audit"
 import { generateSeoAiSummary } from "@/server/seo/ai-summary"
 import { nextAuditAt } from "@/server/seo/scheduling"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { userMessage } from "@/lib/errors"
 
 export type SeoSiteFormState = { error?: string; success?: string } | undefined
@@ -23,20 +25,24 @@ export async function createSeoSiteAction(
   _prevState: SeoSiteFormState,
   formData: FormData,
 ): Promise<SeoSiteFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "seo_sites")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimitReached") }
 
-  const parsed = seoSiteSchema.safeParse({
-    label: formData.get("label") || undefined,
-    url: formData.get("url"),
-    company_id: formData.get("company_id") || undefined,
-    check_interval_days: formData.get("check_interval_days") ?? 0,
-  })
+  const parsed = seoSiteSchema.safeParse(
+    {
+      label: formData.get("label") || undefined,
+      url: formData.get("url"),
+      company_id: formData.get("company_id") || undefined,
+      check_interval_days: formData.get("check_interval_days") ?? 0,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const label = parsed.data.label ?? new URL(parsed.data.url).hostname
@@ -51,10 +57,10 @@ export async function createSeoSiteAction(
     created_by: user?.id ?? null,
   })
 
-  if (error) return dbError("seo_sites", error)
+  if (error) return dbError("seo_sites", error, t("operationFailed"))
 
   revalidatePath("/app/seo")
-  return { success: "Site adicionado ao monitoramento." }
+  return { success: t("seo.siteAdded") }
 }
 
 export async function runSeoAuditAction(formData: FormData) {
@@ -113,7 +119,8 @@ export async function runSeoAuditAction(formData: FormData) {
       .eq("id", audit.id)
       .eq("tenant_id", active.tenantId)
   } catch (error) {
-    const message = userMessage(error, "Não foi possível executar a auditoria.")
+    const { t } = await getActionI18n()
+    const message = userMessage(error, t("seo.auditFailed"))
     logger.error("seo.audit_failed", {
       siteId: site.id,
       error: error instanceof Error ? error.message : String(error),
@@ -171,12 +178,13 @@ export async function generateSeoAiSummaryAction(
   _prevState: SeoAiSummaryState,
   formData: FormData,
 ): Promise<SeoAiSummaryState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const auditId = String(formData.get("audit_id") ?? "")
   const siteId = String(formData.get("site_id") ?? "")
-  if (!auditId || !siteId) return { error: "Auditoria inválida." }
+  if (!auditId || !siteId) return { error: t("seo.auditInvalid") }
 
   const supabase = await createClient()
   const { data: audit } = await supabase
@@ -189,12 +197,12 @@ export async function generateSeoAiSummaryAction(
     .maybeSingle()
 
   if (!audit?.result) {
-    return { error: "Auditoria concluída não encontrada." }
+    return { error: t("seo.completedAuditNotFound") }
   }
 
   try {
     const user = await getUser()
-    if (!user) return { error: "Não autenticado." }
+    if (!user) return { error: t("notAuthenticated") }
     const summary = await generateSeoAiSummary(
       audit.result as unknown as SeoAuditResult,
       { supabase, tenantId: active.tenantId, userId: user.id },
@@ -205,16 +213,17 @@ export async function generateSeoAiSummaryAction(
       .eq("id", auditId)
       .eq("tenant_id", active.tenantId)
 
-    if (error) return dbError("seo_audits.ai_summary", error)
+    if (error)
+      return dbError("seo_audits.ai_summary", error, t("operationFailed"))
 
     revalidatePath(`/app/seo/${siteId}`)
-    return { success: "Resumo com IA gerado." }
+    return { success: t("seo.aiSummaryGenerated") }
   } catch (error) {
     logger.error("seo.ai_summary_failed", {
       auditId,
       error: error instanceof Error ? error.message : String(error),
     })
-    return { error: userMessage(error, "Não foi possível gerar o resumo.") }
+    return { error: userMessage(error, t("seo.aiSummaryFailed")) }
   }
 }
 

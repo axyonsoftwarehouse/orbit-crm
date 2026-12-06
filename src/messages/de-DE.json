@@ -2440,5 +2440,243 @@
       "category": "Kategorie",
       "person": "Person"
     }
+  },
+  "serverActions": {
+    "noActiveTenant": "Kein aktives Unternehmen.",
+    "invalidData": "Ungültige Daten.",
+    "planLimitReached": "Tariflimit erreicht.",
+    "operationFailed": "Der Vorgang konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+    "noPermission": "Keine Berechtigung.",
+    "sessionExpired": "Sitzung abgelaufen.",
+    "sessionExpiredSignIn": "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+    "invalidSession": "Ungültige Sitzung.",
+    "notAuthenticated": "Nicht authentifiziert.",
+    "invalidEntity": "Ungültige Entität.",
+    "invalidFilePath": "Ungültiger Dateipfad.",
+    "recordNotFound": "Eintrag nicht gefunden.",
+    "generateNumberFailed": "Nummer konnte nicht generiert werden.",
+    "selectAtLeastOneContact": "Wählen Sie mindestens einen Kontakt aus.",
+    "selectClientContactsWithEmail": "Wählen Sie Kontakte dieses Kunden mit E-Mail-Adresse aus.",
+    "sentToContacts": "An {count} Kontakt(e) gesendet.",
+    "sentToContactsPartial": "An {sent} von {total} Kontakt(en) gesendet.",
+    "estimates": {
+      "createFailed": "Angebot konnte nicht erstellt werden.",
+      "itemsNotSaved": "Angebot erstellt, aber die Positionen wurden nicht gespeichert. Bearbeiten Sie das Angebot und versuchen Sie es erneut.",
+      "created": "Angebot erstellt.",
+      "invalid": "Ungültiges Angebot.",
+      "updated": "Angebot aktualisiert."
+    },
+    "invoices": {
+      "createFailed": "Rechnung konnte nicht erstellt werden.",
+      "itemsNotSaved": "Rechnung erstellt, aber die Positionen wurden nicht gespeichert. Bearbeiten Sie die Rechnung und versuchen Sie es erneut.",
+      "created": "Rechnung erstellt.",
+      "invalid": "Ungültige Rechnung.",
+      "notFound": "Rechnung nicht gefunden.",
+      "updated": "Rechnung aktualisiert.",
+      "invalidAmount": "Geben Sie einen gültigen Betrag ein.",
+      "paymentDateRequired": "Geben Sie das Zahlungsdatum ein.",
+      "paymentRecorded": "Zahlung erfasst."
+    },
+    "contracts": {
+      "created": "Vertrag erstellt.",
+      "invalid": "Ungültiger Vertrag.",
+      "updated": "Vertrag aktualisiert.",
+      "notFound": "Vertrag nicht gefunden.",
+      "alreadySigned": "Dieser Vertrag ist bereits unterzeichnet.",
+      "defineClientBeforeSend": "Legen Sie vor dem Senden den Kunden des Vertrags fest.",
+      "emailNotConfigured": "E-Mail nicht konfiguriert. Konfigurieren Sie Resend, um Verträge zu senden.",
+      "emailSendFailed": "E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+    },
+    "documents": {
+      "invalid": "Ungültiges Dokument.",
+      "notFound": "Dokument nicht gefunden.",
+      "defineClientBeforeSend": "Legen Sie vor dem Senden den Kunden des Dokuments fest.",
+      "cannotSendAnymore": "Dieses Dokument kann nicht mehr gesendet werden."
+    },
+    "expenses": {
+      "created": "Ausgabe erstellt.",
+      "invalid": "Ungültige Ausgabe.",
+      "updated": "Ausgabe aktualisiert."
+    },
+    "projects": {
+      "created": "Projekt erstellt.",
+      "invalid": "Ungültiges Projekt.",
+      "updated": "Projekt aktualisiert."
+    },
+    "milestones": {
+      "created": "Meilenstein erstellt.",
+      "invalid": "Ungültiger Meilenstein.",
+      "updated": "Meilenstein aktualisiert."
+    },
+    "gantt": {
+      "invalidTask": "Ungültige Aufgabe.",
+      "invalidDates": "Ungültige Daten.",
+      "startAfterEnd": "Das Startdatum darf nicht nach dem Enddatum liegen.",
+      "scheduleUpdated": "Zeitplan aktualisiert.",
+      "selfDependency": "Eine Aufgabe kann nicht von sich selbst abhängen.",
+      "cycleDependency": "Diese Abhängigkeit würde einen Zyklus erzeugen.",
+      "duplicateDependency": "Abhängigkeit existiert bereits.",
+      "dependencyAdded": "Abhängigkeit hinzugefügt.",
+      "dependencyRemoved": "Abhängigkeit entfernt."
+    },
+    "time": {
+      "entryAdded": "Zeiteintrag hinzugefügt."
+    },
+    "items": {
+      "createFailed": "Artikel konnte nicht erstellt werden.",
+      "created": "Artikel erstellt.",
+      "invalid": "Ungültiger Artikel.",
+      "updateFailed": "Artikel konnte nicht aktualisiert werden.",
+      "updated": "Artikel aktualisiert.",
+      "groupDuplicate": "Es existiert bereits eine Gruppe mit diesem Namen.",
+      "groupCreateFailed": "Gruppe konnte nicht erstellt werden.",
+      "groupCreated": "Gruppe erstellt.",
+      "groupInvalid": "Ungültige Gruppe.",
+      "groupUpdateFailed": "Gruppe konnte nicht aktualisiert werden.",
+      "groupUpdated": "Gruppe aktualisiert.",
+      "onlyManagersDeleteGroups": "Nur Eigentümer/Admins können Gruppen löschen.",
+      "targetGroupInvalid": "Ungültige Zielgruppe.",
+      "moveItemsBeforeDelete": "Verschieben Sie die Artikel, bevor Sie die Gruppe löschen.",
+      "moveItemsFailed": "Die Artikel der Gruppe konnten nicht verschoben werden.",
+      "groupDeleteFailed": "Die Gruppe konnte nicht gelöscht werden.",
+      "groupDeleted": "Gruppe gelöscht.",
+      "readRowsFailed": "Die Zeilen der Datei konnten nicht gelesen werden.",
+      "tooManyRows": "Der Import überschreitet 1000 Zeilen. Teilen Sie die Datei auf.",
+      "rowError": "Zeile {line}: {message}",
+      "invalidRowData": "ungültige Daten",
+      "noValidRows": "Keine gültige Zeile zum Importieren.",
+      "importGroupsFailed": "Gruppen konnten nicht erstellt werden.",
+      "importFailed": "Artikel konnten nicht importiert werden.",
+      "importSuccess": "{created} Artikel importiert, {skipped} übersprungen."
+    },
+    "tickets": {
+      "created": "Ticket erstellt.",
+      "invalid": "Ungültiges Ticket.",
+      "updated": "Ticket aktualisiert."
+    },
+    "kb": {
+      "categoryCreated": "Kategorie erstellt.",
+      "articleInvalid": "Ungültiger Artikel.",
+      "articleUpdated": "Artikel aktualisiert.",
+      "faqAdded": "FAQ hinzugefügt."
+    },
+    "seo": {
+      "siteAdded": "Website zur Überwachung hinzugefügt.",
+      "auditFailed": "Prüfung konnte nicht ausgeführt werden.",
+      "auditInvalid": "Ungültige Prüfung.",
+      "completedAuditNotFound": "Abgeschlossene Prüfung nicht gefunden.",
+      "aiSummaryGenerated": "KI-Zusammenfassung erstellt.",
+      "aiSummaryFailed": "Zusammenfassung konnte nicht erstellt werden."
+    },
+    "goals": {
+      "created": "Ziel erstellt.",
+      "invalid": "Ungültiges Ziel.",
+      "updated": "Ziel aktualisiert."
+    },
+    "import": {
+      "selectCsv": "Wählen Sie eine CSV-Datei aus.",
+      "fileTooLarge": "Datei zu groß (maximal 2 MB).",
+      "readFileFailed": "Datei konnte nicht gelesen werden.",
+      "noNameColumn": "Keine Zeile mit 'Name' gefunden.",
+      "planLimitStopped": "Tariflimit erreicht; Import abgebrochen.",
+      "rowFailed": "{name}: konnte nicht importiert werden",
+      "completed": "Import abgeschlossen: {created} erstellt, {skipped} übersprungen."
+    },
+    "tags": {
+      "duplicateName": "Es existiert bereits ein Tag mit diesem Namen.",
+      "created": "Tag erstellt.",
+      "invalid": "Ungültiges Tag.",
+      "updated": "Tag aktualisiert."
+    },
+    "customFields": {
+      "duplicateKey": "Es existiert bereits ein Feld mit diesem Schlüssel in dieser Entität.",
+      "created": "Feld erstellt.",
+      "invalid": "Ungültiges Feld.",
+      "updated": "Feld aktualisiert."
+    },
+    "storage": {
+      "invalidFile": "Ungültige Datei.",
+      "imagesOnly": "Laden Sie nur Bilder hoch.",
+      "imageTooLarge": "Das Bild darf maximal 10 MB groß sein.",
+      "invalidPost": "Ungültiger Beitrag.",
+      "prepareUploadFailed": "Upload konnte nicht vorbereitet werden. Bitte versuchen Sie es erneut."
+    },
+    "email": {
+      "noPermission": "Sie haben keine Berechtigung, Vorlagen zu bearbeiten.",
+      "invalidTemplate": "Ungültige Vorlage.",
+      "subjectRequired": "Geben Sie einen Betreff ein.",
+      "bodyRequired": "Geben Sie den E-Mail-Text ein.",
+      "saved": "Vorlage gespeichert."
+    },
+    "tenant": {
+      "noAccess": "Sie haben keinen Zugriff auf dieses Unternehmen.",
+      "noPermission": "Sie haben keine Berechtigung, das Unternehmen zu bearbeiten.",
+      "settingsSaved": "Einstellung gespeichert.",
+      "logoTooLarge": "Das Logo darf maximal 2 MB groß sein.",
+      "imageFileRequired": "Laden Sie eine Bilddatei hoch.",
+      "logoUploadFailed": "Logo konnte nicht hochgeladen werden.",
+      "updated": "Unternehmen aktualisiert."
+    },
+    "platform": {
+      "onlySuperAdminEdit": "Nur Super-Admins können Unternehmen bearbeiten.",
+      "onlySuperAdminCreate": "Nur Super-Admins können Unternehmen erstellen.",
+      "onlySuperAdminPlans": "Nur Super-Admins können Tarife verwalten.",
+      "invalidTenant": "Ungültiges Unternehmen.",
+      "slugInUse": "Dieser Slug wird bereits von einem anderen Unternehmen verwendet.",
+      "updateTenantFailed": "Unternehmen konnte nicht aktualisiert werden.",
+      "tenantUpdated": "Unternehmen aktualisiert.",
+      "createTenantFailed": "Unternehmen konnte nicht erstellt werden.",
+      "ownerMembershipFailed": "Unternehmen erstellt, aber Sie konnten nicht als Eigentümer hinzugefügt werden.",
+      "tenantCreated": "Unternehmen \"{name}\" erstellt.",
+      "planCreated": "Tarif erstellt.",
+      "invalidPlan": "Ungültiger Tarif.",
+      "planUpdated": "Tarif aktualisiert."
+    },
+    "social": {
+      "onlyManagersSettings": "Nur Eigentümer/Admins können die Einstellungen ändern.",
+      "settingsSaved": "Einstellungen gespeichert.",
+      "onlyManagersConnect": "Nur Eigentümer/Admins können Konten verbinden.",
+      "useConnectButton": "Verwenden Sie die Schaltfläche „Konto verbinden“ für Instagram und LinkedIn; die manuelle Eingabe gilt nur für andere Netzwerke.",
+      "accountAdded": "Konto hinzugefügt.",
+      "targetsOtherCompany": "Wählen Sie nur Konten dieses Kunden oder der Agentur aus.",
+      "targetsInvalid": "Wählen Sie gültige Konten des Unternehmens aus.",
+      "postCreatedDraft": "Beitrag als Entwurf erstellt.",
+      "postCreatedApproved": "Beitrag freigegeben und bereit zur Planung.",
+      "postNotFound": "Beitrag nicht gefunden.",
+      "postPendingApprovalLocked": "Der Beitrag liegt dem Kunden zur Freigabe vor und kann derzeit nicht bearbeitet werden.",
+      "postNotEditable": "Dieser Beitrag kann nicht mehr bearbeitet werden.",
+      "postWithoutCompany": "Beitrag ohne Kunde.",
+      "postConflict": "Der Beitrag wurde während der Bearbeitung geändert. Laden Sie die Seite neu.",
+      "postSavedResetApproval": "Beitrag gespeichert. Er ist wieder im Entwurf: senden Sie ihn erneut zur Freigabe.",
+      "postSaved": "Beitrag gespeichert.",
+      "postInvalid": "Ungültiger Beitrag.",
+      "mediaNotEditable": "Die Medien dieses Beitrags können nicht mehr geändert werden."
+    },
+    "assistant": {
+      "noPermission": "Sie haben keine Berechtigung, den Assistenten zu ändern.",
+      "invalidBudget": "Geben Sie ein gültiges Monatslimit ein (US$ 0 bis 99999999,99).",
+      "enabled": "Assistent aktiviert.",
+      "disabled": "Assistent deaktiviert.",
+      "projectNotFoundForClient": "Projekt für diesen Kunden nicht gefunden.",
+      "invalidAssignee": "Ungültiger Verantwortlicher."
+    },
+    "copilot": {
+      "busy": "Diese Aktion wird bereits verarbeitet.",
+      "notReady": "Bitte warten Sie einen Moment und versuchen Sie es erneut.",
+      "invalidCard": "Ungültige Karte.",
+      "stageNotFound": "Phase nicht gefunden.",
+      "sourceNotFound": "Quelle nicht gefunden.",
+      "leadNotFound": "Lead nicht gefunden.",
+      "projectNotFound": "Projekt nicht gefunden.",
+      "clientNotFound": "Kunde nicht gefunden.",
+      "invalidStartDate": "Ungültiges Startdatum.",
+      "invalidEndDate": "Ungültiges Enddatum.",
+      "endBeforeStart": "Das Ende muss nach dem Start liegen.",
+      "threadNotFound": "Unterhaltung nicht gefunden.",
+      "unavailable": "Der Assistent ist nicht verfügbar.",
+      "invalidTitle": "Ungültiger Titel.",
+      "titleRequired": "Geben Sie einen Titel ein.",
+      "titleTooLong": "Der Titel darf höchstens {max} Zeichen enthalten."
+    }
   }
 }

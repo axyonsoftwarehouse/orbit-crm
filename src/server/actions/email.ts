@@ -5,6 +5,7 @@ import { dbError } from "@/lib/db-error"
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { getActiveMembership } from "@/lib/tenant"
+import { getActionI18n } from "@/lib/i18n/server-action"
 import { EMAIL_TEMPLATES } from "@/lib/email-templates"
 
 export type EmailTemplateState =
@@ -14,19 +15,21 @@ export async function saveEmailTemplateAction(
   _prevState: EmailTemplateState,
   formData: FormData,
 ): Promise<EmailTemplateState> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
   if (!["owner", "admin"].includes(active.role)) {
-    return { error: "Você não tem permissão para editar modelos." }
+    return { error: t("email.noPermission") }
   }
 
   const key = String(formData.get("key") ?? "")
-  if (!key || !EMAIL_TEMPLATES[key]) return { error: "Modelo inválido." }
+  if (!key || !EMAIL_TEMPLATES[key])
+    return { error: t("email.invalidTemplate") }
 
   const subject = String(formData.get("subject") ?? "").trim()
   const body = String(formData.get("body") ?? "").trim()
-  if (!subject) return { error: "Informe o assunto." }
-  if (!body) return { error: "Informe o corpo do e-mail." }
+  if (!subject) return { error: t("email.subjectRequired") }
+  if (!body) return { error: t("email.bodyRequired") }
 
   const supabase = await createClient()
   const { error } = await supabase
@@ -36,10 +39,10 @@ export async function saveEmailTemplateAction(
       { onConflict: "tenant_id,key" },
     )
 
-  if (error) return dbError("email", error)
+  if (error) return dbError("email", error, t("operationFailed"))
 
   revalidatePath("/app/configuracoes")
-  return { success: "Modelo salvo." }
+  return { success: t("email.saved") }
 }
 
 export async function resetEmailTemplateAction(formData: FormData) {

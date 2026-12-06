@@ -10,6 +10,9 @@ import { getActiveMembership } from "@/lib/tenant"
 import { env } from "@/lib/env"
 import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { logger } from "@/lib/logger"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { contractSchema } from "@/lib/validations/contracts"
 import { createDocumentLink } from "@/server/document-sharing/links"
 import { sendTenantEmail } from "@/server/email"
@@ -18,30 +21,34 @@ const MAX_RECIPIENTS = 20
 
 export type ContractFormState = { error?: string; success?: string } | undefined
 
-function parseContract(formData: FormData) {
-  return contractSchema.safeParse({
-    title: formData.get("title"),
-    company_id: formData.get("company_id") || undefined,
-    description: formData.get("description") || undefined,
-    content: formData.get("content") || undefined,
-    value: formData.get("value"),
-    start_date: formData.get("start_date") || undefined,
-    end_date: formData.get("end_date") || undefined,
-    status: formData.get("status") ?? 1,
-    note: formData.get("note") || undefined,
-  })
+function parseContract(formData: FormData, locale: Locale) {
+  return contractSchema.safeParse(
+    {
+      title: formData.get("title"),
+      company_id: formData.get("company_id") || undefined,
+      description: formData.get("description") || undefined,
+      content: formData.get("content") || undefined,
+      value: formData.get("value"),
+      start_date: formData.get("start_date") || undefined,
+      end_date: formData.get("end_date") || undefined,
+      status: formData.get("status") ?? 1,
+      note: formData.get("note") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createContractAction(
   _prevState: ContractFormState,
   formData: FormData,
 ): Promise<ContractFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
-  const parsed = parseContract(formData)
+  const parsed = parseContract(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -53,25 +60,26 @@ export async function createContractAction(
     value: parsed.data.value ?? null,
   })
 
-  if (error) return dbError("contracts", error)
+  if (error) return dbError("contracts", error, t("operationFailed"))
 
   revalidatePath("/app/contratos")
-  return { success: "Contrato criado." }
+  return { success: t("contracts.created") }
 }
 
 export async function updateContractAction(
   _prevState: ContractFormState,
   formData: FormData,
 ): Promise<ContractFormState> {
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Contrato inválido." }
+  if (!id) return { error: t("contracts.invalid") }
 
-  const parsed = parseContract(formData)
+  const parsed = parseContract(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -81,10 +89,10 @@ export async function updateContractAction(
     .eq("id", id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("contracts", error)
+  if (error) return dbError("contracts", error, t("operationFailed"))
 
   revalidatePath("/app/contratos")
-  return { success: "Contrato atualizado." }
+  return { success: t("contracts.updated") }
 }
 
 export async function deleteContractAction(formData: FormData) {
@@ -124,12 +132,13 @@ export async function sendContractForSignatureAction(input: {
   contactIds: string[]
   message?: string
 }): Promise<ContractActionResult> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noActiveTenant") }
 
   const contactIds = [...new Set(input.contactIds)].slice(0, MAX_RECIPIENTS)
   if (contactIds.length === 0) {
-    return { error: "Selecione pelo menos um contato." }
+    return { error: t("selectAtLeastOneContact") }
   }
 
   const supabase = await createClient()
@@ -152,12 +161,12 @@ export async function sendContractForSignatureAction(input: {
     end_date: string | null
     signed_at: string | null
   } | null
-  if (!contract) return { error: "Contrato não encontrado." }
+  if (!contract) return { error: t("contracts.notFound") }
   if (contract.signed_at) {
-    return { error: "Este contrato já está assinado." }
+    return { error: t("contracts.alreadySigned") }
   }
   if (!contract.company_id) {
-    return { error: "Defina o cliente do contrato antes de enviar." }
+    return { error: t("contracts.defineClientBeforeSend") }
   }
 
   const [{ data: contactRows }, { data: company }] = await Promise.all([
@@ -181,7 +190,7 @@ export async function sendContractForSignatureAction(input: {
     (contactRows ?? []) as { email: string | null; locale: string | null }[]
   ).filter((contact) => Boolean(contact.email?.trim()))
   if (recipients.length !== contactIds.length) {
-    return { error: "Selecione contatos deste cliente com e-mail." }
+    return { error: t("selectClientContactsWithEmail") }
   }
 
   const user = await getUser()
@@ -248,8 +257,8 @@ export async function sendContractForSignatureAction(input: {
     )
     return {
       error: skipped
-        ? "E-mail não configurado. Configure o Resend para enviar contratos."
-        : "Não foi possível enviar o e-mail. Tente novamente.",
+        ? t("contracts.emailNotConfigured")
+        : t("contracts.emailSendFailed"),
     }
   }
 
@@ -273,7 +282,7 @@ export async function sendContractForSignatureAction(input: {
   revalidatePath("/app/contratos")
   return {
     sent,
-    success: `Enviado para ${sent} contato(s).`,
+    success: t("sentToContacts", { count: sent }),
   }
 }
 
@@ -284,9 +293,10 @@ export async function sendContractForSignatureAction(input: {
 export async function clearContractSignatureAction(
   id: string,
 ): Promise<ContractActionResult> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
-  if (!canManage(active.role)) return { error: "Sem permissão." }
+  if (!active) return { error: t("noActiveTenant") }
+  if (!canManage(active.role)) return { error: t("noPermission") }
 
   const supabase = await createClient()
   const { data } = await supabase
@@ -302,7 +312,7 @@ export async function clearContractSignatureAction(
     signature_path: string | null
     signed_at: string | null
   } | null
-  if (!contract) return { error: "Contrato não encontrado." }
+  if (!contract) return { error: t("contracts.notFound") }
 
   const { error } = await supabase
     .from("contracts")
@@ -320,7 +330,7 @@ export async function clearContractSignatureAction(
     .eq("id", contract.id)
     .eq("tenant_id", active.tenantId)
 
-  if (error) return dbError("contracts", error)
+  if (error) return dbError("contracts", error, t("operationFailed"))
 
   if (contract.signature_path) {
     await supabase.storage.from("contracts").remove([contract.signature_path])
@@ -348,9 +358,10 @@ export async function clearContractSignatureAction(
 export async function markContractSignedAction(
   id: string,
 ): Promise<ContractActionResult> {
+  const { t } = await getActionI18n()
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
-  if (!canManage(active.role)) return { error: "Sem permissão." }
+  if (!active) return { error: t("noActiveTenant") }
+  if (!canManage(active.role)) return { error: t("noPermission") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -364,7 +375,7 @@ export async function markContractSignedAction(
     .eq("tenant_id", active.tenantId)
     .is("deleted_at", null)
 
-  if (error) return dbError("contracts", error)
+  if (error) return dbError("contracts", error, t("operationFailed"))
 
   await supabase.from("contract_events").insert({
     tenant_id: active.tenantId,

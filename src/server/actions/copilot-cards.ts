@@ -32,6 +32,9 @@ import { setLeadStatus } from "@/server/leads/set-status"
 import { checkPlanLimit } from "@/server/plan-limits"
 import { recordBriefingFeedback } from "@/server/queries/assistant-briefings"
 import { getUserPrefs } from "@/server/queries/user-prefs"
+import type { Locale } from "@/i18n/config"
+import { getActionI18n } from "@/lib/i18n/server-action"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { insertTask } from "@/server/tasks/insert-task"
 
 export type CardActionInput = {
@@ -47,10 +50,7 @@ const cardRefSchema = z.object({
   toolCallId: z.string().min(1).max(200),
 })
 
-const BUSY = "Esta ação já está sendo processada."
-const NOT_READY = "Aguarde um instante e tente de novo."
-const FAILED = "Não foi possível concluir a operação. Tente novamente."
-
+type ActionT = Awaited<ReturnType<typeof getActionI18n>>["t"]
 type Db = SupabaseClient<Database>
 
 type CardContext = {
@@ -58,22 +58,28 @@ type CardContext = {
   tenantId: string
   userId: string
   prefs: UserPrefs
+  t: ActionT
+  locale: Locale
 }
 
 type ExecResult = { id: string; url: string } | { error: string }
 
 const fail = (message: string): CardOutput => ({ status: "error", message })
 
-function firstIssue(error: z.ZodError): string {
-  return error.issues[0]?.message ?? "Dados inválidos."
+function firstIssue(error: z.ZodError, fallback: string): string {
+  return error.issues[0]?.message ?? fallback
 }
 
 function parseWith<S extends z.ZodType>(schema: S) {
-  return (fields: unknown): { data: z.infer<S> } | { error: string } => {
-    const card = schema.safeParse(fields)
+  return (
+    fields: unknown,
+    t: ActionT,
+    locale: Locale,
+  ): { data: z.infer<S> } | { error: string } => {
+    const card = schema.safeParse(fields, { error: zodErrorMap(locale) })
     return card.success
       ? { data: card.data as z.infer<S> }
-      : { error: firstIssue(card.error) }
+      : { error: firstIssue(card.error, t("invalidData")) }
   }
 }
 
@@ -119,19 +125,24 @@ async function optionInTenant(
 async function runCard<T>(
   tool: CardToolName,
   input: CardActionInput,
-  parse: (fields: unknown) => { data: T } | { error: string },
+  parse: (
+    fields: unknown,
+    t: ActionT,
+    locale: Locale,
+  ) => { data: T } | { error: string },
   exec: (ctx: CardContext, fields: T) => Promise<ExecResult>,
   paths: (id: string) => string[],
 ): Promise<CardOutput> {
+  const { t, locale } = await getActionI18n()
   const ref = cardRefSchema.safeParse(input)
-  if (!ref.success) return fail("Cartão inválido.")
+  if (!ref.success) return fail(t("copilot.invalidCard"))
 
   const active = await getActiveMembership()
-  if (!active) return fail("Sessão expirada. Entre novamente.")
+  if (!active) return fail(t("sessionExpiredSignIn"))
   const user = await getUser()
-  if (!user) return fail("Sessão expirada. Entre novamente.")
+  if (!user) return fail(t("sessionExpiredSignIn"))
 
-  const parsed = parse(input.fields)
+  const parsed = parse(input.fields, t, locale)
   if ("error" in parsed) return fail(parsed.error)
 
   const supabase = await createClient()
@@ -144,15 +155,22 @@ async function runCard<T>(
     toolCallId,
     tool,
   })
-  if (claim.kind === "not_found") return fail(NOT_READY)
-  if (claim.kind === "busy") return fail(BUSY)
+  if (claim.kind === "not_found") return fail(t("copilot.notReady"))
+  if (claim.kind === "busy") return fail(t("copilot.busy"))
   if (claim.kind === "done") return claim.result
 
   let result: ExecResult
   try {
     const prefs = await getUserPrefs(user.id, supabase)
     result = await exec(
-      { supabase, tenantId: active.tenantId, userId: user.id, prefs },
+      {
+        supabase,
+        tenantId: active.tenantId,
+        userId: user.id,
+        prefs,
+        t,
+        locale,
+      },
       parsed.data,
     )
   } catch (error) {
@@ -161,7 +179,7 @@ async function runCard<T>(
       // Só o nome: a mensagem pode carregar valores do registro.
       error_name: error instanceof Error ? error.name : typeof error,
     })
-    result = { error: FAILED }
+    result = { error: t("operationFailed") }
   }
 
   if ("error" in result) {
@@ -201,17 +219,23 @@ export async function confirmLeadAction(
   return runCard<LeadInput>(
     "proposeLead",
     input,
-    (fields) => {
-      const card = proposeLeadInputSchema.safeParse(fields)
-      if (!card.success) return { error: firstIssue(card.error) }
-      const lead = leadSchema.safeParse(card.data)
-      if (!lead.success) return { error: firstIssue(lead.error) }
+    (fields, t, locale) => {
+      const card = proposeLeadInputSchema.safeParse(fields, {
+        error: zodErrorMap(locale),
+      })
+      if (!card.success)
+        return { error: firstIssue(card.error, t("invalidData")) }
+      const lead = leadSchema.safeParse(card.data, {
+        error: zodErrorMap(locale),
+      })
+      if (!lead.success)
+        return { error: firstIssue(lead.error, t("invalidData")) }
       return { data: lead.data as LeadInput }
     },
-    async ({ supabase, tenantId, userId }, lead) => {
+    async ({ supabase, tenantId, userId, t }, lead) => {
       const limit = await checkPlanLimit(tenantId, "leads")
       if (!limit.ok) {
-        return { error: limit.message ?? "Limite do plano atingido." }
+        return { error: limit.message ?? t("planLimitReached") }
       }
       if (
         lead.status_id &&
@@ -222,7 +246,7 @@ export async function confirmLeadAction(
           tenantId,
         ))
       ) {
-        return { error: "Etapa não encontrada." }
+        return { error: t("copilot.stageNotFound") }
       }
       if (
         lead.source_id &&
@@ -233,7 +257,7 @@ export async function confirmLeadAction(
           tenantId,
         ))
       ) {
-        return { error: "Origem não encontrada." }
+        return { error: t("copilot.sourceNotFound") }
       }
 
       const created = await insertLead(supabase, tenantId, userId, lead)
@@ -251,7 +275,7 @@ export async function confirmLeadActivityAction(
     "proposeLeadActivity",
     input,
     parseWith(proposeLeadActivityInputSchema),
-    async ({ supabase, tenantId, userId, prefs }, activity) => {
+    async ({ supabase, tenantId, userId, prefs, t }, activity) => {
       // Mesma regra de addLeadActivityAction, mas no fuso do perfil.
       const nextStep = parseNextStepInput(
         { at: activity.next_step_at, note: activity.next_step_note },
@@ -262,7 +286,7 @@ export async function confirmLeadActivityAction(
       if (
         !(await existsInTenant(supabase, "leads", activity.lead_id, tenantId))
       ) {
-        return { error: "Lead não encontrado." }
+        return { error: t("copilot.leadNotFound") }
       }
 
       const saved = await insertLeadActivity(supabase, {
@@ -287,11 +311,11 @@ export async function confirmLeadStatusAction(
     "proposeLeadStatusChange",
     input,
     parseWith(proposeLeadStatusChangeInputSchema),
-    async ({ supabase, tenantId }, change) => {
+    async ({ supabase, tenantId, t }, change) => {
       if (
         !(await existsInTenant(supabase, "leads", change.lead_id, tenantId))
       ) {
-        return { error: "Lead não encontrado." }
+        return { error: t("copilot.leadNotFound") }
       }
       if (
         !(await optionInTenant(
@@ -301,7 +325,7 @@ export async function confirmLeadStatusAction(
           tenantId,
         ))
       ) {
-        return { error: "Etapa não encontrada." }
+        return { error: t("copilot.stageNotFound") }
       }
 
       const saved = await setLeadStatus(
@@ -324,12 +348,12 @@ export async function confirmTaskAction(
     "proposeTask",
     input,
     parseWith(copilotTaskInputSchema),
-    async ({ supabase, tenantId, userId }, card) => {
+    async ({ supabase, tenantId, userId, t, locale }, card) => {
       const { assignee_id, ...task } = card
       if (
         !(await existsInTenant(supabase, "projects", task.project_id, tenantId))
       ) {
-        return { error: "Projeto não encontrado." }
+        return { error: t("copilot.projectNotFound") }
       }
 
       const assignee = assignee_id ?? userId
@@ -341,16 +365,21 @@ export async function confirmTaskAction(
           .eq("user_id", assignee)
           .eq("status", "active")
           .maybeSingle()
-        if (!member) return { error: "Responsável inválido." }
+        if (!member) return { error: t("assistant.invalidAssignee") }
       }
 
-      const taskInput = taskSchema.safeParse({
-        ...task,
-        status: 1,
-        billable: false,
-        assignee_id: assignee,
-      })
-      if (!taskInput.success) return { error: firstIssue(taskInput.error) }
+      const taskInput = taskSchema.safeParse(
+        {
+          ...task,
+          status: 1,
+          billable: false,
+          assignee_id: assignee,
+        },
+        { error: zodErrorMap(locale) },
+      )
+      if (!taskInput.success) {
+        return { error: firstIssue(taskInput.error, t("invalidData")) }
+      }
 
       // insertTask aplica o limite do plano e revalida tarefas/projetos.
       const created = await insertTask(
@@ -373,19 +402,19 @@ export async function confirmCalendarEventAction(
     "proposeCalendarEvent",
     input,
     parseWith(proposeCalendarEventInputSchema),
-    async ({ supabase, tenantId, userId, prefs }, event) => {
+    async ({ supabase, tenantId, userId, prefs, t }, event) => {
       const startAt = zonedTimeToUtc(event.start_at, prefs.timeZone)
       if (!startAt || Number.isNaN(startAt.getTime())) {
-        return { error: "Data de início inválida." }
+        return { error: t("copilot.invalidStartDate") }
       }
       const endAt = event.end_at
         ? zonedTimeToUtc(event.end_at, prefs.timeZone)
         : null
       if (event.end_at && (!endAt || Number.isNaN(endAt.getTime()))) {
-        return { error: "Data de fim inválida." }
+        return { error: t("copilot.invalidEndDate") }
       }
       if (endAt && endAt.getTime() < startAt.getTime()) {
-        return { error: "O fim deve ser depois do início." }
+        return { error: t("copilot.endBeforeStart") }
       }
 
       if (
@@ -397,7 +426,7 @@ export async function confirmCalendarEventAction(
           tenantId,
         ))
       ) {
-        return { error: "Cliente não encontrado." }
+        return { error: t("copilot.clientNotFound") }
       }
       if (
         event.project_id &&
@@ -408,7 +437,7 @@ export async function confirmCalendarEventAction(
           tenantId,
         ))
       ) {
-        return { error: "Projeto não encontrado." }
+        return { error: t("copilot.projectNotFound") }
       }
 
       const created = await insertCalendarEvent(supabase, tenantId, userId, {
@@ -436,15 +465,16 @@ export async function discardCardAction(input: {
   toolCallId: string
   tool: CardToolName
 }): Promise<CardOutput> {
+  const { t } = await getActionI18n()
   const ref = cardRefSchema.safeParse(input)
   if (!ref.success || !isCardToolName(input.tool)) {
-    return fail("Cartão inválido.")
+    return fail(t("copilot.invalidCard"))
   }
 
   const active = await getActiveMembership()
-  if (!active) return fail("Sessão expirada. Entre novamente.")
+  if (!active) return fail(t("sessionExpiredSignIn"))
   const user = await getUser()
-  if (!user) return fail("Sessão expirada. Entre novamente.")
+  if (!user) return fail(t("sessionExpiredSignIn"))
 
   const supabase = await createClient()
   const { threadId, messageId, toolCallId } = ref.data
@@ -456,8 +486,8 @@ export async function discardCardAction(input: {
     toolCallId,
     tool: input.tool,
   })
-  if (claim.kind === "not_found") return fail(NOT_READY)
-  if (claim.kind === "busy") return fail(BUSY)
+  if (claim.kind === "not_found") return fail(t("copilot.notReady"))
+  if (claim.kind === "busy") return fail(t("copilot.busy"))
   if (claim.kind === "done") return claim.result
 
   const output: CardOutput = { status: "discarded" }
