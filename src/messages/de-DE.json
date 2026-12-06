@@ -170,6 +170,17 @@
       "openTasks": "Offene Aufgaben",
       "hours": "Erfasste Stunden"
     },
+    "onboarding": {
+      "title": "Erste Schritte",
+      "progress": "{done} von {total} erledigt — richten Sie Ihren Arbeitsbereich in wenigen Minuten ein.",
+      "dismiss": "Erste Schritte ausblenden",
+      "steps": {
+        "brand": "Unternehmen & Währung anpassen",
+        "client": "Ersten Kunden anlegen",
+        "project": "Erstes Projekt erstellen",
+        "invoice": "Erste Rechnung erstellen"
+      }
+    },
     "hoursChart": "Stunden der letzten 14 Tage",
     "tasksByStatus": "Aufgaben nach Status",
     "tasksUnit": "Aufgaben",
