@@ -605,6 +605,7 @@
       "state": "Estado",
       "zip": "CEP",
       "country": "País",
+      "locale": "Idioma",
       "address": "Endereço",
       "notes": "Observações",
       "saving": "Salvando..."
@@ -649,6 +650,9 @@
       "email": "E-mail",
       "phone": "Telefone",
       "title": "Cargo",
+      "locale": "Idioma",
+      "localeInherit": "Padrão do cliente ({locale})",
+      "localeInheritFallback": "Padrão do cliente",
       "isPrimary": "Contato principal",
       "confirmRemove": "Remover este contato?"
     },
@@ -663,6 +667,7 @@
       "copy": "Copiar",
       "done": "Concluir",
       "description": "Vamos enviar um convite por e-mail para <b>{name}</b>. Pelo link, o cliente cria a própria senha e entra no portal. Um convite novo substitui o anterior.",
+      "locale": "Idioma do convite e do portal",
       "sending": "Enviando...",
       "send": "Enviar convite"
     },

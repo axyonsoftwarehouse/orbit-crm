@@ -72,6 +72,11 @@ export async function acceptPortalInvitationAction(
     }
     userId = created.user.id
 
+    await admin
+      .from("profiles")
+      .update({ locale: invitation.locale })
+      .eq("id", userId)
+
     const { error } = await supabase.auth.signInWithPassword({
       email: invitation.email,
       password,

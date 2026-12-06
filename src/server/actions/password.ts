@@ -25,10 +25,59 @@ function areaPrefix(area: AuthArea) {
   return area === "portal" ? "/portal" : ""
 }
 
-function resetEmailHtml(link: string, area: AuthArea) {
-  const where = area === "portal" ? "do portal do cliente" : "do Orbit CRM"
+const RESET_EMAIL_COPY: Record<
+  Locale,
+  {
+    subjectApp: string
+    subjectPortal: string
+    whereApp: string
+    wherePortal: string
+    intro: (where: string) => string
+    cta: string
+    footer: string
+  }
+> = {
+  "pt-BR": {
+    subjectApp: "Redefinir sua senha do Orbit CRM",
+    subjectPortal: "Redefinir sua senha do portal do cliente",
+    whereApp: "do Orbit CRM",
+    wherePortal: "do portal do cliente",
+    intro: (where) => `Recebemos um pedido para redefinir a senha ${where}.`,
+    cta: "Criar uma nova senha",
+    footer:
+      "O link vale por 1 hora e só pode ser usado uma vez. Se você não pediu, ignore este e-mail: sua senha continua a mesma.",
+  },
+  "de-DE": {
+    subjectApp: "Passwort für Orbit CRM zurücksetzen",
+    subjectPortal: "Passwort für das Kundenportal zurücksetzen",
+    whereApp: "für Orbit CRM",
+    wherePortal: "für das Kundenportal",
+    intro: (where) =>
+      `Wir haben eine Anfrage erhalten, Ihr Passwort ${where} zurückzusetzen.`,
+    cta: "Neues Passwort festlegen",
+    footer:
+      "Der Link ist 1 Stunde gültig und einmalig verwendbar. Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.",
+  },
+  en: {
+    subjectApp: "Reset your Orbit CRM password",
+    subjectPortal: "Reset your client portal password",
+    whereApp: "for Orbit CRM",
+    wherePortal: "for the client portal",
+    intro: (where) => `We received a request to reset your password ${where}.`,
+    cta: "Set a new password",
+    footer:
+      "This link is valid for 1 hour and can only be used once. If you did not request this, you can safely ignore this email.",
+  },
+}
+
+function resetEmailContent(link: string, area: AuthArea, locale: Locale) {
+  const copy = RESET_EMAIL_COPY[locale] ?? RESET_EMAIL_COPY["pt-BR"]
+  const where = area === "portal" ? copy.wherePortal : copy.whereApp
   const safe = escapeHtml(link)
-  return `<p>Recebemos um pedido para redefinir a senha ${where}.</p><p><a href="${safe}">Criar uma nova senha</a></p><p>O link vale por 1 hora e só pode ser usado uma vez. Se você não pediu, ignore este e-mail: sua senha continua a mesma.</p>`
+  return {
+    subject: area === "portal" ? copy.subjectPortal : copy.subjectApp,
+    html: `<p>${copy.intro(where)}</p><p><a href="${safe}">${copy.cta}</a></p><p>${copy.footer}</p>`,
+  }
 }
 
 /**
@@ -40,7 +89,11 @@ export async function requestPasswordResetAction(
   _prevState: PasswordFormState,
   formData: FormData,
 ): Promise<PasswordFormState> {
-  const t = await getTranslations("auth.errors")
+  const [t, localeName] = await Promise.all([
+    getTranslations("auth.errors"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const area = parseArea(formData.get("area"))
   const parsed = emailSchema.safeParse(formData.get("email"))
   if (!parsed.success) return { error: t("invalidEmail") }
@@ -70,13 +123,11 @@ export async function requestPasswordResetAction(
     }
 
     const link = `${await getBaseUrl()}${areaPrefix(area)}/redefinir-senha?token=${encodeURIComponent(tokenHash)}`
+    const content = resetEmailContent(link, area, locale)
     const result = await sendEmail({
       to: email,
-      subject:
-        area === "portal"
-          ? "Redefinir sua senha do portal do cliente"
-          : "Redefinir sua senha do Orbit CRM",
-      html: resetEmailHtml(link, area),
+      subject: content.subject,
+      html: content.html,
     })
     if (result.skipped && process.env.NODE_ENV !== "production") {
       // Sem Resend no ambiente local: o link aparece no console do servidor.
@@ -103,8 +154,11 @@ export async function resetPasswordAction(
   _prevState: PasswordFormState,
   formData: FormData,
 ): Promise<PasswordFormState> {
-  const t = await getTranslations("auth.errors")
-  const locale = (await getLocale()) as Locale
+  const [t, localeName] = await Promise.all([
+    getTranslations("auth.errors"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const area = parseArea(formData.get("area"))
   const token = String(formData.get("token") ?? "")
   if (!token) {

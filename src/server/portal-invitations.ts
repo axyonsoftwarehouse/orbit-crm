@@ -1,10 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Locale } from "@/i18n/config"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 
 export type PortalInvitation = {
   id: string
   tenant_id: string
   contact_id: string
   email: string
+  locale: Locale
   tenantName: string
   contactName: string
 }
@@ -17,6 +20,7 @@ type Row = {
   tenant_id: string
   contact_id: string
   email: string
+  locale: string | null
   accepted_at: string | null
   expires_at: string
   tenant: { name: string } | null
@@ -45,7 +49,7 @@ export async function lookupPortalInvitation(
   const { data } = await admin
     .from("portal_invitations")
     .select(
-      "id, tenant_id, contact_id, email, accepted_at, expires_at, tenant:tenants(name), contact:contacts(first_name, email, user_id, deleted_at)",
+      "id, tenant_id, contact_id, email, locale, accepted_at, expires_at, tenant:tenants(name), contact:contacts(first_name, email, user_id, deleted_at)",
     )
     .eq("token", token)
     .maybeSingle()
@@ -75,6 +79,7 @@ export async function lookupPortalInvitation(
       tenant_id: row.tenant_id,
       contact_id: row.contact_id,
       email: row.email,
+      locale: resolveClientLocale({ contactLocale: row.locale }),
       tenantName: row.tenant?.name ?? "a agência",
       contactName: row.contact.first_name,
     },

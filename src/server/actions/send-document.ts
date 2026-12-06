@@ -72,7 +72,7 @@ export async function sendDocumentAction(input: {
 
   const { data: contactRows } = await supabase
     .from("contacts")
-    .select("id, email")
+    .select("id, email, locale")
     .eq("tenant_id", active.tenantId)
     .eq("company_id", row.company_id)
     .is("deleted_at", null)
@@ -82,6 +82,7 @@ export async function sendDocumentAction(input: {
     (contactRows ?? []) as {
       id: string
       email: string | null
+      locale: string | null
     }[]
   ).filter((contact) => Boolean(contact.email?.trim()))
   if (recipients.length !== contactIds.length) {
@@ -93,7 +94,10 @@ export async function sendDocumentAction(input: {
     tenantId: active.tenantId,
     kind: input.kind,
     doc: row,
-    emails: recipients.map((contact) => contact.email!.trim()),
+    recipients: recipients.map((contact) => ({
+      email: contact.email!.trim(),
+      locale: contact.locale,
+    })),
     message: input.message,
     userId: user?.id ?? null,
   })

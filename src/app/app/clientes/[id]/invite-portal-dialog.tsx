@@ -14,21 +14,29 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/user-prefs"
+import { DEFAULT_CLIENT_LOCALE } from "@/lib/i18n/client-locale"
 import {
   inviteContactToPortalAction,
   type InviteContactState,
 } from "@/server/actions/contacts"
 
+const fieldClass =
+  "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
+
 export function InvitePortalDialog({
   contactId,
   companyId,
   contactName,
+  defaultLocale = DEFAULT_CLIENT_LOCALE,
   hasEmail,
   alreadyActive,
 }: {
   contactId: string
   companyId: string
   contactName: string
+  defaultLocale?: Locale
   hasEmail: boolean
   alreadyActive: boolean
 }) {
@@ -74,6 +82,7 @@ export function InvitePortalDialog({
           contactId={contactId}
           companyId={companyId}
           contactName={contactName}
+          defaultLocale={defaultLocale}
           onClose={() => setOpen(false)}
         />
       </DialogContent>
@@ -85,11 +94,13 @@ function InviteBody({
   contactId,
   companyId,
   contactName,
+  defaultLocale,
   onClose,
 }: {
   contactId: string
   companyId: string
   contactName: string
+  defaultLocale: Locale
   onClose: () => void
 }) {
   const t = useTranslations("clients.portalInvite")
@@ -149,6 +160,21 @@ function InviteBody({
               b: (chunks) => <strong>{chunks}</strong>,
             })}
           </p>
+          <div className="space-y-2">
+            <Label htmlFor="portal-invite-locale">{t("locale")}</Label>
+            <select
+              id="portal-invite-locale"
+              name="locale"
+              defaultValue={defaultLocale}
+              className={fieldClass}
+            >
+              {LOCALES.map((value) => (
+                <option key={value} value={value}>
+                  {LOCALE_LABELS[value]}
+                </option>
+              ))}
+            </select>
+          </div>
           {state?.error ? (
             <p className="text-destructive text-sm" role="alert">
               {state.error}

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { logger } from "@/lib/logger"
 import {
   createNotification,
@@ -309,36 +310,55 @@ export async function notifyClientTicketReply(input: {
     const admin = createAdminClient()
     const { data } = await admin
       .from("tickets")
-      .select("id, tenant_id, contact_id, formatted_number, subject")
+      .select(
+        "id, tenant_id, company_id, contact_id, formatted_number, subject",
+      )
       .eq("id", input.ticketId)
       .eq("tenant_id", input.tenantId)
       .is("deleted_at", null)
       .maybeSingle()
-    const ticket = data as Omit<TicketRow, "company_id" | "assignee_id"> | null
+    const ticket = data as Omit<TicketRow, "assignee_id"> | null
     if (!ticket?.contact_id) return { emails: 0 }
 
-    const [{ data: contact }, { data: tenant }] = await Promise.all([
-      admin
-        .from("contacts")
-        .select("email")
-        .eq("id", ticket.contact_id)
-        .eq("tenant_id", ticket.tenant_id)
-        .not("user_id", "is", null)
-        .is("deleted_at", null)
-        .maybeSingle(),
-      admin
-        .from("tenants")
-        .select("name")
-        .eq("id", ticket.tenant_id)
-        .maybeSingle(),
-    ])
-    const to = (contact as { email: string | null } | null)?.email?.trim()
+    const [{ data: contact }, { data: tenant }, { data: company }] =
+      await Promise.all([
+        admin
+          .from("contacts")
+          .select("email, locale")
+          .eq("id", ticket.contact_id)
+          .eq("tenant_id", ticket.tenant_id)
+          .not("user_id", "is", null)
+          .is("deleted_at", null)
+          .maybeSingle(),
+        admin
+          .from("tenants")
+          .select("name")
+          .eq("id", ticket.tenant_id)
+          .maybeSingle(),
+        ticket.company_id
+          ? admin
+              .from("companies")
+              .select("locale")
+              .eq("id", ticket.company_id)
+              .eq("tenant_id", ticket.tenant_id)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
+      ])
+    const contactRow = contact as {
+      email: string | null
+      locale?: string | null
+    } | null
+    const to = contactRow?.email?.trim()
     if (!to) return { emails: 0 }
 
     const result = await sendTenantEmail(admin, {
       tenantId: ticket.tenant_id,
       templateKey: "ticket_reply_client",
       to,
+      locale: resolveClientLocale({
+        contactLocale: contactRow?.locale,
+        companyLocale: (company as { locale?: string | null } | null)?.locale,
+      }),
       vars: {
         number: ticket.formatted_number,
         subject: ticket.subject,

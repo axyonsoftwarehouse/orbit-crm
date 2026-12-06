@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { logger } from "@/lib/logger"
 import { createNotification } from "@/server/notifications"
 import { sendTenantEmail } from "@/server/email"
@@ -72,27 +73,40 @@ export async function notifyPortalApprovalRequested(input: {
     const [{ data: company }, { data: contacts }] = await Promise.all([
       admin
         .from("companies")
-        .select("name")
+        .select("name, locale")
         .eq("id", row.company_id)
         .eq("tenant_id", row.tenant_id)
         .maybeSingle(),
       admin
         .from("contacts")
-        .select("email")
+        .select("email, locale")
         .eq("tenant_id", row.tenant_id)
         .eq("company_id", row.company_id)
         .not("user_id", "is", null)
         .is("deleted_at", null),
     ])
 
+    const companyRow = company as {
+      name?: string
+      locale?: string | null
+    } | null
     const vars = {
       post: excerpt(row.content),
-      company: (company as { name?: string } | null)?.name ?? "",
+      company: companyRow?.name ?? "",
       url: `${appUrl()}/portal/social/${row.id}`,
     }
-    const recipients = uniqueEmails(
-      ((contacts ?? []) as { email: string | null }[]).map((c) => c.email),
-    )
+    const contactRows = (contacts ?? []) as {
+      email: string | null
+      locale?: string | null
+    }[]
+    const localeByEmail = new Map<string, string | null>()
+    for (const c of contactRows) {
+      const normalized = c.email?.trim().toLowerCase()
+      if (normalized && !localeByEmail.has(normalized)) {
+        localeByEmail.set(normalized, c.locale ?? null)
+      }
+    }
+    const recipients = uniqueEmails(contactRows.map((c) => c.email))
 
     const results = await Promise.allSettled(
       recipients.map((to) =>
@@ -100,6 +114,10 @@ export async function notifyPortalApprovalRequested(input: {
           tenantId: row.tenant_id,
           templateKey: "social_approval_requested",
           to,
+          locale: resolveClientLocale({
+            contactLocale: localeByEmail.get(to.toLowerCase()),
+            companyLocale: companyRow?.locale,
+          }),
           vars,
         }),
       ),

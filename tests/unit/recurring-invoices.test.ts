@@ -199,7 +199,7 @@ describe("runRecurringInvoices", () => {
       expect.objectContaining({
         tenantId: TENANT,
         kind: "invoice",
-        emails: ["cliente@padaria.test"],
+        recipients: [{ email: "cliente@padaria.test", locale: null }],
         userId: null,
       }),
     )

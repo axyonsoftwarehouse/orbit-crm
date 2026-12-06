@@ -271,7 +271,7 @@ async function autoSend(
 
   const { data: contact } = await admin
     .from("contacts")
-    .select("email")
+    .select("email, locale")
     .eq("tenant_id", template.tenant_id)
     .eq("company_id", template.company_id as string)
     .eq("is_primary", true)
@@ -279,7 +279,11 @@ async function autoSend(
     .not("email", "is", null)
     .limit(1)
     .maybeSingle()
-  const email = (contact as { email: string | null } | null)?.email?.trim()
+  const contactRow = contact as {
+    email: string | null
+    locale: string | null
+  } | null
+  const email = contactRow?.email?.trim()
   if (!email) {
     return {
       sent: false,
@@ -291,7 +295,7 @@ async function autoSend(
     tenantId: template.tenant_id,
     kind: "invoice",
     doc: invoice,
-    emails: [email],
+    recipients: [{ email, locale: contactRow?.locale ?? null }],
     userId: null,
   })
   if ("error" in delivery) {

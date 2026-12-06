@@ -605,6 +605,7 @@
       "state": "Bundesland",
       "zip": "PLZ",
       "country": "Land",
+      "locale": "Sprache",
       "address": "Adresse",
       "notes": "Notizen",
       "saving": "Wird gespeichert..."
@@ -649,6 +650,9 @@
       "email": "E-Mail",
       "phone": "Telefon",
       "title": "Position",
+      "locale": "Sprache",
+      "localeInherit": "Standard des Kunden ({locale})",
+      "localeInheritFallback": "Standard des Kunden",
       "isPrimary": "Hauptkontakt",
       "confirmRemove": "Diesen Kontakt entfernen?"
     },
@@ -663,6 +667,7 @@
       "copy": "Kopieren",
       "done": "Fertig",
       "description": "Wir senden eine Einladung per E-Mail an <b>{name}</b>. Über den Link legt der Kunde ein eigenes Passwort fest und öffnet das Portal. Eine neue Einladung ersetzt die vorherige.",
+      "locale": "Sprache der Einladung und des Portals",
       "sending": "Wird gesendet...",
       "send": "Einladung senden"
     },
