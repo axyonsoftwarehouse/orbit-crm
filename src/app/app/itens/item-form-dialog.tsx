@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +34,8 @@ export function ItemFormDialog({
   groups: { id: string; name: string }[]
   label: string
 }) {
+  const t = useTranslations("operations.items")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = item ? updateItemAction : createItemAction
   const [state, formAction, isPending] = useActionState<
@@ -58,13 +61,13 @@ export function ItemFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{item ? "Editar item" : "Novo item"}</DialogTitle>
+          <DialogTitle>{item ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {item ? <input type="hidden" name="id" value={item.id} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="item-description">Descrição *</Label>
+            <Label htmlFor="item-description">{t("form.description")}</Label>
             <Input
               id="item-description"
               name="description"
@@ -75,7 +78,7 @@ export function ItemFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="item-long">Descrição longa</Label>
+            <Label htmlFor="item-long">{t("form.longDescription")}</Label>
             <Textarea
               id="item-long"
               name="long_description"
@@ -86,14 +89,14 @@ export function ItemFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="item-group">Grupo</Label>
+              <Label htmlFor="item-group">{t("form.group")}</Label>
               <select
                 id="item-group"
                 name="group_id"
                 defaultValue={item?.group_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">Sem grupo</option>
+                <option value="">{t("form.noGroup")}</option>
                 {groups.map((group) => (
                   <option key={group.id} value={group.id}>
                     {group.name}
@@ -102,17 +105,17 @@ export function ItemFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-unit">Unidade</Label>
+              <Label htmlFor="item-unit">{t("form.unit")}</Label>
               <Input
                 id="item-unit"
                 name="unit"
                 defaultValue={item?.unit ?? ""}
                 maxLength={50}
-                placeholder="h, un, mês"
+                placeholder={t("form.unitPlaceholder")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-rate">Valor *</Label>
+              <Label htmlFor="item-rate">{t("form.rate")}</Label>
               <Input
                 id="item-rate"
                 name="rate"
@@ -124,7 +127,7 @@ export function ItemFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-purchase">Preço de compra</Label>
+              <Label htmlFor="item-purchase">{t("form.purchasePrice")}</Label>
               <Input
                 id="item-purchase"
                 name="purchase_price"
@@ -135,7 +138,7 @@ export function ItemFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-tax-name">Imposto</Label>
+              <Label htmlFor="item-tax-name">{t("form.taxName")}</Label>
               <Input
                 id="item-tax-name"
                 name="tax_name"
@@ -145,7 +148,7 @@ export function ItemFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="item-tax-rate">Alíquota (%)</Label>
+              <Label htmlFor="item-tax-rate">{t("form.taxRate")}</Label>
               <Input
                 id="item-tax-rate"
                 name="tax_rate"
@@ -165,12 +168,12 @@ export function ItemFormDialog({
               defaultChecked={item?.active ?? true}
               className="accent-primary size-4"
             />
-            Item ativo (aparece no seletor)
+            {t("form.activeCheckbox")}
           </label>
 
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

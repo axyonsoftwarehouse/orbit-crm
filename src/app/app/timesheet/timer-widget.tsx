@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 import { Play, Square } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { startTimerAction, stopTimerAction } from "@/server/actions/time"
@@ -37,6 +38,7 @@ export function TimerWidget({
   projects: { id: string; name: string }[]
   tasks: { id: string; name: string; project_id: string }[]
 }) {
+  const t = useTranslations("operations.timesheet.timer")
   const [elapsed, setElapsed] = useState(0)
   const [projectId, setProjectId] = useState("")
 
@@ -60,10 +62,10 @@ export function TimerWidget({
       <div className="bg-card flex items-center gap-4 rounded-lg border px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">
-            {running.project_name ?? "Projeto"}
+            {running.project_name ?? t("projectFallback")}
             {running.task_name ? ` · ${running.task_name}` : ""}
           </div>
-          <div className="text-muted-foreground text-xs">Em andamento</div>
+          <div className="text-muted-foreground text-xs">{t("running")}</div>
         </div>
         <span className="font-mono text-lg tabular-nums">
           {formatElapsed(elapsed)}
@@ -72,7 +74,7 @@ export function TimerWidget({
           <input type="hidden" name="id" value={running.id} />
           <Button type="submit" variant="destructive" size="sm">
             <Square className="size-4" />
-            Parar
+            {t("stop")}
           </Button>
         </form>
       </div>
@@ -92,7 +94,7 @@ export function TimerWidget({
         className={`${fieldClass} sm:max-w-52`}
       >
         <option value="" disabled>
-          Projeto…
+          {t("projectPlaceholder")}
         </option>
         {projects.map((project) => (
           <option key={project.id} value={project.id}>
@@ -106,7 +108,7 @@ export function TimerWidget({
         className={`${fieldClass} sm:max-w-52`}
         defaultValue=""
       >
-        <option value="">Sem tarefa</option>
+        <option value="">{t("noTask")}</option>
         {filteredTasks.map((task) => (
           <option key={task.id} value={task.id}>
             {task.name}
@@ -116,7 +118,7 @@ export function TimerWidget({
 
       <input
         name="note"
-        placeholder="Nota (opcional)"
+        placeholder={t("notePlaceholder")}
         className={`${fieldClass} flex-1`}
       />
 
@@ -126,12 +128,12 @@ export function TimerWidget({
           name="is_billable"
           className="accent-primary size-4"
         />
-        Faturável
+        {t("billable")}
       </label>
 
       <Button type="submit">
         <Play className="size-4" />
-        Iniciar
+        {t("start")}
       </Button>
     </form>
   )

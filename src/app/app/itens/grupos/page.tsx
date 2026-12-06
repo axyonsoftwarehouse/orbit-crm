@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { ArrowLeft, Layers } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,7 +22,12 @@ export default async function ItemGroupsPage() {
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const groups = await listItemGroups(active.tenantId)
+  const [tItems, t, tc, groups] = await Promise.all([
+    getTranslations("operations.items"),
+    getTranslations("operations.items.groups"),
+    getTranslations("common"),
+    listItemGroups(active.tenantId),
+  ])
   const canManage = isManager(active.role)
 
   return (
@@ -30,26 +36,26 @@ export default async function ItemGroupsPage() {
         <div className="flex items-start gap-2">
           <Button variant="ghost" size="sm" render={<Link href="/app/itens" />}>
             <ArrowLeft className="size-4" />
-            Itens
+            {tItems("title")}
           </Button>
           <div>
             <h1 className="text-xl font-semibold tracking-tight">
-              Grupos de itens
+              {t("title")}
             </h1>
             <p className="text-muted-foreground text-sm">
-              {groups.length} grupo(s) · organize o catálogo.
+              {t("subtitle", { total: groups.length })}
             </p>
           </div>
         </div>
-        {canManage ? <GroupFormDialog label="Novo grupo" /> : null}
+        {canManage ? <GroupFormDialog label={t("new")} /> : null}
       </div>
 
       <div className="bg-card overflow-hidden rounded-2xl border shadow-[0_6px_24px_-14px_rgba(23,23,37,0.18)] dark:shadow-none">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Grupo</TableHead>
-              <TableHead>Itens</TableHead>
+              <TableHead>{t("colGroup")}</TableHead>
+              <TableHead>{t("colItems")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -59,7 +65,7 @@ export default async function ItemGroupsPage() {
                 <TableCell colSpan={3} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <Layers className="size-5" />
-                    Nenhum grupo cadastrado.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
@@ -75,7 +81,7 @@ export default async function ItemGroupsPage() {
                       <div className="flex items-center justify-end gap-1">
                         <GroupFormDialog
                           group={{ id: group.id, name: group.name }}
-                          label="Editar"
+                          label={tc("edit")}
                         />
                         <DeleteGroupDialog
                           group={{
@@ -91,7 +97,7 @@ export default async function ItemGroupsPage() {
                       </div>
                     ) : (
                       <span className="text-muted-foreground text-xs">
-                        somente leitura
+                        {t("readOnly")}
                       </span>
                     )}
                   </TableCell>

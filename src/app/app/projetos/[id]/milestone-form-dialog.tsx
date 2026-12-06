@@ -37,6 +37,8 @@ export function MilestoneFormDialog({
   milestone?: Milestone
   label: string
 }) {
+  const t = useTranslations("operations.projects.milestoneForm")
+  const tc = useTranslations("common")
   const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [color, setColor] = useState<string>(
@@ -72,7 +74,9 @@ export function MilestoneFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{milestone ? "Editar marco" : "Novo marco"}</DialogTitle>
+          <DialogTitle>
+            {milestone ? t("editTitle") : t("newTitle")}
+          </DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="project_id" value={projectId} />
@@ -81,7 +85,7 @@ export function MilestoneFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="milestone-name">Nome *</Label>
+            <Label htmlFor="milestone-name">{t("name")}</Label>
             <Input
               id="milestone-name"
               name="name"
@@ -92,7 +96,7 @@ export function MilestoneFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="milestone-status">Status</Label>
+              <Label htmlFor="milestone-status">{t("status")}</Label>
               <select
                 id="milestone-status"
                 name="status"
@@ -107,7 +111,7 @@ export function MilestoneFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label>Cor</Label>
+              <Label>{t("color")}</Label>
               <div className="flex items-center gap-2 pt-1">
                 {MILESTONE_COLORS.map((option) => (
                   <label key={option} className="cursor-pointer">
@@ -134,7 +138,7 @@ export function MilestoneFormDialog({
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="milestone-start">Início</Label>
+              <Label htmlFor="milestone-start">{t("startDate")}</Label>
               <Input
                 id="milestone-start"
                 name="start_date"
@@ -143,7 +147,7 @@ export function MilestoneFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="milestone-due">Prazo</Label>
+              <Label htmlFor="milestone-due">{t("dueDate")}</Label>
               <Input
                 id="milestone-due"
                 name="due_date"
@@ -154,7 +158,7 @@ export function MilestoneFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="milestone-description">Descrição</Label>
+            <Label htmlFor="milestone-description">{t("description")}</Label>
             <Textarea
               id="milestone-description"
               name="description"
@@ -169,10 +173,10 @@ export function MilestoneFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

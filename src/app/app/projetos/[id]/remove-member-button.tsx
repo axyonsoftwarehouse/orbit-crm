@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { removeProjectMemberAction } from "@/server/actions/projects"
 
@@ -10,11 +11,13 @@ export function RemoveMemberButton({
   projectId: string
   userId: string
 }) {
+  const t = useTranslations("operations.projects.detail")
+
   return (
     <form
       action={removeProjectMemberAction}
       onSubmit={(event) => {
-        if (!confirm("Remover este membro do projeto?")) event.preventDefault()
+        if (!confirm(t("confirmRemoveMember"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="project_id" value={projectId} />
@@ -25,7 +28,7 @@ export function RemoveMemberButton({
         size="sm"
         className="text-destructive"
       >
-        Remover
+        {t("removeMember")}
       </Button>
     </form>
   )

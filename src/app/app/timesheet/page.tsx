@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { TimeEntriesTable } from "@/components/app/time-entries-table"
 import { ExportButton } from "@/components/app/export-button"
 import { getUser, getMemberships } from "@/lib/auth"
@@ -20,7 +21,10 @@ export default async function TimesheetPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const user = await getUser()
+  const [t, user] = await Promise.all([
+    getTranslations("operations.timesheet"),
+    getUser(),
+  ])
   const [projects, tasks, running] = await Promise.all([
     listProjects(active.tenantId),
     listTasks(active.tenantId),
@@ -41,10 +45,8 @@ export default async function TimesheetPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Timesheet</h1>
-          <p className="text-muted-foreground text-sm">
-            Registre horas com o timer ou manualmente.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <ExportButton href="/app/exportar/timesheet" />
