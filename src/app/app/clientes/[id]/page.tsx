@@ -185,13 +185,17 @@ export default async function CompanyDetailPage({
               ? t("detail.receivableOverdue", { count: finance.overdueCount })
               : t("detail.receivable")
           }
-          value={formatMoney(finance.receivable, "BRL", locale)}
+          value={formatMoney(
+            finance.receivable,
+            active.tenant.currency,
+            locale,
+          )}
           icon={Wallet}
           tone={finance.overdueCount > 0 ? "red" : "yellow"}
         />
         <StatCard
           label={t("detail.received")}
-          value={formatMoney(finance.received, "BRL", locale)}
+          value={formatMoney(finance.received, active.tenant.currency, locale)}
           icon={HandCoins}
           tone="green"
         />
@@ -373,7 +377,10 @@ export default async function CompanyDetailPage({
         </>
       )}
       {tab === "contratos" && (
-        <ContractsSection contracts={client360.contracts} />
+        <ContractsSection
+          contracts={client360.contracts}
+          currency={active.tenant.currency}
+        />
       )}
       {tab === "tickets" && <TicketsSection tickets={client360.tickets} />}
       {tab === "social" && <SocialSection posts={client360.socialPosts} />}

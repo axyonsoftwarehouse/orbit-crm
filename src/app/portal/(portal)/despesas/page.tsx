@@ -67,7 +67,11 @@ export default async function PortalExpensesPage() {
                     {expense.project?.name ?? "—"}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(expense.amount), "BRL", locale)}
+                    {formatMoney(
+                      Number(expense.amount),
+                      contact.tenant_currency,
+                      locale,
+                    )}
                   </TableCell>
                 </TableRow>
               ))

@@ -310,7 +310,9 @@
       "nameLabel": "Company name *",
       "primaryColor": "Primary color",
       "logo": "Logo",
-      "logoHint": "PNG, JPG or SVG · up to 2 MB."
+      "logoHint": "PNG, JPG or SVG · up to 2 MB.",
+      "currency": "Default currency",
+      "currencyHint": "Used for reports, goals, leads, expenses, contracts, and new documents."
     },
     "tags": {
       "subtitle": "{total, plural, one {# tag} other {# tags}} · click a tag on records to assign it.",

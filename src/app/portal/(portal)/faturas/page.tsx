@@ -76,7 +76,11 @@ export default async function PortalInvoicesPage() {
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(invoice.total), "BRL", locale)}
+                    {formatMoney(
+                      Number(invoice.total),
+                      contact.tenant_currency,
+                      locale,
+                    )}
                   </TableCell>
                 </TableRow>
               ))

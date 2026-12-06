@@ -174,7 +174,7 @@ export default async function PublicContractPage({
                   <div>
                     <dt className="inline">{t("value")} </dt>
                     <dd className="inline font-medium">
-                      {formatMoney(view.value, "BRL", locale)}
+                      {formatMoney(view.value, view.tenant.currency, locale)}
                     </dd>
                   </div>
                 ) : null}

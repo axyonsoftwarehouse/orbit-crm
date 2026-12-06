@@ -315,8 +315,10 @@ export function InvoicesSection({
 
 export function ContractsSection({
   contracts,
+  currency = "BRL",
 }: {
   contracts: Client360Contract[]
+  currency?: string
 }) {
   const t = useTranslations("clients.sections")
   const locale = useLocale() as Locale
@@ -358,7 +360,7 @@ export function ContractsSection({
             {formatDate(contract.start_date, timeZone, locale)} –{" "}
             {formatDate(contract.end_date, timeZone, locale)}
           </TableCell>
-          <TableCell>{formatMoney(contract.value, "BRL", locale)}</TableCell>
+          <TableCell>{formatMoney(contract.value, currency, locale)}</TableCell>
         </TableRow>
       ))}
     </ListCard>

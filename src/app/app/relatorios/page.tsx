@@ -55,7 +55,8 @@ export default async function RelatoriosPage({
     }),
   ])
   const locale = rawLocale as Locale
-  const money = (value: number) => formatMoney(value, "BRL", locale)
+  const money = (value: number) =>
+    formatMoney(value, active.tenant.currency, locale)
 
   const {
     companyOptions,
@@ -384,6 +385,7 @@ export default async function RelatoriosPage({
             marginLabel={t("profitability.colMargin")}
             noDataLabel={t("noData")}
             locale={locale}
+            currency={active.tenant.currency}
             rows={profitByProject}
           />
           <ProfitTable
@@ -394,6 +396,7 @@ export default async function RelatoriosPage({
             marginLabel={t("profitability.colMargin")}
             noDataLabel={t("noData")}
             locale={locale}
+            currency={active.tenant.currency}
             rows={profitByClient}
           />
         </CardContent>
@@ -648,6 +651,7 @@ function ProfitTable({
   marginLabel,
   noDataLabel,
   locale,
+  currency,
   rows,
 }: {
   title: string
@@ -657,6 +661,7 @@ function ProfitTable({
   marginLabel: string
   noDataLabel: string
   locale: Locale
+  currency: string
   rows: {
     id: string
     label: string
@@ -686,10 +691,10 @@ function ProfitTable({
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.label}</TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(row.revenue, "BRL", locale)}
+                    {formatMoney(row.revenue, currency, locale)}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(row.expense, "BRL", locale)}
+                    {formatMoney(row.expense, currency, locale)}
                   </TableCell>
                   <TableCell
                     className={cn(
@@ -697,7 +702,7 @@ function ProfitTable({
                       row.margin >= 0 ? "text-emerald-600" : "text-red-600",
                     )}
                   >
-                    {formatMoney(row.margin, "BRL", locale)}
+                    {formatMoney(row.margin, currency, locale)}
                   </TableCell>
                 </TableRow>
               ))}

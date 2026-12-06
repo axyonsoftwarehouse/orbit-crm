@@ -17,17 +17,19 @@ import {
   summarizeTimeEntries,
 } from "@/server/queries/time"
 import { DeleteTimeEntryButton } from "./delete-time-entry-button"
-import { formatDate, formatMoney } from "@/lib/format"
+import { DEFAULT_CURRENCY, formatDate, formatMoney } from "@/lib/format"
+import { getActiveMembership } from "@/lib/tenant"
 import type { Locale } from "@/i18n/config"
 
 function entryValue(
   seconds: number,
   isBillable: boolean,
   rate: number | null,
+  currency: string,
   locale: Locale,
 ) {
   if (!isBillable || !rate) return "—"
-  return formatMoney((seconds / 3600) * Number(rate), "BRL", locale)
+  return formatMoney((seconds / 3600) * Number(rate), currency, locale)
 }
 
 export async function TimeEntriesTable({
@@ -38,6 +40,7 @@ export async function TimeEntriesTable({
   title,
   page,
   paginationBasePath,
+  currency: currencyProp,
 }: {
   tenantId: string
   projectId?: string
@@ -46,12 +49,15 @@ export async function TimeEntriesTable({
   title?: string
   page?: number
   paginationBasePath?: string
+  currency?: string
 }) {
-  const [rawLocale, timeZone, t] = await Promise.all([
+  const [rawLocale, timeZone, t, active] = await Promise.all([
     getLocale(),
     getTimeZone(),
     getTranslations("operations.timesheet"),
+    currencyProp ? Promise.resolve(null) : getActiveMembership(),
   ])
+  const currency = currencyProp ?? active?.tenant.currency ?? DEFAULT_CURRENCY
   const locale = rawLocale as Locale
   const heading = title ?? t("entriesTitle")
   const paginated = page !== undefined
@@ -89,7 +95,7 @@ export async function TimeEntriesTable({
           <span>
             {t("billableLabel")}{" "}
             <span className="text-foreground font-medium">
-              {formatMoney(amount, "BRL", locale)}
+              {formatMoney(amount, currency, locale)}
             </span>
           </span>
         </div>
@@ -163,6 +169,7 @@ export async function TimeEntriesTable({
                         seconds,
                         entry.is_billable,
                         entry.rate,
+                        currency,
                         locale,
                       )}
                     </TableCell>

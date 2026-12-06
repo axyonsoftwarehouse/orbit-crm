@@ -25,7 +25,8 @@ export default async function MetasPage() {
   const locale = rawLocale as Locale
 
   const formatMetricValue = (metric: GoalMetric, value: number) => {
-    if (metric === "revenue") return formatMoney(value, "BRL", locale)
+    if (metric === "revenue")
+      return formatMoney(value, active.tenant.currency, locale)
     if (metric === "hours") return `${value} h`
     return String(value)
   }

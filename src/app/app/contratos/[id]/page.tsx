@@ -127,7 +127,7 @@ export default async function ContractDetailPage({
               <dd>
                 {contract.value === null
                   ? "—"
-                  : formatMoney(contract.value, "BRL", locale)}
+                  : formatMoney(contract.value, active.tenant.currency, locale)}
               </dd>
             </div>
             <div>

@@ -123,7 +123,11 @@ export default async function LeadDetailPage({
             ) : null}
             {lead.value !== null ? (
               <span className="text-muted-foreground text-sm">
-                {formatMoney(Number(lead.value), "BRL", locale)}
+                {formatMoney(
+                  Number(lead.value),
+                  active.tenant.currency,
+                  locale,
+                )}
               </span>
             ) : null}
           </div>

@@ -73,7 +73,11 @@ export default async function PortalEstimatesPage() {
                     <EstimateStatusBadge status={estimate.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(estimate.total), "BRL", locale)}
+                    {formatMoney(
+                      Number(estimate.total),
+                      contact.tenant_currency,
+                      locale,
+                    )}
                   </TableCell>
                 </TableRow>
               ))

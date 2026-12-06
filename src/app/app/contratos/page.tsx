@@ -175,7 +175,11 @@ export default async function ContratosPage({
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(contract.value, "BRL", locale)}
+                    {formatMoney(
+                      contract.value,
+                      active.tenant.currency,
+                      locale,
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">

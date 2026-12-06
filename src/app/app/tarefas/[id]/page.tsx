@@ -183,7 +183,11 @@ export default async function TaskDetailPage({
                 label={t("hourlyRate")}
                 value={
                   task.hourly_rate !== null
-                    ? formatMoney(Number(task.hourly_rate), "BRL", locale)
+                    ? formatMoney(
+                        Number(task.hourly_rate),
+                        active.tenant.currency,
+                        locale,
+                      )
                     : null
                 }
               />

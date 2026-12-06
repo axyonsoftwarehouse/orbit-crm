@@ -1,8 +1,26 @@
 import type { Locale } from "@/lib/user-prefs"
 
+export const SUPPORTED_CURRENCIES = ["BRL", "EUR", "USD"] as const
+export type Currency = (typeof SUPPORTED_CURRENCIES)[number]
+export const DEFAULT_CURRENCY: Currency = "BRL"
+
+export const CURRENCY_LABELS: Record<Currency, string> = {
+  BRL: "BRL — R$",
+  EUR: "EUR — €",
+  USD: "USD — $",
+}
+
+export function normalizeCurrency(value: string | null | undefined): Currency {
+  const upper = (value ?? "").trim().toUpperCase()
+  if ((SUPPORTED_CURRENCIES as readonly string[]).includes(upper)) {
+    return upper as Currency
+  }
+  return DEFAULT_CURRENCY
+}
+
 export function formatMoney(
   value: number | null | undefined,
-  currency = "BRL",
+  currency: string = DEFAULT_CURRENCY,
   locale: Locale = "pt-BR",
 ) {
   if (value === null || value === undefined) return "—"

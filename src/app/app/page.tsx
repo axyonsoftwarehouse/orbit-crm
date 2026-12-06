@@ -397,10 +397,14 @@ export default async function DashboardPage() {
                 <div
                   key={month.key}
                   className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={formatMoney(month.total, "BRL", locale)}
+                  title={formatMoney(
+                    month.total,
+                    active.tenant.currency,
+                    locale,
+                  )}
                 >
                   <span className="text-muted-foreground text-[10px]">
-                    {formatMoney(month.total, "BRL", locale)}
+                    {formatMoney(month.total, active.tenant.currency, locale)}
                   </span>
                   <div
                     className="w-full rounded-t-md bg-[#0062ff]"
@@ -510,7 +514,7 @@ export default async function DashboardPage() {
                   {t("receivable")}
                 </div>
                 <div className="font-heading text-lg font-semibold text-[#e08600] dark:text-[#ffc542]">
-                  {formatMoney(receivable, "BRL", locale)}
+                  {formatMoney(receivable, active.tenant.currency, locale)}
                 </div>
               </div>
               <div className="rounded-xl border p-3">
@@ -518,7 +522,7 @@ export default async function DashboardPage() {
                   {t("received")}
                 </div>
                 <div className="font-heading text-lg font-semibold text-[#12a06b] dark:text-[#3dd598]">
-                  {formatMoney(received, "BRL", locale)}
+                  {formatMoney(received, active.tenant.currency, locale)}
                 </div>
               </div>
               <Link
@@ -530,7 +534,7 @@ export default async function DashboardPage() {
                   {t("monthExpenses")}
                 </div>
                 <div className="font-heading text-lg font-semibold text-[#e02e2e] dark:text-[#ff6b6b]">
-                  {formatMoney(expenseMonth, "BRL", locale)}
+                  {formatMoney(expenseMonth, active.tenant.currency, locale)}
                 </div>
               </Link>
             </div>
@@ -558,7 +562,11 @@ export default async function DashboardPage() {
                     dueDate={invoice.due_date}
                   />
                   <span className="w-24 text-right">
-                    {formatMoney(Number(invoice.total), "BRL", locale)}
+                    {formatMoney(
+                      Number(invoice.total),
+                      active.tenant.currency,
+                      locale,
+                    )}
                   </span>
                 </div>
               ))}
