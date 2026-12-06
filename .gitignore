@@ -46,7 +46,7 @@ supabase/.branches
 .vercel
 
 # claude code
-/.claude/worktrees/
+/.claude/
 
 # typescript
 *.tsbuildinfo
