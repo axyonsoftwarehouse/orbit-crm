@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { LOCALES } from "@/i18n/config"
+import { DEFAULT_CLIENT_LOCALE } from "@/lib/i18n/client-locale"
 
 const optionalText = z
   .string()
@@ -17,6 +19,7 @@ export const companySchema = z.object({
   state: optionalText,
   zip: optionalText,
   country: optionalText,
+  locale: z.enum(LOCALES).default(DEFAULT_CLIENT_LOCALE),
   notes: z
     .string()
     .trim()
@@ -36,6 +39,10 @@ export const contactSchema = z.object({
     .transform((value) => (value ? value : undefined)),
   phone: optionalText,
   title: optionalText,
+  locale: z
+    .union([z.enum(LOCALES), z.literal("")])
+    .optional()
+    .transform((value) => (value ? value : null)),
   is_primary: z.boolean().default(false),
 })
 

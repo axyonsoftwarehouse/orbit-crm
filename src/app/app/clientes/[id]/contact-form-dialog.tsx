@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/user-prefs"
 import {
   createContactAction,
   updateContactAction,
@@ -23,12 +24,17 @@ import {
 } from "@/server/actions/contacts"
 import type { Contact } from "@/server/queries/companies"
 
+const fieldClass =
+  "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
+
 export function ContactFormDialog({
   companyId,
+  companyLocale,
   contact,
   label,
 }: {
   companyId: string
+  companyLocale?: Locale
   contact?: Contact
   label: string
 }) {
@@ -120,6 +126,29 @@ export function ContactFormDialog({
               name="title"
               defaultValue={contact?.title ?? ""}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="contact-locale">{t("locale")}</Label>
+            <select
+              id="contact-locale"
+              name="locale"
+              defaultValue={contact?.locale ?? ""}
+              className={fieldClass}
+            >
+              <option value="">
+                {companyLocale
+                  ? t("localeInherit", {
+                      locale: LOCALE_LABELS[companyLocale],
+                    })
+                  : t("localeInheritFallback")}
+              </option>
+              {LOCALES.map((value) => (
+                <option key={value} value={value}>
+                  {LOCALE_LABELS[value]}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex items-center gap-2">

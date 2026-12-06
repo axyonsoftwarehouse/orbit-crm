@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { CustomFieldInputs } from "@/components/app/custom-field-inputs"
+import { LOCALES, LOCALE_LABELS } from "@/lib/user-prefs"
+import { DEFAULT_CLIENT_LOCALE } from "@/lib/i18n/client-locale"
 import {
   createCompanyAction,
   updateCompanyAction,
@@ -24,6 +26,9 @@ import {
 } from "@/server/actions/companies"
 import type { Company } from "@/server/queries/companies"
 import type { CustomFieldDefinition } from "@/server/queries/custom-fields"
+
+const fieldClass =
+  "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
 
 export function CompanyFormDialog({
   company,
@@ -134,6 +139,21 @@ export function CompanyFormDialog({
                 name="country"
                 defaultValue={company?.country ?? ""}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="company-locale">{t("locale")}</Label>
+              <select
+                id="company-locale"
+                name="locale"
+                defaultValue={company?.locale ?? DEFAULT_CLIENT_LOCALE}
+                className={fieldClass}
+              >
+                {LOCALES.map((value) => (
+                  <option key={value} value={value}>
+                    {LOCALE_LABELS[value]}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

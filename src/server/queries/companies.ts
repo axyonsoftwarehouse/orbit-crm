@@ -21,6 +21,7 @@ export type Company = {
   state: string | null
   zip: string | null
   country: string | null
+  locale: string
   notes: string | null
 }
 
@@ -32,6 +33,7 @@ export type Contact = {
   email: string | null
   phone: string | null
   title: string | null
+  locale: string | null
   is_primary: boolean
   user_id: string | null
 }

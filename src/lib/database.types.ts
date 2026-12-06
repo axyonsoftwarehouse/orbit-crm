@@ -649,6 +649,7 @@ export type Database = {
           created_by: string | null
           deleted_at: string | null
           id: string
+          locale: string
           name: string
           notes: string | null
           phone: string | null
@@ -667,6 +668,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           id?: string
+          locale?: string
           name: string
           notes?: string | null
           phone?: string | null
@@ -685,6 +687,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           id?: string
+          locale?: string
           name?: string
           notes?: string | null
           phone?: string | null
@@ -723,6 +726,7 @@ export type Database = {
           id: string
           is_primary: boolean
           last_name: string | null
+          locale: string | null
           phone: string | null
           tenant_id: string
           title: string | null
@@ -739,6 +743,7 @@ export type Database = {
           id?: string
           is_primary?: boolean
           last_name?: string | null
+          locale?: string | null
           phone?: string | null
           tenant_id: string
           title?: string | null
@@ -755,6 +760,7 @@ export type Database = {
           id?: string
           is_primary?: boolean
           last_name?: string | null
+          locale?: string | null
           phone?: string | null
           tenant_id?: string
           title?: string | null
@@ -2667,6 +2673,7 @@ export type Database = {
           expires_at: string
           id: string
           invited_by: string | null
+          locale: string
           tenant_id: string
           token: string
         }
@@ -2678,6 +2685,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          locale?: string
           tenant_id: string
           token?: string
         }
@@ -2689,6 +2697,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          locale?: string
           tenant_id?: string
           token?: string
         }

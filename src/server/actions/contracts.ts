@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
 import { env } from "@/lib/env"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { logger } from "@/lib/logger"
 import { contractSchema } from "@/lib/validations/contracts"
 import { createDocumentLink } from "@/server/document-sharing/links"
@@ -159,17 +160,26 @@ export async function sendContractForSignatureAction(input: {
     return { error: "Defina o cliente do contrato antes de enviar." }
   }
 
-  const { data: contactRows } = await supabase
-    .from("contacts")
-    .select("id, email")
-    .eq("tenant_id", active.tenantId)
-    .eq("company_id", contract.company_id)
-    .is("deleted_at", null)
-    .in("id", contactIds)
+  const [{ data: contactRows }, { data: company }] = await Promise.all([
+    supabase
+      .from("contacts")
+      .select("id, email, locale")
+      .eq("tenant_id", active.tenantId)
+      .eq("company_id", contract.company_id)
+      .is("deleted_at", null)
+      .in("id", contactIds),
+    supabase
+      .from("companies")
+      .select("locale")
+      .eq("id", contract.company_id)
+      .eq("tenant_id", active.tenantId)
+      .maybeSingle(),
+  ])
+  const companyLocale = (company as { locale?: string | null } | null)?.locale
 
-  const recipients = ((contactRows ?? []) as { email: string | null }[]).filter(
-    (contact) => Boolean(contact.email?.trim()),
-  )
+  const recipients = (
+    (contactRows ?? []) as { email: string | null; locale: string | null }[]
+  ).filter((contact) => Boolean(contact.email?.trim()))
   if (recipients.length !== contactIds.length) {
     return { error: "Selecione contatos deste cliente com e-mail." }
   }
@@ -204,6 +214,10 @@ export async function sendContractForSignatureAction(input: {
         tenantId: active.tenantId,
         templateKey: "contract_sent",
         to: contact.email!.trim(),
+        locale: resolveClientLocale({
+          contactLocale: contact.locale,
+          companyLocale,
+        }),
         vars,
       }),
     ),

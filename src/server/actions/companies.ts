@@ -28,6 +28,7 @@ function parseCompany(formData: FormData, locale: Locale) {
       state: formData.get("state") || undefined,
       zip: formData.get("zip") || undefined,
       country: formData.get("country") || undefined,
+      locale: formData.get("locale") || undefined,
       notes: formData.get("notes") || undefined,
     },
     { error: zodErrorMap(locale) },

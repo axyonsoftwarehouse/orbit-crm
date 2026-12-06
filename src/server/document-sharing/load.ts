@@ -29,6 +29,7 @@ export type DocumentView = {
     state: string | null
     zip: string | null
     country: string | null
+    locale?: string | null
   } | null
   tenant: { name: string; logoUrl: string | null; primaryColor: string | null }
 }
@@ -108,7 +109,7 @@ export async function loadDocument(
     row.company_id
       ? supabase
           .from("companies")
-          .select("name, vat, address, city, state, zip, country")
+          .select("name, vat, address, city, state, zip, country, locale")
           .eq("id", row.company_id)
           .eq("tenant_id", tenantId)
           .maybeSingle()

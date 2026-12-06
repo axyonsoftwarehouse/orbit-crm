@@ -114,8 +114,7 @@ const PT_TEMPLATES: Record<string, EmailTemplateDefault> = {
 }
 
 /**
- * Traduções dos modelos internos da equipe. Os modelos para clientes (portal,
- * documentos, contratos) ficam só em pt-BR por enquanto.
+ * Traduções (de-DE e en) de todos os modelos de e-mail — internos e externos.
  */
 const TRANSLATIONS: Record<
   string,
@@ -182,6 +181,86 @@ const TRANSLATIONS: Record<
       description: "Sent to the invitee with the link to accept.",
       subject: "Invitation to {{tenant}}",
       body: '<p>You have been invited to the company <strong>{{tenant}}</strong> on Orbit CRM.</p><p><a href="{{link}}">Accept invitation</a></p><p>Or copy and paste this into your browser:<br />{{link}}</p>',
+    },
+  },
+  portal_invite: {
+    "de-DE": {
+      label: "Einladung zum Kundenportal",
+      description:
+        "Wird an den Kontakt gesendet, wenn Sie auf „Zugang geben“ klicken: Über den Link (7 Tage gültig) legt der Kunde ein eigenes Passwort fest.",
+      subject: "{{tenant}} lädt Sie zum Kundenportal ein",
+      body: '<p>Guten Tag {{name}},</p><p><strong>{{tenant}}</strong> hat Ihren Zugang zum Kundenportal freigeschaltet. Dort können Sie Projekte, Angebote, Rechnungen und Tickets einsehen.</p><p><a href="{{link}}">Passwort festlegen und anmelden</a></p><p>Der Link ist 7 Tage gültig. Alternativ können Sie ihn in den Browser kopieren:<br />{{link}}</p>',
+    },
+    en: {
+      label: "Client portal invitation",
+      description:
+        'Sent to the contact when clicking "Grant access": the link (valid for 7 days) lets the client set their own password.',
+      subject: "{{tenant}} invited you to the client portal",
+      body: '<p>Hello {{name}},</p><p><strong>{{tenant}}</strong> has granted you access to the client portal, where you can track projects, estimates, invoices, and tickets.</p><p><a href="{{link}}">Set my password and sign in</a></p><p>This link is valid for 7 days. Or copy and paste it into your browser:<br />{{link}}</p>',
+    },
+  },
+  estimate_sent: {
+    "de-DE": {
+      label: "Angebot an Kunden gesendet",
+      description:
+        "Wird an die ausgewählten Kontakte gesendet, wenn Sie im Angebot auf „An Kunden senden“ klicken. Das PDF ist angehängt.",
+      subject: "Angebot {{number}} · {{tenant}}",
+      body: '<p>Guten Tag,</p><p><strong>{{tenant}}</strong> hat Ihnen das Angebot <strong>{{number}}</strong> über <strong>{{total}}</strong> gesendet (gültig bis {{date}}).</p><p>{{message}}</p><p><a href="{{link}}">Angebot ansehen und beantworten</a></p><p>Das PDF finden Sie im Anhang.</p>',
+    },
+    en: {
+      label: "Estimate sent to client",
+      description:
+        'Sent to the selected contacts when clicking "Send to client" on an estimate. The PDF is attached.',
+      subject: "Estimate {{number}} · {{tenant}}",
+      body: '<p>Hello,</p><p><strong>{{tenant}}</strong> sent you estimate <strong>{{number}}</strong> for <strong>{{total}}</strong>, valid until {{date}}.</p><p>{{message}}</p><p><a href="{{link}}">View and respond to the estimate</a></p><p>The PDF is attached.</p>',
+    },
+  },
+  invoice_sent: {
+    "de-DE": {
+      label: "Rechnung an Kunden gesendet",
+      description:
+        "Wird an die ausgewählten Kontakte gesendet, wenn Sie in der Rechnung auf „An Kunden senden“ klicken. Das PDF ist angehängt.",
+      subject: "Rechnung {{number}} · {{tenant}}",
+      body: '<p>Guten Tag,</p><p><strong>{{tenant}}</strong> hat Ihnen die Rechnung <strong>{{number}}</strong> über <strong>{{total}}</strong> gesendet (fällig am {{date}}).</p><p>{{message}}</p><p><a href="{{link}}">Rechnung ansehen</a></p><p>Das PDF finden Sie im Anhang.</p>',
+    },
+    en: {
+      label: "Invoice sent to client",
+      description:
+        'Sent to the selected contacts when clicking "Send to client" on an invoice. The PDF is attached.',
+      subject: "Invoice {{number}} · {{tenant}}",
+      body: '<p>Hello,</p><p><strong>{{tenant}}</strong> sent you invoice <strong>{{number}}</strong> for <strong>{{total}}</strong>, due on {{date}}.</p><p>{{message}}</p><p><a href="{{link}}">View the invoice</a></p><p>The PDF is attached.</p>',
+    },
+  },
+  contract_sent: {
+    "de-DE": {
+      label: "Vertrag zur Unterschrift gesendet",
+      description:
+        "Wird an die ausgewählten Kontakte gesendet, wenn Sie im Vertrag auf „Zur Unterschrift senden“ klicken.",
+      subject: "Vertrag {{title}} · {{tenant}}",
+      body: '<p>Guten Tag,</p><p><strong>{{tenant}}</strong> hat Ihnen den Vertrag <strong>{{title}}</strong> zur Unterschrift gesendet.</p><p>{{message}}</p><p><a href="{{link}}">Vertrag lesen und unterschreiben</a></p>',
+    },
+    en: {
+      label: "Contract sent for signature",
+      description:
+        'Sent to the selected contacts when clicking "Send for signature" on a contract.',
+      subject: "Contract {{title}} · {{tenant}}",
+      body: '<p>Hello,</p><p><strong>{{tenant}}</strong> sent you the contract <strong>{{title}}</strong> for signature.</p><p>{{message}}</p><p><a href="{{link}}">Read and sign the contract</a></p>',
+    },
+  },
+  social_approval_requested: {
+    "de-DE": {
+      label: "Beitrag wartet auf Freigabe (Kunde)",
+      description:
+        "Wird an Kundenkontakte mit Portalzugang gesendet, wenn ein Beitrag zur Freigabe bereitsteht.",
+      subject: "[{{company}}] Beitrag wartet auf Ihre Freigabe",
+      body: '<p>Ein Beitrag wartet auf Ihre Freigabe:</p><p><strong>{{post}}</strong></p><p><a href="{{url}}">Im Portal prüfen</a></p>',
+    },
+    en: {
+      label: "Post awaiting approval (client)",
+      description:
+        "Sent to client contacts with portal access when a post is ready for approval.",
+      subject: "[{{company}}] Post awaiting your approval",
+      body: '<p>There is a post awaiting your approval:</p><p><strong>{{post}}</strong></p><p><a href="{{url}}">Review in the portal</a></p>',
     },
   },
   social_publish_due: {
@@ -264,6 +343,22 @@ const TRANSLATIONS: Record<
         "Sent to the assignee (or owner/admin) when the client replies in the portal.",
       subject: "[Orbit CRM] {{company}} replied to ticket {{number}}",
       body: '<p><strong>{{company}}</strong> replied to ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Open ticket</a></p>',
+    },
+  },
+  ticket_reply_client: {
+    "de-DE": {
+      label: "Antwort des Teams im Ticket (Kunde)",
+      description:
+        "Wird an den Kontakt gesendet, der das Ticket eröffnet hat (sofern Portalzugang besteht), wenn das Team antwortet.",
+      subject: "[{{tenant}}] Antwort zu Ticket {{number}}",
+      body: '<p>Es gibt eine neue Antwort zu Ihrem Ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Im Portal ansehen</a></p>',
+    },
+    en: {
+      label: "Team reply on ticket (client)",
+      description:
+        "Sent to the contact who opened the ticket (if they have portal access) when the team replies.",
+      subject: "[{{tenant}}] Reply on ticket {{number}}",
+      body: '<p>There is a new reply on your ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">View in the portal</a></p>',
     },
   },
 }

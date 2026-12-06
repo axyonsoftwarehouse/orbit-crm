@@ -134,6 +134,7 @@ describe("inviteContactToPortalAction", () => {
         tenant_id: TENANT,
         contact_id: CONTACT,
         email: "marina@padaria.test",
+        locale: "en",
         invited_by: USER,
       }),
     ).toBe(true)
@@ -145,6 +146,7 @@ describe("inviteContactToPortalAction", () => {
       tenantId: TENANT,
       templateKey: "portal_invite",
       to: "marina@padaria.test",
+      locale: "en",
       vars: {
         tenant: "Agência Axyon",
         name: "Marina",

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { env } from "@/lib/env"
 import { formatDate, formatMoney } from "@/lib/format"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { logger } from "@/lib/logger"
 import { sendTenantEmail } from "@/server/email"
 import { createDocumentLink } from "@/server/document-sharing/links"
@@ -53,19 +54,27 @@ export type DeliverResult = { error: string } | { sent: number; total: number }
  * de faturas recorrentes (com o client admin). Os destinatários já devem ter
  * sido validados por quem chama.
  */
+export type DocumentRecipient = {
+  email: string
+  locale?: string | null
+}
+
 export async function deliverDocumentEmail(
   supabase: SupabaseClient,
   input: {
     tenantId: string
     kind: DocumentKind
     doc: DeliverableDocument
-    emails: string[]
+    emails?: string[]
+    recipients?: DocumentRecipient[]
     message?: string
     userId: string | null
   },
 ): Promise<DeliverResult> {
   const config = DOCUMENT_KIND[input.kind]
   const { doc, tenantId } = input
+  const recipients: DocumentRecipient[] =
+    input.recipients ?? (input.emails ?? []).map((email) => ({ email }))
 
   const view = await loadDocument(supabase, tenantId, input.kind, doc.id)
   if (!view) return { error: "Documento não encontrado." }
@@ -89,26 +98,33 @@ export async function deliverDocumentEmail(
     .maybeSingle()
 
   const siteUrl = env().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
-  const vars = {
-    tenant: (tenant as { name?: string } | null)?.name ?? "",
-    number: doc.formatted_number,
-    total: formatMoney(Number(doc.total), doc.currency),
-    date: formatDate(dateValue),
-    link: `${siteUrl}/d/${link.token}`,
-    message: input.message?.trim() ?? "",
-  }
+  const tenantName = (tenant as { name?: string } | null)?.name ?? ""
+  const publicLink = `${siteUrl}/d/${link.token}`
+  const trimmedMessage = input.message?.trim() ?? ""
   const attachments = [{ filename: documentFileName(view), content: pdf }]
 
   const results = await Promise.allSettled(
-    input.emails.map((to) =>
-      sendTenantEmail(supabase, {
+    recipients.map((recipient) => {
+      const recipientLocale = resolveClientLocale({
+        contactLocale: recipient.locale,
+        companyLocale: view.company?.locale,
+      })
+      return sendTenantEmail(supabase, {
         tenantId,
         templateKey: config.template,
-        to,
-        vars,
+        to: recipient.email,
+        locale: recipientLocale,
+        vars: {
+          tenant: tenantName,
+          number: doc.formatted_number,
+          total: formatMoney(Number(doc.total), doc.currency, recipientLocale),
+          date: formatDate(dateValue, undefined, recipientLocale),
+          link: publicLink,
+          message: trimmedMessage,
+        },
         attachments,
-      }),
-    ),
+      })
+    }),
   )
   const outcomes = results.map((result) =>
     result.status === "fulfilled" ? result.value : { sent: false },
@@ -149,5 +165,5 @@ export async function deliverDocumentEmail(
     .eq("tenant_id", tenantId)
     .eq("status", config.statusFrom)
 
-  return { sent, total: input.emails.length }
+  return { sent, total: recipients.length }
 }

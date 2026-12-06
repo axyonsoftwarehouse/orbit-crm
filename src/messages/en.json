@@ -605,6 +605,7 @@
       "state": "State",
       "zip": "ZIP / Postal code",
       "country": "Country",
+      "locale": "Language",
       "address": "Address",
       "notes": "Notes",
       "saving": "Saving..."
@@ -649,6 +650,9 @@
       "email": "Email",
       "phone": "Phone",
       "title": "Job title",
+      "locale": "Language",
+      "localeInherit": "Client default ({locale})",
+      "localeInheritFallback": "Client default",
       "isPrimary": "Primary contact",
       "confirmRemove": "Remove this contact?"
     },
@@ -663,6 +667,7 @@
       "copy": "Copy",
       "done": "Done",
       "description": "We will send an email invite to <b>{name}</b>. Using the link, the client sets their own password and signs in to the portal. A new invite replaces any previous one.",
+      "locale": "Invitation and portal language",
       "sending": "Sending...",
       "send": "Send invite"
     },

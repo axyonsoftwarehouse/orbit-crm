@@ -34,7 +34,8 @@ import { DeleteContactButton } from "./delete-contact-button"
 import { InvitePortalDialog } from "./invite-portal-dialog"
 import { StatCard } from "@/components/app/stat-card"
 import { formatMoney } from "@/lib/format"
-import type { Locale } from "@/lib/user-prefs"
+import { LOCALE_LABELS, type Locale } from "@/lib/user-prefs"
+import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { formatHours, type TimelineLabels } from "@/lib/client-360"
 import { getClient360 } from "@/server/queries/client-360"
 import {
@@ -129,6 +130,7 @@ export default async function CompanyDetailPage({
 
   const primaryContact =
     contacts.find((contact) => contact.is_primary) ?? contacts[0] ?? null
+  const companyLocale = resolveClientLocale({ companyLocale: company.locale })
   const activeProjects = client360.projects.filter(
     (project) => project.status === 1 || project.status === 2,
   ).length
@@ -258,6 +260,10 @@ export default async function CompanyDetailPage({
                 <DetailRow label={t("form.state")} value={company.state} />
                 <DetailRow label={t("form.zip")} value={company.zip} />
                 <DetailRow label={t("form.country")} value={company.country} />
+                <DetailRow
+                  label={t("form.locale")}
+                  value={LOCALE_LABELS[companyLocale]}
+                />
                 <DetailRow label={t("form.notes")} value={company.notes} />
               </dl>
             </CardContent>
@@ -272,6 +278,7 @@ export default async function CompanyDetailPage({
               </CardTitle>
               <ContactFormDialog
                 companyId={company.id}
+                companyLocale={companyLocale}
                 label={t("detail.newContact")}
               />
             </CardHeader>
@@ -330,11 +337,16 @@ export default async function CompanyDetailPage({
                               contactId={contact.id}
                               companyId={company.id}
                               contactName={`${contact.first_name} ${contact.last_name ?? ""}`.trim()}
+                              defaultLocale={resolveClientLocale({
+                                contactLocale: contact.locale,
+                                companyLocale: company.locale,
+                              })}
                               hasEmail={Boolean(contact.email)}
                               alreadyActive={Boolean(contact.user_id)}
                             />
                             <ContactFormDialog
                               companyId={company.id}
+                              companyLocale={companyLocale}
                               contact={contact}
                               label={tc("edit")}
                             />
