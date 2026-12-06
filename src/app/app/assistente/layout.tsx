@@ -24,7 +24,10 @@ export default async function AssistenteLayout({
   ])
 
   return (
-    <div className="flex h-[calc(100svh-8rem)] min-h-96 gap-6">
+    <div
+      data-tour="assistant-header"
+      className="flex h-[calc(100svh-8rem)] min-h-96 gap-6"
+    >
       <ThreadList
         threads={active.items}
         archivedThreads={archived.items}

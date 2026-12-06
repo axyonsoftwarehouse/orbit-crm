@@ -49,7 +49,10 @@ export default async function ClientesPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div
+        data-tour="clients-header"
+        className="flex items-center justify-between"
+      >
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">

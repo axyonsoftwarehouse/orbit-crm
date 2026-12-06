@@ -2749,5 +2749,79 @@
         }
       }
     }
+  },
+  "tours": {
+    "button": "Anleitung",
+    "buttonAria": "Schritt-für-Schritt-Anleitung für diese Seite öffnen",
+    "next": "Weiter",
+    "prev": "Zurück",
+    "done": "Fertig",
+    "progress": "{current} von {total}",
+    "steps": {
+      "dashboardWelcome": {
+        "title": "Willkommen bei Orbit CRM",
+        "description": "Dies ist Ihre Startseite. Machen wir eine kurze Tour, damit Sie sich sicher fühlen — Sie können sie jederzeit wiederholen."
+      },
+      "dashboardStats": {
+        "title": "Schnellübersicht",
+        "description": "Hier sehen Sie auf einen Blick Ihre Kunden, Projekte, offenen Aufgaben und erfassten Stunden."
+      },
+      "dashboardFinance": {
+        "title": "Finanzübersicht",
+        "description": "Behalten Sie offene Forderungen, Einnahmen, monatliche Ausgaben und aktuelle Rechnungen im Blick."
+      },
+      "sidebar": {
+        "title": "Hauptmenü",
+        "description": "Alle Bereiche finden Sie hier links: Kunden, Leads, Projekte, Rechnungen, Verträge, Social Media und den KI-Assistenten."
+      },
+      "search": {
+        "title": "Schnellsuche",
+        "description": "Klicken Sie hier (oder drücken Sie Strg+K), um Kunden, Leads, Projekte oder Seiten sofort zu finden."
+      },
+      "newMenu": {
+        "title": "Schnellerfassung",
+        "description": "Mit dieser +-Schaltfläche erstellen Sie von überall aus schnell Kunden, Leads, Aufgaben oder Rechnungen."
+      },
+      "notifications": {
+        "title": "Hinweise & Erinnerungen",
+        "description": "Die Glocke zeigt Kundenfreigaben, anstehende Termine und wichtige Neuigkeiten."
+      },
+      "tourButton": {
+        "title": "Hilfe jederzeit griffbereit",
+        "description": "Klicken Sie auf jeder Seite einfach auf Anleitung, um die Erklärung erneut zu sehen — ohne etwas zu verändern."
+      },
+      "leadsIntro": {
+        "title": "Lead-Pipeline (Akquise)",
+        "description": "Erfassen Sie hier Interessenten und verfolgen Sie jedes Gespräch bis zum Abschluss."
+      },
+      "leadsView": {
+        "title": "Liste oder Kanban-Board",
+        "description": "Wechseln Sie zwischen Tabelle und Spaltenansicht, um Leads per Drag & Drop zwischen Phasen zu verschieben."
+      },
+      "clientsIntro": {
+        "title": "Kundenübersicht",
+        "description": "Hier finden Sie alle betreuten Unternehmen. Ein Klick öffnet die 360°-Ansicht mit Kontakten, Projekten, Rechnungen und Verträgen."
+      },
+      "projectsIntro": {
+        "title": "Projekte & Lieferungen",
+        "description": "Strukturieren Sie Arbeiten in Projekten mit Fristen, Aufgaben, Meilensteinen und Zeitplan (Gantt)."
+      },
+      "invoicesIntro": {
+        "title": "Rechnungen & Zahlungen",
+        "description": "Erstellen Sie PDF-Rechnungen, senden Sie diese per E-Mail mit Kundenlink und erfassen Sie Zahlungen."
+      },
+      "socialIntro": {
+        "title": "Social Media",
+        "description": "Erstellen Sie Beiträge für Instagram, LinkedIn und weitere Kanäle, holen Sie Kundenfreigaben ein und planen Sie die Veröffentlichung."
+      },
+      "assistantIntro": {
+        "title": "KI-Assistent (Copilot)",
+        "description": "Chatten Sie per Text oder Mikrofon! Lassen Sie sich Zusammenfassungen, E-Mail-Entwürfe oder neue Leads, Aufgaben und Termine vorschlagen."
+      },
+      "generalWelcome": {
+        "title": "Kurze Orientierung",
+        "description": "Schauen wir uns kurz die wichtigsten Navigationselemente in Orbit CRM an."
+      }
+    }
   }
 }

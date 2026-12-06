@@ -2749,5 +2749,79 @@
         }
       }
     }
+  },
+  "tours": {
+    "button": "Guide",
+    "buttonAria": "Open step-by-step guide for this screen",
+    "next": "Next",
+    "prev": "Back",
+    "done": "Done",
+    "progress": "{current} of {total}",
+    "steps": {
+      "dashboardWelcome": {
+        "title": "Welcome to Orbit CRM",
+        "description": "This is your agency's home dashboard. Let's take a quick tour so you feel right at home — you can replay it anytime."
+      },
+      "dashboardStats": {
+        "title": "At-a-glance summary",
+        "description": "See your active clients, projects, open tasks, and logged hours in one place."
+      },
+      "dashboardFinance": {
+        "title": "Financial overview",
+        "description": "Track receivables, monthly revenue, expenses, and your most recent invoices."
+      },
+      "sidebar": {
+        "title": "Main menu",
+        "description": "Every section lives here on the left: Clients, Leads, Projects, Invoices, Contracts, Social Media, and the AI Assistant."
+      },
+      "search": {
+        "title": "Quick search",
+        "description": "Click here (or press Ctrl+K) to jump to any client, lead, project, or page in seconds."
+      },
+      "newMenu": {
+        "title": "Quick create",
+        "description": "Use this + button to quickly add a new client, lead, task, or invoice from any screen."
+      },
+      "notifications": {
+        "title": "Alerts & reminders",
+        "description": "The bell shows client approvals, upcoming events, and important updates."
+      },
+      "tourButton": {
+        "title": "Help whenever you need it",
+        "description": "Click this Guide button on any page to replay how it works, without changing any of your data."
+      },
+      "leadsIntro": {
+        "title": "Leads pipeline",
+        "description": "Track prospective clients and follow every deal until it closes. Click New lead to get started."
+      },
+      "leadsView": {
+        "title": "List or Kanban board",
+        "description": "Switch between a table and a Kanban board where you can drag deals across stages."
+      },
+      "clientsIntro": {
+        "title": "Client directory",
+        "description": "All companies you serve live here. Click any client to see their contacts, projects, invoices, and contracts in one place."
+      },
+      "projectsIntro": {
+        "title": "Projects & deliverables",
+        "description": "Organize work into projects with deadlines, tasks, milestones, and a visual timeline (Gantt)."
+      },
+      "invoicesIntro": {
+        "title": "Invoices & payments",
+        "description": "Create PDF invoices, email clients a public view link, and record payments."
+      },
+      "socialIntro": {
+        "title": "Social Media",
+        "description": "Draft posts for Instagram, LinkedIn, and other networks, request client approval, and schedule publishing."
+      },
+      "assistantIntro": {
+        "title": "AI Assistant (Copilot)",
+        "description": "Chat by typing or using the microphone! Ask for summaries, email drafts, or to create leads, tasks, and calendar events."
+      },
+      "generalWelcome": {
+        "title": "Quick navigation guide",
+        "description": "Let's review the main Orbit CRM shortcuts so you can navigate comfortably."
+      }
+    }
   }
 }

@@ -33,6 +33,7 @@
     "ai": "^7.0.173",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
+    "driver.js": "^1.14.0",
     "lucide-react": "^1.47.0",
     "next": "15.5.29",
     "next-intl": "^4.16.3",

@@ -14,6 +14,7 @@ import { ServiceWorkerRegister } from "@/components/app/service-worker-register"
 import { NewMenu } from "@/components/app/new-menu"
 import { UserMenu } from "@/components/app/user-menu"
 import { NotificationsBell } from "@/components/app/notifications-bell"
+import { GuidedTourButton } from "@/components/app/guided-tour-button"
 import { listNotifications, unreadCount } from "@/server/queries/notifications"
 import { getActiveTenant } from "@/lib/tenant"
 import { getMemberships, getProfile, requireUser } from "@/lib/auth"
@@ -104,9 +105,19 @@ export default async function AppLayout({
             {active.tenant.name}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <CommandPalette copilotEnabled={copilotEnabled} />
-            <NewMenu />
-            <NotificationsBell notifications={notifications} unread={unread} />
+            <GuidedTourButton />
+            <div data-tour="command-search">
+              <CommandPalette copilotEnabled={copilotEnabled} />
+            </div>
+            <div data-tour="new-menu">
+              <NewMenu />
+            </div>
+            <div data-tour="notifications-bell">
+              <NotificationsBell
+                notifications={notifications}
+                unread={unread}
+              />
+            </div>
             <ThemeToggle />
             <UserMenu profile={profile} email={user.email ?? null} />
           </div>
