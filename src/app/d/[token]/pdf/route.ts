@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { resolveDocumentLink } from "@/server/document-sharing/links"
 import { loadDocument } from "@/server/document-sharing/load"
 import { pdfResponse } from "@/server/document-sharing/pdf"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { getClientIp, isRateLimited } from "@/server/rate-limit"
 
 export const dynamic = "force-dynamic"
@@ -32,5 +33,6 @@ export async function GET(
   )
   if (!view) return new Response("Link inválido ou expirado.", { status: 404 })
 
-  return pdfResponse(view)
+  const locale = await resolvePublicLocale(view.company?.locale)
+  return pdfResponse(view, locale)
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Eraser, PenLine } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -29,6 +30,7 @@ type SignFormProps = {
  * consentimento. O PNG sai do canvas só no envio; nada de imagem intermediária.
  */
 export function SignForm({ token, legalText, action }: SignFormProps) {
+  const t = useTranslations("publicDocs.contract")
   const router = useRouter()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
@@ -125,7 +127,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="sign-firstname">Nome</Label>
+          <Label htmlFor="sign-firstname">{t("firstName")}</Label>
           <Input
             id="sign-firstname"
             value={firstname}
@@ -135,7 +137,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="sign-lastname">Sobrenome</Label>
+          <Label htmlFor="sign-lastname">{t("lastName")}</Label>
           <Input
             id="sign-lastname"
             value={lastname}
@@ -146,7 +148,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="sign-email">E-mail</Label>
+        <Label htmlFor="sign-email">{t("email").replace(/:$/, "")}</Label>
         <Input
           id="sign-email"
           type="email"
@@ -161,11 +163,11 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
         <div className="flex items-center justify-between">
           <Label className="flex items-center gap-1.5">
             <PenLine className="size-4" />
-            Assine no quadro
+            {t("drawSignature")}
           </Label>
           <Button type="button" variant="ghost" size="sm" onClick={clear}>
             <Eraser className="size-4" />
-            Limpar
+            {t("clear")}
           </Button>
         </div>
         <canvas
@@ -175,7 +177,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerLeave={onPointerUp}
-          aria-label="Quadro de assinatura"
+          aria-label={t("canvasAria")}
         />
       </div>
 
@@ -185,10 +187,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
           onCheckedChange={(value) => setConsent(value === true)}
           className="mt-0.5"
         />
-        <span>
-          {legalText?.trim() ||
-            "Confirmo que li o contrato e que a assinatura abaixo é minha manifestação de aceite."}
-        </span>
+        <span>{legalText?.trim() || t("defaultLegalText")}</span>
       </label>
 
       {error ? (
@@ -198,7 +197,7 @@ export function SignForm({ token, legalText, action }: SignFormProps) {
       ) : null}
 
       <Button type="submit" disabled={!allowed || pending} className="w-full">
-        {pending ? "Assinando…" : "Assinar contrato"}
+        {pending ? t("signing") : t("signButton")}
       </Button>
     </form>
   )

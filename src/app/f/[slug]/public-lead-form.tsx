@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,6 +12,7 @@ import {
 } from "@/server/actions/public-lead"
 
 export function PublicLeadForm({ slug }: { slug: string }) {
+  const t = useTranslations("publicDocs.webToLead")
   const [state, formAction, isPending] = useActionState<
     PublicLeadState,
     FormData
@@ -37,19 +39,19 @@ export function PublicLeadForm({ slug }: { slug: string }) {
       />
 
       <div className="space-y-2">
-        <Label htmlFor="lead-name">Nome *</Label>
+        <Label htmlFor="lead-name">{t("name")}</Label>
         <Input id="lead-name" name="name" required />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="lead-email">E-mail</Label>
+        <Label htmlFor="lead-email">{t("email")}</Label>
         <Input id="lead-email" name="email" type="email" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="lead-phone">Telefone</Label>
+        <Label htmlFor="lead-phone">{t("phone")}</Label>
         <Input id="lead-phone" name="phone" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="lead-message">Mensagem</Label>
+        <Label htmlFor="lead-message">{t("message")}</Label>
         <Textarea id="lead-message" name="message" rows={3} />
       </div>
 
@@ -58,7 +60,7 @@ export function PublicLeadForm({ slug }: { slug: string }) {
       ) : null}
 
       <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? "Enviando..." : "Enviar"}
+        {isPending ? t("sending") : t("submit")}
       </Button>
     </form>
   )

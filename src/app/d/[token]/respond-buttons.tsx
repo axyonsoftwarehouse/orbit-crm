@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { respondPublicEstimateAction } from "@/server/actions/public-document"
 
 export function RespondButtons({ token }: { token: string }) {
+  const t = useTranslations("publicDocs.document")
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [confirming, setConfirming] = useState<"accept" | "decline" | null>(
@@ -30,9 +32,7 @@ export function RespondButtons({ token }: { token: string }) {
     return (
       <div className="space-y-3 rounded-xl border p-4">
         <p className="text-sm">
-          {accept
-            ? "Confirmar o aceite deste orçamento?"
-            : "Confirmar a recusa deste orçamento?"}
+          {accept ? t("confirmAccept") : t("confirmDecline")}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -41,17 +41,17 @@ export function RespondButtons({ token }: { token: string }) {
             variant={accept ? "default" : "destructive"}
           >
             {isPending
-              ? "Enviando..."
+              ? t("sending")
               : accept
-                ? "Sim, aceitar"
-                : "Sim, recusar"}
+                ? t("confirmAcceptButton")
+                : t("confirmDeclineButton")}
           </Button>
           <Button
             variant="outline"
             onClick={() => setConfirming(null)}
             disabled={isPending}
           >
-            Voltar
+            {t("back")}
           </Button>
         </div>
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
@@ -63,10 +63,10 @@ export function RespondButtons({ token }: { token: string }) {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => setConfirming("accept")}>
-          Aceitar orçamento
+          {t("acceptButton")}
         </Button>
         <Button variant="outline" onClick={() => setConfirming("decline")}>
-          Recusar
+          {t("declineButton")}
         </Button>
       </div>
       {error ? <p className="text-destructive text-sm">{error}</p> : null}

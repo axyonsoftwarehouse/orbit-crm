@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { resolveDocumentLink } from "@/server/document-sharing/links"
 import { loadContractView } from "@/server/document-sharing/contract-view"
 import { contractPdfResponse } from "@/server/document-sharing/contract-pdf"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { getClientIp, isRateLimited } from "@/server/rate-limit"
 
 export const dynamic = "force-dynamic"
@@ -27,5 +28,6 @@ export async function GET(
   const view = await loadContractView(admin, link.tenant_id, link.rel_id)
   if (!view) return new Response("Link inválido ou expirado.", { status: 404 })
 
-  return contractPdfResponse(view)
+  const locale = await resolvePublicLocale(view.company?.locale)
+  return contractPdfResponse(view, locale)
 }

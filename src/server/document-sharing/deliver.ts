@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Locale } from "@/i18n/config"
 import { env } from "@/lib/env"
 import { formatDate, formatMoney } from "@/lib/format"
 import { resolveClientLocale } from "@/lib/i18n/client-locale"
@@ -82,7 +83,6 @@ export async function deliverDocumentEmail(
   const dateValue =
     (input.kind === "estimate" ? doc.expiry_date : doc.due_date) ?? null
 
-  const pdf = Buffer.from(await renderDocumentPdf(view)).toString("base64")
   const link = await createDocumentLink(supabase, {
     tenantId,
     kind: input.kind,
@@ -101,14 +101,35 @@ export async function deliverDocumentEmail(
   const tenantName = (tenant as { name?: string } | null)?.name ?? ""
   const publicLink = `${siteUrl}/d/${link.token}`
   const trimmedMessage = input.message?.trim() ?? ""
-  const attachments = [{ filename: documentFileName(view), content: pdf }]
+
+  // Gera um PDF por idioma distinto dos destinatários (normalmente apenas 1).
+  const attachmentByLocale = new Map<
+    Locale,
+    { filename: string; content: string }
+  >()
+  const resolvedRecipients = recipients.map((recipient) => ({
+    email: recipient.email,
+    locale: resolveClientLocale({
+      contactLocale: recipient.locale,
+      companyLocale: view.company?.locale,
+    }),
+  }))
+  for (const recipient of resolvedRecipients) {
+    if (!attachmentByLocale.has(recipient.locale)) {
+      const pdf = Buffer.from(
+        await renderDocumentPdf(view, recipient.locale),
+      ).toString("base64")
+      attachmentByLocale.set(recipient.locale, {
+        filename: documentFileName(view, recipient.locale),
+        content: pdf,
+      })
+    }
+  }
 
   const results = await Promise.allSettled(
-    recipients.map((recipient) => {
-      const recipientLocale = resolveClientLocale({
-        contactLocale: recipient.locale,
-        companyLocale: view.company?.locale,
-      })
+    resolvedRecipients.map((recipient) => {
+      const recipientLocale = recipient.locale
+      const attachment = attachmentByLocale.get(recipientLocale)!
       return sendTenantEmail(supabase, {
         tenantId,
         templateKey: config.template,
@@ -122,7 +143,7 @@ export async function deliverDocumentEmail(
           link: publicLink,
           message: trimmedMessage,
         },
-        attachments,
+        attachments: [attachment],
       })
     }),
   )

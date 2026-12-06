@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
+import { LanguageSwitcher } from "@/components/auth/language-switcher"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { PublicLeadForm } from "./public-lead-form"
 
@@ -17,17 +19,18 @@ export default async function PublicLeadPage({
 
   if (!tenant || !tenant.web_to_lead_enabled) notFound()
 
+  const t = await getTranslations("publicDocs.webToLead")
+
   return (
-    <div className="bg-muted/30 flex min-h-svh items-center justify-center p-6">
+    <div className="bg-muted/30 flex min-h-svh flex-col items-center justify-center gap-4 p-6">
       <div className="bg-card w-full max-w-md space-y-5 rounded-2xl border p-6 shadow-sm">
         <div className="space-y-1 text-center">
           <h1 className="font-heading text-xl font-semibold">{tenant.name}</h1>
-          <p className="text-muted-foreground text-sm">
-            Deixe seus dados e entraremos em contato.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
         <PublicLeadForm slug={slug} />
       </div>
+      <LanguageSwitcher />
     </div>
   )
 }

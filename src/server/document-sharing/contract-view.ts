@@ -30,6 +30,7 @@ export type ContractView = {
     state: string | null
     zip: string | null
     country: string | null
+    locale?: string | null
   } | null
   tenant: {
     name: string
@@ -91,7 +92,7 @@ export async function loadContractView(
     row.company_id
       ? supabase
           .from("companies")
-          .select("name, vat, address, city, state, zip, country")
+          .select("name, vat, address, city, state, zip, country, locale")
           .eq("id", row.company_id)
           .eq("tenant_id", tenantId)
           .maybeSingle()
