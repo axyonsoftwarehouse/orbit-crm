@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowUpRight, Search } from "lucide-react"
 import {
   Table,
@@ -12,6 +13,7 @@ import { ExportButton } from "@/components/app/export-button"
 import { Pagination } from "@/components/app/pagination"
 import { SeoAuditStatusBadge, SeoScoreBadge } from "@/components/app/seo-bits"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
@@ -31,10 +33,15 @@ export default async function SeoPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const [companies, { rows: sites, total }] = await Promise.all([
-    listCompanies(active.tenantId),
-    listSeoSitesPage(active.tenantId, { page, pageSize: PAGE_SIZE }),
-  ])
+  const [rawLocale, timeZone, t, companies, { rows: sites, total }] =
+    await Promise.all([
+      getLocale(),
+      getTimeZone(),
+      getTranslations("supportSeo.seo"),
+      listCompanies(active.tenantId),
+      listSeoSitesPage(active.tenantId, { page, pageSize: PAGE_SIZE }),
+    ])
+  const locale = rawLocale as Locale
 
   const companyOptions = companies.map((company) => ({
     id: company.id,
@@ -45,9 +52,9 @@ export default async function SeoPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">SEO</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} site(s) monitorado(s) com auditorias técnicas e de conteúdo.
+            {t("subtitle", { total })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -60,9 +67,9 @@ export default async function SeoPage({
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-12 text-center">
           <Search className="text-muted-foreground size-6" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">Nenhum site monitorado</p>
+            <p className="text-sm font-medium">{t("emptyTitle")}</p>
             <p className="text-muted-foreground text-sm">
-              Adicione a URL de um cliente para executar a primeira auditoria.
+              {t("emptyDescription")}
             </p>
           </div>
         </div>
@@ -71,10 +78,10 @@ export default async function SeoPage({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Site</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Score</TableHead>
-                <TableHead>Última auditoria</TableHead>
+                <TableHead>{t("colSite")}</TableHead>
+                <TableHead>{t("colClient")}</TableHead>
+                <TableHead>{t("colScore")}</TableHead>
+                <TableHead>{t("colLastAudit")}</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
@@ -107,17 +114,24 @@ export default async function SeoPage({
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {site.latestAudit
-                      ? formatDate(site.latestAudit.created_at)
-                      : "Nunca auditado"}
+                      ? formatDate(
+                          site.latestAudit.created_at,
+                          timeZone,
+                          locale,
+                        )
+                      : t("neverAudited")}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
-                      <RunAuditButton siteId={site.id} label="Auditar" />
+                      <RunAuditButton
+                        siteId={site.id}
+                        label={t("auditShort")}
+                      />
                       <Link
                         href={`/app/seo/${site.id}`}
                         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
                       >
-                        Abrir
+                        {t("open")}
                         <ArrowUpRight className="size-3.5" />
                       </Link>
                     </div>

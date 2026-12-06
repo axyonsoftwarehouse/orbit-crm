@@ -38,7 +38,10 @@ export function TicketPriorityBadge({ priority }: { priority: number }) {
 }
 
 export function TicketTypeBadge({ type }: { type: number }) {
+  const t = useTranslations("supportSeo.tickets.types")
   const config = TICKET_TYPES[type as keyof typeof TICKET_TYPES]
   if (!config) return null
-  return <Badge variant="outline">{config.label}</Badge>
+  return (
+    <Badge variant="outline">{t(String(type) as "1" | "2" | "3" | "4")}</Badge>
+  )
 }

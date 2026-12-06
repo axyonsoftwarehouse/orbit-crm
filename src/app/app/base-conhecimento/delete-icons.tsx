@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 import {
   deleteFaqAction,
@@ -38,34 +39,37 @@ function DeleteForm({
 }
 
 export function DeleteArticleIcon({ id }: { id: string }) {
+  const t = useTranslations("supportSeo.kb.delete")
   return (
     <DeleteForm
       action={deleteKbArticleAction}
       id={id}
-      message="Excluir este artigo?"
-      label="Excluir artigo"
+      message={t("confirmArticle")}
+      label={t("ariaArticle")}
     />
   )
 }
 
 export function DeleteCategoryIcon({ id }: { id: string }) {
+  const t = useTranslations("supportSeo.kb.delete")
   return (
     <DeleteForm
       action={deleteKbCategoryAction}
       id={id}
-      message="Excluir esta categoria?"
-      label="Excluir categoria"
+      message={t("confirmCategory")}
+      label={t("ariaCategory")}
     />
   )
 }
 
 export function DeleteFaqIcon({ id }: { id: string }) {
+  const t = useTranslations("supportSeo.kb.delete")
   return (
     <DeleteForm
       action={deleteFaqAction}
       id={id}
-      message="Excluir esta FAQ?"
-      label="Excluir FAQ"
+      message={t("confirmFaq")}
+      label={t("ariaFaq")}
     />
   )
 }

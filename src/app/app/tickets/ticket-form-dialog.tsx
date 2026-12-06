@@ -47,6 +47,8 @@ export function TicketFormDialog({
   members: { user_id: string; full_name: string | null }[]
   label: string
 }) {
+  const t = useTranslations("supportSeo.tickets")
+  const tc = useTranslations("common")
   const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const action = ticket ? updateTicketAction : createTicketAction
@@ -79,13 +81,13 @@ export function TicketFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{ticket ? "Editar ticket" : "Novo ticket"}</DialogTitle>
+          <DialogTitle>{ticket ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {ticket ? <input type="hidden" name="id" value={ticket.id} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="ticket-subject">Assunto *</Label>
+            <Label htmlFor="ticket-subject">{t("form.subject")}</Label>
             <Input
               id="ticket-subject"
               name="subject"
@@ -96,7 +98,7 @@ export function TicketFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="ticket-status">Status</Label>
+              <Label htmlFor="ticket-status">{t("form.status")}</Label>
               <select
                 id="ticket-status"
                 name="status"
@@ -111,7 +113,7 @@ export function TicketFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ticket-priority">Prioridade</Label>
+              <Label htmlFor="ticket-priority">{t("form.priority")}</Label>
               <select
                 id="ticket-priority"
                 name="priority"
@@ -126,29 +128,29 @@ export function TicketFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ticket-type">Tipo</Label>
+              <Label htmlFor="ticket-type">{t("form.type")}</Label>
               <select
                 id="ticket-type"
                 name="type"
                 defaultValue={String(ticket?.type ?? 3)}
                 className={fieldClass}
               >
-                {Object.entries(TICKET_TYPES).map(([value, config]) => (
+                {Object.keys(TICKET_TYPES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {t(`types.${value as "1" | "2" | "3" | "4"}`)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ticket-department">Departamento</Label>
+              <Label htmlFor="ticket-department">{t("form.department")}</Label>
               <select
                 id="ticket-department"
                 name="department_id"
                 defaultValue={ticket?.department_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {departments.map((department) => (
                   <option key={department.id} value={department.id}>
                     {department.name}
@@ -157,14 +159,14 @@ export function TicketFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ticket-company">Cliente</Label>
+              <Label htmlFor="ticket-company">{t("form.client")}</Label>
               <select
                 id="ticket-company"
                 name="company_id"
                 defaultValue={ticket?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -173,14 +175,14 @@ export function TicketFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ticket-assignee">Responsável</Label>
+              <Label htmlFor="ticket-assignee">{t("form.assignee")}</Label>
               <select
                 id="ticket-assignee"
                 name="assignee_id"
                 defaultValue={ticket?.assignee_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Ninguém —</option>
+                <option value="">{t("form.nobody")}</option>
                 {members.map((member) => (
                   <option key={member.user_id} value={member.user_id}>
                     {member.full_name ?? member.user_id}
@@ -189,14 +191,14 @@ export function TicketFormDialog({
               </select>
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="ticket-project">Projeto</Label>
+              <Label htmlFor="ticket-project">{t("form.project")}</Label>
               <select
                 id="ticket-project"
                 name="project_id"
                 defaultValue={ticket?.project_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tc("noneDash")}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -207,7 +209,7 @@ export function TicketFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ticket-details">Descrição</Label>
+            <Label htmlFor="ticket-details">{t("form.description")}</Label>
             <Textarea
               id="ticket-details"
               name="details"
@@ -222,10 +224,10 @@ export function TicketFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

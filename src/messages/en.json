@@ -1751,5 +1751,202 @@
         "deleteGroup": "Delete group"
       }
     }
+  },
+  "supportSeo": {
+    "tickets": {
+      "title": "Tickets",
+      "subtitle": "{total, plural, one {# ticket} other {# tickets}} · support and customer care.",
+      "new": "New ticket",
+      "edit": "Edit ticket",
+      "colNumber": "Number",
+      "colSubject": "Subject",
+      "colClient": "Client",
+      "colDepartment": "Department",
+      "colAssignee": "Assignee",
+      "colPriority": "Priority",
+      "colStatus": "Status",
+      "colUpdated": "Updated",
+      "empty": "No tickets yet.",
+      "types": {
+        "1": "Bug",
+        "2": "Request",
+        "3": "Question",
+        "4": "Incident"
+      },
+      "form": {
+        "subject": "Subject *",
+        "status": "Status",
+        "priority": "Priority",
+        "type": "Type",
+        "department": "Department",
+        "client": "Client",
+        "assignee": "Assignee",
+        "nobody": "— Unassigned —",
+        "project": "Project",
+        "description": "Description"
+      },
+      "confirmDelete": "Delete this ticket?",
+      "detail": {
+        "description": "Description",
+        "noDescription": "No description.",
+        "conversation": "Conversation ({count})",
+        "noReplies": "No replies yet.",
+        "userFallback": "User",
+        "internalNoteSuffix": " · internal note",
+        "replyPlaceholder": "Write a reply...",
+        "internalNote": "Internal note",
+        "reply": "Reply",
+        "confirmRemoveReply": "Remove this reply?",
+        "removeReplyAria": "Remove reply",
+        "assistantIntro": "Ask for a ticket summary, search the knowledge base for a solution, or draft a reply.",
+        "assistantPlaceholder": "e.g., suggest a reply for the client",
+        "details": "Details",
+        "client": "Client",
+        "contact": "Contact",
+        "department": "Department",
+        "assignee": "Assignee",
+        "project": "Project",
+        "openedAt": "Opened on",
+        "closedAt": "Closed on",
+        "updateStatus": "Update"
+      }
+    },
+    "kb": {
+      "title": "Knowledge base",
+      "subtitle": "{articles, plural, one {# article} other {# articles}} · {faqs} FAQ · {categories, plural, one {# category} other {# categories}}",
+      "tabs": {
+        "articles": "Articles",
+        "categories": "Categories",
+        "faq": "FAQ"
+      },
+      "newArticle": "New article",
+      "editArticle": "Edit article",
+      "newCategory": "New category",
+      "newFaq": "New FAQ",
+      "allCategories": "All",
+      "emptyCategories": "No categories yet.",
+      "emptyFaqs": "No FAQs yet.",
+      "emptyArticles": "No articles yet.",
+      "published": "Published",
+      "draft": "Draft",
+      "views": "{count, plural, one {# view} other {# views}}",
+      "updatedAt": "Updated on {date}",
+      "content": "Content",
+      "noContent": "No content.",
+      "articleForm": {
+        "title": "Title *",
+        "category": "Category",
+        "noCategory": "— None —",
+        "publishedCheckbox": "Published (visible to clients)",
+        "excerpt": "Summary",
+        "content": "Content"
+      },
+      "categoryForm": {
+        "name": "Name *",
+        "description": "Description"
+      },
+      "faqForm": {
+        "question": "Question *",
+        "answer": "Answer",
+        "publishedCheckbox": "Published (visible to clients)"
+      },
+      "delete": {
+        "confirmArticle": "Delete this article?",
+        "ariaArticle": "Delete article",
+        "confirmCategory": "Delete this category?",
+        "ariaCategory": "Delete category",
+        "confirmFaq": "Delete this FAQ?",
+        "ariaFaq": "Delete FAQ"
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "subtitle": "{total, plural, one {# monitored site} other {# monitored sites}} with technical and content audits.",
+      "newSite": "New site",
+      "newSiteTitle": "New monitored site",
+      "emptyTitle": "No monitored sites",
+      "emptyDescription": "Add a client URL to run the first audit.",
+      "colSite": "Site",
+      "colClient": "Client",
+      "colScore": "Score",
+      "colLastAudit": "Last audit",
+      "neverAudited": "Never audited",
+      "auditShort": "Audit",
+      "auditNow": "Audit now",
+      "auditing": "Auditing...",
+      "open": "Open",
+      "intervals": {
+        "0": "Manual",
+        "1": "Daily",
+        "7": "Weekly",
+        "30": "Monthly"
+      },
+      "badges": {
+        "noScore": "No score",
+        "running": "Running",
+        "error": "Error",
+        "completed": "Completed",
+        "pass": "OK",
+        "warn": "Warning",
+        "fail": "Failed",
+        "major": "Critical",
+        "moderate": "Moderate",
+        "minor": "Minor"
+      },
+      "categories": {
+        "Conteúdo": "Content",
+        "Técnico": "Technical",
+        "Performance": "Performance",
+        "Segurança": "Security",
+        "Social": "Social"
+      },
+      "form": {
+        "url": "URL *",
+        "urlPlaceholder": "https://example.com",
+        "name": "Name",
+        "namePlaceholder": "Company website",
+        "client": "Client",
+        "monitoring": "Automatic monitoring",
+        "hint": "The audit checks the homepage and follows HTTP redirects. Internal sites or private addresses are blocked.",
+        "adding": "Adding...",
+        "add": "Add"
+      },
+      "confirmDelete": "Remove this site and its audit history?",
+      "detail": {
+        "noClient": "No client linked",
+        "pdf": "PDF",
+        "generateAi": "Generate AI summary",
+        "generatingAi": "Generating...",
+        "noAuditTitle": "No audits yet",
+        "noAuditDescription": "Run the first audit to see the score and detected issues.",
+        "runAudit": "Run audit",
+        "failedTitle": "Audit failed",
+        "failedFallback": "Could not run the audit.",
+        "executedAt": "Run on {date}.",
+        "runningTitle": "Audit in progress",
+        "runningDescription": "The page is being analyzed. Refresh shortly.",
+        "score": "Score",
+        "of100": "out of 100 points",
+        "checks": "Checks",
+        "passed": "Passed",
+        "issues": "Issues",
+        "executedAtShort": "Run on {date}",
+        "warningsAndFailures": "· {warnings, plural, one {# warning} other {# warnings}}, {failed, plural, one {# failure} other {# failures}}",
+        "aiSummary": "AI Summary",
+        "noDetails": "No details saved for this audit.",
+        "monitoringTitle": "Automatic monitoring",
+        "frequency": "Frequency",
+        "nextRun": "Next run: {date}",
+        "noNextRun": "No next run scheduled.",
+        "historyTitle": "History",
+        "colDate": "Date",
+        "colStatus": "Status",
+        "colScore": "Score",
+        "colChecks": "Checks",
+        "colIssues": "Issues",
+        "emptyHistory": "No audits recorded.",
+        "lastCheck": "Last check: {date}."
+      }
+    }
   }
 }

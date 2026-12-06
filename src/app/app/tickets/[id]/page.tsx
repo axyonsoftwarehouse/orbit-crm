@@ -11,10 +11,11 @@ import {
 } from "@/components/app/ticket-bits"
 import { AttachmentsSection } from "@/components/app/attachments-section"
 import { TagPicker } from "@/components/app/tag-picker"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { statusLabel } from "@/lib/i18n/status"
 import { TICKET_STATUSES } from "@/lib/constants"
 import { formatDate, formatDateTime } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
@@ -54,7 +55,14 @@ export default async function TicketDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const ts = await getTranslations("status")
+  const [rawLocale, timeZone, t, tc, ts] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("supportSeo.tickets"),
+    getTranslations("common"),
+    getTranslations("status"),
+  ])
+  const locale = rawLocale as Locale
   const { id } = await params
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
@@ -111,7 +119,7 @@ export default async function TicketDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Tickets
+        {t("title")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -141,7 +149,7 @@ export default async function TicketDetailPage({
             companies={companyOptions}
             projects={projectOptions}
             members={members}
-            label="Editar"
+            label={tc("edit")}
           />
           <DeleteTicketButton id={ticket.id} />
         </div>
@@ -151,11 +159,13 @@ export default async function TicketDetailPage({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Descrição</CardTitle>
+              <CardTitle className="text-base">
+                {t("detail.description")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-                {ticket.details || "Sem descrição."}
+                {ticket.details || t("detail.noDescription")}
               </p>
             </CardContent>
           </Card>
@@ -163,13 +173,13 @@ export default async function TicketDetailPage({
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Conversa ({replies.length})
+                {t("detail.conversation", { count: replies.length })}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {replies.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  Nenhuma resposta ainda.
+                  {t("detail.noReplies")}
                 </p>
               ) : (
                 <ul className="space-y-3">
@@ -187,14 +197,21 @@ export default async function TicketDetailPage({
                           <span className="text-foreground font-medium">
                             {reply.author_name ??
                               reply.contact_name ??
-                              "Usuário"}
+                              t("detail.userFallback")}
                           </span>{" "}
                           ·{" "}
-                          {formatDateTime(reply.created_at, {
-                            dateStyle: "short",
-                            timeStyle: "short",
-                          })}
-                          {reply.is_internal ? " · nota interna" : ""}
+                          {formatDateTime(
+                            reply.created_at,
+                            {
+                              dateStyle: "short",
+                              timeStyle: "short",
+                            },
+                            timeZone,
+                            locale,
+                          )}
+                          {reply.is_internal
+                            ? t("detail.internalNoteSuffix")
+                            : ""}
                         </span>
                         <DeleteReplyButton id={reply.id} ticketId={ticket.id} />
                       </div>
@@ -212,7 +229,7 @@ export default async function TicketDetailPage({
                   id={TICKET_REPLY_FIELD_ID}
                   name="body"
                   rows={3}
-                  placeholder="Escreva uma resposta..."
+                  placeholder={t("detail.replyPlaceholder")}
                   required
                 />
                 <div className="flex items-center justify-between">
@@ -222,10 +239,10 @@ export default async function TicketDetailPage({
                       name="is_internal"
                       className="accent-primary size-4"
                     />
-                    Nota interna
+                    {t("detail.internalNote")}
                   </label>
                   <Button type="submit" size="sm">
-                    Responder
+                    {t("detail.reply")}
                   </Button>
                 </div>
               </form>
@@ -243,30 +260,36 @@ export default async function TicketDetailPage({
             body={{ ticketId: ticket.id }}
             enabled={isAiConfigured()}
             defaultModel={getAssistantModelId()}
-            intro="Peça um resumo do ticket, procure a solução na base de conhecimento ou gere um rascunho de resposta."
-            placeholder="Ex.: sugira uma resposta para o cliente"
+            intro={t("detail.assistantIntro")}
+            placeholder={t("detail.assistantPlaceholder")}
           />
         </div>
 
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Detalhes</CardTitle>
+              <CardTitle className="text-base">{t("detail.details")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <dl className="grid gap-3">
-                <DetailRow label="Cliente" value={company?.name ?? null} />
-                <DetailRow label="Contato" value={contactName} />
-                <DetailRow label="Departamento" value={departmentName} />
-                <DetailRow label="Responsável" value={assigneeName} />
-                <DetailRow label="Projeto" value={projectName} />
                 <DetailRow
-                  label="Aberto em"
-                  value={formatDate(ticket.created_at)}
+                  label={t("detail.client")}
+                  value={company?.name ?? null}
+                />
+                <DetailRow label={t("detail.contact")} value={contactName} />
+                <DetailRow
+                  label={t("detail.department")}
+                  value={departmentName}
+                />
+                <DetailRow label={t("detail.assignee")} value={assigneeName} />
+                <DetailRow label={t("detail.project")} value={projectName} />
+                <DetailRow
+                  label={t("detail.openedAt")}
+                  value={formatDate(ticket.created_at, timeZone, locale)}
                 />
                 <DetailRow
-                  label="Fechado em"
-                  value={formatDate(ticket.closed_at)}
+                  label={t("detail.closedAt")}
+                  value={formatDate(ticket.closed_at, timeZone, locale)}
                 />
               </dl>
             </CardContent>
@@ -289,7 +312,7 @@ export default async function TicketDetailPage({
               ))}
             </select>
             <Button type="submit" variant="outline" size="sm">
-              Atualizar
+              {t("detail.updateStatus")}
             </Button>
           </form>
         </div>
