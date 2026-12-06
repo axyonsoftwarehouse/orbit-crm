@@ -2154,5 +2154,129 @@
         "markPublished": "Als veröffentlicht markieren"
       }
     }
+  },
+  "analytics": {
+    "goals": {
+      "title": "Ziele",
+      "subtitle": "{total, plural, one {# Ziel} other {# Ziele}} · Zielerreichung nach Zeitraum verfolgen.",
+      "new": "Neues Ziel",
+      "edit": "Ziel bearbeiten",
+      "empty": "Noch keine Ziele angelegt.",
+      "ofTarget": "von {target}",
+      "percentOfGoal": "{progress}% des Ziels",
+      "confirmDelete": "Dieses Ziel löschen?",
+      "metrics": {
+        "revenue": "Umsatz",
+        "revenueOption": "Umsatz (R$)",
+        "leads": "Neue Leads",
+        "hours": "Abrechenbare Stunden"
+      },
+      "form": {
+        "title": "Titel",
+        "metric": "Kennzahl",
+        "startDate": "Beginn *",
+        "endDate": "Ende *",
+        "target": "Zielwert *"
+      }
+    },
+    "reports": {
+      "title": "Berichte",
+      "subtitle": "Lead-Funnel, Finanzen, Rentabilität, Produktivität, Ausgaben und Stunden.",
+      "ranges": {
+        "30": "30 Tage",
+        "90": "90 Tage",
+        "365": "12 Monate"
+      },
+      "allClients": "Alle Kunden",
+      "allProjects": "Alle Projekte",
+      "filter": "Filtern",
+      "clear": "Zurücksetzen",
+      "noData": "Keine Daten.",
+      "leads": {
+        "title": "Lead-Funnel",
+        "statLeads": "Leads",
+        "statWon": "Gewonnen ({rate}%)",
+        "statPipeline": "Pipeline-Wert",
+        "conversionBySource": "Konversion nach Quelle",
+        "colSource": "Quelle",
+        "colLeads": "Leads",
+        "colWon": "Gewonnen",
+        "colConversion": "Konversion",
+        "colWonValue": "Gewonnener Wert"
+      },
+      "finance": {
+        "title": "Finanzen ({days}T)",
+        "statBilled": "Abgerechnet",
+        "statReceived": "Eingegangen",
+        "statOpen": "Offen",
+        "revenue6Months": "Umsatz (6 Monate)",
+        "topClients": "Top-Kunden nach Umsatz"
+      },
+      "profitability": {
+        "title": "Rentabilität ({days}T)",
+        "byProject": "Nach Projekt",
+        "byClient": "Nach Kunde",
+        "colProject": "Projekt",
+        "colClient": "Kunde",
+        "colBilled": "Abgerechnet",
+        "colExpenses": "Ausgaben",
+        "colMargin": "Marge"
+      },
+      "productivity": {
+        "title": "Team-Produktivität ({days}T)",
+        "colPerson": "Person",
+        "colTasksDone": "Erledigte Aufgaben",
+        "colHours": "Stunden",
+        "colBillable": "Abrechenbarer Wert"
+      },
+      "expenses": {
+        "title": "Ausgaben ({days}T)",
+        "statTotal": "Gesamt",
+        "statBillable": "Abrechenbar",
+        "statCount": "Buchungen",
+        "byCategory": "Nach Kategorie",
+        "byProject": "Nach Projekt"
+      },
+      "hours": {
+        "title": "Stunden ({days}T)",
+        "statTotal": "Gesamtstunden",
+        "statBillable": "Abrechenbar",
+        "statBillableValue": "Abrechenbarer Wert",
+        "byProject": "Nach Projekt",
+        "byPerson": "Nach Person"
+      }
+    },
+    "activities": {
+      "title": "Aktivitäten",
+      "subtitle": "{total, plural, one {# Eintrag} other {# Einträge}} · Audit-Protokoll des Unternehmens.",
+      "allEntities": "Alle Bereiche",
+      "filter": "Filtern",
+      "clear": "Zurücksetzen",
+      "colDate": "Datum",
+      "colUser": "Benutzer",
+      "colEntity": "Bereich",
+      "colAction": "Aktion",
+      "empty": "Noch keine Aktivitäten protokolliert.",
+      "systemActor": "System",
+      "view": "Ansehen",
+      "entities": {
+        "companies": "Kunde",
+        "contacts": "Kontakt",
+        "projects": "Projekt",
+        "tasks": "Aufgabe",
+        "invoices": "Rechnung",
+        "payments": "Zahlung",
+        "estimates": "Angebot",
+        "expenses": "Ausgabe",
+        "contracts": "Vertrag",
+        "leads": "Lead",
+        "tickets": "Ticket"
+      },
+      "actions": {
+        "insert": "erstellt",
+        "update": "aktualisiert",
+        "delete": "gelöscht"
+      }
+    }
   }
 }

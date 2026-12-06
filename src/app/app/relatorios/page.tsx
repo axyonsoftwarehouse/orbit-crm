@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTranslations } from "next-intl/server"
 import {
   BarChart3,
   Clock,
@@ -21,16 +22,13 @@ import { StatCard } from "@/components/app/stat-card"
 import { StatusPill } from "@/components/app/status-pill"
 import { cn } from "@/lib/utils"
 import { formatMoney } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { formatDuration } from "@/server/queries/time"
 import { getReportData } from "@/server/queries/reports"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 
-const RANGES = [
-  { key: "30", label: "30 dias" },
-  { key: "90", label: "90 dias" },
-  { key: "365", label: "12 meses" },
-]
+const RANGE_KEYS = ["30", "90", "365"] as const
 
 const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2 text-sm outline-none focus-visible:ring-3"
@@ -46,11 +44,18 @@ export default async function RelatoriosPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const data = await getReportData(active.tenantId, {
-    days: Number(range),
-    companyId: company,
-    projectId: project,
-  })
+  const [rawLocale, t, tc, data] = await Promise.all([
+    getLocale(),
+    getTranslations("analytics.reports"),
+    getTranslations("common"),
+    getReportData(active.tenantId, {
+      days: Number(range),
+      companyId: company,
+      projectId: project,
+    }),
+  ])
+  const locale = rawLocale as Locale
+  const money = (value: number) => formatMoney(value, "BRL", locale)
 
   const {
     companyOptions,
@@ -104,23 +109,20 @@ export default async function RelatoriosPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Relatórios</h1>
-          <p className="text-muted-foreground text-sm">
-            Funil de leads, financeiro, rentabilidade, produtividade, despesas e
-            horas.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
         <div className="bg-muted inline-flex items-center gap-1 rounded-full p-1">
-          {RANGES.map((item) => (
+          {RANGE_KEYS.map((key) => (
             <Link
-              key={item.key}
-              href={rangeHref(item.key)}
+              key={key}
+              href={rangeHref(key)}
               className={cn(
                 "rounded-full px-3 py-1 text-sm",
-                range === item.key && "bg-card font-medium shadow-sm",
+                range === key && "bg-card font-medium shadow-sm",
               )}
             >
-              {item.label}
+              {t(`ranges.${key}`)}
             </Link>
           ))}
         </div>
@@ -137,7 +139,7 @@ export default async function RelatoriosPage({
           defaultValue={company ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os clientes</option>
+          <option value="">{t("allClients")}</option>
           {companyOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -149,7 +151,7 @@ export default async function RelatoriosPage({
           defaultValue={project ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os projetos</option>
+          <option value="">{t("allProjects")}</option>
           {projectOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -157,14 +159,14 @@ export default async function RelatoriosPage({
           ))}
         </select>
         <Button type="submit" variant="outline" size="sm">
-          Filtrar
+          {t("filter")}
         </Button>
         {hasFilter ? (
           <Link
             href={`/app/relatorios?range=${range}`}
             className="text-muted-foreground text-sm hover:underline"
           >
-            Limpar
+            {t("clear")}
           </Link>
         ) : null}
       </form>
@@ -173,26 +175,30 @@ export default async function RelatoriosPage({
       <Card>
         <CardHeader className="flex-row items-center gap-2">
           <Target className="text-primary size-4" />
-          <CardTitle className="text-base">Funil de leads</CardTitle>
-          <ExportLink href={exportHref("leads")} className="ml-auto" />
+          <CardTitle className="text-base">{t("leads.title")}</CardTitle>
+          <ExportLink
+            href={exportHref("leads")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Leads"
+              label={t("leads.statLeads")}
               value={String(leadTotal)}
               icon={Target}
               tone="primary"
             />
             <StatCard
-              label={`Ganhos (${conversion}%)`}
+              label={t("leads.statWon", { rate: conversion })}
               value={String(wonCount)}
               icon={BarChart3}
               tone="green"
             />
             <StatCard
-              label="Valor no pipeline"
-              value={formatMoney(pipelineValue)}
+              label={t("leads.statPipeline")}
+              value={money(pipelineValue)}
               icon={Wallet}
               tone="blue"
             />
@@ -218,7 +224,7 @@ export default async function RelatoriosPage({
                 </div>
                 <span className="w-10 text-right">{row.count}</span>
                 <span className="text-muted-foreground w-28 text-right text-xs">
-                  {formatMoney(row.value)}
+                  {money(row.value)}
                 </span>
               </div>
             ))}
@@ -227,17 +233,25 @@ export default async function RelatoriosPage({
           {conversionRows.length > 0 ? (
             <div className="space-y-2">
               <div className="text-muted-foreground text-xs">
-                Conversão por origem
+                {t("leads.conversionBySource")}
               </div>
               <div className="overflow-hidden rounded-xl border">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Origem</TableHead>
-                      <TableHead className="text-right">Leads</TableHead>
-                      <TableHead className="text-right">Ganhos</TableHead>
-                      <TableHead className="text-right">Conversão</TableHead>
-                      <TableHead className="text-right">Valor ganho</TableHead>
+                      <TableHead>{t("leads.colSource")}</TableHead>
+                      <TableHead className="text-right">
+                        {t("leads.colLeads")}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t("leads.colWon")}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t("leads.colConversion")}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t("leads.colWonValue")}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -254,7 +268,7 @@ export default async function RelatoriosPage({
                           {row.rate}%
                         </TableCell>
                         <TableCell className="text-right">
-                          {formatMoney(row.wonValue)}
+                          {money(row.wonValue)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -270,26 +284,32 @@ export default async function RelatoriosPage({
       <Card>
         <CardHeader className="flex-row items-center gap-2">
           <Wallet className="text-primary size-4" />
-          <CardTitle className="text-base">Financeiro ({range}d)</CardTitle>
-          <ExportLink href={exportHref("financeiro")} className="ml-auto" />
+          <CardTitle className="text-base">
+            {t("finance.title", { days: range })}
+          </CardTitle>
+          <ExportLink
+            href={exportHref("financeiro")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Faturado"
-              value={formatMoney(billed)}
+              label={t("finance.statBilled")}
+              value={money(billed)}
               icon={Wallet}
               tone="primary"
             />
             <StatCard
-              label="Recebido"
-              value={formatMoney(received)}
+              label={t("finance.statReceived")}
+              value={money(received)}
               icon={Wallet}
               tone="green"
             />
             <StatCard
-              label="Em aberto"
-              value={formatMoney(open)}
+              label={t("finance.statOpen")}
+              value={money(open)}
               icon={Wallet}
               tone="yellow"
             />
@@ -297,17 +317,17 @@ export default async function RelatoriosPage({
 
           <div>
             <div className="text-muted-foreground mb-2 text-xs">
-              Faturamento (6 meses)
+              {t("finance.revenue6Months")}
             </div>
             <div className="flex h-40 items-end gap-4">
               {months.map((month) => (
                 <div
                   key={month.key}
                   className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={formatMoney(month.total)}
+                  title={money(month.total)}
                 >
                   <span className="text-muted-foreground text-[10px]">
-                    {formatMoney(month.total)}
+                    {money(month.total)}
                   </span>
                   <div
                     className="w-full rounded-t-md bg-[#0062ff]"
@@ -326,7 +346,7 @@ export default async function RelatoriosPage({
           {topClients.length > 0 ? (
             <div className="space-y-2">
               <div className="text-muted-foreground text-xs">
-                Top clientes por faturamento
+                {t("finance.topClients")}
               </div>
               {topClients.map(([name, value]) => (
                 <div
@@ -334,7 +354,7 @@ export default async function RelatoriosPage({
                   className="flex items-center justify-between text-sm"
                 >
                   <span className="truncate">{name}</span>
-                  <span className="font-medium">{formatMoney(value)}</span>
+                  <span className="font-medium">{money(value)}</span>
                 </div>
               ))}
             </div>
@@ -346,12 +366,36 @@ export default async function RelatoriosPage({
       <Card>
         <CardHeader className="flex-row items-center gap-2">
           <TrendingUp className="text-primary size-4" />
-          <CardTitle className="text-base">Rentabilidade ({range}d)</CardTitle>
-          <ExportLink href={exportHref("rentabilidade")} className="ml-auto" />
+          <CardTitle className="text-base">
+            {t("profitability.title", { days: range })}
+          </CardTitle>
+          <ExportLink
+            href={exportHref("rentabilidade")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent className="grid gap-6 lg:grid-cols-2">
-          <ProfitTable title="Por projeto" rows={profitByProject} />
-          <ProfitTable title="Por cliente" rows={profitByClient} />
+          <ProfitTable
+            title={t("profitability.byProject")}
+            entityLabel={t("profitability.colProject")}
+            billedLabel={t("profitability.colBilled")}
+            expensesLabel={t("profitability.colExpenses")}
+            marginLabel={t("profitability.colMargin")}
+            noDataLabel={t("noData")}
+            locale={locale}
+            rows={profitByProject}
+          />
+          <ProfitTable
+            title={t("profitability.byClient")}
+            entityLabel={t("profitability.colClient")}
+            billedLabel={t("profitability.colBilled")}
+            expensesLabel={t("profitability.colExpenses")}
+            marginLabel={t("profitability.colMargin")}
+            noDataLabel={t("noData")}
+            locale={locale}
+            rows={profitByClient}
+          />
         </CardContent>
       </Card>
 
@@ -360,25 +404,31 @@ export default async function RelatoriosPage({
         <CardHeader className="flex-row items-center gap-2">
           <BarChart3 className="text-primary size-4" />
           <CardTitle className="text-base">
-            Produtividade da equipe ({range}d)
+            {t("productivity.title", { days: range })}
           </CardTitle>
-          <ExportLink href={exportHref("produtividade")} className="ml-auto" />
+          <ExportLink
+            href={exportHref("produtividade")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent>
           {productivity.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Sem dados.</p>
+            <p className="text-muted-foreground text-sm">{t("noData")}</p>
           ) : (
             <div className="overflow-hidden rounded-xl border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Pessoa</TableHead>
+                    <TableHead>{t("productivity.colPerson")}</TableHead>
                     <TableHead className="text-right">
-                      Tarefas concluídas
+                      {t("productivity.colTasksDone")}
                     </TableHead>
-                    <TableHead className="text-right">Horas</TableHead>
                     <TableHead className="text-right">
-                      Valor faturável
+                      {t("productivity.colHours")}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {t("productivity.colBillable")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -393,7 +443,7 @@ export default async function RelatoriosPage({
                         {formatDuration(row.seconds)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatMoney(row.billableAmount)}
+                        {money(row.billableAmount)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -408,25 +458,31 @@ export default async function RelatoriosPage({
       <Card>
         <CardHeader className="flex-row items-center gap-2">
           <TrendingDown className="text-primary size-4" />
-          <CardTitle className="text-base">Despesas ({range}d)</CardTitle>
-          <ExportLink href={exportHref("despesas")} className="ml-auto" />
+          <CardTitle className="text-base">
+            {t("expenses.title", { days: range })}
+          </CardTitle>
+          <ExportLink
+            href={exportHref("despesas")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Total"
-              value={formatMoney(expenseTotal)}
+              label={t("expenses.statTotal")}
+              value={money(expenseTotal)}
               icon={TrendingDown}
               tone="yellow"
             />
             <StatCard
-              label="Faturáveis"
-              value={formatMoney(expenseBillable)}
+              label={t("expenses.statBillable")}
+              value={money(expenseBillable)}
               icon={TrendingDown}
               tone="blue"
             />
             <StatCard
-              label="Lançamentos"
+              label={t("expenses.statCount")}
               value={String(expenseCount)}
               icon={TrendingDown}
               tone="primary"
@@ -435,15 +491,17 @@ export default async function RelatoriosPage({
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-2">
-              <div className="text-muted-foreground text-xs">Por categoria</div>
+              <div className="text-muted-foreground text-xs">
+                {t("expenses.byCategory")}
+              </div>
               {topCategories.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Sem dados.</p>
+                <p className="text-muted-foreground text-sm">{t("noData")}</p>
               ) : (
                 topCategories.map(([name, value]) => (
                   <div key={name} className="space-y-1">
                     <div className="flex items-center justify-between text-sm">
                       <span className="truncate">{name}</span>
-                      <span className="font-medium">{formatMoney(value)}</span>
+                      <span className="font-medium">{money(value)}</span>
                     </div>
                     <div className="bg-muted h-2 overflow-hidden rounded-full">
                       <div
@@ -456,9 +514,11 @@ export default async function RelatoriosPage({
               )}
             </div>
             <div className="space-y-2">
-              <div className="text-muted-foreground text-xs">Por projeto</div>
+              <div className="text-muted-foreground text-xs">
+                {t("expenses.byProject")}
+              </div>
               {topExpenseProjects.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Sem dados.</p>
+                <p className="text-muted-foreground text-sm">{t("noData")}</p>
               ) : (
                 topExpenseProjects.map(([name, value]) => (
                   <div
@@ -466,7 +526,7 @@ export default async function RelatoriosPage({
                     className="flex items-center justify-between text-sm"
                   >
                     <span className="truncate">{name}</span>
-                    <span className="font-medium">{formatMoney(value)}</span>
+                    <span className="font-medium">{money(value)}</span>
                   </div>
                 ))
               )}
@@ -479,26 +539,32 @@ export default async function RelatoriosPage({
       <Card>
         <CardHeader className="flex-row items-center gap-2">
           <Clock className="text-primary size-4" />
-          <CardTitle className="text-base">Horas ({range}d)</CardTitle>
-          <ExportLink href={exportHref("horas")} className="ml-auto" />
+          <CardTitle className="text-base">
+            {t("hours.title", { days: range })}
+          </CardTitle>
+          <ExportLink
+            href={exportHref("horas")}
+            label={tc("exportCsv")}
+            className="ml-auto"
+          />
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Horas totais"
+              label={t("hours.statTotal")}
               value={formatDuration(totalSeconds)}
               icon={Clock}
               tone="primary"
             />
             <StatCard
-              label="Faturáveis"
+              label={t("hours.statBillable")}
               value={formatDuration(billableSeconds)}
               icon={Clock}
               tone="green"
             />
             <StatCard
-              label="Valor faturável"
-              value={formatMoney(billableAmount)}
+              label={t("hours.statBillableValue")}
+              value={money(billableAmount)}
               icon={Wallet}
               tone="blue"
             />
@@ -506,9 +572,11 @@ export default async function RelatoriosPage({
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-2">
-              <div className="text-muted-foreground text-xs">Por projeto</div>
+              <div className="text-muted-foreground text-xs">
+                {t("hours.byProject")}
+              </div>
               {topProjects.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Sem dados.</p>
+                <p className="text-muted-foreground text-sm">{t("noData")}</p>
               ) : (
                 topProjects.map(([name, seconds]) => (
                   <div
@@ -524,9 +592,11 @@ export default async function RelatoriosPage({
               )}
             </div>
             <div className="space-y-2">
-              <div className="text-muted-foreground text-xs">Por pessoa</div>
+              <div className="text-muted-foreground text-xs">
+                {t("hours.byPerson")}
+              </div>
               {topUsers.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Sem dados.</p>
+                <p className="text-muted-foreground text-sm">{t("noData")}</p>
               ) : (
                 topUsers.map(([name, seconds]) => (
                   <div
@@ -548,7 +618,15 @@ export default async function RelatoriosPage({
   )
 }
 
-function ExportLink({ href, className }: { href: string; className?: string }) {
+function ExportLink({
+  href,
+  label,
+  className,
+}: {
+  href: string
+  label: string
+  className?: string
+}) {
   return (
     <Link
       href={href}
@@ -557,16 +635,28 @@ function ExportLink({ href, className }: { href: string; className?: string }) {
         className,
       )}
     >
-      Exportar CSV
+      {label}
     </Link>
   )
 }
 
 function ProfitTable({
   title,
+  entityLabel,
+  billedLabel,
+  expensesLabel,
+  marginLabel,
+  noDataLabel,
+  locale,
   rows,
 }: {
   title: string
+  entityLabel: string
+  billedLabel: string
+  expensesLabel: string
+  marginLabel: string
+  noDataLabel: string
+  locale: Locale
   rows: {
     id: string
     label: string
@@ -579,18 +669,16 @@ function ProfitTable({
     <div className="space-y-2">
       <div className="text-muted-foreground text-xs">{title}</div>
       {rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Sem dados.</p>
+        <p className="text-muted-foreground text-sm">{noDataLabel}</p>
       ) : (
         <div className="overflow-hidden rounded-xl border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>
-                  {title === "Por cliente" ? "Cliente" : "Projeto"}
-                </TableHead>
-                <TableHead className="text-right">Faturado</TableHead>
-                <TableHead className="text-right">Despesas</TableHead>
-                <TableHead className="text-right">Margem</TableHead>
+                <TableHead>{entityLabel}</TableHead>
+                <TableHead className="text-right">{billedLabel}</TableHead>
+                <TableHead className="text-right">{expensesLabel}</TableHead>
+                <TableHead className="text-right">{marginLabel}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -598,10 +686,10 @@ function ProfitTable({
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.label}</TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(row.revenue)}
+                    {formatMoney(row.revenue, "BRL", locale)}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(row.expense)}
+                    {formatMoney(row.expense, "BRL", locale)}
                   </TableCell>
                   <TableCell
                     className={cn(
@@ -609,7 +697,7 @@ function ProfitTable({
                       row.margin >= 0 ? "text-emerald-600" : "text-red-600",
                     )}
                   >
-                    {formatMoney(row.margin)}
+                    {formatMoney(row.margin, "BRL", locale)}
                   </TableCell>
                 </TableRow>
               ))}

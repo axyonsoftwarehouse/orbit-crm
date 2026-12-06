@@ -1,49 +1,55 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Trophy } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { formatDate, formatMoney } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { listGoals, type GoalMetric } from "@/server/queries/goals"
 import { GoalFormDialog } from "./goal-form-dialog"
 import { DeleteGoalButton } from "./delete-goal-button"
 
-const METRICS: Record<
-  GoalMetric,
-  { label: string; format: (value: number) => string }
-> = {
-  revenue: { label: "Faturamento", format: (value) => formatMoney(value) },
-  leads: { label: "Novos leads", format: (value) => String(value) },
-  hours: { label: "Horas faturáveis", format: (value) => `${value} h` },
-}
-
 export default async function MetasPage() {
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const goals = await listGoals(active.tenantId)
+  const [rawLocale, timeZone, t, tc, goals] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("analytics.goals"),
+    getTranslations("common"),
+    listGoals(active.tenantId),
+  ])
+  const locale = rawLocale as Locale
+
+  const formatMetricValue = (metric: GoalMetric, value: number) => {
+    if (metric === "revenue") return formatMoney(value, "BRL", locale)
+    if (metric === "hours") return `${value} h`
+    return String(value)
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Metas</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {goals.length} meta(s) · acompanhe o alcance por período.
+            {t("subtitle", { total: goals.length })}
           </p>
         </div>
-        <GoalFormDialog label="Nova meta" />
+        <GoalFormDialog label={t("new")} />
       </div>
 
       {goals.length === 0 ? (
         <div className="text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
-          Nenhuma meta cadastrada ainda.
+          {t("empty")}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {goals.map((goal) => {
-            const metric = METRICS[goal.metric]
+            const metricLabel = t(`metrics.${goal.metric}`)
             const reached = goal.progress >= 100
             return (
               <Card key={goal.id}>
@@ -55,24 +61,27 @@ export default async function MetasPage() {
                         reached ? "text-[#3dd598]" : "text-muted-foreground",
                       )}
                     />
-                    {goal.title || metric.label}
+                    {goal.title || metricLabel}
                   </CardTitle>
                   <div className="flex items-center gap-1">
-                    <GoalFormDialog goal={goal} label="Editar" />
+                    <GoalFormDialog goal={goal} label={tc("edit")} />
                     <DeleteGoalButton id={goal.id} />
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="text-muted-foreground text-xs">
-                    {metric.label} · {formatDate(goal.period_start)} –{" "}
-                    {formatDate(goal.period_end)}
+                    {metricLabel} ·{" "}
+                    {formatDate(goal.period_start, timeZone, locale)} –{" "}
+                    {formatDate(goal.period_end, timeZone, locale)}
                   </div>
                   <div className="flex items-end justify-between">
                     <span className="font-heading text-2xl font-semibold">
-                      {metric.format(goal.achieved)}
+                      {formatMetricValue(goal.metric, goal.achieved)}
                     </span>
                     <span className="text-muted-foreground text-sm">
-                      de {metric.format(goal.target)}
+                      {t("ofTarget", {
+                        target: formatMetricValue(goal.metric, goal.target),
+                      })}
                     </span>
                   </div>
                   <div className="bg-muted h-2.5 overflow-hidden rounded-full">
@@ -85,7 +94,7 @@ export default async function MetasPage() {
                     />
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    {goal.progress}% da meta
+                    {t("percentOfGoal", { progress: goal.progress })}
                   </div>
                 </CardContent>
               </Card>

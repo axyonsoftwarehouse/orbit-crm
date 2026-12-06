@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { History } from "lucide-react"
 import {
   Table,
@@ -16,33 +17,32 @@ import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
 import { listActivityPage } from "@/server/queries/activity"
 import { formatDateTime } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 
 const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2 text-sm outline-none focus-visible:ring-3"
 
-const ENTITIES: Record<string, { label: string; base: string }> = {
-  companies: { label: "Cliente", base: "/app/clientes" },
-  contacts: { label: "Contato", base: "/app/clientes" },
-  projects: { label: "Projeto", base: "/app/projetos" },
-  tasks: { label: "Tarefa", base: "/app/tarefas" },
-  invoices: { label: "Fatura", base: "/app/faturas" },
-  payments: { label: "Pagamento", base: "/app/faturas" },
-  estimates: { label: "Orçamento", base: "/app/orcamentos" },
-  expenses: { label: "Despesa", base: "/app/despesas" },
-  contracts: { label: "Contrato", base: "/app/contratos" },
-  leads: { label: "Lead", base: "/app/leads" },
-  tickets: { label: "Ticket", base: "/app/tickets" },
-}
+const ENTITY_BASES = {
+  companies: "/app/clientes",
+  contacts: "/app/clientes",
+  projects: "/app/projetos",
+  tasks: "/app/tarefas",
+  invoices: "/app/faturas",
+  payments: "/app/faturas",
+  estimates: "/app/orcamentos",
+  expenses: "/app/despesas",
+  contracts: "/app/contratos",
+  leads: "/app/leads",
+  tickets: "/app/tickets",
+} as const
 
-const ACTIONS: Record<string, string> = {
-  insert: "criou",
-  update: "atualizou",
-  delete: "excluiu",
-}
+type EntityKey = keyof typeof ENTITY_BASES
+const ENTITY_KEYS = Object.keys(ENTITY_BASES) as EntityKey[]
+const ACTION_KEYS = new Set(["insert", "update", "delete"])
 
 function entityHref(entity: string, entityId: string | null) {
-  const config = ENTITIES[entity]
-  if (!config) return null
+  const base = ENTITY_BASES[entity as EntityKey]
+  if (!base) return null
   const perId = [
     "companies",
     "projects",
@@ -52,8 +52,8 @@ function entityHref(entity: string, entityId: string | null) {
     "leads",
     "tickets",
   ]
-  if (entityId && perId.includes(entity)) return `${config.base}/${entityId}`
-  return config.base
+  if (entityId && perId.includes(entity)) return `${base}/${entityId}`
+  return base
 }
 
 export default async function AtividadesPage({
@@ -67,19 +67,25 @@ export default async function AtividadesPage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const { rows, total } = await listActivityPage(active.tenantId, {
-    page,
-    pageSize: PAGE_SIZE,
-    entity,
-  })
+  const [rawLocale, timeZone, t, { rows, total }] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("analytics.activities"),
+    listActivityPage(active.tenantId, {
+      page,
+      pageSize: PAGE_SIZE,
+      entity,
+    }),
+  ])
+  const locale = rawLocale as Locale
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Atividades</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} registro(s) · trilha de auditoria da empresa.
+            {t("subtitle", { total })}
           </p>
         </div>
       </div>
@@ -94,22 +100,22 @@ export default async function AtividadesPage({
           defaultValue={entity ?? ""}
           className={fieldClass}
         >
-          <option value="">Todas as entidades</option>
-          {Object.entries(ENTITIES).map(([key, config]) => (
+          <option value="">{t("allEntities")}</option>
+          {ENTITY_KEYS.map((key) => (
             <option key={key} value={key}>
-              {config.label}
+              {t(`entities.${key}`)}
             </option>
           ))}
         </select>
         <Button type="submit" variant="outline" size="sm">
-          Filtrar
+          {t("filter")}
         </Button>
         {entity ? (
           <Link
             href="/app/atividades"
             className="text-muted-foreground text-sm hover:underline"
           >
-            Limpar
+            {t("clear")}
           </Link>
         ) : null}
       </form>
@@ -118,10 +124,10 @@ export default async function AtividadesPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Usuário</TableHead>
-              <TableHead>Entidade</TableHead>
-              <TableHead>Ação</TableHead>
+              <TableHead>{t("colDate")}</TableHead>
+              <TableHead>{t("colUser")}</TableHead>
+              <TableHead>{t("colEntity")}</TableHead>
+              <TableHead>{t("colAction")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -131,29 +137,43 @@ export default async function AtividadesPage({
                 <TableCell colSpan={5} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <History className="size-5" />
-                    Nenhuma atividade registrada ainda.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
             ) : (
               rows.map((row) => {
                 const href = entityHref(row.entity, row.entity_id)
+                const isKnownEntity = row.entity in ENTITY_BASES
                 return (
                   <TableRow key={row.id}>
                     <TableCell className="text-muted-foreground">
-                      {formatDateTime(row.created_at, {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {formatDateTime(
+                        row.created_at,
+                        {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        },
+                        timeZone,
+                        locale,
+                      )}
                     </TableCell>
-                    <TableCell>{row.actor?.full_name ?? "Sistema"}</TableCell>
+                    <TableCell>
+                      {row.actor?.full_name ?? t("systemActor")}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {ENTITIES[row.entity]?.label ?? row.entity}
+                        {isKnownEntity
+                          ? t(`entities.${row.entity as EntityKey}`)
+                          : row.entity}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {ACTIONS[row.action] ?? row.action}
+                      {ACTION_KEYS.has(row.action)
+                        ? t(
+                            `actions.${row.action as "insert" | "update" | "delete"}`,
+                          )
+                        : row.action}
                     </TableCell>
                     <TableCell className="text-right">
                       {href ? (
@@ -161,7 +181,7 @@ export default async function AtividadesPage({
                           href={href}
                           className="text-primary text-sm hover:underline"
                         >
-                          Ver
+                          {t("view")}
                         </Link>
                       ) : null}
                     </TableCell>
