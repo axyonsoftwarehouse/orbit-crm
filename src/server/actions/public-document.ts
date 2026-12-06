@@ -1,11 +1,11 @@
 "use server"
 
+import { translatorFor } from "@/i18n/config"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { todayIso } from "@/lib/format"
 import { resolveDocumentLink } from "@/server/document-sharing/links"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { getClientIp, isRateLimited } from "@/server/rate-limit"
-
-const INVALID = "Link inválido ou expirado."
 
 /**
  * Resposta do cliente ao orçamento pelo link público (sem login). Fluxo
@@ -17,14 +17,21 @@ export async function respondPublicEstimateAction(
   token: string,
   accept: boolean,
 ): Promise<{ status: number } | { error: string }> {
+  const locale = await resolvePublicLocale()
+  const [tCommon, tDoc] = await Promise.all([
+    translatorFor(locale, "publicDocs.common"),
+    translatorFor(locale, "publicDocs.document"),
+  ])
   const ip = await getClientIp()
   if (await isRateLimited(`doc:ip:${ip}`, 20, 600)) {
-    return { error: "Muitas tentativas. Tente novamente em instantes." }
+    return { error: tCommon("tooManyAttempts") }
   }
 
   const admin = createAdminClient()
   const link = await resolveDocumentLink(admin, token)
-  if (!link || link.rel_type !== "estimate") return { error: INVALID }
+  if (!link || link.rel_type !== "estimate") {
+    return { error: tCommon("invalidLink") }
+  }
 
   const { data } = await admin
     .from("estimates")
@@ -38,10 +45,10 @@ export async function respondPublicEstimateAction(
     status: number
     expiry_date: string | null
   } | null
-  if (!estimate) return { error: INVALID }
+  if (!estimate) return { error: tCommon("invalidLink") }
   if (estimate.status !== 2) return { status: estimate.status }
   if (estimate.expiry_date && estimate.expiry_date < todayIso()) {
-    return { error: "Este orçamento venceu." }
+    return { error: tDoc("expiredError") }
   }
 
   const next = accept ? 4 : 3

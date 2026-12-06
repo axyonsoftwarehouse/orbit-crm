@@ -1,7 +1,9 @@
 "use server"
 
 import { randomUUID } from "node:crypto"
+import { translatorFor } from "@/i18n/config"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { logger } from "@/lib/logger"
 import { todayIso } from "@/lib/format"
 import {
@@ -12,9 +14,9 @@ import {
 import { decodeSignatureDataUrl } from "@/lib/contracts/signature"
 import { signContractSchema } from "@/lib/validations/contracts"
 import { resolveDocumentLink } from "@/server/document-sharing/links"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { getClientIp, isRateLimited } from "@/server/rate-limit"
 
-const INVALID = "Link inválido ou expirado."
 const BUCKET = "contracts"
 
 type ContractRow = {
@@ -45,14 +47,21 @@ export async function signContractAction(input: {
   signature: string
   consent: boolean
 }): Promise<{ ok: true } | { error: string }> {
+  const locale = await resolvePublicLocale()
+  const [tCommon, tContract] = await Promise.all([
+    translatorFor(locale, "publicDocs.common"),
+    translatorFor(locale, "publicDocs.contract"),
+  ])
   const ip = await getClientIp()
   if (await isRateLimited(`contract:sign:${ip}`, 20, 600)) {
-    return { error: "Muitas tentativas. Tente novamente em instantes." }
+    return { error: tCommon("tooManyAttempts") }
   }
 
   const admin = createAdminClient()
   const link = await resolveDocumentLink(admin, input.token)
-  if (!link || link.rel_type !== "contract") return { error: INVALID }
+  if (!link || link.rel_type !== "contract") {
+    return { error: tCommon("invalidLink") }
+  }
 
   const { data: contractData } = await admin
     .from("contracts")
@@ -64,12 +73,14 @@ export async function signContractAction(input: {
     .is("deleted_at", null)
     .maybeSingle()
   const contract = contractData as ContractRow | null
-  if (!contract) return { error: INVALID }
+  if (!contract) return { error: tCommon("invalidLink") }
   if (contract.signed_at) return { ok: true }
 
-  const parsed = signContractSchema.safeParse(input)
+  const parsed = signContractSchema.safeParse(input, {
+    error: zodErrorMap(locale),
+  })
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? tCommon("invalidData") }
   }
 
   const signature = decodeSignatureDataUrl(parsed.data.signature)
@@ -123,7 +134,7 @@ export async function signContractAction(input: {
       contractId: contract.id,
       error: upload.error.message,
     })
-    return { error: "Não foi possível salvar a assinatura. Tente novamente." }
+    return { error: tContract("saveSignatureError") }
   }
 
   const signedAt = new Date().toISOString()

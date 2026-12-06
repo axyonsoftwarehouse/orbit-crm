@@ -1,8 +1,11 @@
 "use server"
 
+import { translatorFor } from "@/i18n/config"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { publicLeadSchema } from "@/lib/validations/public-lead"
 import { checkPlanLimitWith } from "@/server/plan-limits"
+import { resolvePublicLocale } from "@/server/public-locale"
 import { getClientIp, isRateLimited } from "@/server/rate-limit"
 import { logger } from "@/lib/logger"
 
@@ -15,28 +18,37 @@ export async function submitPublicLeadAction(
   _prevState: PublicLeadState,
   formData: FormData,
 ): Promise<PublicLeadState> {
+  const locale = await resolvePublicLocale()
+  const [tCommon, t] = await Promise.all([
+    translatorFor(locale, "publicDocs.common"),
+    translatorFor(locale, "publicDocs.webToLead"),
+  ])
+
   const slug = String(formData.get("slug") ?? "").trim()
-  if (!slug) return { error: "Formulário inválido." }
+  if (!slug) return { error: t("invalidForm") }
 
   const ip = await getClientIp()
   if (await isRateLimited(`web-lead:${ip}`, RATE_LIMIT, RATE_WINDOW_SECONDS)) {
-    return { error: "Muitas tentativas. Tente novamente em instantes." }
+    return { error: tCommon("tooManyAttempts") }
   }
 
   // Honeypot: se preenchido, é bot — finge sucesso.
   const honeypot = String(formData.get("company_website") ?? "")
   if (honeypot.length > 0) {
-    return { success: "Recebemos sua mensagem. Obrigado!" }
+    return { success: t("honeypotSuccess") }
   }
 
-  const parsed = publicLeadSchema.safeParse({
-    name: formData.get("name"),
-    email: String(formData.get("email") ?? "").trim() || undefined,
-    phone: String(formData.get("phone") ?? "").trim() || undefined,
-    message: String(formData.get("message") ?? "").trim() || undefined,
-  })
+  const parsed = publicLeadSchema.safeParse(
+    {
+      name: formData.get("name"),
+      email: String(formData.get("email") ?? "").trim() || undefined,
+      phone: String(formData.get("phone") ?? "").trim() || undefined,
+      message: String(formData.get("message") ?? "").trim() || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? tCommon("invalidData") }
   }
 
   const admin = createAdminClient()
@@ -47,13 +59,13 @@ export async function submitPublicLeadAction(
     .maybeSingle()
 
   if (!tenant || !tenant.web_to_lead_enabled) {
-    return { error: "Formulário indisponível." }
+    return { error: t("unavailable") }
   }
 
   const limit = await checkPlanLimitWith(admin, tenant.id, "leads")
   if (!limit.ok) {
     logger.warn("public-lead.plan_limit", { tenantId: tenant.id })
-    return { error: "Formulário indisponível no momento." }
+    return { error: t("unavailableNow") }
   }
 
   const { error } = await admin.from("leads").insert({
@@ -67,8 +79,8 @@ export async function submitPublicLeadAction(
 
   if (error) {
     logger.error("public-lead.insert_failed", { error: error.message })
-    return { error: "Não foi possível enviar sua mensagem. Tente novamente." }
+    return { error: t("sendError") }
   }
 
-  return { success: "Recebemos sua mensagem. Em breve entraremos em contato!" }
+  return { success: t("success") }
 }
