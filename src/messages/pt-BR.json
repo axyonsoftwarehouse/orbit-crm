@@ -170,6 +170,17 @@
       "openTasks": "Tarefas abertas",
       "hours": "Horas registradas"
     },
+    "onboarding": {
+      "title": "Primeiros passos",
+      "progress": "{done} de {total} concluídos — configure sua operação em poucos minutos.",
+      "dismiss": "Ocultar primeiros passos",
+      "steps": {
+        "brand": "Personalizar empresa e moeda",
+        "client": "Cadastrar primeiro cliente",
+        "project": "Criar primeiro projeto",
+        "invoice": "Emitir primeira fatura"
+      }
+    },
     "hoursChart": "Horas nos últimos 14 dias",
     "tasksByStatus": "Tarefas por status",
     "tasksUnit": "tarefas",

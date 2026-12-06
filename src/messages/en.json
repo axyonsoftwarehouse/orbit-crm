@@ -170,6 +170,17 @@
       "openTasks": "Open tasks",
       "hours": "Hours logged"
     },
+    "onboarding": {
+      "title": "Getting started",
+      "progress": "{done} of {total} completed — set up your workspace in a few minutes.",
+      "dismiss": "Hide getting started",
+      "steps": {
+        "brand": "Customize company & currency",
+        "client": "Add your first client",
+        "project": "Create your first project",
+        "invoice": "Issue your first invoice"
+      }
+    },
     "hoursChart": "Hours in the last 14 days",
     "tasksByStatus": "Tasks by status",
     "tasksUnit": "tasks",

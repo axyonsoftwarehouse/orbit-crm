@@ -28,6 +28,10 @@ import { getMemberships, getUser } from "@/lib/auth"
 import { endOfTodayUtc } from "@/lib/lead-activity"
 import { listOpenNextSteps } from "@/server/queries/lead-next-steps"
 import { NextStepsCard } from "@/components/app/next-steps-card"
+import {
+  OnboardingCard,
+  type OnboardingStep,
+} from "@/components/app/onboarding-card"
 import { TodayCard } from "@/components/app/assistant/today-card"
 import { getActiveTenant } from "@/lib/tenant"
 import { createClient } from "@/lib/supabase/server"
@@ -276,6 +280,35 @@ export default async function DashboardPage() {
   const recentProjects = projects.slice(0, 5)
   const recentInvoices = invoiceList.slice(0, 4)
 
+  const onboardingSteps: OnboardingStep[] = [
+    {
+      key: "brand",
+      done:
+        Boolean(active.tenant.logoUrl) ||
+        active.tenant.currency !== "BRL" ||
+        Boolean(
+          active.tenant.primaryColor &&
+          active.tenant.primaryColor.toLowerCase() !== "#0062ff",
+        ),
+      href: "/app/configuracoes",
+    },
+    {
+      key: "client",
+      done: (companies.count ?? 0) > 0,
+      href: "/app/clientes",
+    },
+    {
+      key: "project",
+      done: (projectsCount.count ?? 0) > 0 || (openTasksCount.count ?? 0) > 0,
+      href: "/app/projetos",
+    },
+    {
+      key: "invoice",
+      done: invoiceList.length > 0,
+      href: "/app/faturas",
+    },
+  ]
+
   return (
     <div className="space-y-6">
       <div>
@@ -284,6 +317,8 @@ export default async function DashboardPage() {
           {t("subtitle", { name: active.tenant.name })}
         </p>
       </div>
+
+      <OnboardingCard tenantId={tenantId} steps={onboardingSteps} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
