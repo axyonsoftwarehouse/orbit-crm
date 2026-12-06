@@ -1,14 +1,17 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { revokeInvitationAction } from "@/server/actions/team"
 
 export function RevokeInvitationButton({ id }: { id: string }) {
+  const t = useTranslations("settings.team")
+
   return (
     <form
       action={revokeInvitationAction}
       onSubmit={(event) => {
-        if (!confirm("Revogar este convite?")) event.preventDefault()
+        if (!confirm(t("confirmRevoke"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -18,7 +21,7 @@ export function RevokeInvitationButton({ id }: { id: string }) {
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Revogar
+        {t("revoke")}
       </Button>
     </form>
   )

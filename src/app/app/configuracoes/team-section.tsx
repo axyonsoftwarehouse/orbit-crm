@@ -1,3 +1,4 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import type { TeamInvitation, TeamMember } from "@/server/queries/team"
@@ -5,6 +6,7 @@ import { InviteMemberDialog } from "./invite-member-dialog"
 import { MemberRowActions } from "./member-row-actions"
 import { RevokeInvitationButton } from "./revoke-invitation-button"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 
 function initials(name: string | null, email: string | null) {
   const source = name ?? email ?? "?"
@@ -16,7 +18,7 @@ function initials(name: string | null, email: string | null) {
     .toUpperCase()
 }
 
-export function TeamSection({
+export async function TeamSection({
   members,
   invitations,
   canManage,
@@ -25,12 +27,20 @@ export function TeamSection({
   invitations: TeamInvitation[]
   canManage: boolean
 }) {
+  const [rawLocale, timeZone, t, tc] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("settings.team"),
+    getTranslations("common"),
+  ])
+  const locale = rawLocale as Locale
+
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-sm font-semibold">
-            Membros
+            {t("membersHeading")}
             <span className="text-muted-foreground ml-2 text-xs font-normal">
               {members.length}
             </span>
@@ -52,7 +62,7 @@ export function TeamSection({
                 </Avatar>
                 <div>
                   <p className="text-sm font-medium">
-                    {member.full_name ?? "Usuário"}
+                    {member.full_name ?? tc("user")}
                   </p>
                   <p className="text-muted-foreground text-xs">
                     {member.email ?? "—"}
@@ -72,7 +82,7 @@ export function TeamSection({
       {canManage && invitations.length > 0 ? (
         <div className="space-y-3">
           <h2 className="font-heading text-sm font-semibold">
-            Convites pendentes
+            {t("pendingInvitations")}
             <span className="text-muted-foreground ml-2 text-xs font-normal">
               {invitations.length}
             </span>
@@ -86,12 +96,16 @@ export function TeamSection({
                 <div>
                   <p className="text-sm">{invitation.email}</p>
                   <p className="text-muted-foreground text-xs">
-                    Expira em {formatDate(invitation.expires_at)}
+                    {t("expiresAt", {
+                      date: formatDate(invitation.expires_at, timeZone, locale),
+                    })}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary">
-                    {invitation.role === "admin" ? "Administrador" : "Membro"}
+                    {invitation.role === "admin"
+                      ? t("roleAdmin")
+                      : t("roleMember")}
                   </Badge>
                   <RevokeInvitationButton id={invitation.id} />
                 </div>

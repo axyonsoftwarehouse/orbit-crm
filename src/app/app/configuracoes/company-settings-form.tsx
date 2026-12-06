@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,6 +22,8 @@ export function CompanySettingsForm({
   logoUrl: string | null
   canEdit: boolean
 }) {
+  const t = useTranslations("settings.company")
+  const tc = useTranslations("common")
   const color = /^#[0-9a-fA-F]{6}$/.test(primaryColor ?? "")
     ? (primaryColor as string)
     : "#0062FF"
@@ -39,11 +42,11 @@ export function CompanySettingsForm({
     return (
       <div className="space-y-4 rounded-2xl border p-5">
         <div>
-          <p className="text-muted-foreground text-xs">Nome</p>
+          <p className="text-muted-foreground text-xs">{t("name")}</p>
           <p className="text-sm">{name}</p>
         </div>
         <div>
-          <p className="text-muted-foreground text-xs">Cor primária</p>
+          <p className="text-muted-foreground text-xs">{t("primaryColor")}</p>
           <span className="mt-1 inline-flex items-center gap-2 text-sm">
             <span
               className="size-4 rounded-full"
@@ -54,11 +57,11 @@ export function CompanySettingsForm({
         </div>
         {logoUrl ? (
           <div>
-            <p className="text-muted-foreground text-xs">Logo</p>
+            <p className="text-muted-foreground text-xs">{t("logo")}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoUrl}
-              alt="Logo"
+              alt={t("logo")}
               className="mt-1 h-12 w-auto rounded-md border object-contain p-1"
             />
           </div>
@@ -70,7 +73,7 @@ export function CompanySettingsForm({
   return (
     <form action={formAction} className="space-y-5 rounded-2xl border p-5">
       <div className="space-y-2">
-        <Label htmlFor="tenant-name">Nome da empresa *</Label>
+        <Label htmlFor="tenant-name">{t("nameLabel")}</Label>
         <Input
           id="tenant-name"
           name="name"
@@ -81,7 +84,7 @@ export function CompanySettingsForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="tenant-color">Cor primária</Label>
+        <Label htmlFor="tenant-color">{t("primaryColor")}</Label>
         <div className="flex items-center gap-3">
           <input
             id="tenant-color"
@@ -96,13 +99,13 @@ export function CompanySettingsForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="tenant-logo">Logo</Label>
+        <Label htmlFor="tenant-logo">{t("logo")}</Label>
         <div className="flex items-center gap-3">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logoUrl}
-              alt="Logo"
+              alt={t("logo")}
               className="h-12 w-auto rounded-md border object-contain p-1"
             />
           ) : null}
@@ -114,13 +117,11 @@ export function CompanySettingsForm({
             className="text-muted-foreground file:bg-muted block text-sm file:mr-3 file:rounded-full file:border-0 file:px-3 file:py-1.5 file:text-xs"
           />
         </div>
-        <p className="text-muted-foreground text-xs">
-          PNG, JPG ou SVG · até 2 MB.
-        </p>
+        <p className="text-muted-foreground text-xs">{t("logoHint")}</p>
       </div>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Salvando..." : "Salvar"}
+        {isPending ? tc("saving") : tc("save")}
       </Button>
     </form>
   )

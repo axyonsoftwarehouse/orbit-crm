@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Check, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,8 @@ export function WebToLeadForm({
   sources: { id: string; name: string }[]
   canManage: boolean
 }) {
+  const t = useTranslations("settings.webToLead")
+  const tc = useTranslations("common")
   const [state, formAction, isPending] = useActionState<
     TenantSettingsState,
     FormData
@@ -50,7 +53,9 @@ export function WebToLeadForm({
     return (
       <div className="space-y-2 rounded-2xl border p-5">
         <p className="text-sm">
-          Formulário público: {enabled ? "ativo" : "inativo"}
+          {t("readOnlyStatus", {
+            status: enabled ? t("statusActive") : t("statusInactive"),
+          })}
         </p>
         <p className="text-muted-foreground text-xs">/f/{slug}</p>
       </div>
@@ -60,12 +65,8 @@ export function WebToLeadForm({
   return (
     <form action={formAction} className="space-y-4 rounded-2xl border p-5">
       <div>
-        <h2 className="font-heading text-sm font-semibold">
-          Formulário público (web-to-lead)
-        </h2>
-        <p className="text-muted-foreground text-xs">
-          Capture leads por uma página pública; os envios entram como leads.
-        </p>
+        <h2 className="font-heading text-sm font-semibold">{t("title")}</h2>
+        <p className="text-muted-foreground text-xs">{t("description")}</p>
       </div>
 
       <label className="flex items-center gap-2 text-sm">
@@ -76,18 +77,18 @@ export function WebToLeadForm({
           onChange={(event) => setOn(event.target.checked)}
           className="accent-primary size-4"
         />
-        Ativar formulário público
+        {t("enableCheckbox")}
       </label>
 
       <div className="space-y-2">
-        <Label htmlFor="wtl-source">Origem dos leads captados</Label>
+        <Label htmlFor="wtl-source">{t("sourceLabel")}</Label>
         <select
           id="wtl-source"
           name="web_to_lead_source_id"
           defaultValue={sourceId ?? ""}
           className={fieldClass}
         >
-          <option value="">— Nenhuma —</option>
+          <option value="">{t("noSource")}</option>
           {sources.map((source) => (
             <option key={source.id} value={source.id}>
               {source.name}
@@ -97,7 +98,7 @@ export function WebToLeadForm({
       </div>
 
       <div className="space-y-2">
-        <Label>Link do formulário</Label>
+        <Label>{t("linkLabel")}</Label>
         <div className="flex items-center gap-2">
           <code className="bg-muted flex-1 truncate rounded-lg px-2 py-1.5 text-xs">
             /f/{slug}
@@ -113,7 +114,7 @@ export function WebToLeadForm({
       </div>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Salvando..." : "Salvar"}
+        {isPending ? tc("saving") : tc("save")}
       </Button>
     </form>
   )

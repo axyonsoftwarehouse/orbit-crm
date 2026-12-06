@@ -1,22 +1,20 @@
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Badge } from "@/components/ui/badge"
 import { EMAIL_TEMPLATES } from "@/lib/email-templates"
 import type { EmailLogRow, EmailTemplateRow } from "@/server/queries/email"
 import { EmailTemplateDialog } from "./email-template-dialog"
 import { ResetEmailTemplateButton } from "./reset-email-template-button"
 import { formatDateTime } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 
 function extractVariables(text: string) {
   const matches = text.matchAll(/\{\{(\w+)\}\}/g)
   return Array.from(new Set(Array.from(matches, (m) => m[1])))
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  sent: "Enviado",
-  skipped: "Ignorado",
-  error: "Erro",
-}
+const STATUS_KEYS = new Set(["sent", "skipped", "error"])
 
-export function EmailSection({
+export async function EmailSection({
   templates,
   log,
   canManage,
@@ -25,15 +23,22 @@ export function EmailSection({
   log: EmailLogRow[]
   canManage: boolean
 }) {
+  const [rawLocale, timeZone, t] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("settings.email"),
+  ])
+  const locale = rawLocale as Locale
+
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <h2 className="font-heading text-sm font-semibold">
-          Modelos de e-mail
+          {t("templatesHeading")}
         </h2>
         <ul className="divide-y rounded-2xl border">
           {Object.entries(EMAIL_TEMPLATES).map(([key, entry]) => {
-            const definition = entry["pt-BR"]
+            const definition = entry[locale] ?? entry["pt-BR"]
             const custom = templates[key]
             const subject = custom?.subject ?? definition.subject
             const body = custom?.body ?? definition.body
@@ -52,7 +57,7 @@ export function EmailSection({
                   <p className="flex items-center gap-2 text-sm font-medium">
                     {definition.label}
                     {custom ? (
-                      <Badge variant="secondary">personalizado</Badge>
+                      <Badge variant="secondary">{t("customBadge")}</Badge>
                     ) : null}
                   </p>
                   <p className="text-muted-foreground text-xs">
@@ -81,10 +86,12 @@ export function EmailSection({
       </div>
 
       <div className="space-y-3">
-        <h2 className="font-heading text-sm font-semibold">Envios recentes</h2>
+        <h2 className="font-heading text-sm font-semibold">
+          {t("recentHeading")}
+        </h2>
         {log.length === 0 ? (
           <p className="text-muted-foreground rounded-xl border border-dashed px-4 py-3 text-xs">
-            Nenhum e-mail registrado ainda.
+            {t("emptyLog")}
           </p>
         ) : (
           <ul className="divide-y rounded-2xl border">
@@ -106,13 +113,22 @@ export function EmailSection({
                       row.status === "error" ? "destructive" : "secondary"
                     }
                   >
-                    {STATUS_LABEL[row.status] ?? row.status}
+                    {STATUS_KEYS.has(row.status)
+                      ? t(
+                          `statuses.${row.status as "sent" | "skipped" | "error"}`,
+                        )
+                      : row.status}
                   </Badge>
                   <span className="text-muted-foreground text-xs">
-                    {formatDateTime(row.created_at, {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
+                    {formatDateTime(
+                      row.created_at,
+                      {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      },
+                      timeZone,
+                      locale,
+                    )}
                   </span>
                 </div>
               </li>
