@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,7 @@ export function SendDocumentDialog({
   documentId: string
   contacts: SendDocumentContact[]
 }) {
+  const t = useTranslations("commercial.shared")
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -43,7 +45,6 @@ export function SendDocumentDialog({
     return primary ? [primary.id] : withEmail[0] ? [withEmail[0].id] : []
   })
   const [message, setMessage] = useState("")
-  const noun = kind === "estimate" ? "orçamento" : "fatura"
 
   function toggle(id: string, checked: boolean) {
     setSelected((current) =>
@@ -63,7 +64,7 @@ export function SendDocumentDialog({
         toast.error(result.error)
         return
       }
-      toast.success(result.success ?? "Enviado.")
+      toast.success(result.success ?? t("sentFallback"))
       setOpen(false)
       setMessage("")
       router.refresh()
@@ -74,22 +75,25 @@ export function SendDocumentDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" />}>
         <Send className="size-4" />
-        Enviar ao cliente
+        {t("sendToClient")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Enviar {noun} ao cliente</DialogTitle>
+          <DialogTitle>
+            {kind === "estimate"
+              ? t("sendEstimateTitle")
+              : t("sendInvoiceTitle")}
+          </DialogTitle>
         </DialogHeader>
 
         {withEmail.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Nenhum contato deste cliente tem e-mail. Cadastre o e-mail de um
-            contato na página do cliente para enviar.
+            {t("noEmailContacts")}
           </p>
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Destinatários</Label>
+              <Label>{t("recipients")}</Label>
               <div className="space-y-1.5">
                 {withEmail.map((contact) => (
                   <label
@@ -103,7 +107,7 @@ export function SendDocumentDialog({
                       onChange={(event) =>
                         toggle(contact.id, event.target.checked)
                       }
-                      aria-label={`Enviar para ${contact.name}`}
+                      aria-label={t("sendToAria", { name: contact.name })}
                     />
                     <span className="font-medium">{contact.name}</span>
                     <span className="text-muted-foreground">
@@ -114,19 +118,19 @@ export function SendDocumentDialog({
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="send-message">Mensagem (opcional)</Label>
+              <Label htmlFor="send-message">{t("messageOptional")}</Label>
               <Textarea
                 id="send-message"
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
                 maxLength={1000}
-                placeholder="Aparece no corpo do e-mail."
+                placeholder={t("messagePlaceholder")}
               />
             </div>
             <p className="text-muted-foreground text-xs">
-              O cliente recebe o PDF anexo e um link para ver
-              {kind === "estimate" ? " e aceitar ou recusar" : ""} o {noun} sem
-              precisar de login.
+              {kind === "estimate"
+                ? t("estimateLinkHint")
+                : t("invoiceLinkHint")}
             </p>
           </div>
         )}
@@ -136,7 +140,7 @@ export function SendDocumentDialog({
             onClick={submit}
             disabled={isPending || selected.length === 0}
           >
-            {isPending ? "Enviando..." : "Enviar"}
+            {isPending ? t("sending") : t("send")}
           </Button>
         </DialogFooter>
       </DialogContent>

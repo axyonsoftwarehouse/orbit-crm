@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,12 +28,15 @@ const fieldClass =
 export function RecordPaymentDialog({
   invoiceId,
   amountDue,
-  label = "Registrar pagamento",
+  label,
 }: {
   invoiceId: string
   amountDue: number
   label?: string
 }) {
+  const t = useTranslations("commercial.invoices.payments")
+  const ts = useTranslations("commercial.shared")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
     InvoiceFormState,
@@ -50,17 +54,19 @@ export function RecordPaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>{label}</DialogTrigger>
+      <DialogTrigger render={<Button />}>
+        {label ?? t("recordTitle")}
+      </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Registrar pagamento</DialogTitle>
+          <DialogTitle>{t("recordTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="invoice_id" value={invoiceId} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="pay-amount">Valor *</Label>
+              <Label htmlFor="pay-amount">{t("amount")}</Label>
               <Input
                 id="pay-amount"
                 name="amount"
@@ -72,7 +78,7 @@ export function RecordPaymentDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pay-date">Data *</Label>
+              <Label htmlFor="pay-date">{t("date")}</Label>
               <Input
                 id="pay-date"
                 name="payment_date"
@@ -82,7 +88,7 @@ export function RecordPaymentDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pay-mode">Forma</Label>
+              <Label htmlFor="pay-mode">{t("mode")}</Label>
               <select
                 id="pay-mode"
                 name="payment_mode"
@@ -97,13 +103,13 @@ export function RecordPaymentDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pay-tx">Transação</Label>
+              <Label htmlFor="pay-tx">{t("transaction")}</Label>
               <Input id="pay-tx" name="transaction_id" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="pay-note">Nota</Label>
+            <Label htmlFor="pay-note">{t("note")}</Label>
             <Textarea id="pay-note" name="note" rows={2} />
           </div>
 
@@ -113,10 +119,10 @@ export function RecordPaymentDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Registrar"}
+              {isPending ? ts("saving") : t("register")}
             </Button>
           </DialogFooter>
         </form>

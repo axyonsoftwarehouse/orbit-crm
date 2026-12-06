@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,7 @@ export function SendContractDialog({
   contractId: string
   contacts: ContractContact[]
 }) {
+  const t = useTranslations("commercial.contracts.sendDialog")
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -58,7 +60,7 @@ export function SendContractDialog({
         toast.error(result.error)
         return
       }
-      toast.success(result.success ?? "Contrato enviado.")
+      toast.success(result.success ?? t("sentFallback"))
       setOpen(false)
       router.refresh()
     })
@@ -70,21 +72,20 @@ export function SendContractDialog({
         render={
           <Button size="sm">
             <Send className="size-4" />
-            Enviar para assinatura
+            {t("trigger")}
           </Button>
         }
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Enviar contrato para assinatura</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Contatos</Label>
+            <Label>{t("contacts")}</Label>
             {withEmail.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                O cliente não tem contato com e-mail. Cadastre um contato para
-                enviar.
+                {t("noEmailContacts")}
               </p>
             ) : (
               withEmail.map((contact) => (
@@ -110,7 +111,7 @@ export function SendContractDialog({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="contract-message">Mensagem (opcional)</Label>
+            <Label htmlFor="contract-message">{t("messageOptional")}</Label>
             <Textarea
               id="contract-message"
               value={message}
@@ -124,7 +125,7 @@ export function SendContractDialog({
             onClick={submit}
             disabled={isPending || selected.length === 0}
           >
-            {isPending ? "Enviando…" : "Enviar"}
+            {isPending ? t("sending") : t("send")}
           </Button>
         </DialogFooter>
       </DialogContent>

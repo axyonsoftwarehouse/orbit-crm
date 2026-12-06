@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { DocumentItemsEditor } from "@/components/app/document-items-editor"
+import type { Locale } from "@/i18n/config"
 import { computeTotals, type LineItemInput } from "@/lib/documents/totals"
 import { formatMoney, todayIso } from "@/lib/format"
 import {
@@ -59,6 +61,10 @@ export function EstimateFormDialog({
   label: string
   catalog: ItemOption[]
 }) {
+  const t = useTranslations("commercial.estimates")
+  const ts = useTranslations("commercial.shared")
+  const tc = useTranslations("common")
+  const locale = useLocale() as Locale
   const [open, setOpen] = useState(false)
   const [lineItems, setLineItems] = useState<LineItemInput[]>(() =>
     toInputs(items),
@@ -127,9 +133,7 @@ export function EstimateFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>
-            {estimate ? "Editar orçamento" : "Novo orçamento"}
-          </DialogTitle>
+          <DialogTitle>{estimate ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {estimate ? (
@@ -144,14 +148,14 @@ export function EstimateFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="est-company">Cliente</Label>
+              <Label htmlFor="est-company">{ts("client")}</Label>
               <select
                 id="est-company"
                 name="company_id"
                 defaultValue={estimate?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{ts("noneOption")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -160,14 +164,14 @@ export function EstimateFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-project">Projeto</Label>
+              <Label htmlFor="est-project">{ts("project")}</Label>
               <select
                 id="est-project"
                 name="project_id"
                 defaultValue={estimate?.project_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{ts("noneOption")}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -176,7 +180,7 @@ export function EstimateFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-ref">Referência</Label>
+              <Label htmlFor="est-ref">{ts("reference")}</Label>
               <Input
                 id="est-ref"
                 name="reference_no"
@@ -184,7 +188,7 @@ export function EstimateFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-date">Data *</Label>
+              <Label htmlFor="est-date">{ts("dateRequired")}</Label>
               <Input
                 id="est-date"
                 name="date"
@@ -194,7 +198,7 @@ export function EstimateFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-expiry">Validade</Label>
+              <Label htmlFor="est-expiry">{t("expiry")}</Label>
               <Input
                 id="est-expiry"
                 name="expiry_date"
@@ -212,7 +216,7 @@ export function EstimateFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="est-discount-type">Desconto</Label>
+              <Label htmlFor="est-discount-type">{ts("discount")}</Label>
               <select
                 id="est-discount-type"
                 name="discount_type"
@@ -224,12 +228,14 @@ export function EstimateFormDialog({
                 }
                 className={fieldClass}
               >
-                <option value="before_tax">Antes de impostos</option>
-                <option value="after_tax">Depois de impostos</option>
+                <option value="before_tax">{ts("discountBeforeTax")}</option>
+                <option value="after_tax">{ts("discountAfterTax")}</option>
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-discount-percent">Desconto (%)</Label>
+              <Label htmlFor="est-discount-percent">
+                {ts("discountPercent")}
+              </Label>
               <Input
                 id="est-discount-percent"
                 name="discount_percent"
@@ -241,7 +247,7 @@ export function EstimateFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-adjustment">Ajuste</Label>
+              <Label htmlFor="est-adjustment">{ts("adjustment")}</Label>
               <Input
                 id="est-adjustment"
                 name="adjustment"
@@ -255,26 +261,28 @@ export function EstimateFormDialog({
 
           <div className="bg-muted/40 space-y-1 rounded-lg border p-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatMoney(totals.subtotal, currency)}</span>
+              <span className="text-muted-foreground">{ts("subtotal")}</span>
+              <span>{formatMoney(totals.subtotal, currency, locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Impostos</span>
-              <span>{formatMoney(totals.total_tax, currency)}</span>
+              <span className="text-muted-foreground">{ts("taxes")}</span>
+              <span>{formatMoney(totals.total_tax, currency, locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Desconto</span>
-              <span>- {formatMoney(totals.discount_total, currency)}</span>
+              <span className="text-muted-foreground">{ts("discount")}</span>
+              <span>
+                - {formatMoney(totals.discount_total, currency, locale)}
+              </span>
             </div>
             <div className="flex justify-between font-medium">
-              <span>Total</span>
-              <span>{formatMoney(totals.total, currency)}</span>
+              <span>{ts("total")}</span>
+              <span>{formatMoney(totals.total, currency, locale)}</span>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="est-client-note">Observações (cliente)</Label>
+              <Label htmlFor="est-client-note">{ts("clientNotes")}</Label>
               <Textarea
                 id="est-client-note"
                 name="client_note"
@@ -283,7 +291,7 @@ export function EstimateFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="est-terms">Termos</Label>
+              <Label htmlFor="est-terms">{ts("terms")}</Label>
               <Textarea
                 id="est-terms"
                 name="terms"
@@ -299,10 +307,10 @@ export function EstimateFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? ts("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

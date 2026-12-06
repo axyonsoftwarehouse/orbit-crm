@@ -1,14 +1,17 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { deleteContractAction } from "@/server/actions/contracts"
 
 export function DeleteContractButton({ id }: { id: string }) {
+  const t = useTranslations("commercial.contracts")
+  const tc = useTranslations("common")
   return (
     <form
       action={deleteContractAction}
       onSubmit={(event) => {
-        if (!confirm("Excluir este contrato?")) event.preventDefault()
+        if (!confirm(t("confirmDelete"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -18,7 +21,7 @@ export function DeleteContractButton({ id }: { id: string }) {
         size="sm"
         className="text-muted-foreground hover:text-destructive"
       >
-        Excluir
+        {tc("delete")}
       </Button>
     </form>
   )

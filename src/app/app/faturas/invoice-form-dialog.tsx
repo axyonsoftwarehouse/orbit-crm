@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { DocumentItemsEditor } from "@/components/app/document-items-editor"
+import type { Locale } from "@/i18n/config"
 import { computeTotals, type LineItemInput } from "@/lib/documents/totals"
 import { formatMoney, todayIso } from "@/lib/format"
 import {
@@ -60,6 +62,10 @@ export function InvoiceFormDialog({
   label: string
   catalog: ItemOption[]
 }) {
+  const t = useTranslations("commercial.invoices")
+  const ts = useTranslations("commercial.shared")
+  const tc = useTranslations("common")
+  const locale = useLocale() as Locale
   const [open, setOpen] = useState(false)
   const [lineItems, setLineItems] = useState<LineItemInput[]>(() =>
     toInputs(items),
@@ -139,7 +145,7 @@ export function InvoiceFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{invoice ? "Editar fatura" : "Nova fatura"}</DialogTitle>
+          <DialogTitle>{invoice ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {invoice ? (
@@ -154,14 +160,14 @@ export function InvoiceFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="inv-company">Cliente</Label>
+              <Label htmlFor="inv-company">{ts("client")}</Label>
               <select
                 id="inv-company"
                 name="company_id"
                 defaultValue={invoice?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{ts("noneOption")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -170,14 +176,14 @@ export function InvoiceFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-project">Projeto</Label>
+              <Label htmlFor="inv-project">{ts("project")}</Label>
               <select
                 id="inv-project"
                 name="project_id"
                 defaultValue={invoice?.project_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{ts("noneOption")}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -186,7 +192,7 @@ export function InvoiceFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-ref">Referência</Label>
+              <Label htmlFor="inv-ref">{ts("reference")}</Label>
               <Input
                 id="inv-ref"
                 name="reference_no"
@@ -194,7 +200,7 @@ export function InvoiceFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-date">Data *</Label>
+              <Label htmlFor="inv-date">{ts("dateRequired")}</Label>
               <Input
                 id="inv-date"
                 name="date"
@@ -204,7 +210,7 @@ export function InvoiceFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-due">Vencimento</Label>
+              <Label htmlFor="inv-due">{t("dueDate")}</Label>
               <Input
                 id="inv-due"
                 name="due_date"
@@ -216,10 +222,14 @@ export function InvoiceFormDialog({
 
           {isGenerated ? null : (
             <fieldset className="space-y-3 rounded-lg border p-3">
-              <legend className="px-1 text-sm font-medium">Recorrência</legend>
+              <legend className="px-1 text-sm font-medium">
+                {t("recurrence.title")}
+              </legend>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor="inv-recurrence">Repetir</Label>
+                  <Label htmlFor="inv-recurrence">
+                    {t("recurrence.repeat")}
+                  </Label>
                   <select
                     id="inv-recurrence"
                     name="recurrence_interval_months"
@@ -229,20 +239,20 @@ export function InvoiceFormDialog({
                     }
                     className={fieldClass}
                   >
-                    <option value="">Não repetir</option>
-                    {Object.entries(RECURRENCE_INTERVALS).map(
-                      ([value, config]) => (
-                        <option key={value} value={value}>
-                          {config.label}
-                        </option>
-                      ),
-                    )}
+                    <option value="">{t("recurrence.noRepeat")}</option>
+                    {Object.keys(RECURRENCE_INTERVALS).map((value) => (
+                      <option key={value} value={value}>
+                        {t(`recurrence.intervals.${value}`)}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 {recurrenceInterval ? (
                   <>
                     <div className="space-y-2">
-                      <Label htmlFor="inv-recurrence-end">Até (opcional)</Label>
+                      <Label htmlFor="inv-recurrence-end">
+                        {t("recurrence.untilOptional")}
+                      </Label>
                       <Input
                         id="inv-recurrence-end"
                         name="recurrence_end_date"
@@ -257,17 +267,14 @@ export function InvoiceFormDialog({
                         defaultChecked={invoice?.recurrence_auto_send ?? false}
                         className="accent-primary size-4"
                       />
-                      Enviar automaticamente ao cliente
+                      {t("recurrence.autoSend")}
                     </label>
                   </>
                 ) : null}
               </div>
               {recurrenceInterval ? (
                 <p className="text-muted-foreground text-xs">
-                  Esta fatura vira o modelo: na mesma data de cada período, uma
-                  nova fatura é gerada com os mesmos itens e prazo. Com o envio
-                  automático, ela vai por e-mail ao contato principal do
-                  cliente; sem ele, fica em rascunho para você revisar.
+                  {t("recurrence.autoSendHint")}
                 </p>
               ) : null}
             </fieldset>
@@ -281,7 +288,7 @@ export function InvoiceFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="inv-discount-type">Desconto</Label>
+              <Label htmlFor="inv-discount-type">{ts("discount")}</Label>
               <select
                 id="inv-discount-type"
                 name="discount_type"
@@ -293,12 +300,14 @@ export function InvoiceFormDialog({
                 }
                 className={fieldClass}
               >
-                <option value="before_tax">Antes de impostos</option>
-                <option value="after_tax">Depois de impostos</option>
+                <option value="before_tax">{ts("discountBeforeTax")}</option>
+                <option value="after_tax">{ts("discountAfterTax")}</option>
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-discount-percent">Desconto (%)</Label>
+              <Label htmlFor="inv-discount-percent">
+                {ts("discountPercent")}
+              </Label>
               <Input
                 id="inv-discount-percent"
                 name="discount_percent"
@@ -310,7 +319,7 @@ export function InvoiceFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-adjustment">Ajuste</Label>
+              <Label htmlFor="inv-adjustment">{ts("adjustment")}</Label>
               <Input
                 id="inv-adjustment"
                 name="adjustment"
@@ -324,26 +333,28 @@ export function InvoiceFormDialog({
 
           <div className="bg-muted/40 space-y-1 rounded-lg border p-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatMoney(totals.subtotal, currency)}</span>
+              <span className="text-muted-foreground">{ts("subtotal")}</span>
+              <span>{formatMoney(totals.subtotal, currency, locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Impostos</span>
-              <span>{formatMoney(totals.total_tax, currency)}</span>
+              <span className="text-muted-foreground">{ts("taxes")}</span>
+              <span>{formatMoney(totals.total_tax, currency, locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Desconto</span>
-              <span>- {formatMoney(totals.discount_total, currency)}</span>
+              <span className="text-muted-foreground">{ts("discount")}</span>
+              <span>
+                - {formatMoney(totals.discount_total, currency, locale)}
+              </span>
             </div>
             <div className="flex justify-between font-medium">
-              <span>Total</span>
-              <span>{formatMoney(totals.total, currency)}</span>
+              <span>{ts("total")}</span>
+              <span>{formatMoney(totals.total, currency, locale)}</span>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="inv-client-note">Observações (cliente)</Label>
+              <Label htmlFor="inv-client-note">{ts("clientNotes")}</Label>
               <Textarea
                 id="inv-client-note"
                 name="client_note"
@@ -352,7 +363,7 @@ export function InvoiceFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inv-terms">Termos</Label>
+              <Label htmlFor="inv-terms">{ts("terms")}</Label>
               <Textarea
                 id="inv-terms"
                 name="terms"
@@ -368,10 +379,10 @@ export function InvoiceFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? ts("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>
