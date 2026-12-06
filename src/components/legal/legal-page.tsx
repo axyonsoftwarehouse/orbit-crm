@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
 import { formatDate } from "@/lib/format"
 import {
   LEGAL,
@@ -107,12 +108,49 @@ export function LegalPage({
   )
 }
 
+/** Aviso de aceite traduzido (telas de entrada da equipe); links para as páginas legais. */
+function TranslatedConsentNote({
+  variant,
+}: {
+  variant: "signIn" | "acceptInvite"
+}) {
+  const t = useTranslations("auth.consent")
+  return (
+    <p className="text-muted-foreground mt-4 text-center text-xs leading-relaxed">
+      {t.rich(variant, {
+        terms: (chunks) => (
+          <Link
+            href={LEGAL_PATHS.terms}
+            target="_blank"
+            className="text-primary hover:underline"
+          >
+            {chunks}
+          </Link>
+        ),
+        privacy: (chunks) => (
+          <Link
+            href={LEGAL_PATHS.privacy}
+            target="_blank"
+            className="text-primary hover:underline"
+          >
+            {chunks}
+          </Link>
+        ),
+      })}
+    </p>
+  )
+}
+
 /** "Ao continuar, você concorda com..." para telas de login e convite. */
 export function LegalConsentNote({
   action = "continuar",
+  variant,
 }: {
   action?: string
+  /** Quando informado, usa o texto traduzido (`auth.consent`) em vez de `action`. */
+  variant?: "signIn" | "acceptInvite"
 }) {
+  if (variant) return <TranslatedConsentNote variant={variant} />
   return (
     <p className="text-muted-foreground mt-4 text-center text-xs leading-relaxed">
       Ao {action}, você concorda com os{" "}

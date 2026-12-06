@@ -73,8 +73,15 @@ export function sumHours(
   return Math.round((seconds / 3600) * 10) / 10
 }
 
-export function formatHours(hours: number): string {
-  return `${hours.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`
+export function formatHours(hours: number, locale = "pt-BR"): string {
+  return `${hours.toLocaleString(locale, { maximumFractionDigits: 1 })} h`
+}
+
+export type TimelineLabels = {
+  convertedLead: (name: string) => string
+  audit: (action: string, entity: string, name: string | null) => string
+  actions: Record<string, string>
+  entities: Record<string, string>
 }
 
 const ENTITY_LABELS: Record<string, { label: string; base: string | null }> = {
@@ -137,10 +144,12 @@ export function buildTimeline(
     audit: AuditEntry[]
     /** Rótulo legível por entity_id (ex.: "FAT-0003"). */
     names?: Map<string, string>
+    labels?: TimelineLabels
   },
   limit = 50,
 ): TimelineItem[] {
   const items: TimelineItem[] = []
+  const labels = input.labels
 
   for (const note of input.notes) {
     items.push({
@@ -160,7 +169,9 @@ export function buildTimeline(
       kind: "conversion",
       at: lead.converted_at,
       author: null,
-      text: `Lead "${lead.name}" convertido em cliente`,
+      text: labels
+        ? labels.convertedLead(lead.name)
+        : `Lead "${lead.name}" convertido em cliente`,
       href: `/app/leads/${lead.id}`,
     })
   }
@@ -168,8 +179,14 @@ export function buildTimeline(
   for (const entry of input.audit) {
     const config = ENTITY_LABELS[entry.entity]
     if (!config) continue
-    const action = ACTION_LABELS[entry.action] ?? entry.action
-    const name = entry.entity_id ? input.names?.get(entry.entity_id) : null
+    const action =
+      labels?.actions[entry.action] ??
+      ACTION_LABELS[entry.action] ??
+      entry.action
+    const entityLabel = labels?.entities[entry.entity] ?? config.label
+    const name = entry.entity_id
+      ? (input.names?.get(entry.entity_id) ?? null)
+      : null
     const href =
       config.base && entry.entity_id && entry.action !== "delete"
         ? `${config.base}/${entry.entity_id}`
@@ -179,7 +196,9 @@ export function buildTimeline(
       kind: "audit",
       at: entry.created_at,
       author: entry.actor_name,
-      text: `${capitalize(action)} ${config.label}${name ? ` ${name}` : ""}`,
+      text: labels
+        ? labels.audit(action, entityLabel, name)
+        : `${capitalize(action)} ${entityLabel}${name ? ` ${name}` : ""}`,
       href,
     })
   }

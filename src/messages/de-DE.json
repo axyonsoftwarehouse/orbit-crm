@@ -1,0 +1,1022 @@
+{
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "loading": "Wird geladen ...",
+    "noResults": "Keine Ergebnisse",
+    "exportCsv": "CSV exportieren",
+    "importCsv": "CSV importieren",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageSummary": "Seite {page} von {totalPages} · {total} Einträge",
+    "user": "Benutzer",
+    "someone": "Jemand",
+    "yes": "Ja",
+    "no": "Nein",
+    "remove": "Entfernen",
+    "signOut": "Abmelden",
+    "importing": "Wird importiert ...",
+    "import": "Importieren",
+    "create": "Erstellen",
+    "creating": "Wird erstellt ...",
+    "comments": {
+      "title": "Kommentare",
+      "empty": "Noch keine Kommentare.",
+      "placeholder": "Kommentar schreiben ...",
+      "submit": "Kommentieren",
+      "confirmRemove": "Diesen Kommentar entfernen?"
+    },
+    "attachments": {
+      "title": "Anhänge",
+      "empty": "Noch keine Anhänge.",
+      "attach": "Anhängen",
+      "uploading": "Wird hochgeladen ...",
+      "uploaded": "Anhang hochgeladen.",
+      "uploadFailed": "Der Anhang konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
+      "confirmRemove": "Diesen Anhang entfernen?",
+      "removeLabel": "Anhang entfernen"
+    },
+    "tags": {
+      "all": "Alle Tags",
+      "label": "Tags",
+      "removeTag": "{name} entfernen",
+      "none": "Noch keine Tags angelegt.",
+      "newTag": "Neuer Tag …",
+      "newTagTitle": "Neuer Tag",
+      "name": "Name *",
+      "color": "Farbe"
+    },
+    "csv": {
+      "file": "CSV-Datei *"
+    },
+    "customFields": {
+      "title": "Benutzerdefinierte Felder"
+    },
+    "nextSteps": {
+      "title": "Meine nächsten Schritte",
+      "overdue": "{count} überfällig",
+      "empty": "Für heute ist nichts geplant. Planen Sie den nächsten Schritt beim Erfassen einer Aktivität am Lead.",
+      "noNote": "Keine Beschreibung",
+      "done": "Erledigt",
+      "today": "Heute um {time}",
+      "tomorrow": "Morgen um {time}",
+      "yesterday": "Gestern um {time}",
+      "dateAt": "{date} um {time}"
+    }
+  },
+  "nav": {
+    "organizations": "Unternehmen",
+    "roles": {
+      "owner": "Inhaber",
+      "admin": "Administrator",
+      "member": "Mitglied"
+    },
+    "items": {
+      "overview": "Übersicht",
+      "assistant": "Assistent",
+      "clients": "Kunden",
+      "leads": "Leads",
+      "seo": "SEO",
+      "social": "Social",
+      "projects": "Projekte",
+      "tasks": "Aufgaben",
+      "timesheet": "Timesheet",
+      "calendar": "Kalender",
+      "estimates": "Angebote",
+      "invoices": "Rechnungen",
+      "items": "Artikel",
+      "expenses": "Ausgaben",
+      "contracts": "Verträge",
+      "reports": "Berichte",
+      "activities": "Aktivitäten",
+      "goals": "Ziele",
+      "tickets": "Tickets",
+      "knowledge": "Wissensdatenbank",
+      "settings": "Einstellungen",
+      "platform": "Plattform"
+    },
+    "new": {
+      "button": "Neu",
+      "client": "Kunde",
+      "lead": "Lead",
+      "project": "Projekt",
+      "task": "Aufgabe",
+      "estimate": "Angebot",
+      "invoice": "Rechnung",
+      "item": "Artikel",
+      "ticket": "Ticket"
+    },
+    "commands": {
+      "client": "Neuer Kunde",
+      "lead": "Neuer Lead",
+      "project": "Neues Projekt",
+      "task": "Neue Aufgabe",
+      "estimate": "Neues Angebot",
+      "invoice": "Neue Rechnung",
+      "item": "Neuer Artikel",
+      "ticket": "Neues Ticket",
+      "groupCreate": "Erstellen",
+      "groupGo": "Gehe zu",
+      "createKeywords": "erstellen hinzufügen neu anlegen",
+      "goKeywords": "gehe öffnen seite"
+    },
+    "search": {
+      "button": "Suchen",
+      "title": "Suchen und navigieren",
+      "placeholder": "Kunden, Leads, Aufgaben suchen … oder Befehl eingeben",
+      "label": "Suchen",
+      "searching": "Suche läuft …",
+      "empty": "Nichts gefunden.",
+      "types": {
+        "cliente": "Kunde",
+        "contato": "Kontakt",
+        "lead": "Lead",
+        "projeto": "Projekt",
+        "tarefa": "Aufgabe",
+        "ticket": "Ticket",
+        "fatura": "Rechnung",
+        "orcamento": "Angebot",
+        "seo": "SEO"
+      }
+    },
+    "userMenu": {
+      "label": "Benutzermenü"
+    },
+    "notifications": {
+      "label": "Benachrichtigungen",
+      "title": "Benachrichtigungen",
+      "markAllRead": "Alle als gelesen markieren",
+      "empty": "Hier ist nichts."
+    },
+    "theme": {
+      "toggle": "Design wechseln"
+    },
+    "noTenant": {
+      "title": "Kein Unternehmen verknüpft",
+      "description": "Ihr Konto ist noch keinem Unternehmen zugeordnet. Bitten Sie den Plattform-Administrator, Sie einzuladen.",
+      "goPlatform": "Zur Plattform"
+    }
+  },
+  "home": {
+    "title": "Übersicht",
+    "subtitle": "Zusammenfassung für {name}.",
+    "stats": {
+      "clients": "Kunden",
+      "projects": "Projekte",
+      "openTasks": "Offene Aufgaben",
+      "hours": "Erfasste Stunden"
+    },
+    "hoursChart": "Stunden der letzten 14 Tage",
+    "tasksByStatus": "Aufgaben nach Status",
+    "tasksUnit": "Aufgaben",
+    "revenue": "Umsatz (6 Monate)",
+    "recentActivity": "Letzte Aktivität",
+    "noActivity": "Noch keine Aktivität.",
+    "feed": {
+      "commented": "{name} hat kommentiert: {content}",
+      "loggedTime": "{name} hat {duration} erfasst für {project}",
+      "aProject": "ein Projekt"
+    },
+    "recentProjects": "Neueste Projekte",
+    "viewAll": "Alle anzeigen",
+    "noProjects": "Noch keine Projekte.",
+    "internal": "Intern",
+    "finance": "Finanzen",
+    "viewInvoices": "Rechnungen anzeigen",
+    "receivable": "Offen",
+    "received": "Eingegangen",
+    "monthExpenses": "Ausgaben (Monat)",
+    "today": {
+      "title": "Heute",
+      "refresh": "Aktualisieren",
+      "refreshing": "Wird aktualisiert ...",
+      "loadError": "„Heute“ konnte gerade nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "loading": "„Heute“ wird geladen ...",
+      "fallbackNote": "Automatische Zusammenfassung nicht verfügbar; es werden die wichtigsten Punkte angezeigt.",
+      "open": "Öffnen",
+      "dismiss": "Ausblenden"
+    }
+  },
+  "validation": {
+    "required": "Pflichtfeld.",
+    "tooShort": "Bitte mindestens {min} Zeichen eingeben.",
+    "tooLong": "Bitte höchstens {max} Zeichen verwenden.",
+    "invalidEmail": "Ungültige E-Mail-Adresse.",
+    "invalidUrl": "Ungültige Adresse."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Unternehmen, Team, Tags und benutzerdefinierte Felder.",
+    "saving": "Wird gespeichert...",
+    "tabs": {
+      "perfil": "Profil",
+      "empresa": "Unternehmen",
+      "equipe": "Team",
+      "tags": "Tags",
+      "campos": "Benutzerdefinierte Felder",
+      "notificacoes": "Benachrichtigungen",
+      "email": "E-Mail",
+      "captacao": "Lead-Erfassung",
+      "assistente": "Assistent"
+    },
+    "profile": {
+      "title": "Persönliche Einstellungen",
+      "description": "Gelten nur für Sie: Sprache, Zeitzone für Datumsangaben und Textgröße.",
+      "language": "Sprache",
+      "timeZone": "Zeitzone",
+      "textScale": "Textgröße"
+    },
+    "errors": {
+      "unauthenticated": "Nicht angemeldet.",
+      "invalidPrefs": "Ungültige Einstellungen.",
+      "noPrefs": "Keine Einstellungen angegeben.",
+      "invalidTimeZone": "Ungültige Zeitzone."
+    },
+    "push": {
+      "title": "Benachrichtigungen auf dem Gerät",
+      "description": "Erhalten Sie Hinweise von Orbit auch bei geschlossener App.",
+      "enable": "Benachrichtigungen auf diesem Gerät aktivieren",
+      "on": "Aktiviert ✓",
+      "disable": "Auf diesem Gerät deaktivieren",
+      "sendTest": "Testbenachrichtigung senden",
+      "quiet": "Ruhezeit: 22–7 Uhr in Ihrer Zeitzone ({timeZone}). Hinweise aus dieser Zeit kommen um 7 Uhr an.",
+      "devices": "Ihre Geräte",
+      "deviceRow": "{label} — aktiviert am {date}",
+      "remove": "Entfernen",
+      "enabled": "Benachrichtigungen auf diesem Gerät aktiviert.",
+      "enableFailed": "Die Benachrichtigungen konnten nicht aktiviert werden.",
+      "disabled": "Benachrichtigungen auf diesem Gerät deaktiviert.",
+      "disableFailed": "Die Benachrichtigungen konnten nicht deaktiviert werden.",
+      "noneReceived": "Kein Gerät hat den Test erhalten. Aktivieren Sie die Benachrichtigungen und versuchen Sie es erneut.",
+      "testSent": "Test gesendet. Prüfen Sie, ob die Benachrichtigung angekommen ist.",
+      "status": {
+        "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
+        "ios-install": "Installieren Sie Orbit zuerst auf dem iPhone: Tippen Sie auf Teilen → Zum Home-Bildschirm. Öffnen Sie Orbit dann über das Symbol und aktivieren Sie die Benachrichtigungen hier.",
+        "unavailable": "Benachrichtigungen sind momentan nicht verfügbar.",
+        "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlauben Sie sie in den Website-Einstellungen (Schlosssymbol neben der Adresse) und versuchen Sie es erneut."
+      },
+      "errors": {
+        "invalidSubscription": "Ungültige Anmeldung.",
+        "sessionExpired": "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+        "invalidDevice": "Ungültiges Gerät.",
+        "tooManyTests": "Zu viele Tests hintereinander. Bitte warten Sie eine Minute.",
+        "testTitle": "Orbit: Testbenachrichtigung",
+        "testBody": "Wenn Sie das sehen, funktionieren die Benachrichtigungen auf diesem Gerät."
+      }
+    },
+    "notifications": {
+      "title": "Benachrichtigungseinstellungen",
+      "description": "Legen Sie fest, wie Sie Hinweise erhalten möchten.",
+      "emailReminders": "Erinnerungen per E-Mail erhalten (fällige Aufgaben und überfällige Rechnungen)",
+      "inAppNote": "Benachrichtigungen in der App erscheinen in Echtzeit, unabhängig von dieser Option."
+    },
+    "saved": "Einstellungen aktualisiert.",
+    "team": {
+      "invite": "Einladen",
+      "dialogTitle": "Mitglied einladen",
+      "email": "E-Mail *",
+      "role": "Rolle",
+      "roleMember": "Mitglied",
+      "roleAdmin": "Administrator",
+      "language": "Sprache",
+      "close": "Schließen",
+      "send": "Einladung senden",
+      "sending": "Wird gesendet...",
+      "sent": "Einladung per E-Mail gesendet.",
+      "createdCopyLink": "Einladung erstellt. Kopieren Sie den Link unten und senden Sie ihn an die eingeladene Person.",
+      "errors": {
+        "noTenant": "Kein aktives Unternehmen.",
+        "noPermission": "Sie haben keine Berechtigung, Mitglieder einzuladen.",
+        "invalidEmail": "Ungültige E-Mail-Adresse",
+        "invalidData": "Ungültige Angaben.",
+        "alreadyMember": "Diese E-Mail-Adresse gehört bereits zum Unternehmen.",
+        "pendingExists": "Für diese E-Mail-Adresse liegt bereits eine offene Einladung vor."
+      }
+    }
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Kunden, Projekte und Finanzen an einem Ort.",
+      "subtitle": "Lieferungen organisieren, Stunden erfassen und mit wenigen Klicks abrechnen.",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutz"
+    },
+    "language": {
+      "label": "Sprache"
+    },
+    "consent": {
+      "signIn": "Mit der Anmeldung stimmen Sie den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
+      "acceptInvite": "Mit der Annahme der Einladung stimmen Sie den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu."
+    },
+    "login": {
+      "metaTitle": "Anmelden",
+      "subtitle": "Melden Sie sich an, um fortzufahren.",
+      "email": "E-Mail",
+      "emailPlaceholder": "name@firma.de",
+      "password": "Passwort",
+      "forgot": "Passwort vergessen?",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft...",
+      "portalPrompt": "Sie sind Kunde?",
+      "portalLink": "Zum Kundenportal",
+      "demoLabel": "Demo-Zugang (Team) — weitere Nutzer: bruno@ / carla@ / diego@orbit.demo"
+    },
+    "forgot": {
+      "metaTitle": "Passwort vergessen",
+      "title": "Passwort vergessen",
+      "description": "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.",
+      "send": "Link senden",
+      "sending": "Wird gesendet...",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "reset": {
+      "metaTitle": "Neues Passwort",
+      "title": "Neues Passwort festlegen",
+      "description": "Wählen Sie das neue Passwort für Ihr Konto.",
+      "incomplete": "Dieser Link ist unvollständig. Fordern Sie einen neuen Link zum Zurücksetzen an.",
+      "requestNew": "Neuen Link anfordern",
+      "save": "Neues Passwort speichern",
+      "saving": "Wird gespeichert..."
+    },
+    "password": {
+      "new": "Neues Passwort",
+      "min": "Mindestens 8 Zeichen.",
+      "confirm": "Passwort bestätigen"
+    },
+    "invite": {
+      "title": "Einladung",
+      "goLogin": "Zur Anmeldung",
+      "accept": "Einladung annehmen",
+      "invitedTo": "Sie wurden zu <b>{tenant}</b> eingeladen.",
+      "invitedAs": "Sie wurden zu <b>{tenant}</b> als <b>{email}</b> eingeladen. Legen Sie Ihren Namen und ein Passwort fest, um sich anzumelden.",
+      "name": "Ihr Name *",
+      "password": "Passwort *",
+      "min": "Mindestens 8 Zeichen.",
+      "submit": "Annehmen und anmelden",
+      "submitting": "Anmeldung läuft...",
+      "fallbackTenant": "einem Unternehmen"
+    },
+    "errors": {
+      "signInInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse und ein Passwort ein.",
+      "tooManyAttempts": "Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut.",
+      "badCredentials": "Ungültige Zugangsdaten.",
+      "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "genericSent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link zum Festlegen eines neuen Passworts gesendet. Prüfen Sie Ihren Posteingang (und den Spam-Ordner).",
+      "tooManyRequests": "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
+      "invalidLink": "Ungültiger Link. Bitte fordern Sie einen neuen an.",
+      "expiredLink": "Dieser Link ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.",
+      "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden. Fordern Sie einen neuen Link an und wählen Sie ein anderes.",
+      "saveFailed": "Das neue Passwort konnte nicht gespeichert werden. Fordern Sie einen neuen Link an.",
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "passwordMin": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+      "passwordMax": "Das Passwort darf höchstens 72 Zeichen lang sein.",
+      "invalidData": "Ungültige Angaben.",
+      "inviteInvalid": "Ungültige Einladung.",
+      "inviteUsed": "Diese Einladung wurde bereits verwendet.",
+      "inviteExpired": "Diese Einladung ist abgelaufen.",
+      "accountExists": "Diese E-Mail-Adresse ist bereits registriert. Geben Sie das richtige Passwort Ihres Kontos ein.",
+      "createFailed": "Das Konto konnte nicht erstellt werden.",
+      "signInFailed": "Die Anmeldung war nicht möglich.",
+      "nameRequired": "Bitte geben Sie Ihren Namen ein."
+    }
+  },
+  "status": {
+    "task": {
+      "1": "Nicht begonnen",
+      "2": "Wartet auf Rückmeldung",
+      "3": "Im Test",
+      "4": "In Bearbeitung",
+      "5": "Erledigt"
+    },
+    "project": {
+      "1": "Nicht begonnen",
+      "2": "In Bearbeitung",
+      "3": "Pausiert",
+      "4": "Abgeschlossen",
+      "5": "Abgebrochen"
+    },
+    "invoice": {
+      "1": "Offen",
+      "2": "Bezahlt",
+      "3": "Teilweise bezahlt",
+      "5": "Storniert",
+      "6": "Entwurf",
+      "overdue": "Überfällig"
+    },
+    "estimate": {
+      "1": "Entwurf",
+      "2": "Gesendet",
+      "3": "Abgelehnt",
+      "4": "Angenommen",
+      "5": "Abgelaufen"
+    },
+    "contract": {
+      "1": "Aktiv",
+      "2": "Beendet",
+      "3": "Gekündigt",
+      "expired": "Abgelaufen"
+    },
+    "ticket": {
+      "1": "Offen",
+      "2": "Ausstehend",
+      "3": "In Bearbeitung",
+      "4": "Gelöst",
+      "5": "Geschlossen",
+      "6": "Abgebrochen"
+    },
+    "taskPriority": {
+      "1": "Niedrig",
+      "2": "Mittel",
+      "3": "Hoch",
+      "4": "Dringend"
+    },
+    "ticketPriority": {
+      "1": "Niedrig",
+      "2": "Mittel",
+      "3": "Hoch",
+      "4": "Kritisch"
+    },
+    "milestone": {
+      "1": "Ausstehend",
+      "2": "In Bearbeitung",
+      "3": "Abgeschlossen"
+    },
+    "socialPost": {
+      "draft": "Entwurf",
+      "pending_approval": "Wartet auf Freigabe",
+      "approved": "Freigegeben",
+      "scheduled": "Geplant",
+      "publishing": "Wird veröffentlicht",
+      "published": "Veröffentlicht",
+      "partially_published": "Teilweise veröffentlicht",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "rejected": "Abgelehnt"
+    },
+    "contractSignature": {
+      "signedAt": "Unterschrieben am {date}",
+      "paper": "Auf Papier unterschrieben",
+      "awaiting": "Wartet auf Unterschrift"
+    }
+  },
+  "leads": {
+    "title": "Leads",
+    "subtitle": "{count, plural, one {# Lead} other {# Leads}} · Vertriebspipeline.",
+    "count": "{count, plural, one {# Lead} other {# Leads}}",
+    "viewList": "Liste",
+    "viewKanban": "Kanban",
+    "new": "Neuer Lead",
+    "importHint": "Spalten: Name; Unternehmen; E-Mail; Wert (Kopfzeile optional).",
+    "allStatuses": "Alle",
+    "noStatus": "Ohne Status",
+    "empty": "Noch keine Leads vorhanden.",
+    "columns": {
+      "name": "Name",
+      "company": "Unternehmen",
+      "source": "Quelle",
+      "status": "Status",
+      "assignee": "Verantwortlich",
+      "value": "Wert",
+      "updated": "Aktualisiert"
+    },
+    "form": {
+      "newTitle": "Neuer Lead",
+      "editTitle": "Lead bearbeiten",
+      "name": "Name *",
+      "company": "Unternehmen",
+      "title": "Position",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "website": "Website",
+      "status": "Status",
+      "noStatus": "— Kein Status —",
+      "source": "Quelle",
+      "noSource": "— Keine —",
+      "value": "Wert",
+      "assignee": "Verantwortlich",
+      "noAssignee": "— Niemand —",
+      "city": "Stadt",
+      "country": "Land",
+      "description": "Beschreibung",
+      "saving": "Wird gespeichert..."
+    },
+    "statusSelect": {
+      "none": "— Ohne Status —"
+    },
+    "settings": {
+      "button": "Einrichten",
+      "title": "Lead-Status und Quellen",
+      "statuses": "Status",
+      "won": "gewonnen",
+      "lost": "verloren",
+      "confirmDeleteStatus": "Diesen Status entfernen?",
+      "deleteStatusLabel": "Status entfernen",
+      "newStatus": "Neuer Status",
+      "color": "Farbe",
+      "sources": "Quellen",
+      "confirmDeleteSource": "Diese Quelle entfernen?",
+      "deleteSourceLabel": "Quelle entfernen",
+      "newSource": "Neue Quelle"
+    },
+    "detail": {
+      "back": "Leads",
+      "converted": "Konvertiert",
+      "lost": "Verloren",
+      "viewClient": "Kunde ansehen",
+      "convert": "In Kunde umwandeln",
+      "converting": "Wird umgewandelt...",
+      "confirmConvert": "Diesen Lead in einen Kunden umwandeln? Es werden ein Unternehmen und ein Kontakt angelegt.",
+      "confirmDelete": "Diesen Lead löschen?",
+      "description": "Beschreibung",
+      "activitiesTitle": "Aktivitäten ({count})",
+      "noActivities": "Noch keine Aktivitäten.",
+      "system": "System",
+      "nextStepPrefix": "Nächster Schritt:",
+      "nextStepTitle": "Nächster Schritt",
+      "noNextStepNote": "Ohne Beschreibung",
+      "markDone": "Als erledigt markieren",
+      "noNextStep": "Keiner geplant. Erfassen Sie eine Aktivität mit nächstem Schritt.",
+      "dataTitle": "Daten",
+      "location": "Ort",
+      "createdAt": "Erstellt am",
+      "statusTitle": "Status",
+      "assistantIntro": "Fragen Sie nach einer Zusammenfassung, dem empfohlenen nächsten Schritt oder einer Follow-up-E-Mail.",
+      "assistantPlaceholder": "Z. B.: Schreibe ein Follow-up für diesen Lead"
+    },
+    "activity": {
+      "types": {
+        "note": "Notiz",
+        "call": "Anruf",
+        "meeting": "Termin",
+        "email": "E-Mail",
+        "whatsapp": "WhatsApp"
+      },
+      "type": "Typ",
+      "whatHappened": "Was ist passiert",
+      "placeholder": "Interaktion erfassen...",
+      "nextStepLegend": "Nächster Schritt (optional)",
+      "when": "Wann",
+      "whatToDo": "Was ist zu tun",
+      "nextStepPlaceholder": "Z. B.: Anrufen, um das Angebot abzuschließen",
+      "nextStepHint": "Am Fälligkeitstag erhält die verantwortliche Person (oder wer es erfasst hat) morgens eine Erinnerung in der Glocke und per E-Mail. Der nächste Schritt erscheint auch im Dashboard und im Kalender.",
+      "submit": "Erfassen"
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "planLimit": "Tariflimit erreicht.",
+      "invalidData": "Ungültige Daten.",
+      "invalidLead": "Ungültiger Lead.",
+      "notFound": "Lead nicht gefunden.",
+      "sessionExpired": "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+      "created": "Lead erstellt.",
+      "updated": "Lead aktualisiert.",
+      "activityCreated": "Aktivität erfasst.",
+      "activityWithNextStep": "Aktivität erfasst und nächster Schritt geplant.",
+      "invalidNextStepDate": "Ungültiges Datum für den nächsten Schritt.",
+      "nextStepNoteTooLong": "Die Notiz für den nächsten Schritt darf höchstens 500 Zeichen lang sein.",
+      "convertFailed": "Lead konnte nicht umgewandelt werden.",
+      "convertedActivity": "Lead in Kunde \"{name}\" umgewandelt",
+      "statusCreated": "Status erstellt.",
+      "sourceCreated": "Quelle erstellt."
+    }
+  },
+  "clients": {
+    "title": "Kunden",
+    "subtitle": "{count, plural, one {# Unternehmen} other {# Unternehmen}} · Kontakte, Telefon und Standort.",
+    "importHint": "Spalten: Name; Telefon; Website; Stadt; Land (Kopfzeile optional).",
+    "new": "Neuer Kunde",
+    "empty": "Noch keine Kunden vorhanden.",
+    "shortcuts": {
+      "email": "E-Mail",
+      "call": "Anrufen",
+      "whatsapp": "WhatsApp"
+    },
+    "form": {
+      "newTitle": "Neuer Kunde",
+      "editTitle": "Kunde bearbeiten",
+      "name": "Name *",
+      "vat": "USt-IdNr.",
+      "phone": "Telefon",
+      "website": "Website",
+      "city": "Stadt",
+      "state": "Bundesland",
+      "zip": "PLZ",
+      "country": "Land",
+      "address": "Adresse",
+      "notes": "Notizen",
+      "saving": "Wird gespeichert..."
+    },
+    "detail": {
+      "back": "Kunden",
+      "fallbackRole": "Kunde",
+      "confirmDelete": "Diesen Kunden löschen? Die Kontakte werden ausgeblendet.",
+      "receivable": "Offen",
+      "receivableOverdue": "Offen · {count, plural, one {# überfällig} other {# überfällig}}",
+      "received": "Erhalten",
+      "hoursLogged": "Erfasste Stunden",
+      "activeProjects": "Aktive Projekte",
+      "tabsAria": "Kundenbereiche",
+      "tabs": {
+        "geral": "Übersicht",
+        "projetos": "Projekte",
+        "financeiro": "Finanzen",
+        "contratos": "Verträge",
+        "tickets": "Tickets",
+        "social": "Social",
+        "atividades": "Zeitverlauf"
+      },
+      "infoTitle": "Kundendaten",
+      "contactsTitle": "Kontakte",
+      "newContact": "Neuer Kontakt",
+      "noContacts": "Keine Kontakte vorhanden.",
+      "primary": "Hauptkontakt",
+      "memberFallback": "Mitglied",
+      "contactColumns": {
+        "name": "Name",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "title": "Position"
+      }
+    },
+    "contactForm": {
+      "newTitle": "Neuer Kontakt",
+      "editTitle": "Kontakt bearbeiten",
+      "firstName": "Vorname *",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "title": "Position",
+      "isPrimary": "Hauptkontakt",
+      "confirmRemove": "Diesen Kontakt entfernen?"
+    },
+    "portalInvite": {
+      "activeBadge": "Portal aktiv",
+      "noEmailTitle": "Hinterlegen Sie zuerst eine E-Mail-Adresse für diesen Kontakt",
+      "grantAccess": "Zugang geben",
+      "title": "Portalzugang",
+      "copied": "Link kopiert.",
+      "copyFailed": "Kopieren fehlgeschlagen. Bitte markieren und manuell kopieren.",
+      "linkNote": "Einladungslink (7 Tage gültig, einmalig verwendbar):",
+      "copy": "Kopieren",
+      "done": "Fertig",
+      "description": "Wir senden eine Einladung per E-Mail an <b>{name}</b>. Über den Link legt der Kunde ein eigenes Passwort fest und öffnet das Portal. Eine neue Einladung ersetzt die vorherige.",
+      "sending": "Wird gesendet...",
+      "send": "Einladung senden"
+    },
+    "sections": {
+      "viewAll": "Alle ansehen",
+      "viewAllFem": "Alle ansehen",
+      "projects": {
+        "title": "Projekte",
+        "empty": "Keine Projekte für diesen Kunden.",
+        "colProject": "Projekt",
+        "colStatus": "Status",
+        "colProgress": "Fortschritt",
+        "colDeadline": "Frist"
+      },
+      "estimates": {
+        "title": "Angebote",
+        "empty": "Keine Angebote für diesen Kunden.",
+        "colNumber": "Nummer",
+        "colStatus": "Status",
+        "colDate": "Datum",
+        "colExpiry": "Gültig bis",
+        "colTotal": "Summe"
+      },
+      "invoices": {
+        "title": "Rechnungen",
+        "empty": "Keine Rechnungen für diesen Kunden.",
+        "colNumber": "Nummer",
+        "colStatus": "Status",
+        "colDate": "Datum",
+        "colDue": "Fällig am",
+        "colTotal": "Summe"
+      },
+      "contracts": {
+        "title": "Verträge",
+        "empty": "Keine Verträge für diesen Kunden.",
+        "colContract": "Vertrag",
+        "colStatus": "Status",
+        "colSignature": "Unterschrift",
+        "colTerm": "Laufzeit",
+        "colValue": "Wert"
+      },
+      "tickets": {
+        "title": "Tickets",
+        "empty": "Keine Tickets für diesen Kunden.",
+        "colNumber": "Nummer",
+        "colSubject": "Betreff",
+        "colStatus": "Status",
+        "colPriority": "Priorität",
+        "colOpenedAt": "Eröffnet am"
+      },
+      "social": {
+        "title": "Social-Beiträge",
+        "empty": "Keine Beiträge für diesen Kunden.",
+        "noText": "(ohne Text)",
+        "colPost": "Beitrag",
+        "colStatus": "Status",
+        "colScheduled": "Geplant",
+        "colPublished": "Veröffentlicht"
+      },
+      "timeline": {
+        "title": "Zeitverlauf",
+        "subtitle": "Notizen des ursprünglichen Leads und Änderungen an den Dokumenten dieses Kunden, beginnend mit dem neuesten Eintrag.",
+        "empty": "Noch keine Aktivitäten vorhanden.",
+        "leadNote": "Lead-Notiz",
+        "convertedLead": "Lead \"{name}\" in Kunde umgewandelt",
+        "audit": "{entity}{name} {action}",
+        "actions": {
+          "insert": "erstellt",
+          "update": "aktualisiert",
+          "delete": "gelöscht"
+        },
+        "entities": {
+          "companies": "Kunde",
+          "contacts": "Kontakt",
+          "projects": "Projekt",
+          "invoices": "Rechnung",
+          "payments": "Zahlung",
+          "estimates": "Angebot",
+          "contracts": "Vertrag",
+          "tickets": "Ticket"
+        }
+      }
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "planLimit": "Tariflimit erreicht.",
+      "invalidData": "Ungültige Daten.",
+      "invalidClient": "Ungültiger Kunde.",
+      "created": "Kunde erstellt.",
+      "updated": "Kunde aktualisiert.",
+      "invalidContact": "Ungültiger Kontakt.",
+      "contactCreated": "Kontakt hinzugefügt.",
+      "contactUpdated": "Kontakt aktualisiert.",
+      "noPortalPermission": "Sie haben keine Berechtigung, Portalzugänge freizugeben.",
+      "contactNotFound": "Kontakt nicht gefunden.",
+      "contactNoEmail": "Hinterlegen Sie eine E-Mail-Adresse, bevor Sie Zugang geben.",
+      "contactHasAccess": "Dieser Kontakt hat bereits Zugang zum Portal.",
+      "portalInviteFailed": "Einladung konnte nicht erstellt werden.",
+      "portalInviteSent": "Einladung an {email} gesendet.",
+      "portalInviteCreated": "Einladung erstellt. Kopieren Sie den Link und senden Sie ihn an den Kunden."
+    }
+  },
+  "calendar": {
+    "title": "Kalender",
+    "subtitle": "Termine, Aufgabenfristen, Rechnungen und Verträge.",
+    "newEvent": "Neuer Termin",
+    "prevMonth": "Vorheriger Monat",
+    "today": "Heute",
+    "nextMonth": "Nächster Monat",
+    "monthEvents": "Termine des Monats",
+    "noEvents": "Keine Termine in diesem Monat.",
+    "confirmDelete": "Diesen Termin löschen?",
+    "form": {
+      "newTitle": "Neuer Termin",
+      "editTitle": "Termin bearbeiten",
+      "title": "Titel *",
+      "start": "Beginn *",
+      "end": "Ende",
+      "client": "Kunde",
+      "project": "Projekt",
+      "none": "— Keiner —",
+      "description": "Beschreibung",
+      "saving": "Wird gespeichert..."
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "invalidData": "Ungültige Daten.",
+      "invalidEvent": "Ungültiger Termin.",
+      "invalidStart": "Ungültiges Startdatum.",
+      "created": "Termin erstellt.",
+      "updated": "Termin aktualisiert."
+    }
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "subtitle": "{count, plural, one {# Aufgabe} other {# Aufgaben}} · Verantwortliche, Fristen und Prioritäten.",
+    "viewList": "Liste",
+    "viewKanban": "Kanban",
+    "new": "Neue Aufgabe",
+    "empty": "Noch keine Aufgaben vorhanden.",
+    "unassigned": "Nicht zugewiesen",
+    "daysOverdue": "{days}T überfällig",
+    "daysRemaining": "{days}T übrig",
+    "confirmDelete": "Diese Aufgabe löschen?",
+    "form": {
+      "newTitle": "Neue Aufgabe",
+      "editTitle": "Aufgabe bearbeiten",
+      "title": "Titel *",
+      "project": "Projekt *",
+      "selectProject": "Auswählen…",
+      "milestone": "Meilenstein",
+      "none": "— Keiner —",
+      "assignee": "Verantwortlich",
+      "noAssignee": "— Niemand —",
+      "status": "Status",
+      "priority": "Priorität",
+      "startDate": "Beginn",
+      "dueDate": "Frist",
+      "hourlyRate": "Stundensatz",
+      "billable": "Abrechenbar",
+      "description": "Beschreibung",
+      "saving": "Wird gespeichert..."
+    },
+    "detail": {
+      "back": "Aufgaben",
+      "detailsTitle": "Details",
+      "project": "Projekt",
+      "assignee": "Verantwortlich",
+      "milestone": "Meilenstein",
+      "startDate": "Beginn",
+      "dueDate": "Frist",
+      "finishedAt": "Abgeschlossen am",
+      "billable": "Abrechenbar",
+      "hourlyRate": "Stundensatz",
+      "changeStatus": "Status ändern",
+      "openFullPage": "Vollständige Seite öffnen →",
+      "checklistTitle": "Checkliste",
+      "noChecklistItems": "Keine Einträge in der Checkliste.",
+      "uncheckItem": "Eintrag abwählen",
+      "checkItem": "Eintrag abhaken",
+      "removeItem": "Eintrag entfernen",
+      "newItemPlaceholder": "Neuer Eintrag...",
+      "addItem": "Hinzufügen",
+      "loggedTimeTitle": "Erfasste Zeit"
+    },
+    "actions": {
+      "noTenant": "Kein aktives Unternehmen.",
+      "invalidData": "Ungültige Daten.",
+      "invalidTask": "Ungültige Aufgabe.",
+      "selectProject": "Bitte wählen Sie ein Projekt aus.",
+      "created": "Aufgabe erstellt.",
+      "updated": "Aufgabe aktualisiert."
+    }
+  },
+  "copilot": {
+    "metaTitle": "Assistent",
+    "newThreadMetaTitle": "Neues Gespräch",
+    "back": "Zurück",
+    "model": "Modell",
+    "thinking": "Denkt nach…",
+    "budgetWarn": "Der Assistent hat bereits {percent}% des Monatslimits verbraucht (US$ {spent} von US$ {budget}).",
+    "budgetBlocked": "Das Monatslimit des Assistenten wurde erreicht.",
+    "placeholder": "Nachricht schreiben…",
+    "messageLabel": "Nachricht",
+    "send": "Senden",
+    "textScaleLabel": "A+ Text vergrößern (aktuell: {scale}%)",
+    "textScaleTitle": "Text vergrößern",
+    "listen": "Vorlesen",
+    "stop": "Stopp",
+    "voice": {
+      "speak": "Sprechen",
+      "stop": "Sprechen beenden",
+      "listening": "Hört zu…",
+      "micError": "Mikrofon konnte nicht verwendet werden. Prüfen Sie die Browser-Berechtigung.",
+      "help": "In Chrome und Edge sendet der Browser das Audio zur Transkription an Google oder Microsoft. Orbit zeichnet kein Audio auf."
+    },
+    "timezoneHint": {
+      "message": "Ihre Zeitzone scheint {zone} zu sein — diese verwenden?",
+      "use": "Verwenden",
+      "notNow": "Jetzt nicht",
+      "saveFailed": "Konnte nicht gespeichert werden."
+    },
+    "threads": {
+      "new": "Neues Gespräch",
+      "untitled": "Neues Gespräch",
+      "active": "Gespräche",
+      "archived": "Archiviert",
+      "emptyArchived": "Keine archivierten Gespräche.",
+      "empty": "Noch keine Gespräche.",
+      "groups": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "last7Days": "Letzte 7 Tage",
+        "older": "Älter"
+      },
+      "renameInputLabel": "Neuer Gesprächstitel",
+      "rename": "{title} umbenennen",
+      "archive": "{title} archivieren",
+      "unarchive": "{title} wiederherstellen",
+      "delete": "{title} löschen",
+      "deleteDialogTitle": "Gespräch löschen?",
+      "deleteDialogDesc": "Das Gespräch und alle Nachrichten werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Löschen"
+    },
+    "cards": {
+      "doneOpen": "Erledigt — öffnen",
+      "done": "Erledigt",
+      "discarded": "Verworfen",
+      "preparing": "Karte wird vorbereitet…",
+      "waitThread": "Bitte warten Sie, bis das Gespräch erstellt ist, und versuchen Sie es erneut.",
+      "genericError": "Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+      "confirm": "Bestätigen",
+      "discard": "Verwerfen",
+      "lead": {
+        "title": "Neuer Lead",
+        "name": "Name",
+        "company": "Unternehmen",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "city": "Stadt",
+        "value": "Wert",
+        "notes": "Notizen"
+      },
+      "leadActivity": {
+        "title": "Aktivität erfassen",
+        "lead": "Lead: {name}",
+        "type": "Typ",
+        "description": "Beschreibung",
+        "nextStepAt": "Nächster Schritt am",
+        "nextStepNote": "Notiz zum nächsten Schritt"
+      },
+      "leadStatus": {
+        "title": "Lead-Phase ändern",
+        "lead": "Lead: {name}",
+        "newStatus": "Neue Phase: {status}"
+      },
+      "task": {
+        "title": "Neue Aufgabe",
+        "name": "Titel",
+        "description": "Beschreibung",
+        "dueDate": "Frist",
+        "priority": "Priorität"
+      },
+      "event": {
+        "title": "Neuer Termin",
+        "name": "Titel",
+        "start": "Beginn",
+        "end": "Ende",
+        "description": "Beschreibung"
+      }
+    }
+  },
+  "notifications": {
+    "taskDue": {
+      "title": "Aufgabe fällig: {task}",
+      "body": "Frist am {dueDate}."
+    },
+    "invoiceOverdue": {
+      "title": "Rechnung überfällig: {number}",
+      "body": "War fällig am {dueDate}."
+    },
+    "leadNextStepLate": {
+      "title": "Nächster Schritt überfällig: {lead}",
+      "body": "{when}: {note}"
+    },
+    "leadNextStepToday": {
+      "title": "Nächster Schritt heute: {lead}",
+      "body": "{when}: {note}"
+    },
+    "eventSoonNow": {
+      "title": "{title} beginnt jetzt",
+      "body": "{time}"
+    },
+    "eventSoonMinutes": {
+      "title": "{title} in {minutes} Minuten",
+      "body": "{time}"
+    },
+    "portalEstimateAccepted": {
+      "title": "{who} hat das Angebot {number} angenommen"
+    },
+    "portalEstimateDeclined": {
+      "title": "{who} hat das Angebot {number} abgelehnt"
+    },
+    "portalTicketOpened": {
+      "title": "Neues Ticket von {who}: {number} {subject}",
+      "body": "{message}"
+    },
+    "portalTicketReply": {
+      "title": "{who} hat auf das Ticket {number} geantwortet",
+      "body": "{message}"
+    },
+    "socialApproved": {
+      "title": "Kunde hat den Beitrag freigegeben: {summary}",
+      "body": "{note}"
+    },
+    "socialRejected": {
+      "title": "Kunde hat den Beitrag abgelehnt: {summary}",
+      "body": "{note}"
+    },
+    "socialPublishDue": {
+      "title": "Beitrag zu veröffentlichen: {summary}",
+      "body": "Geplant für {scheduled}. Manuelle Veröffentlichung."
+    },
+    "invoiceRecurringSent": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Gesendet an {to}."
+    },
+    "invoiceRecurringFailed": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Nicht gesendet: {reason} Als Entwurf gespeichert."
+    },
+    "invoiceRecurringDraft": {
+      "title": "Wiederkehrende Rechnung erstellt: {number}",
+      "body": "Aus Vorlage {template}. Als Entwurf gespeichert: bitte prüfen und senden."
+    }
+  }
+}

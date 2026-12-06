@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { Bell } from "lucide-react"
 import {
   DropdownMenu,
@@ -27,6 +28,7 @@ export function NotificationsBell({
   notifications: NotificationRow[]
   unread: number
 }) {
+  const t = useTranslations("nav.notifications")
   const [, startTransition] = useTransition()
   const [notifications, setNotifications] = useState(initialNotifications)
   const [unread, setUnread] = useState(initialUnread)
@@ -68,7 +70,7 @@ export function NotificationsBell({
         render={
           <button
             type="button"
-            aria-label="Notificações"
+            aria-label={t("label")}
             className="hover:bg-muted focus-visible:ring-ring relative flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-2"
           />
         }
@@ -82,7 +84,7 @@ export function NotificationsBell({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         <div className="text-muted-foreground flex items-center justify-between px-1.5 py-1 text-xs font-medium">
-          <span>Notificações</span>
+          <span>{t("title")}</span>
           {unread > 0 ? (
             <button
               type="button"
@@ -94,15 +96,13 @@ export function NotificationsBell({
                 })
               }
             >
-              Marcar lidas
+              {t("markAllRead")}
             </button>
           ) : null}
         </div>
         <DropdownMenuSeparator />
         {notifications.length === 0 ? (
-          <div className="text-muted-foreground p-3 text-sm">
-            Nada por aqui.
-          </div>
+          <div className="text-muted-foreground p-3 text-sm">{t("empty")}</div>
         ) : (
           notifications.map((notification) => (
             <DropdownMenuItem

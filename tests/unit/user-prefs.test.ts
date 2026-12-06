@@ -11,6 +11,15 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => state.client,
 }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl")
+  const messages = (await import("@/messages/pt-BR.json")).default
+  return {
+    getLocale: async () => "pt-BR",
+    getTranslations: async (namespace: "settings") =>
+      createTranslator({ locale: "pt-BR", messages, namespace }),
+  }
+})
 
 import { DEFAULT_PREFS, isValidTimeZone } from "@/lib/user-prefs"
 import { updateUserPrefsAction } from "@/server/actions/profile"

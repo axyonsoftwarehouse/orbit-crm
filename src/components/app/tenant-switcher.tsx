@@ -1,6 +1,7 @@
 "use client"
 
 import { useTransition } from "react"
+import { useTranslations } from "next-intl"
 import { Building2, Check, ChevronsUpDown } from "lucide-react"
 import {
   DropdownMenu,
@@ -26,6 +27,7 @@ export function TenantSwitcher({
   memberships: Membership[]
   activeTenantId?: string
 }) {
+  const t = useTranslations("nav")
   const [isPending, startTransition] = useTransition()
   const active =
     memberships.find((m) => m.tenant.id === activeTenantId) ?? memberships[0]
@@ -51,11 +53,9 @@ export function TenantSwitcher({
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{active.tenant.name}</span>
               <span className="text-muted-foreground truncate text-xs">
-                {active.role === "owner"
-                  ? "Proprietário"
-                  : active.role === "admin"
-                    ? "Administrador"
-                    : "Membro"}
+                {t(
+                  `roles.${active.role === "owner" || active.role === "admin" ? active.role : "member"}`,
+                )}
               </span>
             </div>
             <ChevronsUpDown className="ml-auto size-4" />
@@ -67,7 +67,7 @@ export function TenantSwitcher({
             sideOffset={4}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Empresas</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {memberships.map((membership) => (
                 <DropdownMenuItem

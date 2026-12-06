@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { CustomFieldInputs } from "@/components/app/custom-field-inputs"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/constants"
 import {
   createTaskAction,
@@ -48,6 +50,9 @@ export function TaskFormDialog({
   defaultProjectId?: string
   label: string
 }) {
+  const t = useTranslations("tasks.form")
+  const tc = useTranslations("common")
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [projectId, setProjectId] = useState(
     task?.project_id ?? defaultProjectId ?? "",
@@ -85,13 +90,13 @@ export function TaskFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{task ? "Editar tarefa" : "Nova tarefa"}</DialogTitle>
+          <DialogTitle>{task ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {task ? <input type="hidden" name="id" value={task.id} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="task-name">Título *</Label>
+            <Label htmlFor="task-name">{t("title")}</Label>
             <Input
               id="task-name"
               name="name"
@@ -102,7 +107,7 @@ export function TaskFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="task-project">Projeto *</Label>
+              <Label htmlFor="task-project">{t("project")}</Label>
               <select
                 id="task-project"
                 name="project_id"
@@ -112,7 +117,7 @@ export function TaskFormDialog({
                 className={fieldClass}
               >
                 <option value="" disabled>
-                  Selecione…
+                  {t("selectProject")}
                 </option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
@@ -123,7 +128,7 @@ export function TaskFormDialog({
             </div>
             {milestones && projectMilestones.length > 0 ? (
               <div className="space-y-2">
-                <Label htmlFor="task-milestone">Marco</Label>
+                <Label htmlFor="task-milestone">{t("milestone")}</Label>
                 <select
                   id="task-milestone"
                   name="milestone_id"
@@ -131,7 +136,7 @@ export function TaskFormDialog({
                   defaultValue={task?.milestone_id ?? ""}
                   className={fieldClass}
                 >
-                  <option value="">— Nenhum —</option>
+                  <option value="">{t("none")}</option>
                   {projectMilestones.map((milestone) => (
                     <option key={milestone.id} value={milestone.id}>
                       {milestone.name}
@@ -141,14 +146,14 @@ export function TaskFormDialog({
               </div>
             ) : null}
             <div className="space-y-2">
-              <Label htmlFor="task-assignee">Responsável</Label>
+              <Label htmlFor="task-assignee">{t("assignee")}</Label>
               <select
                 id="task-assignee"
                 name="assignee_id"
                 defaultValue={task?.assignee_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Ninguém —</option>
+                <option value="">{t("noAssignee")}</option>
                 {members.map((member) => (
                   <option key={member.user_id} value={member.user_id}>
                     {member.full_name ?? member.user_id}
@@ -157,37 +162,37 @@ export function TaskFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="task-status">Status</Label>
+              <Label htmlFor="task-status">{t("status")}</Label>
               <select
                 id="task-status"
                 name="status"
                 defaultValue={String(task?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(TASK_STATUSES).map(([value, config]) => (
+                {Object.keys(TASK_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "task", value)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="task-priority">Prioridade</Label>
+              <Label htmlFor="task-priority">{t("priority")}</Label>
               <select
                 id="task-priority"
                 name="priority"
                 defaultValue={String(task?.priority ?? 2)}
                 className={fieldClass}
               >
-                {Object.entries(TASK_PRIORITIES).map(([value, config]) => (
+                {Object.keys(TASK_PRIORITIES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "taskPriority", value)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="task-start">Início</Label>
+              <Label htmlFor="task-start">{t("startDate")}</Label>
               <Input
                 id="task-start"
                 name="start_date"
@@ -196,7 +201,7 @@ export function TaskFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="task-due">Prazo</Label>
+              <Label htmlFor="task-due">{t("dueDate")}</Label>
               <Input
                 id="task-due"
                 name="due_date"
@@ -205,7 +210,7 @@ export function TaskFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="task-rate">Valor/hora</Label>
+              <Label htmlFor="task-rate">{t("hourlyRate")}</Label>
               <Input
                 id="task-rate"
                 name="hourly_rate"
@@ -222,12 +227,12 @@ export function TaskFormDialog({
                 defaultChecked={task?.billable ?? false}
                 className="accent-primary size-4"
               />
-              Faturável
+              {t("billable")}
             </label>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="task-description">Descrição</Label>
+            <Label htmlFor="task-description">{t("description")}</Label>
             <Textarea
               id="task-description"
               name="description"
@@ -247,10 +252,10 @@ export function TaskFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? t("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

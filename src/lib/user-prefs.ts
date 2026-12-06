@@ -1,7 +1,14 @@
 import { z } from "zod"
 
-export const LOCALES = ["pt-BR", "de-DE"] as const
+export const LOCALES = ["pt-BR", "de-DE", "en"] as const
 export type Locale = (typeof LOCALES)[number]
+
+// Nomes nativos: cada pessoa reconhece o seu idioma em qualquer tela.
+export const LOCALE_LABELS: Record<Locale, string> = {
+  "pt-BR": "Português (Brasil)",
+  "de-DE": "Deutsch",
+  en: "English",
+}
 
 export const TEXT_SCALES = [100, 125, 150] as const
 export type TextScale = (typeof TEXT_SCALES)[number]

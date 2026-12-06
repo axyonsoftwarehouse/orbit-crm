@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { updateUserPrefsAction } from "@/server/actions/profile"
 
@@ -9,6 +10,7 @@ const KEY = "orbit:tz-hint-dismissed"
 const noopSubscribe = () => () => {}
 
 export function TimezoneHint({ timeZone }: { timeZone: string }) {
+  const t = useTranslations("copilot.timezoneHint")
   const router = useRouter()
   const browserZone = useSyncExternalStore(
     noopSubscribe,
@@ -45,12 +47,12 @@ export function TimezoneHint({ timeZone }: { timeZone: string }) {
   async function adopt() {
     const result = await updateUserPrefsAction({
       timeZone: browserZone!,
-    }).catch(() => ({ ok: false as const, error: "Não foi possível salvar." }))
+    }).catch(() => ({ ok: false as const, error: t("saveFailed") }))
     if (result.ok) {
       setClosed(true)
       router.refresh()
     } else {
-      setError("error" in result ? result.error : "Não foi possível salvar.")
+      setError("error" in result ? result.error : t("saveFailed"))
     }
   }
 
@@ -59,14 +61,14 @@ export function TimezoneHint({ timeZone }: { timeZone: string }) {
       role="status"
       className="bg-muted flex flex-wrap items-center gap-2 rounded-md px-3 py-2 text-sm"
     >
-      <span>{`Seu fuso parece ser ${browserZone} — usar este?`}</span>
+      <span>{t("message", { zone: browserZone })}</span>
       <Button
         type="button"
         size="sm"
         onClick={adopt}
         className="h-auto min-h-8 text-[0.9em]"
       >
-        Usar
+        {t("use")}
       </Button>
       <Button
         type="button"
@@ -75,7 +77,7 @@ export function TimezoneHint({ timeZone }: { timeZone: string }) {
         onClick={dismiss}
         className="h-auto min-h-8 text-[0.9em]"
       >
-        Agora não
+        {t("notNow")}
       </Button>
       {error && (
         <span role="alert" className="text-destructive">

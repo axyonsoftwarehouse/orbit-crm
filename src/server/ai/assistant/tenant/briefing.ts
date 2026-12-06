@@ -6,6 +6,7 @@ import {
   type TodayModel,
 } from "@/lib/ai/today"
 import type { Role } from "@/lib/constants"
+import type { Locale } from "@/lib/user-prefs"
 import { getBriefingModelId, getChatModel } from "@/server/ai/model"
 import { hasNewNumbers } from "./numbers"
 import { buildTodaySystemPrompt, buildTodayUserPrompt } from "./prompt"
@@ -115,6 +116,7 @@ export async function generateAiBriefing(input: {
   signals: TodaySignal[]
   userName: string | null
   today: string
+  locale?: Locale
 }): Promise<{
   briefing: TodayBriefing
   model: string
@@ -127,6 +129,7 @@ export async function generateAiBriefing(input: {
     system: buildTodaySystemPrompt({
       userName: input.userName,
       today: input.today,
+      locale: input.locale,
     }),
     prompt: buildTodayUserPrompt({
       signals: input.signals,

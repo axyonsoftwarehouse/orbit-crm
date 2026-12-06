@@ -1,6 +1,9 @@
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { CONTRACT_STATUSES, type ContractStatus } from "@/lib/constants"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
+import { statusLabel } from "@/lib/i18n/status"
 
 export function ContractStatusBadge({
   status,
@@ -9,6 +12,7 @@ export function ContractStatusBadge({
   status: number
   endDate: string | null
 }) {
+  const t = useTranslations("status")
   const config = CONTRACT_STATUSES[status as ContractStatus]
   if (!config) return null
 
@@ -25,7 +29,7 @@ export function ContractStatusBadge({
         className="size-2 rounded-full"
         style={{ backgroundColor: expired ? "#f59e0b" : config.color }}
       />
-      {expired ? "Vencido" : config.label}
+      {statusLabel(t, "contract", expired ? "expired" : status)}
     </Badge>
   )
 }
@@ -37,15 +41,18 @@ export function ContractSignatureBadge({
   signedAt: string | null
   markedAsSignedAt: string | null
 }) {
+  const t = useTranslations("status.contractSignature")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? undefined
   if (signedAt) {
     return (
       <Badge className="gap-1.5 border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400">
-        Assinado em {formatDate(signedAt)}
+        {t("signedAt", { date: formatDate(signedAt, timeZone, locale) })}
       </Badge>
     )
   }
   if (markedAsSignedAt) {
-    return <Badge variant="secondary">Assinado no papel</Badge>
+    return <Badge variant="secondary">{t("paper")}</Badge>
   }
-  return <Badge variant="outline">Aguardando assinatura</Badge>
+  return <Badge variant="outline">{t("awaiting")}</Badge>
 }

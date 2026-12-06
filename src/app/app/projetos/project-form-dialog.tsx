@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { CustomFieldInputs } from "@/components/app/custom-field-inputs"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { PROJECT_BILLING_TYPES, PROJECT_STATUSES } from "@/lib/constants"
 import {
   createProjectAction,
@@ -41,6 +43,7 @@ export function ProjectFormDialog({
   customValues?: Record<string, string>
   label: string
 }) {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const action = project ? updateProjectAction : createProjectAction
   const [state, formAction, isPending] = useActionState<
@@ -116,9 +119,9 @@ export function ProjectFormDialog({
                 defaultValue={String(project?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(PROJECT_STATUSES).map(([value, config]) => (
+                {Object.keys(PROJECT_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "project", value)}
                   </option>
                 ))}
               </select>

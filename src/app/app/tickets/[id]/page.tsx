@@ -11,6 +11,8 @@ import {
 } from "@/components/app/ticket-bits"
 import { AttachmentsSection } from "@/components/app/attachments-section"
 import { TagPicker } from "@/components/app/tag-picker"
+import { getTranslations } from "next-intl/server"
+import { statusLabel } from "@/lib/i18n/status"
 import { TICKET_STATUSES } from "@/lib/constants"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
@@ -52,6 +54,7 @@ export default async function TicketDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const ts = await getTranslations("status")
   const { id } = await params
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
@@ -279,9 +282,9 @@ export default async function TicketDetailPage({
               defaultValue={String(ticket.status)}
               className={fieldClass}
             >
-              {Object.entries(TICKET_STATUSES).map(([value, config]) => (
+              {Object.keys(TICKET_STATUSES).map((value) => (
                 <option key={value} value={value}>
-                  {config.label}
+                  {statusLabel(ts, "ticket", value)}
                 </option>
               ))}
             </select>

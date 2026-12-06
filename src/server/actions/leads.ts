@@ -4,9 +4,12 @@ import { dbError } from "@/lib/db-error"
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import {
   leadActivitySchema,
   leadSchema,
@@ -24,38 +27,46 @@ import { setLeadStatus } from "@/server/leads/set-status"
 
 export type LeadFormState = { error?: string; success?: string } | undefined
 
-function parseLead(formData: FormData) {
-  return leadSchema.safeParse({
-    name: formData.get("name"),
-    company: formData.get("company") || undefined,
-    title: formData.get("title") || undefined,
-    email: formData.get("email") || "",
-    phone: formData.get("phone") || undefined,
-    website: formData.get("website") || undefined,
-    description: formData.get("description") || undefined,
-    status_id: formData.get("status_id") || undefined,
-    source_id: formData.get("source_id") || undefined,
-    value: formData.get("value"),
-    assignee_id: formData.get("assignee_id") || undefined,
-    city: formData.get("city") || undefined,
-    state: formData.get("state") || undefined,
-    country: formData.get("country") || undefined,
-  })
+function parseLead(formData: FormData, locale: Locale) {
+  return leadSchema.safeParse(
+    {
+      name: formData.get("name"),
+      company: formData.get("company") || undefined,
+      title: formData.get("title") || undefined,
+      email: formData.get("email") || "",
+      phone: formData.get("phone") || undefined,
+      website: formData.get("website") || undefined,
+      description: formData.get("description") || undefined,
+      status_id: formData.get("status_id") || undefined,
+      source_id: formData.get("source_id") || undefined,
+      value: formData.get("value"),
+      assignee_id: formData.get("assignee_id") || undefined,
+      city: formData.get("city") || undefined,
+      state: formData.get("state") || undefined,
+      country: formData.get("country") || undefined,
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createLeadAction(
   _prevState: LeadFormState,
   formData: FormData,
 ): Promise<LeadFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("leads.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
   const limit = await checkPlanLimit(active.tenantId, "leads")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimit") }
 
-  const parsed = parseLead(formData)
+  const parsed = parseLead(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -77,22 +88,27 @@ export async function createLeadAction(
   )
 
   revalidatePath("/app/leads")
-  return { success: "Lead criado." }
+  return { success: t("created") }
 }
 
 export async function updateLeadAction(
   _prevState: LeadFormState,
   formData: FormData,
 ): Promise<LeadFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("leads.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Lead inválido." }
+  if (!id) return { error: t("invalidLead") }
 
-  const parsed = parseLead(formData)
+  const parsed = parseLead(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -107,7 +123,7 @@ export async function updateLeadAction(
 
   revalidatePath("/app/leads")
   revalidatePath(`/app/leads/${id}`)
-  return { success: "Lead atualizado." }
+  return { success: t("updated") }
 }
 
 export async function updateLeadStatusAction(formData: FormData) {
@@ -166,28 +182,44 @@ export async function addLeadActivityAction(
   _prev: LeadActivityFormState,
   formData: FormData,
 ): Promise<LeadActivityFormState> {
+  const [t, localeName, timeZone] = await Promise.all([
+    getTranslations("leads.actions"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Sessão expirada. Entre novamente." }
+  if (!active) return { error: t("sessionExpired") }
 
   const leadId = String(formData.get("lead_id") ?? "")
-  const parsed = leadActivitySchema.safeParse({
-    description: formData.get("description"),
-  })
-  if (!leadId) return { error: "Lead não encontrado." }
+  const parsed = leadActivitySchema.safeParse(
+    {
+      description: formData.get("description"),
+    },
+    { error: zodErrorMap(locale) },
+  )
+  if (!leadId) return { error: t("notFound") }
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const rawType = formData.get("type")
   const type = isLeadActivityType(rawType) ? rawType : "note"
-  const nextStep = parseNextStepInput({
-    at: formData.get("next_step_at"),
-    note: formData.get("next_step_note"),
-  })
+  const nextStep = parseNextStepInput(
+    {
+      at: formData.get("next_step_at"),
+      note: formData.get("next_step_note"),
+    },
+    timeZone,
+    {
+      invalidDate: t("invalidNextStepDate"),
+      noteTooLong: t("nextStepNoteTooLong"),
+    },
+  )
   if ("error" in nextStep) return { error: nextStep.error }
 
   const lead = await getLead(active.tenantId, leadId)
-  if (!lead) return { error: "Lead não encontrado." }
+  if (!lead) return { error: t("notFound") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -206,8 +238,8 @@ export async function addLeadActivityAction(
   revalidatePath("/app")
   return {
     success: nextStep.values.next_step_at
-      ? "Atividade registrada e próximo passo agendado."
-      : "Atividade registrada.",
+      ? t("activityWithNextStep")
+      : t("activityCreated"),
     key: Date.now(),
   }
 }
@@ -246,15 +278,16 @@ export async function convertLeadToCustomerAction(
   const active = await getActiveMembership()
   if (!active) redirect("/app")
 
+  const t = await getTranslations("leads.actions")
   const id = String(formData.get("id") ?? "")
   const lead = await getLead(active.tenantId, id)
-  if (!lead) return { error: "Lead não encontrado." }
+  if (!lead) return { error: t("notFound") }
   if (lead.converted_company_id) {
     redirect(`/app/clientes/${lead.converted_company_id}`)
   }
 
   const limit = await checkPlanLimit(active.tenantId, "clients")
-  if (!limit.ok) return { error: limit.message ?? "Limite do plano atingido." }
+  if (!limit.ok) return { error: limit.message ?? t("planLimit") }
 
   const user = await getUser()
   const supabase = await createClient()
@@ -274,11 +307,7 @@ export async function convertLeadToCustomerAction(
     .select("id")
     .single()
   if (companyError || !company) {
-    return dbError(
-      "leads.convert",
-      companyError,
-      "Não foi possível converter o lead.",
-    )
+    return dbError("leads.convert", companyError, t("convertFailed"))
   }
 
   const parts = lead.name.trim().split(/\s+/)
@@ -312,7 +341,7 @@ export async function convertLeadToCustomerAction(
     tenant_id: active.tenantId,
     lead_id: id,
     author_id: user?.id ?? null,
-    description: `Lead convertido no cliente "${lead.company || lead.name}"`,
+    description: t("convertedActivity", { name: lead.company || lead.name }),
   })
 
   revalidatePath("/app/leads")
@@ -323,17 +352,25 @@ export async function createLeadStatusAction(
   _prevState: LeadFormState,
   formData: FormData,
 ): Promise<LeadFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("leads.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
-  const parsed = leadStatusSchema.safeParse({
-    name: formData.get("name"),
-    color: formData.get("color") || undefined,
-    is_won: formData.get("is_won") === "on",
-    is_lost: formData.get("is_lost") === "on",
-  })
+  const parsed = leadStatusSchema.safeParse(
+    {
+      name: formData.get("name"),
+      color: formData.get("color") || undefined,
+      is_won: formData.get("is_won") === "on",
+      is_lost: formData.get("is_lost") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -353,7 +390,7 @@ export async function createLeadStatusAction(
   if (error) return dbError("leads", error)
 
   revalidatePath("/app/leads")
-  return { success: "Status criado." }
+  return { success: t("statusCreated") }
 }
 
 export async function deleteLeadStatusAction(formData: FormData) {
@@ -374,12 +411,20 @@ export async function createLeadSourceAction(
   _prevState: LeadFormState,
   formData: FormData,
 ): Promise<LeadFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("leads.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
-  const parsed = leadSourceSchema.safeParse({ name: formData.get("name") })
+  const parsed = leadSourceSchema.safeParse(
+    { name: formData.get("name") },
+    { error: zodErrorMap(locale) },
+  )
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -390,7 +435,7 @@ export async function createLeadSourceAction(
   if (error) return dbError("leads", error)
 
   revalidatePath("/app/leads")
-  return { success: "Origem criada." }
+  return { success: t("sourceCreated") }
 }
 
 export async function deleteLeadSourceAction(formData: FormData) {

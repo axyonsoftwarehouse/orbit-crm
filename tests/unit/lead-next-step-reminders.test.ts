@@ -72,8 +72,15 @@ describe("runLeadNextStepReminders", () => {
       tenantId: TENANT,
       userId: "owner-1",
       type: "lead_next_step",
-      title: "Próximo passo hoje: Padaria Sol",
-      body: "Hoje às 14:30: Fechar proposta",
+      locale: "pt-BR",
+      message: {
+        key: "leadNextStepToday",
+        params: {
+          lead: "Padaria Sol",
+          when: "Hoje às 14:30",
+          note: "Fechar proposta",
+        },
+      },
       url: "/app/leads/lead-1",
     })
     expect(sendTenantEmail).toHaveBeenCalledWith(
@@ -117,7 +124,10 @@ describe("runLeadNextStepReminders", () => {
       mock.client,
       expect.objectContaining({
         userId: "author-1",
-        title: "Próximo passo atrasado: Padaria Sol",
+        message: expect.objectContaining({
+          key: "leadNextStepLate",
+          params: expect.objectContaining({ lead: "Padaria Sol" }),
+        }),
       }),
     )
   })

@@ -15,6 +15,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -45,6 +47,7 @@ export function TicketFormDialog({
   members: { user_id: string; full_name: string | null }[]
   label: string
 }) {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const action = ticket ? updateTicketAction : createTicketAction
   const [state, formAction, isPending] = useActionState<
@@ -100,9 +103,9 @@ export function TicketFormDialog({
                 defaultValue={String(ticket?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(TICKET_STATUSES).map(([value, config]) => (
+                {Object.keys(TICKET_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "ticket", value)}
                   </option>
                 ))}
               </select>
@@ -115,9 +118,9 @@ export function TicketFormDialog({
                 defaultValue={String(ticket?.priority ?? 2)}
                 className={fieldClass}
               >
-                {Object.entries(TICKET_PRIORITIES).map(([value, config]) => (
+                {Object.keys(TICKET_PRIORITIES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "ticketPriority", value)}
                   </option>
                 ))}
               </select>

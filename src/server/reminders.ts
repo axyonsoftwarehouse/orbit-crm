@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createNotification } from "@/server/notifications"
 import { sendTenantEmail } from "@/server/email"
+import { getRecipientLocale } from "@/server/recipient-locale"
 import { addDaysIso, todayIso } from "@/lib/format"
 
 const APP_URL =
@@ -48,22 +49,28 @@ export async function runReminders(): Promise<{
       .lte("due_date", inTwoDays)
 
     for (const task of tasks ?? []) {
+      const userId = task.assignee_id as string
+      const locale = await getRecipientLocale(admin, userId)
       await createNotification(admin, {
         tenantId: tenant.id,
-        userId: task.assignee_id as string,
+        userId,
         type: "task_due",
-        title: `Tarefa vencendo: ${task.name}`,
-        body: `Prazo em ${task.due_date}.`,
+        locale,
+        message: {
+          key: "taskDue",
+          params: { task: task.name, dueDate: task.due_date ?? "" },
+        },
         url: `/app/tarefas/${task.id}`,
       })
       notifications++
 
-      const email = await emailFor(task.assignee_id as string)
-      if (email && (await emailAllowed(task.assignee_id as string))) {
+      const email = await emailFor(userId)
+      if (email && (await emailAllowed(userId))) {
         const result = await sendTenantEmail(admin, {
           tenantId: tenant.id,
           templateKey: "task_due",
           to: email,
+          locale,
           vars: {
             task: task.name,
             due_date: task.due_date ?? "",
@@ -93,12 +100,19 @@ export async function runReminders(): Promise<{
 
       for (const invoice of invoices) {
         for (const adminUser of admins ?? []) {
+          const locale = await getRecipientLocale(admin, adminUser.user_id)
           await createNotification(admin, {
             tenantId: tenant.id,
             userId: adminUser.user_id,
             type: "invoice_overdue",
-            title: `Fatura vencida: ${invoice.formatted_number}`,
-            body: `Venceu em ${invoice.due_date}.`,
+            locale,
+            message: {
+              key: "invoiceOverdue",
+              params: {
+                number: invoice.formatted_number,
+                dueDate: invoice.due_date ?? "",
+              },
+            },
             url: `/app/faturas/${invoice.id}`,
           })
           notifications++
@@ -109,6 +123,7 @@ export async function runReminders(): Promise<{
               tenantId: tenant.id,
               templateKey: "invoice_overdue",
               to: email,
+              locale,
               vars: {
                 number: invoice.formatted_number,
                 due_date: invoice.due_date ?? "",

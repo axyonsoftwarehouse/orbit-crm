@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
+import { useTranslations } from "next-intl"
 import { Plus, Tag as TagIcon, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -40,6 +41,8 @@ function TagCreateDialog({
   entityType: TaggedEntityType
   entityId: string
 }) {
+  const t = useTranslations("common.tags")
+  const tc = useTranslations("common")
   const [color, setColor] = useState<string>(TAG_COLORS[0])
   const [state, formAction, isPending] = useActionState<TagFormState, FormData>(
     createTagForEntityAction,
@@ -59,17 +62,17 @@ function TagCreateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Nova tag</DialogTitle>
+          <DialogTitle>{t("newTagTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="entity_type" value={entityType} />
           <input type="hidden" name="entity_id" value={entityId} />
           <div className="space-y-2">
-            <Label htmlFor="tag-new-name">Nome *</Label>
+            <Label htmlFor="tag-new-name">{t("name")}</Label>
             <Input id="tag-new-name" name="name" required autoFocus />
           </div>
           <div className="space-y-2">
-            <Label>Cor</Label>
+            <Label>{t("color")}</Label>
             <div className="flex items-center gap-2">
               {TAG_COLORS.map((option) => (
                 <label key={option} className="cursor-pointer">
@@ -99,10 +102,10 @@ function TagCreateDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Criando..." : "Criar"}
+              {isPending ? tc("creating") : tc("create")}
             </Button>
           </DialogFooter>
         </form>
@@ -122,6 +125,7 @@ export function TagPicker({
   assigned: Tag[]
   all: Tag[]
 }) {
+  const t = useTranslations("common.tags")
   const [isPending, startTransition] = useTransition()
   const [createOpen, setCreateOpen] = useState(false)
   const assignedIds = new Set(assigned.map((tag) => tag.id))
@@ -150,7 +154,7 @@ export function TagPicker({
           {tag.name}
           <button
             type="button"
-            aria-label={`Remover ${tag.name}`}
+            aria-label={t("removeTag", { name: tag.name })}
             disabled={isPending}
             onClick={() => setTag(tag.id, false)}
             className="text-muted-foreground hover:text-foreground"
@@ -170,12 +174,12 @@ export function TagPicker({
           }
         >
           <TagIcon className="size-3" />
-          Tags
+          {t("label")}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-52">
           {all.length === 0 ? (
             <div className="text-muted-foreground px-2 py-1.5 text-xs">
-              Nenhuma tag criada.
+              {t("none")}
             </div>
           ) : (
             all.map((tag) => (
@@ -196,7 +200,7 @@ export function TagPicker({
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Nova tag…
+            {t("newTag")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

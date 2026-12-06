@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,22 +11,25 @@ import {
 } from "@/server/actions/leads"
 
 export function DeleteLeadButton({ id }: { id: string }) {
+  const t = useTranslations("leads.detail")
+  const tc = useTranslations("common")
   return (
     <form
       action={deleteLeadAction}
       onSubmit={(event) => {
-        if (!confirm("Excluir este lead?")) event.preventDefault()
+        if (!confirm(t("confirmDelete"))) event.preventDefault()
       }}
     >
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variant="destructive" size="sm">
-        Excluir
+        {tc("delete")}
       </Button>
     </form>
   )
 }
 
 export function ConvertLeadButton({ id }: { id: string }) {
+  const t = useTranslations("leads.detail")
   const [state, formAction, isPending] = useActionState<
     ConvertLeadState,
     FormData
@@ -39,18 +43,14 @@ export function ConvertLeadButton({ id }: { id: string }) {
     <form
       action={formAction}
       onSubmit={(event) => {
-        if (
-          !confirm(
-            "Converter este lead em cliente? Uma empresa e um contato serão criados.",
-          )
-        ) {
+        if (!confirm(t("confirmConvert"))) {
           event.preventDefault()
         }
       }}
     >
       <input type="hidden" name="id" value={id} />
       <Button type="submit" size="sm" disabled={isPending}>
-        {isPending ? "Convertendo..." : "Converter em cliente"}
+        {isPending ? t("converting") : t("convert")}
       </Button>
     </form>
   )

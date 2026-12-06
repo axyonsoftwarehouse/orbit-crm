@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -45,6 +46,8 @@ export function EventFormDialog({
   projects: { id: string; name: string }[]
   label: string
 }) {
+  const t = useTranslations("calendar.form")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = event ? updateCalendarEventAction : createCalendarEventAction
   const [state, formAction, isPending] = useActionState<
@@ -80,13 +83,13 @@ export function EventFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{event ? "Editar evento" : "Novo evento"}</DialogTitle>
+          <DialogTitle>{event ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {event ? <input type="hidden" name="id" value={event.id} /> : null}
 
           <div className="space-y-2">
-            <Label htmlFor="event-title">Título *</Label>
+            <Label htmlFor="event-title">{t("title")}</Label>
             <Input
               id="event-title"
               name="title"
@@ -97,7 +100,7 @@ export function EventFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="event-start">Início *</Label>
+              <Label htmlFor="event-start">{t("start")}</Label>
               <Input
                 id="event-start"
                 name="start_at"
@@ -107,7 +110,7 @@ export function EventFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="event-end">Término</Label>
+              <Label htmlFor="event-end">{t("end")}</Label>
               <Input
                 id="event-end"
                 name="end_at"
@@ -116,14 +119,14 @@ export function EventFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="event-company">Cliente</Label>
+              <Label htmlFor="event-company">{t("client")}</Label>
               <select
                 id="event-company"
                 name="company_id"
                 defaultValue={event?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{t("none")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -132,14 +135,14 @@ export function EventFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="event-project">Projeto</Label>
+              <Label htmlFor="event-project">{t("project")}</Label>
               <select
                 id="event-project"
                 name="project_id"
                 defaultValue={event?.project_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{t("none")}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -150,7 +153,7 @@ export function EventFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="event-description">Descrição</Label>
+            <Label htmlFor="event-description">{t("description")}</Label>
             <Textarea
               id="event-description"
               name="description"
@@ -165,10 +168,10 @@ export function EventFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? t("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,9 +1,11 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
+import type { Locale } from "@/lib/user-prefs"
 import { listCompanies } from "@/server/queries/companies"
 import { listProjects } from "@/server/queries/projects"
 import {
@@ -13,9 +15,8 @@ import {
 } from "@/server/queries/calendar"
 import { EventFormDialog } from "./event-form-dialog"
 import { DeleteEventButton } from "./delete-event-button"
+import { calendarWeekdays, formatCalendarMonth } from "./calendar-utils"
 import { formatDateTime, todayIso } from "@/lib/format"
-
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
 
 function ymd(date: Date) {
   return date.toLocaleDateString("en-CA")
@@ -27,7 +28,14 @@ export default async function CalendarioPage({
   searchParams: Promise<{ month?: string }>
 }) {
   const { month } = await searchParams
-  const today = todayIso()
+  const [t, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("calendar"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+  const today = todayIso(new Date(), timeZone)
   const fallback = today.slice(0, 7)
   const [year, m] = (month ?? fallback).split("-").map(Number)
 
@@ -43,8 +51,14 @@ export default async function CalendarioPage({
   if (!active) return null
 
   const [items, events, companies, projects] = await Promise.all([
-    listCalendarItems(active.tenantId, ymd(gridStart), ymd(gridEnd)),
-    listMonthEvents(active.tenantId, ymd(firstDay), ymd(lastDay)),
+    listCalendarItems(
+      active.tenantId,
+      ymd(gridStart),
+      ymd(gridEnd),
+      timeZone,
+      locale,
+    ),
+    listMonthEvents(active.tenantId, ymd(firstDay), ymd(lastDay), timeZone),
     listCompanies(active.tenantId),
     listProjects(active.tenantId),
   ])
@@ -66,10 +80,8 @@ export default async function CalendarioPage({
   }
 
   const todayYmd = today
-  const monthLabel = firstDay.toLocaleDateString("pt-BR", {
-    month: "long",
-    year: "numeric",
-  })
+  const monthLabel = formatCalendarMonth(year, m, locale)
+  const weekdays = calendarWeekdays(locale)
   const prevMonth =
     m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, "0")}`
   const nextMonth =
@@ -88,15 +100,13 @@ export default async function CalendarioPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Calendário</h1>
-          <p className="text-muted-foreground text-sm">
-            Eventos, prazos de tarefas, faturas e contratos.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
         <EventFormDialog
           companies={companyOptions}
           projects={projectOptions}
-          label="Novo evento"
+          label={t("newEvent")}
         />
       </div>
 
@@ -107,7 +117,7 @@ export default async function CalendarioPage({
             <Link
               href={`/app/calendario?month=${prevMonth}`}
               className="hover:bg-muted flex size-8 items-center justify-center rounded-lg"
-              aria-label="Mês anterior"
+              aria-label={t("prevMonth")}
             >
               <ChevronLeft className="size-4" />
             </Link>
@@ -115,12 +125,12 @@ export default async function CalendarioPage({
               href="/app/calendario"
               className="text-muted-foreground px-2 text-xs hover:underline"
             >
-              Hoje
+              {t("today")}
             </Link>
             <Link
               href={`/app/calendario?month=${nextMonth}`}
               className="hover:bg-muted flex size-8 items-center justify-center rounded-lg"
-              aria-label="Próximo mês"
+              aria-label={t("nextMonth")}
             >
               <ChevronRight className="size-4" />
             </Link>
@@ -128,10 +138,10 @@ export default async function CalendarioPage({
         </CardHeader>
         <CardContent className="px-0">
           <div className="grid grid-cols-7 border-b">
-            {WEEKDAYS.map((weekday) => (
+            {weekdays.map((weekday) => (
               <div
                 key={weekday}
-                className="text-muted-foreground p-2 text-center text-xs font-medium"
+                className="text-muted-foreground p-2 text-center text-xs font-medium capitalize"
               >
                 {weekday}
               </div>
@@ -210,13 +220,11 @@ export default async function CalendarioPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Eventos do mês</CardTitle>
+          <CardTitle className="text-base">{t("monthEvents")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {events.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              Nenhum evento neste mês.
-            </p>
+            <p className="text-muted-foreground text-sm">{t("noEvents")}</p>
           ) : (
             events.map((event) => (
               <div
@@ -226,10 +234,15 @@ export default async function CalendarioPage({
                 <div>
                   <p className="text-sm font-medium">{event.title}</p>
                   <p className="text-muted-foreground text-xs">
-                    {formatDateTime(event.start_at, {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
+                    {formatDateTime(
+                      event.start_at,
+                      {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      },
+                      timeZone,
+                      locale,
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -237,7 +250,7 @@ export default async function CalendarioPage({
                     event={event}
                     companies={companyOptions}
                     projects={projectOptions}
-                    label="Editar"
+                    label={tc("edit")}
                   />
                   <DeleteEventButton id={event.id} />
                 </div>

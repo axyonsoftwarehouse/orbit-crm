@@ -5,6 +5,7 @@ import {
   addDaysIso,
 } from "@/lib/format"
 import { zonedTimeToUtc } from "@/lib/timezone"
+import type { Locale } from "@/lib/user-prefs"
 
 export const LEAD_ACTIVITY_TYPES = {
   note: { label: "Nota" },
@@ -37,6 +38,7 @@ export type NextStepValues = {
 export function parseNextStepInput(
   input: { at: unknown; note: unknown },
   timeZone: string = APP_TIME_ZONE,
+  errors?: { invalidDate?: string; noteTooLong?: string },
 ): { values: NextStepValues } | { error: string } {
   const at = typeof input.at === "string" ? input.at.trim() : ""
   const note = typeof input.note === "string" ? input.note.trim() : ""
@@ -44,10 +46,14 @@ export function parseNextStepInput(
 
   const instant = zonedTimeToUtc(at, timeZone)
   if (!instant || Number.isNaN(instant.getTime())) {
-    return { error: "Data do próximo passo inválida." }
+    return { error: errors?.invalidDate ?? "Data do próximo passo inválida." }
   }
   if (note.length > 500) {
-    return { error: "A nota do próximo passo deve ter até 500 caracteres." }
+    return {
+      error:
+        errors?.noteTooLong ??
+        "A nota do próximo passo deve ter até 500 caracteres.",
+    }
   }
   return {
     values: {
@@ -66,20 +72,40 @@ export function endOfTodayUtc(
   return (zonedTimeToUtc(`${tomorrow}T00:00`, timeZone) as Date).toISOString()
 }
 
-/** "Hoje às 14:30", "Amanhã às 09:00" ou "05/12/2026 às 10:00". */
+/** Montagem do texto de um próximo passo; por padrão, em português. */
+export type NextStepPhrases = {
+  today: (time: string) => string
+  tomorrow: (time: string) => string
+  yesterday: (time: string) => string
+  dateAt: (date: string, time: string) => string
+}
+
+const PT_NEXT_STEP: NextStepPhrases = {
+  today: (time) => `Hoje às ${time}`,
+  tomorrow: (time) => `Amanhã às ${time}`,
+  yesterday: (time) => `Ontem às ${time}`,
+  dateAt: (date, time) => `${date} às ${time}`,
+}
+
+/**
+ * "Hoje às 14:30", "Amanhã às 09:00" ou "05/12/2026 às 10:00" (pt-BR). Em
+ * outro idioma, passe `locale` (formato da data e da hora) e `phrases`.
+ */
 export function formatNextStep(
   value: string,
   now: Date = new Date(),
   timeZone: string = APP_TIME_ZONE,
+  locale: Locale = "pt-BR",
+  phrases: NextStepPhrases = PT_NEXT_STEP,
 ): string {
   const day = todayIso(new Date(value), timeZone)
   const today = todayIso(now, timeZone)
-  const time = formatDateTime(value, { timeStyle: "short" }, timeZone)
-  if (day === today) return `Hoje às ${time}`
-  if (day === addDaysIso(today, 1)) return `Amanhã às ${time}`
-  if (day === addDaysIso(today, -1)) return `Ontem às ${time}`
-  const date = formatDateTime(value, { dateStyle: "short" }, timeZone)
-  return `${date} às ${time}`
+  const time = formatDateTime(value, { timeStyle: "short" }, timeZone, locale)
+  if (day === today) return phrases.today(time)
+  if (day === addDaysIso(today, 1)) return phrases.tomorrow(time)
+  if (day === addDaysIso(today, -1)) return phrases.yesterday(time)
+  const date = formatDateTime(value, { dateStyle: "short" }, timeZone, locale)
+  return phrases.dateAt(date, time)
 }
 
 export function isNextStepOverdue(value: string, now: Date = new Date()) {

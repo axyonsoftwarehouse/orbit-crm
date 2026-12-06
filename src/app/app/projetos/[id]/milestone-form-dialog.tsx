@@ -15,6 +15,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { MILESTONE_COLORS, MILESTONE_STATUSES } from "@/lib/constants"
 import {
   createMilestoneAction,
@@ -35,6 +37,7 @@ export function MilestoneFormDialog({
   milestone?: Milestone
   label: string
 }) {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const [color, setColor] = useState<string>(
     milestone?.color ?? MILESTONE_COLORS[0],
@@ -96,9 +99,9 @@ export function MilestoneFormDialog({
                 defaultValue={String(milestone?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(MILESTONE_STATUSES).map(([value, config]) => (
+                {Object.keys(MILESTONE_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "milestone", value)}
                   </option>
                 ))}
               </select>

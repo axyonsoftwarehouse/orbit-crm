@@ -1,8 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { logger } from "@/lib/logger"
-import { createNotification } from "@/server/notifications"
+import {
+  createNotification,
+  type NotificationMessage,
+} from "@/server/notifications"
 import { sendTenantEmail } from "@/server/email"
+import { getRecipientLocale } from "@/server/recipient-locale"
 import { resolveStaffRecipients } from "@/server/recipients"
 
 /**
@@ -56,8 +60,7 @@ async function notifyStaff(
     tenantId: string
     recipients: string[]
     type: string
-    title: string
-    body: string | null
+    message: NotificationMessage
     path: string
     templateKey: string
     vars: Record<string, string>
@@ -68,12 +71,13 @@ async function notifyStaff(
 
   const results = await Promise.allSettled(
     input.recipients.map(async (userId) => {
+      const locale = await getRecipientLocale(admin, userId)
       const notified = await createNotification(admin, {
         tenantId: input.tenantId,
         userId,
         type: input.type,
-        title: input.title,
-        body: input.body,
+        locale,
+        message: input.message,
         url: input.path,
       })
       if (notified) counts.notifications++
@@ -93,6 +97,7 @@ async function notifyStaff(
           tenantId: input.tenantId,
           templateKey: input.templateKey,
           to: prefs.email,
+          locale,
           vars: { ...input.vars, url },
         })
         if (result.sent) counts.emails++
@@ -145,8 +150,12 @@ export async function notifyStaffEstimateResponse(input: {
       tenantId: row.tenant_id,
       recipients,
       type: "portal_estimate_response",
-      title: `${who} ${decision} o orçamento ${row.formatted_number}`,
-      body: null,
+      message: {
+        key: input.accepted
+          ? "portalEstimateAccepted"
+          : "portalEstimateDeclined",
+        params: { who, number: row.formatted_number },
+      },
       path: `/app/orcamentos/${row.id}`,
       templateKey: "portal_estimate_response",
       vars: { number: row.formatted_number, company: who, decision },
@@ -212,8 +221,15 @@ export async function notifyStaffTicketOpened(input: {
       tenantId: row.tenant_id,
       recipients,
       type: "portal_ticket_opened",
-      title: `Novo ticket de ${who}: ${row.formatted_number} ${row.subject}`,
-      body: message || null,
+      message: {
+        key: "portalTicketOpened",
+        params: {
+          who,
+          number: row.formatted_number,
+          subject: row.subject,
+          message,
+        },
+      },
       path: `/app/tickets/${row.id}`,
       templateKey: "portal_ticket_opened",
       vars: {
@@ -257,8 +273,10 @@ export async function notifyStaffTicketReply(input: {
       tenantId: row.tenant_id,
       recipients,
       type: "portal_ticket_reply",
-      title: `${who} respondeu o ticket ${row.formatted_number}`,
-      body: message || null,
+      message: {
+        key: "portalTicketReply",
+        params: { who, number: row.formatted_number, message },
+      },
       path: `/app/tickets/${row.id}`,
       templateKey: "portal_ticket_reply",
       vars: {

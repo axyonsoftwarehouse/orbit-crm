@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { ExternalLink, RefreshCw, Sparkles, X } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,10 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { TodayBriefingItem, TodayBriefingResponse } from "@/lib/ai/today"
 import { cn } from "@/lib/utils"
 import { recordBriefingFeedbackAction } from "@/server/actions/assistant-feedback"
-
-const FALLBACK_NOTE =
-  "Resumo automático indisponível; mostrando os itens prioritários."
-const LOAD_ERROR = "Não foi possível carregar o Hoje agora."
 
 function isBriefingItem(value: unknown): value is TodayBriefingItem {
   if (!value || typeof value !== "object") return false
@@ -58,6 +55,7 @@ export function TodayCardClient({
 }: {
   initial: TodayBriefingResponse | null
 }) {
+  const t = useTranslations("home.today")
   const [briefing, setBriefing] = useState<TodayBriefingResponse | null>(
     initial,
   )
@@ -163,7 +161,7 @@ export function TodayCardClient({
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="text-primary size-4" />
-          Hoje
+          {t("title")}
         </CardTitle>
         <Button
           type="button"
@@ -173,13 +171,13 @@ export function TodayCardClient({
           disabled={loading}
         >
           <RefreshCw className={cn(loading && "animate-spin")} />
-          {loading ? "Atualizando..." : "Atualizar"}
+          {loading ? t("refreshing") : t("refresh")}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
         {error ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <p className="text-destructive">{LOAD_ERROR}</p>
+            <p className="text-destructive">{t("loadError")}</p>
             <Button
               type="button"
               variant="outline"
@@ -187,14 +185,14 @@ export function TodayCardClient({
               onClick={() => void load(false)}
               disabled={loading}
             >
-              Tentar de novo
+              {t("retry")}
             </Button>
           </div>
         ) : null}
 
         {!briefing && loading ? (
           <div className="space-y-3" aria-busy="true">
-            <span className="sr-only">Carregando o Hoje...</span>
+            <span className="sr-only">{t("loading")}</span>
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-16 w-full" />
             <Skeleton className="h-16 w-full" />
@@ -205,7 +203,9 @@ export function TodayCardClient({
           <>
             <p className="text-sm">{briefing.summary}</p>
             {briefing.source === "fallback" ? (
-              <p className="text-muted-foreground text-xs">{FALLBACK_NOTE}</p>
+              <p className="text-muted-foreground text-xs">
+                {t("fallbackNote")}
+              </p>
             ) : null}
             {briefing.items.length > 0 ? (
               <ul className="divide-y">
@@ -238,7 +238,7 @@ export function TodayCardClient({
                         })}
                       >
                         <ExternalLink />
-                        Abrir
+                        {t("open")}
                       </Link>
                       <Button
                         type="button"
@@ -247,7 +247,7 @@ export function TodayCardClient({
                         onClick={() => dismiss(item)}
                       >
                         <X />
-                        Dispensar
+                        {t("dismiss")}
                       </Button>
                     </div>
                   </li>

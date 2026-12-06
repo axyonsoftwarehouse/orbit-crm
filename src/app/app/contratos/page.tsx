@@ -18,6 +18,8 @@ import { formatDate, formatMoney } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
+import { getTranslations } from "next-intl/server"
+import { statusLabel } from "@/lib/i18n/status"
 import { CONTRACT_STATUSES } from "@/lib/constants"
 import { listCompanies } from "@/server/queries/companies"
 import { listContractsPage } from "@/server/queries/contracts"
@@ -32,6 +34,7 @@ export default async function ContratosPage({
 }: {
   searchParams: Promise<{ page?: string; company?: string; status?: string }>
 }) {
+  const ts = await getTranslations("status")
   const { page: pageParam, company, status } = await searchParams
   const page = parsePage(pageParam)
   const memberships = await getMemberships()
@@ -88,9 +91,9 @@ export default async function ContratosPage({
           className={fieldClass}
         >
           <option value="">Todos os status</option>
-          {Object.entries(CONTRACT_STATUSES).map(([value, config]) => (
+          {Object.keys(CONTRACT_STATUSES).map((value) => (
             <option key={value} value={value}>
-              {config.label}
+              {statusLabel(ts, "contract", value)}
             </option>
           ))}
         </select>

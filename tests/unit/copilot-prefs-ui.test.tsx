@@ -1,6 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render as rtlRender, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
+import type { ReactElement } from "react"
+import ptBR from "@/messages/pt-BR.json"
+
+function IntlWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="pt-BR"
+      timeZone="America/Sao_Paulo"
+      messages={ptBR}
+    >
+      {children}
+    </NextIntlClientProvider>
+  )
+}
+
+function render(ui: ReactElement) {
+  return rtlRender(ui, { wrapper: IntlWrapper })
+}
 
 const action = vi.hoisted(() => ({
   updateUserPrefsAction: vi.fn(async () => ({ ok: true as const })),

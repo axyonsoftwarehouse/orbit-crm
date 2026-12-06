@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { getLocale, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { checklistItemSchema, taskSchema } from "@/lib/validations/tasks"
 import { saveCustomFieldValues } from "@/server/custom-fields"
 import { isManager } from "@/server/permissions"
@@ -13,32 +16,46 @@ import { insertTask } from "@/server/tasks/insert-task"
 
 export type TaskFormState = { error?: string; success?: string } | undefined
 
-function parseTask(formData: FormData) {
-  return taskSchema.safeParse({
-    project_id: formData.get("project_id") || undefined,
-    name: formData.get("name"),
-    description: formData.get("description") || undefined,
-    status: formData.get("status") ?? 1,
-    priority: formData.get("priority") ?? 2,
-    start_date: formData.get("start_date") || undefined,
-    due_date: formData.get("due_date") || undefined,
-    assignee_id: formData.get("assignee_id") || undefined,
-    milestone_id: formData.get("milestone_id") || undefined,
-    billable: formData.get("billable") === "on",
-    hourly_rate: formData.get("hourly_rate"),
-  })
+function parseTask(formData: FormData, locale: Locale) {
+  return taskSchema.safeParse(
+    {
+      project_id: formData.get("project_id") || undefined,
+      name: formData.get("name"),
+      description: formData.get("description") || undefined,
+      status: formData.get("status") ?? 1,
+      priority: formData.get("priority") ?? 2,
+      start_date: formData.get("start_date") || undefined,
+      due_date: formData.get("due_date") || undefined,
+      assignee_id: formData.get("assignee_id") || undefined,
+      milestone_id: formData.get("milestone_id") || undefined,
+      billable: formData.get("billable") === "on",
+      hourly_rate: formData.get("hourly_rate"),
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createTaskAction(
   _prevState: TaskFormState,
   formData: FormData,
 ): Promise<TaskFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("tasks.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
-  const parsed = parseTask(formData)
+  const parsed = parseTask(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    const issue = parsed.error.issues[0]
+    return {
+      error:
+        issue?.path[0] === "project_id"
+          ? t("selectProject")
+          : (issue?.message ?? t("invalidData")),
+    }
   }
 
   const user = await getUser()
@@ -59,22 +76,33 @@ export async function createTaskAction(
     formData,
   )
 
-  return { success: "Tarefa criada." }
+  return { success: t("created") }
 }
 
 export async function updateTaskAction(
   _prevState: TaskFormState,
   formData: FormData,
 ): Promise<TaskFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("tasks.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
   const id = String(formData.get("id") ?? "")
-  if (!id) return { error: "Tarefa inválida." }
+  if (!id) return { error: t("invalidTask") }
 
-  const parsed = parseTask(formData)
+  const parsed = parseTask(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    const issue = parsed.error.issues[0]
+    return {
+      error:
+        issue?.path[0] === "project_id"
+          ? t("selectProject")
+          : (issue?.message ?? t("invalidData")),
+    }
   }
 
   const supabase = await createClient()
@@ -95,7 +123,7 @@ export async function updateTaskAction(
   revalidatePath(`/app/tarefas/${id}`)
   revalidatePath("/app/projetos")
   revalidatePath(`/app/projetos/${parsed.data.project_id}`)
-  return { success: "Tarefa atualizada." }
+  return { success: t("updated") }
 }
 
 export async function deleteTaskAction(formData: FormData) {

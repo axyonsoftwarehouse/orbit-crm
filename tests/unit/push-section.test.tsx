@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
 
 const actions = vi.hoisted(() => ({
   subscribePushAction: vi.fn(async (arg?: unknown) => ({ ok: true, arg })),
@@ -12,6 +13,7 @@ vi.mock("@/server/actions/push", () => actions)
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { PushSection } from "@/app/app/configuracoes/push-section"
+import ptBR from "@/messages/pt-BR.json"
 
 const KEY = "BNc-_abc"
 const devices = [
@@ -79,11 +81,13 @@ function renderSection(
   list: typeof devices = devices,
 ) {
   return render(
-    <PushSection
-      vapidPublicKey={vapid}
-      devices={list}
-      timeZone="America/Sao_Paulo"
-    />,
+    <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+      <PushSection
+        vapidPublicKey={vapid}
+        devices={list}
+        timeZone="America/Sao_Paulo"
+      />
+    </NextIntlClientProvider>,
   )
 }
 

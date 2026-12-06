@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FileText } from "lucide-react"
+import { getTranslations } from "next-intl/server"
 import { listAttachments } from "@/server/queries/attachments"
 import { AttachmentUploader } from "./attachment-uploader"
 import { DeleteAttachmentButton } from "./delete-attachment-button"
@@ -20,17 +21,20 @@ export async function AttachmentsSection({
   entityType: "task" | "project" | "ticket"
   entityId: string
 }) {
-  const attachments = await listAttachments(tenantId, entityType, entityId)
+  const [attachments, t] = await Promise.all([
+    listAttachments(tenantId, entityType, entityId),
+    getTranslations("common.attachments"),
+  ])
 
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">Anexos</CardTitle>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
         <AttachmentUploader entityType={entityType} entityId={entityId} />
       </CardHeader>
       <CardContent className="space-y-2">
         {attachments.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nenhum anexo ainda.</p>
+          <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           attachments.map((attachment) => (
             <div

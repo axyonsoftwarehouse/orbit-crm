@@ -19,6 +19,8 @@ import { formatDate } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
+import { getTranslations } from "next-intl/server"
+import { statusLabel } from "@/lib/i18n/status"
 import { SOCIAL_POST_STATUSES } from "@/lib/constants"
 import { isManager } from "@/server/permissions"
 import { listCompanies } from "@/server/queries/companies"
@@ -37,6 +39,7 @@ export default async function SocialPage({
 }: {
   searchParams: Promise<{ page?: string; status?: string; company?: string }>
 }) {
+  const ts = await getTranslations("status")
   const { page: pageParam, status, company } = await searchParams
   const page = parsePage(pageParam)
   const memberships = await getMemberships()
@@ -129,9 +132,9 @@ export default async function SocialPage({
           className={fieldClass}
         >
           <option value="">Todos os status</option>
-          {Object.entries(SOCIAL_POST_STATUSES).map(([value, config]) => (
+          {Object.keys(SOCIAL_POST_STATUSES).map((value) => (
             <option key={value} value={value}>
-              {config.label}
+              {statusLabel(ts, "socialPost", value)}
             </option>
           ))}
         </select>

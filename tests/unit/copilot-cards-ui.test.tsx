@@ -1,7 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render as rtlRender, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
+import type { ReactElement } from "react"
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
+import ptBR from "@/messages/pt-BR.json"
+
+function render(ui: ReactElement) {
+  return rtlRender(
+    <NextIntlClientProvider
+      locale="pt-BR"
+      timeZone="America/Sao_Paulo"
+      messages={ptBR}
+    >
+      {ui}
+    </NextIntlClientProvider>,
+  )
+}
 
 const actions = vi.hoisted(() => ({
   confirmLeadAction: vi.fn(),

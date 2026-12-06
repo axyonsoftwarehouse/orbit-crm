@@ -78,7 +78,7 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - Teto mensal em `assistant_settings.monthly_budget_usd` (padrão US$ 30; aviso a 80%,
   bloqueio a 100%), somado a partir de `assistant_usage` (`assistant_month_cost`).
 - Preferências por pessoa em `profiles` (`locale`, `time_zone`, `assistant_text_scale`),
-  editáveis na aba Assistente de Configurações.
+  editáveis na aba Perfil de Configurações.
 - Voz usa a Web Speech API do navegador: no Chrome/Edge o áudio é enviado ao
   Google/Microsoft para transcrição (o Orbit não grava áudio).
 - E2E (`tests/e2e/copilot.spec.ts`) só roda contra o Supabase **local** (pula se
@@ -118,6 +118,32 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - E2E (`tests/e2e/push.spec.ts`): só roda contra o Supabase **local**; exporte
   `VAPID_PUBLIC_KEY=` e `VAPID_PRIVATE_KEY=` vazias para a aba mostrar
   "Notificações indisponíveis no momento.".
+
+## Tradução (i18n)
+
+- Idiomas suportados: `pt-BR` (padrão e referência), `de-DE` (tratamento "Sie") e `en`,
+  sem prefixo de idioma na URL (`next-intl` 4 em `src/i18n/request.ts`).
+- Ordem de resolução: (1) `profiles.locale` se houver sessão; (2) cookie `orbit_locale`
+  sem sessão; (3) `Accept-Language` (`de*` → `de-DE`, `pt*` → `pt-BR`, resto → `en`);
+  (4) `pt-BR`.
+- Mensagens ficam em `src/messages/{pt-BR,de-DE,en}.json`, com chaves em inglês
+  agrupadas por área (`common`, `nav`, `home`, `leads`, `clients`, `calendar`, `tasks`,
+  `copilot`, `settings`, `auth`, `notifications`, `validation`, `status`).
+  **Regra de paridade:** os três arquivos precisam ter exatamente as mesmas chaves e
+  nenhuma string vazia (verificado por `tests/unit/i18n-base.test.ts`).
+- Para adicionar texto: crie a chave nos três arquivos e use `getTranslations`
+  (servidor) ou `useTranslations` (cliente). Datas, horas e valores usam `formatDate`,
+  `formatDateTime` e `formatMoney` com `locale` e `timeZone` do perfil.
+- Para traduzir um módulo novo: adicione um namespace dedicado nos três JSONs, aplique
+  `zodErrorMap(locale)` nas server actions, use `statusLabel(t, ...)` para selos de
+  status e crie um teste unitário renderizando em `de-DE`/`en`.
+- Avisos internos (`createNotification`) e e-mails internos (`sendTenantEmail` com
+  `locale`) são renderizados no idioma do destinatário (`getRecipientLocale` +
+  `translatorFor`); modelos personalizados do tenant continuam valendo como gravados.
+- Dados criados pelo usuário (etapas do funil, origens, categorias, tags) não são
+  traduzidos automaticamente.
+- E2E (`tests/e2e/i18n.spec.ts`): só roda contra o Supabase **local** (mesmo guard do
+  `copilot.spec.ts`).
 
 ## Arquitetura e regras
 

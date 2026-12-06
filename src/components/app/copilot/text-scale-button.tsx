@@ -1,6 +1,7 @@
 "use client"
 
 import type { CSSProperties } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { TEXT_SCALES, type TextScale } from "@/lib/user-prefs"
 import { updateUserPrefsAction } from "@/server/actions/profile"
@@ -31,6 +32,7 @@ export function TextScaleButton({
   scale: TextScale
   onChange: (scale: TextScale) => void
 }) {
+  const t = useTranslations("copilot")
   async function cycle() {
     const next = nextScale(scale)
     onChange(next)
@@ -46,8 +48,8 @@ export function TextScaleButton({
       size="sm"
       variant="outline"
       onClick={cycle}
-      aria-label={`A+ aumentar o texto (atual: ${scale}%)`}
-      title="Aumentar o texto"
+      aria-label={t("textScaleLabel", { scale })}
+      title={t("textScaleTitle")}
       className="h-auto min-h-8 text-[0.9em]"
     >
       A+

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import { ArrowRightLeft, History, StickyNote } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -11,7 +12,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format"
+import {
+  APP_TIME_ZONE,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+} from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import {
   EstimateStatusBadge,
   InvoiceStatusBadge,
@@ -62,9 +69,10 @@ export function ClientTabsNav({
   active: ClientTab
   tabs: { key: ClientTab; label: string; count?: number }[]
 }) {
+  const t = useTranslations("clients.detail")
   return (
     <nav
-      aria-label="Seções do cliente"
+      aria-label={t("tabsAria")}
       className="-mx-1 flex [scrollbar-width:thin] gap-1 overflow-x-auto overflow-y-hidden border-b px-1 [contain:inline-size]"
     >
       {tabs.map((tab) => {
@@ -170,12 +178,20 @@ export function ProjectsSection({
 }: {
   projects: Client360Project[]
 }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Projetos"
-      action={<NewLink href="/app/projetos" label="Ver todos" />}
-      headers={["Projeto", "Situação", "Progresso", "Prazo"]}
-      empty="Nenhum projeto para este cliente."
+      title={t("projects.title")}
+      action={<NewLink href="/app/projetos" label={t("viewAll")} />}
+      headers={[
+        t("projects.colProject"),
+        t("projects.colStatus"),
+        t("projects.colProgress"),
+        t("projects.colDeadline"),
+      ]}
+      empty={t("projects.empty")}
       isEmpty={projects.length === 0}
     >
       {projects.map((project) => (
@@ -192,7 +208,7 @@ export function ProjectsSection({
             <ProgressBar value={project.progress} />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(project.deadline)}
+            {formatDate(project.deadline, timeZone, locale)}
           </TableCell>
         </TableRow>
       ))}
@@ -205,12 +221,21 @@ export function EstimatesSection({
 }: {
   estimates: Client360Document[]
 }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Orçamentos"
-      action={<NewLink href="/app/orcamentos" label="Ver todos" />}
-      headers={["Número", "Situação", "Data", "Validade", "Total"]}
-      empty="Nenhum orçamento para este cliente."
+      title={t("estimates.title")}
+      action={<NewLink href="/app/orcamentos" label={t("viewAll")} />}
+      headers={[
+        t("estimates.colNumber"),
+        t("estimates.colStatus"),
+        t("estimates.colDate"),
+        t("estimates.colExpiry"),
+        t("estimates.colTotal"),
+      ]}
+      empty={t("estimates.empty")}
       isEmpty={estimates.length === 0}
     >
       {estimates.map((estimate) => (
@@ -224,13 +249,13 @@ export function EstimatesSection({
             <EstimateStatusBadge status={estimate.status} />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(estimate.date)}
+            {formatDate(estimate.date, timeZone, locale)}
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(estimate.expiry_date)}
+            {formatDate(estimate.expiry_date, timeZone, locale)}
           </TableCell>
           <TableCell>
-            {formatMoney(estimate.total, estimate.currency)}
+            {formatMoney(estimate.total, estimate.currency, locale)}
           </TableCell>
         </TableRow>
       ))}
@@ -243,12 +268,21 @@ export function InvoicesSection({
 }: {
   invoices: Client360Document[]
 }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Faturas"
-      action={<NewLink href="/app/faturas" label="Ver todas" />}
-      headers={["Número", "Situação", "Data", "Vencimento", "Total"]}
-      empty="Nenhuma fatura para este cliente."
+      title={t("invoices.title")}
+      action={<NewLink href="/app/faturas" label={t("viewAllFem")} />}
+      headers={[
+        t("invoices.colNumber"),
+        t("invoices.colStatus"),
+        t("invoices.colDate"),
+        t("invoices.colDue"),
+        t("invoices.colTotal"),
+      ]}
+      empty={t("invoices.empty")}
       isEmpty={invoices.length === 0}
     >
       {invoices.map((invoice) => (
@@ -265,12 +299,14 @@ export function InvoicesSection({
             />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(invoice.date)}
+            {formatDate(invoice.date, timeZone, locale)}
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(invoice.due_date)}
+            {formatDate(invoice.due_date, timeZone, locale)}
           </TableCell>
-          <TableCell>{formatMoney(invoice.total, invoice.currency)}</TableCell>
+          <TableCell>
+            {formatMoney(invoice.total, invoice.currency, locale)}
+          </TableCell>
         </TableRow>
       ))}
     </ListCard>
@@ -282,12 +318,21 @@ export function ContractsSection({
 }: {
   contracts: Client360Contract[]
 }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Contratos"
-      action={<NewLink href="/app/contratos" label="Ver todos" />}
-      headers={["Contrato", "Situação", "Assinatura", "Vigência", "Valor"]}
-      empty="Nenhum contrato para este cliente."
+      title={t("contracts.title")}
+      action={<NewLink href="/app/contratos" label={t("viewAll")} />}
+      headers={[
+        t("contracts.colContract"),
+        t("contracts.colStatus"),
+        t("contracts.colSignature"),
+        t("contracts.colTerm"),
+        t("contracts.colValue"),
+      ]}
+      empty={t("contracts.empty")}
       isEmpty={contracts.length === 0}
     >
       {contracts.map((contract) => (
@@ -310,9 +355,10 @@ export function ContractsSection({
             />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(contract.start_date)} – {formatDate(contract.end_date)}
+            {formatDate(contract.start_date, timeZone, locale)} –{" "}
+            {formatDate(contract.end_date, timeZone, locale)}
           </TableCell>
-          <TableCell>{formatMoney(contract.value)}</TableCell>
+          <TableCell>{formatMoney(contract.value, "BRL", locale)}</TableCell>
         </TableRow>
       ))}
     </ListCard>
@@ -320,12 +366,21 @@ export function ContractsSection({
 }
 
 export function TicketsSection({ tickets }: { tickets: Client360Ticket[] }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Tickets"
-      action={<NewLink href="/app/tickets" label="Ver todos" />}
-      headers={["Número", "Assunto", "Situação", "Prioridade", "Aberto em"]}
-      empty="Nenhum ticket deste cliente."
+      title={t("tickets.title")}
+      action={<NewLink href="/app/tickets" label={t("viewAll")} />}
+      headers={[
+        t("tickets.colNumber"),
+        t("tickets.colSubject"),
+        t("tickets.colStatus"),
+        t("tickets.colPriority"),
+        t("tickets.colOpenedAt"),
+      ]}
+      empty={t("tickets.empty")}
       isEmpty={tickets.length === 0}
     >
       {tickets.map((ticket) => (
@@ -343,7 +398,7 @@ export function TicketsSection({ tickets }: { tickets: Client360Ticket[] }) {
             <TicketPriorityBadge priority={ticket.priority} />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDate(ticket.created_at)}
+            {formatDate(ticket.created_at, timeZone, locale)}
           </TableCell>
         </TableRow>
       ))}
@@ -352,12 +407,20 @@ export function TicketsSection({ tickets }: { tickets: Client360Ticket[] }) {
 }
 
 export function SocialSection({ posts }: { posts: Client360SocialPost[] }) {
+  const t = useTranslations("clients.sections")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <ListCard
-      title="Posts do Social"
-      action={<NewLink href="/app/social" label="Ver todos" />}
-      headers={["Post", "Situação", "Agendado", "Publicado"]}
-      empty="Nenhum post para este cliente."
+      title={t("social.title")}
+      action={<NewLink href="/app/social" label={t("viewAll")} />}
+      headers={[
+        t("social.colPost"),
+        t("social.colStatus"),
+        t("social.colScheduled"),
+        t("social.colPublished"),
+      ]}
+      empty={t("social.empty")}
       isEmpty={posts.length === 0}
     >
       {posts.map((post) => (
@@ -367,17 +430,17 @@ export function SocialSection({ posts }: { posts: Client360SocialPost[] }) {
               href={`/app/social/${post.id}`}
               className="line-clamp-1 font-medium hover:underline"
             >
-              {post.content || "(sem texto)"}
+              {post.content || t("social.noText")}
             </Link>
           </TableCell>
           <TableCell>
             <SocialStatusBadge status={post.status} />
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDateTime(post.scheduled_at)}
+            {formatDateTime(post.scheduled_at, undefined, timeZone, locale)}
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {formatDateTime(post.published_at)}
+            {formatDateTime(post.published_at, undefined, timeZone, locale)}
           </TableCell>
         </TableRow>
       ))}
@@ -392,19 +455,19 @@ const TIMELINE_ICONS = {
 } as const
 
 export function TimelineSection({ items }: { items: TimelineItem[] }) {
+  const t = useTranslations("clients.sections.timeline")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Linha do tempo</CardTitle>
-        <p className="text-muted-foreground text-sm">
-          Anotações do lead que originou o cliente e o que aconteceu nos
-          documentos dele, do mais recente para o mais antigo.
-        </p>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
           <p className="text-muted-foreground py-6 text-center text-sm">
-            Nenhuma atividade registrada ainda.
+            {t("empty")}
           </p>
         ) : (
           <ol className="space-y-4">
@@ -438,9 +501,9 @@ export function TimelineSection({ items }: { items: TimelineItem[] }) {
                       )}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      {formatDateTime(item.at)}
+                      {formatDateTime(item.at, undefined, timeZone, locale)}
                       {item.author ? ` · ${item.author}` : ""}
-                      {item.kind === "note" ? " · anotação do lead" : ""}
+                      {item.kind === "note" ? ` · ${t("leadNote")}` : ""}
                     </p>
                   </div>
                 </li>

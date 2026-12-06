@@ -1,12 +1,14 @@
+import { useTranslations } from "next-intl"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 /** Nova senha + confirmação (convite do portal e redefinição de senha). */
 export function NewPasswordFields() {
+  const t = useTranslations("auth.password")
   return (
     <>
       <div className="space-y-2">
-        <Label htmlFor="password">Nova senha</Label>
+        <Label htmlFor="password">{t("new")}</Label>
         <Input
           id="password"
           name="password"
@@ -16,10 +18,10 @@ export function NewPasswordFields() {
           maxLength={72}
           required
         />
-        <p className="text-muted-foreground text-xs">Mínimo de 8 caracteres.</p>
+        <p className="text-muted-foreground text-xs">{t("min")}</p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="confirm">Confirme a senha</Label>
+        <Label htmlFor="confirm">{t("confirm")}</Label>
         <Input
           id="confirm"
           name="confirm"

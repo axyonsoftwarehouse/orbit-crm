@@ -1,21 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { LEAD_ACTIVITY_TYPES } from "@/lib/lead-activity"
+import { useTranslations } from "next-intl"
+import { LEAD_ACTIVITY_TYPES, type LeadActivityType } from "@/lib/lead-activity"
 import type { ProposeLeadActivityInput } from "@/lib/ai/copilot-schemas"
 import { confirmLeadActivityAction } from "@/server/actions/copilot-cards"
 import { CardFrame, compact, type CardBaseProps } from "./card-frame"
 import { labelText, useCardLabels } from "./use-card-labels"
 import { AreaField, SelectField, TextField } from "./field"
 
-const TYPE_OPTIONS = Object.entries(LEAD_ACTIVITY_TYPES).map(
-  ([value, { label }]) => ({ value, label }),
-)
-
 export function LeadActivityCard({
   input,
   ...base
 }: CardBaseProps & { input: Partial<ProposeLeadActivityInput> }) {
+  const t = useTranslations("copilot.cards.leadActivity")
+  const ta = useTranslations("leads.activity.types")
   const labels = useCardLabels({
     leadId: input.lead_id,
     enabled: base.state !== "output-available",
@@ -25,9 +24,13 @@ export function LeadActivityCard({
   const [nextAt, setNextAt] = useState(input.next_step_at ?? "")
   const [nextNote, setNextNote] = useState(input.next_step_note ?? "")
 
+  const typeOptions = (
+    Object.keys(LEAD_ACTIVITY_TYPES) as LeadActivityType[]
+  ).map((value) => ({ value, label: ta(value) }))
+
   return (
     <CardFrame
-      title="Registrar atividade"
+      title={t("title")}
       base={base}
       confirm={confirmLeadActivityAction}
       buildFields={() =>
@@ -40,27 +43,27 @@ export function LeadActivityCard({
         })
       }
     >
-      <p>Lead: {labelText(labels?.leadName)}</p>
+      <p>{t("lead", { name: labelText(labels?.leadName) })}</p>
       <SelectField
-        label="Tipo"
+        label={t("type")}
         value={type}
         onChange={setType}
-        options={TYPE_OPTIONS}
+        options={typeOptions}
       />
       <AreaField
-        label="Descrição"
+        label={t("description")}
         value={description}
         onChange={setDescription}
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="Próximo passo em"
+          label={t("nextStepAt")}
           type="datetime-local"
           value={nextAt}
           onChange={setNextAt}
         />
         <TextField
-          label="Nota do próximo passo"
+          label={t("nextStepNote")}
           value={nextNote}
           onChange={setNextNote}
         />

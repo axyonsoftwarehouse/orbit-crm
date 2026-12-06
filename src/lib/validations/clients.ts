@@ -8,7 +8,7 @@ const optionalText = z
   .transform((value) => (value ? value : undefined))
 
 export const companySchema = z.object({
-  name: z.string().trim().min(1, "Informe o nome do cliente").max(200),
+  name: z.string().trim().min(1).max(200),
   vat: optionalText,
   phone: optionalText,
   website: optionalText,
@@ -28,10 +28,10 @@ export const companySchema = z.object({
 export type CompanyInput = z.infer<typeof companySchema>
 
 export const contactSchema = z.object({
-  first_name: z.string().trim().min(1, "Informe o nome do contato").max(120),
+  first_name: z.string().trim().min(1).max(120),
   last_name: optionalText,
   email: z
-    .union([z.string().trim().email("E-mail inválido"), z.literal("")])
+    .union([z.string().trim().email(), z.literal("")])
     .optional()
     .transform((value) => (value ? value : undefined)),
   phone: optionalText,

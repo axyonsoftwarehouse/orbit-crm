@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft, CalendarClock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -9,6 +10,7 @@ import { ContactShortcuts } from "@/components/app/contact-shortcuts"
 import { CustomFieldsCard } from "@/components/app/custom-fields-view"
 import { Badge } from "@/components/ui/badge"
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { getAssistantModelId, isAiConfigured } from "@/server/ai/model"
@@ -28,8 +30,9 @@ import {
 import { completeLeadNextStepAction } from "@/server/actions/leads"
 import {
   formatNextStep,
+  isLeadActivityType,
   isNextStepOverdue,
-  leadActivityTypeLabel,
+  type NextStepPhrases,
 } from "@/lib/lead-activity"
 import { cn } from "@/lib/utils"
 import { LeadFormDialog } from "../lead-form-dialog"
@@ -59,6 +62,21 @@ export default async function LeadDetailPage({
   const lead = await getLead(active.tenantId, id)
   if (!lead) notFound()
 
+  const [t, tc, tNext, localeName, timeZone] = await Promise.all([
+    getTranslations("leads"),
+    getTranslations("common"),
+    getTranslations("common.nextSteps"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
+  const nextStepPhrases: NextStepPhrases = {
+    today: (time) => tNext("today", { time }),
+    tomorrow: (time) => tNext("tomorrow", { time }),
+    yesterday: (time) => tNext("yesterday", { time }),
+    dateAt: (date, time) => tNext("dateAt", { date, time }),
+  }
+
   const [statuses, sources, members, activities] = await Promise.all([
     listLeadStatuses(active.tenantId),
     listLeadSources(active.tenantId),
@@ -87,7 +105,7 @@ export default async function LeadDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Leads
+        {t("detail.back")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -98,12 +116,14 @@ export default async function LeadDetailPage({
               <StatusPill name={status.name} color={status.color} />
             ) : null}
             {lead.converted_company_id ? (
-              <Badge variant="secondary">Convertido</Badge>
+              <Badge variant="secondary">{t("detail.converted")}</Badge>
             ) : null}
-            {lead.lost ? <Badge variant="secondary">Perdido</Badge> : null}
+            {lead.lost ? (
+              <Badge variant="secondary">{t("detail.lost")}</Badge>
+            ) : null}
             {lead.value !== null ? (
               <span className="text-muted-foreground text-sm">
-                {formatMoney(Number(lead.value))}
+                {formatMoney(Number(lead.value), "BRL", locale)}
               </span>
             ) : null}
           </div>
@@ -129,7 +149,7 @@ export default async function LeadDetailPage({
                 <Link href={`/app/clientes/${lead.converted_company_id}`} />
               }
             >
-              Ver cliente
+              {t("detail.viewClient")}
             </Button>
           ) : (
             <ConvertLeadButton id={lead.id} />
@@ -141,7 +161,7 @@ export default async function LeadDetailPage({
             members={members}
             customFields={customFields}
             customValues={customValues}
-            label="Editar"
+            label={tc("edit")}
           />
           <DeleteLeadButton id={lead.id} />
         </div>
@@ -152,7 +172,9 @@ export default async function LeadDetailPage({
           {lead.description ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Descrição</CardTitle>
+                <CardTitle className="text-base">
+                  {t("detail.description")}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground text-sm whitespace-pre-wrap">
@@ -165,13 +187,13 @@ export default async function LeadDetailPage({
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Atividades ({activities.length})
+                {t("detail.activitiesTitle", { count: activities.length })}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {activities.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  Nenhuma atividade ainda.
+                  {t("detail.noActivities")}
                 </p>
               ) : (
                 <ul className="space-y-3">
@@ -183,13 +205,22 @@ export default async function LeadDetailPage({
                       <div className="text-muted-foreground mb-1 flex items-center justify-between gap-2 text-xs">
                         <span className="flex items-center gap-2">
                           <Badge variant="outline">
-                            {leadActivityTypeLabel(activity.type)}
+                            {t(
+                              `activity.types.${isLeadActivityType(activity.type) ? activity.type : "note"}`,
+                            )}
                           </Badge>
                           <span className="text-foreground font-medium">
-                            {activity.author_name ?? "Sistema"}
+                            {activity.author_name ?? t("detail.system")}
                           </span>
                         </span>
-                        <span>{formatDateTime(activity.created_at)}</span>
+                        <span>
+                          {formatDateTime(
+                            activity.created_at,
+                            undefined,
+                            timeZone,
+                            locale,
+                          )}
+                        </span>
                       </div>
                       <p className="whitespace-pre-wrap">
                         {activity.description}
@@ -202,7 +233,14 @@ export default async function LeadDetailPage({
                           )}
                         >
                           <CalendarClock className="size-3.5" />
-                          Próximo passo: {formatNextStep(activity.next_step_at)}
+                          {t("detail.nextStepPrefix")}{" "}
+                          {formatNextStep(
+                            activity.next_step_at,
+                            new Date(),
+                            timeZone,
+                            locale,
+                            nextStepPhrases,
+                          )}
                           {activity.next_step_note
                             ? ` · ${activity.next_step_note}`
                             : null}
@@ -222,8 +260,8 @@ export default async function LeadDetailPage({
             body={{ leadId: lead.id }}
             enabled={isAiConfigured()}
             defaultModel={getAssistantModelId()}
-            intro="Peça um resumo da negociação, o próximo passo recomendado ou um e-mail de follow-up."
-            placeholder="Ex.: escreva um follow-up para este lead"
+            intro={t("detail.assistantIntro")}
+            placeholder={t("detail.assistantPlaceholder")}
           />
         </div>
 
@@ -232,7 +270,7 @@ export default async function LeadDetailPage({
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <CalendarClock className="size-4" />
-                Próximo passo
+                {t("detail.nextStepTitle")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -246,23 +284,30 @@ export default async function LeadDetailPage({
                           "text-destructive",
                       )}
                     >
-                      {formatNextStep(openNextStep.next_step_at)}
+                      {formatNextStep(
+                        openNextStep.next_step_at,
+                        new Date(),
+                        timeZone,
+                        locale,
+                        nextStepPhrases,
+                      )}
                     </p>
                     <p className="text-muted-foreground">
-                      {openNextStep.next_step_note ?? "Sem descrição"}
+                      {openNextStep.next_step_note ??
+                        t("detail.noNextStepNote")}
                     </p>
                   </div>
                   <form action={completeLeadNextStepAction}>
                     <input type="hidden" name="id" value={openNextStep.id} />
                     <input type="hidden" name="lead_id" value={lead.id} />
                     <Button type="submit" variant="outline" size="sm">
-                      Marcar como feito
+                      {t("detail.markDone")}
                     </Button>
                   </form>
                 </>
               ) : (
                 <p className="text-muted-foreground">
-                  Nenhum agendado. Registre uma atividade com o próximo passo.
+                  {t("detail.noNextStep")}
                 </p>
               )}
             </CardContent>
@@ -270,19 +315,24 @@ export default async function LeadDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Dados</CardTitle>
+              <CardTitle className="text-base">
+                {t("detail.dataTitle")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="grid gap-3">
-                <DetailRow label="Empresa" value={lead.company} />
-                <DetailRow label="Cargo" value={lead.title} />
-                <DetailRow label="E-mail" value={lead.email} />
-                <DetailRow label="Telefone" value={lead.phone} />
-                <DetailRow label="Site" value={lead.website} />
-                <DetailRow label="Origem" value={source?.name ?? null} />
-                <DetailRow label="Responsável" value={assignee} />
+                <DetailRow label={t("form.company")} value={lead.company} />
+                <DetailRow label={t("form.title")} value={lead.title} />
+                <DetailRow label={t("form.email")} value={lead.email} />
+                <DetailRow label={t("form.phone")} value={lead.phone} />
+                <DetailRow label={t("form.website")} value={lead.website} />
                 <DetailRow
-                  label="Local"
+                  label={t("form.source")}
+                  value={source?.name ?? null}
+                />
+                <DetailRow label={t("form.assignee")} value={assignee} />
+                <DetailRow
+                  label={t("detail.location")}
                   value={
                     [lead.city, lead.state, lead.country]
                       .filter(Boolean)
@@ -290,8 +340,8 @@ export default async function LeadDetailPage({
                   }
                 />
                 <DetailRow
-                  label="Criado em"
-                  value={formatDate(lead.created_at)}
+                  label={t("detail.createdAt")}
+                  value={formatDate(lead.created_at, timeZone, locale)}
                 />
               </dl>
             </CardContent>
@@ -299,7 +349,9 @@ export default async function LeadDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Status</CardTitle>
+              <CardTitle className="text-base">
+                {t("detail.statusTitle")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <LeadStatusSelect

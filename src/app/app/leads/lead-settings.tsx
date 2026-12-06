@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus, Settings, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ export function LeadSettingsDialog({
   statuses: LeadStatus[]
   sources: LeadSource[]
 }) {
+  const t = useTranslations("leads.settings")
   const [open, setOpen] = useState(false)
   const [statusState, statusAction, statusPending] = useActionState<
     LeadFormState,
@@ -52,15 +54,17 @@ export function LeadSettingsDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" />}>
         <Settings className="size-4" />
-        Configurar
+        {t("button")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Status e origens de leads</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <div className="max-h-[70vh] space-y-6 overflow-y-auto">
           <section>
-            <h3 className="font-heading mb-2 text-sm font-semibold">Status</h3>
+            <h3 className="font-heading mb-2 text-sm font-semibold">
+              {t("statuses")}
+            </h3>
             <div className="space-y-1">
               {statuses.map((status) => (
                 <div
@@ -75,19 +79,19 @@ export function LeadSettingsDialog({
                     {status.name}
                     {status.is_won ? (
                       <span className="text-muted-foreground text-xs">
-                        · ganho
+                        · {t("won")}
                       </span>
                     ) : null}
                     {status.is_lost ? (
                       <span className="text-muted-foreground text-xs">
-                        · perdido
+                        · {t("lost")}
                       </span>
                     ) : null}
                   </span>
                   <form
                     action={deleteLeadStatusAction}
                     onSubmit={(event) => {
-                      if (!confirm("Remover este status?"))
+                      if (!confirm(t("confirmDeleteStatus")))
                         event.preventDefault()
                     }}
                   >
@@ -95,7 +99,7 @@ export function LeadSettingsDialog({
                     <button
                       type="submit"
                       className="text-muted-foreground hover:text-destructive"
-                      aria-label="Remover status"
+                      aria-label={t("deleteStatusLabel")}
                     >
                       <Trash2 className="size-4" />
                     </button>
@@ -106,7 +110,7 @@ export function LeadSettingsDialog({
             <form action={statusAction} className="mt-2 flex items-end gap-2">
               <div className="flex-1 space-y-1">
                 <Label htmlFor="st-name" className="text-xs">
-                  Novo status
+                  {t("newStatus")}
                 </Label>
                 <Input id="st-name" name="name" required />
               </div>
@@ -115,7 +119,7 @@ export function LeadSettingsDialog({
                 name="color"
                 defaultValue="#0062ff"
                 className="h-8 w-10 cursor-pointer rounded border"
-                aria-label="Cor"
+                aria-label={t("color")}
               />
               <label className="flex items-center gap-1 text-xs">
                 <input
@@ -123,7 +127,7 @@ export function LeadSettingsDialog({
                   name="is_won"
                   className="accent-primary size-4"
                 />
-                ganho
+                {t("won")}
               </label>
               <Button type="submit" size="sm" disabled={statusPending}>
                 <Plus className="size-4" />
@@ -132,7 +136,9 @@ export function LeadSettingsDialog({
           </section>
 
           <section>
-            <h3 className="font-heading mb-2 text-sm font-semibold">Origens</h3>
+            <h3 className="font-heading mb-2 text-sm font-semibold">
+              {t("sources")}
+            </h3>
             <div className="flex flex-wrap gap-2">
               {sources.map((source) => (
                 <span
@@ -143,7 +149,7 @@ export function LeadSettingsDialog({
                   <form
                     action={deleteLeadSourceAction}
                     onSubmit={(event) => {
-                      if (!confirm("Remover esta origem?"))
+                      if (!confirm(t("confirmDeleteSource")))
                         event.preventDefault()
                     }}
                   >
@@ -151,7 +157,7 @@ export function LeadSettingsDialog({
                     <button
                       type="submit"
                       className="text-muted-foreground hover:text-destructive"
-                      aria-label="Remover origem"
+                      aria-label={t("deleteSourceLabel")}
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -162,7 +168,7 @@ export function LeadSettingsDialog({
             <form action={sourceAction} className="mt-2 flex items-end gap-2">
               <div className="flex-1 space-y-1">
                 <Label htmlFor="src-name" className="text-xs">
-                  Nova origem
+                  {t("newSource")}
                 </Label>
                 <Input id="src-name" name="name" required />
               </div>

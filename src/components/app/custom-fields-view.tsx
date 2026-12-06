@@ -1,17 +1,22 @@
+import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { formatDate } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import type { CustomFieldDefinition } from "@/server/queries/custom-fields"
 
 function displayValue(
   field: CustomFieldDefinition,
   raw: string | undefined,
+  format: { yes: string; no: string; timeZone: string; locale: Locale },
 ): string | null {
   if (raw === undefined || raw === "") return null
-  if (field.field_type === "checkbox") return raw === "true" ? "Sim" : "Não"
+  if (field.field_type === "checkbox")
+    return raw === "true" ? format.yes : format.no
   if (field.field_type === "date") {
     const parsed = new Date(`${raw}T00:00:00`)
     return Number.isNaN(parsed.getTime())
       ? raw
-      : parsed.toLocaleDateString("pt-BR")
+      : formatDate(raw, format.timeZone, format.locale)
   }
   return raw
 }
@@ -23,8 +28,15 @@ export function CustomFieldsCard({
   fields: CustomFieldDefinition[]
   values: Record<string, string>
 }) {
+  const t = useTranslations("common")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? "America/Sao_Paulo"
+  const format = { yes: t("yes"), no: t("no"), timeZone, locale }
   const items = fields
-    .map((field) => ({ field, text: displayValue(field, values[field.id]) }))
+    .map((field) => ({
+      field,
+      text: displayValue(field, values[field.id], format),
+    }))
     .filter(
       (item): item is { field: CustomFieldDefinition; text: string } =>
         item.text !== null,
@@ -35,7 +47,7 @@ export function CustomFieldsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Campos personalizados</CardTitle>
+        <CardTitle className="text-base">{t("customFields.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2">

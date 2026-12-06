@@ -204,7 +204,10 @@ describe("runEventReminders", () => {
         tenantId: "tenant-1",
         userId: "user-1",
         type: "event_soon",
-        title: "Reunião em 15 minutos",
+        message: expect.objectContaining({
+          key: "eventSoonMinutes",
+          params: expect.objectContaining({ title: "Reunião", minutes: 15 }),
+        }),
         url: "/app/calendario?month=2026-12",
       }),
     )
@@ -215,7 +218,11 @@ describe("runEventReminders", () => {
     await runEventReminders(admin as never, NOW)
     expect(mocks.createNotification).toHaveBeenCalledWith(
       admin,
-      expect.objectContaining({ body: "12:15" }),
+      expect.objectContaining({
+        message: expect.objectContaining({
+          params: expect.objectContaining({ time: "12:15" }),
+        }),
+      }),
     )
   })
 
@@ -226,7 +233,12 @@ describe("runEventReminders", () => {
     await runEventReminders(admin as never, NOW)
     expect(mocks.createNotification).toHaveBeenCalledWith(
       admin,
-      expect.objectContaining({ title: "Reunião começa agora" }),
+      expect.objectContaining({
+        message: expect.objectContaining({
+          key: "eventSoonNow",
+          params: expect.objectContaining({ title: "Reunião" }),
+        }),
+      }),
     )
   })
 

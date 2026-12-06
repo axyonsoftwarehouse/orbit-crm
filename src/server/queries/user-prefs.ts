@@ -1,3 +1,4 @@
+import { cache } from "react"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database } from "@/lib/database.types"
 import { createClient } from "@/lib/supabase/server"
@@ -37,3 +38,8 @@ export async function getUserPrefs(
       : DEFAULT_PREFS.textScale,
   }
 }
+
+/** Preferências do usuário logado, uma consulta por requisição. */
+export const getCurrentUserPrefs = cache((userId: string) =>
+  getUserPrefs(userId),
+)

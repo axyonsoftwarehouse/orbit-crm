@@ -23,38 +23,39 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-export type NavItem = { title: string; href: string; icon: LucideIcon }
+/** `key` é a chave em `nav.items.*` das mensagens (o texto não fica aqui). */
+export type NavItem = { key: string; href: string; icon: LucideIcon }
 
 export const NAV_ITEMS: NavItem[] = [
-  { title: "Visão geral", href: "/app", icon: LayoutDashboard },
-  { title: "Clientes", href: "/app/clientes", icon: Users },
-  { title: "Leads", href: "/app/leads", icon: Target },
-  { title: "SEO", href: "/app/seo", icon: Search },
-  { title: "Social", href: "/app/social", icon: MessageSquare },
-  { title: "Projetos", href: "/app/projetos", icon: FolderKanban },
-  { title: "Tarefas", href: "/app/tarefas", icon: ListChecks },
-  { title: "Timesheet", href: "/app/timesheet", icon: Clock },
-  { title: "Calendário", href: "/app/calendario", icon: CalendarDays },
-  { title: "Orçamentos", href: "/app/orcamentos", icon: FileText },
-  { title: "Faturas", href: "/app/faturas", icon: Receipt },
-  { title: "Itens", href: "/app/itens", icon: Package },
-  { title: "Despesas", href: "/app/despesas", icon: Wallet },
-  { title: "Contratos", href: "/app/contratos", icon: FileSignature },
-  { title: "Relatórios", href: "/app/relatorios", icon: BarChart3 },
-  { title: "Atividades", href: "/app/atividades", icon: History },
-  { title: "Metas", href: "/app/metas", icon: Trophy },
-  { title: "Tickets", href: "/app/tickets", icon: LifeBuoy },
+  { key: "overview", href: "/app", icon: LayoutDashboard },
+  { key: "clients", href: "/app/clientes", icon: Users },
+  { key: "leads", href: "/app/leads", icon: Target },
+  { key: "seo", href: "/app/seo", icon: Search },
+  { key: "social", href: "/app/social", icon: MessageSquare },
+  { key: "projects", href: "/app/projetos", icon: FolderKanban },
+  { key: "tasks", href: "/app/tarefas", icon: ListChecks },
+  { key: "timesheet", href: "/app/timesheet", icon: Clock },
+  { key: "calendar", href: "/app/calendario", icon: CalendarDays },
+  { key: "estimates", href: "/app/orcamentos", icon: FileText },
+  { key: "invoices", href: "/app/faturas", icon: Receipt },
+  { key: "items", href: "/app/itens", icon: Package },
+  { key: "expenses", href: "/app/despesas", icon: Wallet },
+  { key: "contracts", href: "/app/contratos", icon: FileSignature },
+  { key: "reports", href: "/app/relatorios", icon: BarChart3 },
+  { key: "activities", href: "/app/atividades", icon: History },
+  { key: "goals", href: "/app/metas", icon: Trophy },
+  { key: "tickets", href: "/app/tickets", icon: LifeBuoy },
   {
-    title: "Base de conhecimento",
+    key: "knowledge",
     href: "/app/base-conhecimento",
     icon: BookOpen,
   },
-  { title: "Configurações", href: "/app/configuracoes", icon: Settings },
+  { key: "settings", href: "/app/configuracoes", icon: Settings },
 ]
 
 /** Item do Copiloto: só aparece quando o gate do tenant está ligado. */
 export const ASSISTANT_NAV_ITEM: NavItem = {
-  title: "Assistente",
+  key: "assistant",
   href: "/app/assistente",
   icon: Sparkles,
 }
@@ -68,18 +69,17 @@ export function visibleNavItems(options: {
   return [first, ASSISTANT_NAV_ITEM, ...rest]
 }
 
-/** Atalhos "Novo …": levam à lista, onde fica o botão de criar. */
+/**
+ * Atalhos "Novo …": levam à lista, onde fica o botão de criar. `key` indexa
+ * `nav.new.*` (rótulo do menu) e `nav.commands.*` (comando da busca).
+ */
 export const NEW_ITEMS = [
-  { href: "/app/clientes", label: "Cliente", command: "Novo cliente" },
-  { href: "/app/leads", label: "Lead", command: "Novo lead" },
-  { href: "/app/projetos", label: "Projeto", command: "Novo projeto" },
-  { href: "/app/tarefas", label: "Tarefa", command: "Nova tarefa" },
-  {
-    href: "/app/orcamentos",
-    label: "Orçamento",
-    command: "Novo orçamento",
-  },
-  { href: "/app/faturas", label: "Fatura", command: "Nova fatura" },
-  { href: "/app/itens", label: "Item", command: "Novo item" },
-  { href: "/app/tickets", label: "Ticket", command: "Novo ticket" },
-]
+  { href: "/app/clientes", key: "client" },
+  { href: "/app/leads", key: "lead" },
+  { href: "/app/projetos", key: "project" },
+  { href: "/app/tarefas", key: "task" },
+  { href: "/app/orcamentos", key: "estimate" },
+  { href: "/app/faturas", key: "invoice" },
+  { href: "/app/itens", key: "item" },
+  { href: "/app/tickets", key: "ticket" },
+] as const

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useLocale, useNow, useTimeZone, useTranslations } from "next-intl"
 import { Clock } from "lucide-react"
 import {
   Dialog,
@@ -13,14 +14,19 @@ import { TaskPriorityBadge, TaskStatusBadge } from "@/components/app/task-bits"
 import { EntityAvatar } from "@/components/app/entity-avatar"
 import { TaskStatusSelect } from "./task-status-select"
 import type { TaskListRow } from "@/server/queries/tasks"
-import { formatDate } from "@/lib/format"
+import { APP_TIME_ZONE, formatDate, todayIso } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 
 function DeadlinePill({ date }: { date: string | null }) {
+  const t = useTranslations("tasks")
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
+  const now = useNow()
   if (!date) return null
-  const due = new Date(`${date}T00:00:00`)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const days = Math.round((due.getTime() - today.getTime()) / 86_400_000)
+  const todayStr = todayIso(now, timeZone)
+  const days = Math.round(
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${todayStr}T00:00:00Z`)) /
+      86_400_000,
+  )
   const overdue = days < 0
   const urgent = days <= 3
   return (
@@ -32,7 +38,9 @@ function DeadlinePill({ date }: { date: string | null }) {
       }
     >
       <Clock className="size-3.5" />
-      {overdue ? `${Math.abs(days)}d atrasado` : `${days}d restantes`}
+      {overdue
+        ? t("daysOverdue", { days: Math.abs(days) })
+        : t("daysRemaining", { days })}
     </span>
   )
 }
@@ -44,6 +52,9 @@ export function TaskDetailDialog({
   task: TaskListRow
   variant?: "card" | "row"
 }) {
+  const t = useTranslations("tasks")
+  const locale = useLocale() as Locale
+  const timeZone = useTimeZone() ?? APP_TIME_ZONE
   return (
     <Dialog>
       <DialogTrigger
@@ -83,7 +94,7 @@ export function TaskDetailDialog({
               </span>
             </span>
             <span className="text-muted-foreground text-xs">
-              {task.assignee_name ?? "Sem responsável"}
+              {task.assignee_name ?? t("unassigned")}
             </span>
             <TaskPriorityBadge priority={task.priority} />
             <DeadlinePill date={task.due_date} />
@@ -102,20 +113,28 @@ export function TaskDetailDialog({
           </div>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-muted-foreground text-xs">Projeto</dt>
+              <dt className="text-muted-foreground text-xs">
+                {t("detail.project")}
+              </dt>
               <dd>{task.project?.name ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Responsável</dt>
+              <dt className="text-muted-foreground text-xs">
+                {t("detail.assignee")}
+              </dt>
               <dd>{task.assignee_name ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Início</dt>
-              <dd>{formatDate(task.start_date)}</dd>
+              <dt className="text-muted-foreground text-xs">
+                {t("detail.startDate")}
+              </dt>
+              <dd>{formatDate(task.start_date, timeZone, locale)}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Prazo</dt>
-              <dd>{formatDate(task.due_date)}</dd>
+              <dt className="text-muted-foreground text-xs">
+                {t("detail.dueDate")}
+              </dt>
+              <dd>{formatDate(task.due_date, timeZone, locale)}</dd>
             </div>
           </dl>
           {task.description ? (
@@ -125,7 +144,7 @@ export function TaskDetailDialog({
           ) : null}
           <div className="space-y-1">
             <span className="text-muted-foreground text-xs">
-              Alterar status
+              {t("detail.changeStatus")}
             </span>
             <TaskStatusSelect id={task.id} status={task.status} />
           </div>
@@ -133,7 +152,7 @@ export function TaskDetailDialog({
             href={`/app/tarefas/${task.id}`}
             className="text-primary inline-block text-sm hover:underline"
           >
-            Abrir página completa →
+            {t("detail.openFullPage")}
           </Link>
         </div>
       </DialogContent>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Check, Copy, UserPlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,12 +15,15 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { LOCALES, LOCALE_LABELS } from "@/lib/user-prefs"
 import { inviteMemberAction, type TeamFormState } from "@/server/actions/team"
 
 const fieldClass =
   "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2.5 text-sm outline-none focus-visible:ring-3"
 
 export function InviteMemberDialog() {
+  const t = useTranslations("settings.team")
+  const activeLocale = useLocale()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [state, formAction, isPending] = useActionState<
@@ -53,27 +57,42 @@ export function InviteMemberDialog() {
     >
       <DialogTrigger render={<Button size="sm" />}>
         <UserPlus className="size-4" />
-        Convidar
+        {t("invite")}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Convidar membro</DialogTitle>
+          <DialogTitle>{t("dialogTitle")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="invite-email">E-mail *</Label>
+            <Label htmlFor="invite-email">{t("email")}</Label>
             <Input id="invite-email" name="email" type="email" required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="invite-role">Papel</Label>
+            <Label htmlFor="invite-role">{t("role")}</Label>
             <select
               id="invite-role"
               name="role"
               defaultValue="member"
               className={fieldClass}
             >
-              <option value="member">Membro</option>
-              <option value="admin">Administrador</option>
+              <option value="member">{t("roleMember")}</option>
+              <option value="admin">{t("roleAdmin")}</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="invite-locale">{t("language")}</Label>
+            <select
+              id="invite-locale"
+              name="locale"
+              defaultValue={activeLocale}
+              className={fieldClass}
+            >
+              {LOCALES.map((value) => (
+                <option key={value} value={value}>
+                  {LOCALE_LABELS[value]}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -108,10 +127,10 @@ export function InviteMemberDialog() {
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Fechar
+              {t("close")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Enviando..." : "Enviar convite"}
+              {isPending ? t("sending") : t("send")}
             </Button>
           </DialogFooter>
         </form>

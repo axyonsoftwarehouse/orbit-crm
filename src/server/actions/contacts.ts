@@ -3,39 +3,50 @@
 import { dbError } from "@/lib/db-error"
 
 import { revalidatePath } from "next/cache"
+import { getLocale, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getUser } from "@/lib/auth"
 import { getActiveMembership } from "@/lib/tenant"
+import type { Locale } from "@/i18n/config"
+import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { contactSchema } from "@/lib/validations/clients"
 import { sendTenantEmail } from "@/server/email"
 import { getBaseUrl } from "@/server/base-url"
 
 export type ContactFormState = { error?: string; success?: string } | undefined
 
-function parseContact(formData: FormData) {
-  return contactSchema.safeParse({
-    first_name: formData.get("first_name"),
-    last_name: formData.get("last_name") || undefined,
-    email: formData.get("email") || "",
-    phone: formData.get("phone") || undefined,
-    title: formData.get("title") || undefined,
-    is_primary: formData.get("is_primary") === "on",
-  })
+function parseContact(formData: FormData, locale: Locale) {
+  return contactSchema.safeParse(
+    {
+      first_name: formData.get("first_name"),
+      last_name: formData.get("last_name") || undefined,
+      email: formData.get("email") || "",
+      phone: formData.get("phone") || undefined,
+      title: formData.get("title") || undefined,
+      is_primary: formData.get("is_primary") === "on",
+    },
+    { error: zodErrorMap(locale) },
+  )
 }
 
 export async function createContactAction(
   _prevState: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("clients.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
   const companyId = String(formData.get("company_id") ?? "")
-  if (!companyId) return { error: "Cliente inválido." }
+  if (!companyId) return { error: t("invalidClient") }
 
-  const parsed = parseContact(formData)
+  const parsed = parseContact(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const user = await getUser()
@@ -50,23 +61,28 @@ export async function createContactAction(
   if (error) return dbError("contacts", error)
 
   revalidatePath(`/app/clientes/${companyId}`)
-  return { success: "Contato adicionado." }
+  return { success: t("contactCreated") }
 }
 
 export async function updateContactAction(
   _prevState: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
+  const [t, localeName] = await Promise.all([
+    getTranslations("clients.actions"),
+    getLocale(),
+  ])
+  const locale = localeName as Locale
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
 
   const id = String(formData.get("id") ?? "")
   const companyId = String(formData.get("company_id") ?? "")
-  if (!id || !companyId) return { error: "Contato inválido." }
+  if (!id || !companyId) return { error: t("invalidContact") }
 
-  const parsed = parseContact(formData)
+  const parsed = parseContact(formData, locale)
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." }
+    return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
   const supabase = await createClient()
@@ -79,7 +95,7 @@ export async function updateContactAction(
   if (error) return dbError("contacts", error)
 
   revalidatePath(`/app/clientes/${companyId}`)
-  return { success: "Contato atualizado." }
+  return { success: t("contactUpdated") }
 }
 
 export async function deleteContactAction(formData: FormData) {
@@ -111,15 +127,16 @@ export async function inviteContactToPortalAction(
   _prevState: InviteContactState,
   formData: FormData,
 ): Promise<InviteContactState> {
+  const t = await getTranslations("clients.actions")
   const active = await getActiveMembership()
-  if (!active) return { error: "Nenhuma empresa ativa." }
+  if (!active) return { error: t("noTenant") }
   if (!["owner", "admin"].includes(active.role)) {
-    return { error: "Você não tem permissão para liberar acesso ao portal." }
+    return { error: t("noPortalPermission") }
   }
 
   const contactId = String(formData.get("contact_id") ?? "")
   const companyId = String(formData.get("company_id") ?? "")
-  if (!contactId) return { error: "Contato não encontrado." }
+  if (!contactId) return { error: t("contactNotFound") }
 
   const supabase = await createClient()
   const { data: contact } = await supabase
@@ -130,12 +147,12 @@ export async function inviteContactToPortalAction(
     .is("deleted_at", null)
     .maybeSingle()
 
-  if (!contact) return { error: "Contato não encontrado." }
+  if (!contact) return { error: t("contactNotFound") }
   if (!contact.email) {
-    return { error: "Cadastre um e-mail para o contato antes de dar acesso." }
+    return { error: t("contactNoEmail") }
   }
   if (contact.user_id) {
-    return { error: "Este contato já possui acesso ao portal." }
+    return { error: t("contactHasAccess") }
   }
 
   const { error: revokeError } = await supabase
@@ -160,7 +177,7 @@ export async function inviteContactToPortalAction(
     .single()
 
   if (error || !invitation) {
-    return dbError("contacts.portal_invite", error, "Falha ao criar o convite.")
+    return dbError("contacts.portal_invite", error, t("portalInviteFailed"))
   }
 
   const link = `${await getBaseUrl()}/portal/convite/${invitation.token}`
@@ -178,8 +195,8 @@ export async function inviteContactToPortalAction(
   if (companyId) revalidatePath(`/app/clientes/${companyId}`)
   return {
     success: result.sent
-      ? `Convite enviado para ${email}.`
-      : "Convite criado. Copie o link e envie ao cliente.",
+      ? t("portalInviteSent", { email })
+      : t("portalInviteCreated"),
     inviteLink: link,
   }
 }

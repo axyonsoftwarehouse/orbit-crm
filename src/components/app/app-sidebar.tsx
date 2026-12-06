@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { ShieldCheck } from "lucide-react"
 import {
   Sidebar,
@@ -28,20 +29,23 @@ export function AppSidebar({
   isSuperAdmin?: boolean
   copilotEnabled?: boolean
 }) {
+  const t = useTranslations("nav")
   const pathname = usePathname()
   const navItems = visibleNavItems({ copilotEnabled })
-  const items = isSuperAdmin
-    ? [
-        ...navItems,
-        { title: "Plataforma", href: "/plataforma", icon: ShieldCheck },
-      ]
-    : navItems
+  const items = (
+    isSuperAdmin
+      ? [
+          ...navItems,
+          { key: "platform", href: "/plataforma", icon: ShieldCheck },
+        ]
+      : navItems
+  ).map((item) => ({ ...item, title: t(`items.${item.key}`) }))
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-3">
         <p className="text-muted-foreground px-2 text-[11px] font-semibold tracking-wider uppercase group-data-[collapsible=icon]:hidden">
-          Empresas
+          {t("organizations")}
         </p>
         <TenantSwitcher
           memberships={memberships}

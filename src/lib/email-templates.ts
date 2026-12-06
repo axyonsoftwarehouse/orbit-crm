@@ -1,3 +1,5 @@
+import { type Locale } from "@/lib/user-prefs"
+
 export type EmailTemplateDefault = {
   label: string
   description: string
@@ -5,7 +7,7 @@ export type EmailTemplateDefault = {
   body: string
 }
 
-export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
+const PT_TEMPLATES: Record<string, EmailTemplateDefault> = {
   task_due: {
     label: "Tarefa vencendo",
     description:
@@ -30,7 +32,7 @@ export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
     label: "Convite de equipe",
     description: "Enviado ao convidado com o link de aceite.",
     subject: "Convite para {{tenant}}",
-    body: '<p>VocǦ foi convidado para a empresa <strong>{{tenant}}</strong> no Orbit CRM.</p><p><a href="{{link}}">Aceitar convite</a></p><p>Ou copie e cole no navegador:<br />{{link}}</p>',
+    body: '<p>Você foi convidado para a empresa <strong>{{tenant}}</strong> no Orbit CRM.</p><p><a href="{{link}}">Aceitar convite</a></p><p>Ou copie e cole no navegador:<br />{{link}}</p>',
   },
   portal_invite: {
     label: "Convite do portal do cliente",
@@ -109,6 +111,182 @@ export const EMAIL_TEMPLATES: Record<string, EmailTemplateDefault> = {
     subject: "[{{tenant}}] Resposta no ticket {{number}}",
     body: '<p>Há uma nova resposta no seu ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Ver no portal</a></p>',
   },
+}
+
+/**
+ * Traduções dos modelos internos da equipe. Os modelos para clientes (portal,
+ * documentos, contratos) ficam só em pt-BR por enquanto.
+ */
+const TRANSLATIONS: Record<
+  string,
+  Partial<Record<Exclude<Locale, "pt-BR">, EmailTemplateDefault>>
+> = {
+  task_due: {
+    "de-DE": {
+      label: "Fällige Aufgabe",
+      description:
+        "Erinnerung an die verantwortliche Person, wenn die Aufgabe bald fällig ist.",
+      subject: "[Orbit CRM] Aufgabe fällig: {{task}}",
+      body: '<p>Ihre Aufgabe <strong>{{task}}</strong> ist am {{due_date}} fällig.</p><p><a href="{{url}}">Aufgabe öffnen</a></p>',
+    },
+    en: {
+      label: "Task due",
+      description:
+        "Reminder sent to the assignee when a task is about to be due.",
+      subject: "[Orbit CRM] Task due: {{task}}",
+      body: '<p>Your task <strong>{{task}}</strong> is due on {{due_date}}.</p><p><a href="{{url}}">Open task</a></p>',
+    },
+  },
+  lead_next_step: {
+    "de-DE": {
+      label: "Nächster Schritt beim Lead",
+      description:
+        "Erinnerung am Morgen an die verantwortliche Person am Tag des nächsten Schritts.",
+      subject: "[Orbit CRM] Nächster Schritt: {{lead}}",
+      body: '<p>Nächster Schritt bei <strong>{{lead}}</strong>: {{when}}.</p><p>{{note}}</p><p><a href="{{url}}">Lead öffnen</a></p>',
+    },
+    en: {
+      label: "Lead next step",
+      description:
+        "Reminder sent in the morning to the assignee on the day of the next step.",
+      subject: "[Orbit CRM] Next step: {{lead}}",
+      body: '<p>Next step with <strong>{{lead}}</strong>: {{when}}.</p><p>{{note}}</p><p><a href="{{url}}">Open lead</a></p>',
+    },
+  },
+  invoice_overdue: {
+    "de-DE": {
+      label: "Überfällige Rechnung",
+      description:
+        "Hinweis an die Administratoren, wenn eine Rechnung überfällig wird.",
+      subject: "[Orbit CRM] Rechnung überfällig {{number}}",
+      body: '<p>Die Rechnung <strong>{{number}}</strong> war am {{due_date}} fällig.</p><p><a href="{{url}}">Rechnung öffnen</a></p>',
+    },
+    en: {
+      label: "Overdue invoice",
+      description:
+        "Notice sent to administrators when an invoice becomes overdue.",
+      subject: "[Orbit CRM] Invoice overdue {{number}}",
+      body: '<p>Invoice <strong>{{number}}</strong> was due on {{due_date}}.</p><p><a href="{{url}}">Open invoice</a></p>',
+    },
+  },
+  member_invite: {
+    "de-DE": {
+      label: "Teameinladung",
+      description:
+        "Wird an die eingeladene Person mit dem Link zur Annahme gesendet.",
+      subject: "Einladung zu {{tenant}}",
+      body: '<p>Sie wurden zum Unternehmen <strong>{{tenant}}</strong> in Orbit CRM eingeladen.</p><p><a href="{{link}}">Einladung annehmen</a></p><p>Oder kopieren Sie den Link in den Browser:<br />{{link}}</p>',
+    },
+    en: {
+      label: "Team invitation",
+      description: "Sent to the invitee with the link to accept.",
+      subject: "Invitation to {{tenant}}",
+      body: '<p>You have been invited to the company <strong>{{tenant}}</strong> on Orbit CRM.</p><p><a href="{{link}}">Accept invitation</a></p><p>Or copy and paste this into your browser:<br />{{link}}</p>',
+    },
+  },
+  social_publish_due: {
+    "de-DE": {
+      label: "Geplanter Beitrag (manuell)",
+      description:
+        "Erinnerung an den Autor, wenn ein geplanter Beitrag manuell veröffentlicht werden muss.",
+      subject: "[Orbit CRM] Beitrag zu veröffentlichen: {{post}}",
+      body: '<p>Der Beitrag <strong>{{post}}</strong> ist für {{scheduled_at}} geplant.</p><p>Öffnen Sie Orbit, um den Inhalt zu kopieren und zu veröffentlichen.</p><p><a href="{{url}}">Beitrag öffnen</a></p>',
+    },
+    en: {
+      label: "Scheduled post (manual)",
+      description:
+        "Reminder sent to the author when a scheduled post must be published manually.",
+      subject: "[Orbit CRM] Post to publish: {{post}}",
+      body: '<p>The post <strong>{{post}}</strong> is scheduled for {{scheduled_at}}.</p><p>Open Orbit to copy the content and publish it.</p><p><a href="{{url}}">Open post</a></p>',
+    },
+  },
+  social_approval_response: {
+    "de-DE": {
+      label: "Kundenantwort auf einen Beitrag",
+      description:
+        "Wird an den Autor (oder Owner/Admin) gesendet, wenn der Kunde im Portal freigibt oder ablehnt.",
+      subject: "[Orbit CRM] Kundenantwort zum Beitrag: {{post}}",
+      body: '<p>Der Kunde hat den Beitrag <strong>{{post}}</strong> beantwortet ({{decision}}).</p><p>{{note}}</p><p><a href="{{url}}">Beitrag öffnen</a></p>',
+    },
+    en: {
+      label: "Client response to a post",
+      description:
+        "Sent to the post author (or owner/admin) when the client approves or rejects in the portal.",
+      subject: "[Orbit CRM] Client response on post: {{post}}",
+      body: '<p>The client responded to post <strong>{{post}}</strong> ({{decision}}).</p><p>{{note}}</p><p><a href="{{url}}">Open post</a></p>',
+    },
+  },
+  portal_estimate_response: {
+    "de-DE": {
+      label: "Kundenantwort auf ein Angebot",
+      description:
+        "Wird an den Ersteller (oder Owner/Admin) gesendet, wenn der Kunde im Portal antwortet.",
+      subject: "[Orbit CRM] {{company}} — Angebot {{number}}",
+      body: '<p><strong>{{company}}</strong> hat auf das Angebot <strong>{{number}}</strong> im Portal geantwortet ({{decision}}).</p><p><a href="{{url}}">Angebot öffnen</a></p>',
+    },
+    en: {
+      label: "Client response to an estimate",
+      description:
+        "Sent to the estimate creator (or owner/admin) when the client responds in the portal.",
+      subject: "[Orbit CRM] {{company}} — estimate {{number}}",
+      body: '<p><strong>{{company}}</strong> responded to estimate <strong>{{number}}</strong> in the portal ({{decision}}).</p><p><a href="{{url}}">Open estimate</a></p>',
+    },
+  },
+  portal_ticket_opened: {
+    "de-DE": {
+      label: "Neues Ticket vom Kunden",
+      description:
+        "Wird an die verantwortliche Person (oder Owner/Admin) gesendet, wenn ein Kunde im Portal ein Ticket eröffnet.",
+      subject:
+        "[Orbit CRM] Neues Ticket von {{company}}: {{number}} {{subject}}",
+      body: '<p><strong>{{company}}</strong> hat das Ticket <strong>{{number}} {{subject}}</strong> im Portal eröffnet.</p><p>{{message}}</p><p><a href="{{url}}">Ticket öffnen</a></p>',
+    },
+    en: {
+      label: "New ticket opened by client",
+      description:
+        "Sent to the assignee (or owner/admin) when a client opens a ticket in the portal.",
+      subject:
+        "[Orbit CRM] New ticket from {{company}}: {{number}} {{subject}}",
+      body: '<p><strong>{{company}}</strong> opened ticket <strong>{{number}} {{subject}}</strong> in the portal.</p><p>{{message}}</p><p><a href="{{url}}">Open ticket</a></p>',
+    },
+  },
+  portal_ticket_reply: {
+    "de-DE": {
+      label: "Kundennachricht im Ticket",
+      description:
+        "Wird an die verantwortliche Person (oder Owner/Admin) gesendet, wenn der Kunde im Portal antwortet.",
+      subject: "[Orbit CRM] {{company}} hat auf Ticket {{number}} geantwortet",
+      body: '<p><strong>{{company}}</strong> hat auf Ticket <strong>{{number}} {{subject}}</strong> geantwortet:</p><p>{{message}}</p><p><a href="{{url}}">Ticket öffnen</a></p>',
+    },
+    en: {
+      label: "Client reply on ticket",
+      description:
+        "Sent to the assignee (or owner/admin) when the client replies in the portal.",
+      subject: "[Orbit CRM] {{company}} replied to ticket {{number}}",
+      body: '<p><strong>{{company}}</strong> replied to ticket <strong>{{number}} {{subject}}</strong>:</p><p>{{message}}</p><p><a href="{{url}}">Open ticket</a></p>',
+    },
+  },
+}
+
+export type EmailTemplateLocales = { "pt-BR": EmailTemplateDefault } & Partial<
+  Record<Locale, EmailTemplateDefault>
+>
+
+export const EMAIL_TEMPLATES: Record<string, EmailTemplateLocales> =
+  Object.fromEntries(
+    Object.entries(PT_TEMPLATES).map(([key, ptBR]) => [
+      key,
+      { "pt-BR": ptBR, ...TRANSLATIONS[key] },
+    ]),
+  )
+
+/** Modelo padrão no idioma pedido; cai para pt-BR se não houver tradução. */
+export function emailTemplateDefault(
+  key: string,
+  locale: Locale = "pt-BR",
+): EmailTemplateDefault | undefined {
+  const entry = EMAIL_TEMPLATES[key]
+  return entry?.[locale] ?? entry?.["pt-BR"]
 }
 
 export function renderTemplate(

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useActionState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { NewPasswordFields } from "@/components/auth/new-password-fields"
 import type { AuthArea } from "@/lib/validations/auth"
@@ -17,6 +18,7 @@ export function ResetPasswordForm({
   area: AuthArea
   token: string
 }) {
+  const t = useTranslations("auth.reset")
   const [state, formAction, isPending] = useActionState<
     PasswordFormState,
     FormData
@@ -27,9 +29,9 @@ export function ResetPasswordForm({
   if (!token) {
     return (
       <div className="space-y-4 text-sm">
-        <p>Este link está incompleto. Peça um novo link de redefinição.</p>
+        <p>{t("incomplete")}</p>
         <Link href={forgotHref} className="text-primary hover:underline">
-          Pedir novo link
+          {t("requestNew")}
         </Link>
       </div>
     )
@@ -49,14 +51,14 @@ export function ResetPasswordForm({
               href={forgotHref}
               className="text-primary text-sm hover:underline"
             >
-              Pedir novo link
+              {t("requestNew")}
             </Link>
           ) : null}
         </div>
       ) : null}
 
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? "Salvando..." : "Salvar nova senha"}
+        {isPending ? t("saving") : t("save")}
       </Button>
     </form>
   )

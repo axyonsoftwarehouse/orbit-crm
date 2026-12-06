@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { z } from "zod"
 import { CopilotChat } from "@/components/app/copilot/copilot-chat"
 import type { CopilotUIMessage } from "@/server/ai/assistant/copilot/tools-cards"
@@ -16,7 +17,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ threadId: string }>
 }): Promise<Metadata> {
-  const fallback = { title: "Assistente" }
+  const t = await getTranslations("copilot")
+  const fallback = { title: t("metaTitle") }
   try {
     const { threadId } = await params
     if (!z.string().uuid().safeParse(threadId).success) return fallback
@@ -35,7 +37,10 @@ export default async function ConversaPage({
   params: Promise<{ threadId: string }>
 }) {
   const { threadId } = await params
-  const ctx = await requireCopilotContext()
+  const [ctx, t] = await Promise.all([
+    requireCopilotContext(),
+    getTranslations("copilot"),
+  ])
   if (!z.string().uuid().safeParse(threadId).success) notFound()
 
   const thread = await getThread(ctx.supabase, threadId)
@@ -53,7 +58,7 @@ export default async function ConversaPage({
         className="text-muted-foreground inline-flex items-center gap-1 text-sm md:hidden"
       >
         <ArrowLeft className="size-4" />
-        Voltar
+        {t("back")}
       </Link>
       <CopilotChat
         threadId={thread.id}

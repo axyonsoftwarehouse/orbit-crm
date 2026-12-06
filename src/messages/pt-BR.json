@@ -1,0 +1,1022 @@
+{
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "loading": "Carregando...",
+    "noResults": "Nenhum resultado",
+    "exportCsv": "Exportar CSV",
+    "importCsv": "Importar CSV",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageSummary": "Página {page} de {totalPages} · {total} registro(s)",
+    "user": "Usuário",
+    "someone": "Alguém",
+    "yes": "Sim",
+    "no": "Não",
+    "remove": "Remover",
+    "signOut": "Sair",
+    "importing": "Importando...",
+    "import": "Importar",
+    "create": "Criar",
+    "creating": "Criando...",
+    "comments": {
+      "title": "Comentários",
+      "empty": "Nenhum comentário ainda.",
+      "placeholder": "Escreva um comentário...",
+      "submit": "Comentar",
+      "confirmRemove": "Remover este comentário?"
+    },
+    "attachments": {
+      "title": "Anexos",
+      "empty": "Nenhum anexo ainda.",
+      "attach": "Anexar",
+      "uploading": "Enviando...",
+      "uploaded": "Anexo enviado.",
+      "uploadFailed": "Não foi possível enviar o anexo. Tente novamente.",
+      "confirmRemove": "Remover este anexo?",
+      "removeLabel": "Remover anexo"
+    },
+    "tags": {
+      "all": "Todas as tags",
+      "label": "Tags",
+      "removeTag": "Remover {name}",
+      "none": "Nenhuma tag criada.",
+      "newTag": "Nova tag…",
+      "newTagTitle": "Nova tag",
+      "name": "Nome *",
+      "color": "Cor"
+    },
+    "csv": {
+      "file": "Arquivo CSV *"
+    },
+    "customFields": {
+      "title": "Campos personalizados"
+    },
+    "nextSteps": {
+      "title": "Meus próximos passos",
+      "overdue": "{count, plural, one {# atrasado} other {# atrasados}}",
+      "empty": "Nada para hoje. Agende o próximo passo ao registrar uma atividade no lead.",
+      "noNote": "Sem descrição",
+      "done": "Feito",
+      "today": "Hoje às {time}",
+      "tomorrow": "Amanhã às {time}",
+      "yesterday": "Ontem às {time}",
+      "dateAt": "{date} às {time}"
+    }
+  },
+  "nav": {
+    "organizations": "Empresas",
+    "roles": {
+      "owner": "Proprietário",
+      "admin": "Administrador",
+      "member": "Membro"
+    },
+    "items": {
+      "overview": "Visão geral",
+      "assistant": "Assistente",
+      "clients": "Clientes",
+      "leads": "Leads",
+      "seo": "SEO",
+      "social": "Social",
+      "projects": "Projetos",
+      "tasks": "Tarefas",
+      "timesheet": "Timesheet",
+      "calendar": "Calendário",
+      "estimates": "Orçamentos",
+      "invoices": "Faturas",
+      "items": "Itens",
+      "expenses": "Despesas",
+      "contracts": "Contratos",
+      "reports": "Relatórios",
+      "activities": "Atividades",
+      "goals": "Metas",
+      "tickets": "Tickets",
+      "knowledge": "Base de conhecimento",
+      "settings": "Configurações",
+      "platform": "Plataforma"
+    },
+    "new": {
+      "button": "Novo",
+      "client": "Cliente",
+      "lead": "Lead",
+      "project": "Projeto",
+      "task": "Tarefa",
+      "estimate": "Orçamento",
+      "invoice": "Fatura",
+      "item": "Item",
+      "ticket": "Ticket"
+    },
+    "commands": {
+      "client": "Novo cliente",
+      "lead": "Novo lead",
+      "project": "Novo projeto",
+      "task": "Nova tarefa",
+      "estimate": "Novo orçamento",
+      "invoice": "Nova fatura",
+      "item": "Novo item",
+      "ticket": "Novo ticket",
+      "groupCreate": "Criar",
+      "groupGo": "Ir para",
+      "createKeywords": "criar adicionar",
+      "goKeywords": "ir abrir pagina"
+    },
+    "search": {
+      "button": "Buscar",
+      "title": "Buscar e navegar",
+      "placeholder": "Buscar clientes, leads, tarefas… ou digite um comando",
+      "label": "Buscar",
+      "searching": "Buscando…",
+      "empty": "Nada encontrado.",
+      "types": {
+        "cliente": "cliente",
+        "contato": "contato",
+        "lead": "lead",
+        "projeto": "projeto",
+        "tarefa": "tarefa",
+        "ticket": "ticket",
+        "fatura": "fatura",
+        "orcamento": "orçamento",
+        "seo": "seo"
+      }
+    },
+    "userMenu": {
+      "label": "Menu do usuário"
+    },
+    "notifications": {
+      "label": "Notificações",
+      "title": "Notificações",
+      "markAllRead": "Marcar lidas",
+      "empty": "Nada por aqui."
+    },
+    "theme": {
+      "toggle": "Alternar tema"
+    },
+    "noTenant": {
+      "title": "Nenhuma empresa vinculada",
+      "description": "Sua conta ainda não está associada a uma empresa. Peça ao administrador da plataforma para convidá-lo.",
+      "goPlatform": "Ir para a plataforma"
+    }
+  },
+  "home": {
+    "title": "Visão geral",
+    "subtitle": "Resumo de {name}.",
+    "stats": {
+      "clients": "Clientes",
+      "projects": "Projetos",
+      "openTasks": "Tarefas abertas",
+      "hours": "Horas registradas"
+    },
+    "hoursChart": "Horas nos últimos 14 dias",
+    "tasksByStatus": "Tarefas por status",
+    "tasksUnit": "tarefas",
+    "revenue": "Faturamento (6 meses)",
+    "recentActivity": "Atividade recente",
+    "noActivity": "Sem atividade ainda.",
+    "feed": {
+      "commented": "{name} comentou: {content}",
+      "loggedTime": "{name} registrou {duration} em {project}",
+      "aProject": "um projeto"
+    },
+    "recentProjects": "Projetos recentes",
+    "viewAll": "Ver todos",
+    "noProjects": "Nenhum projeto ainda.",
+    "internal": "Interno",
+    "finance": "Financeiro",
+    "viewInvoices": "Ver faturas",
+    "receivable": "A receber",
+    "received": "Recebido",
+    "monthExpenses": "Despesas (mês)",
+    "today": {
+      "title": "Hoje",
+      "refresh": "Atualizar",
+      "refreshing": "Atualizando...",
+      "loadError": "Não foi possível carregar o Hoje agora.",
+      "retry": "Tentar de novo",
+      "loading": "Carregando o Hoje...",
+      "fallbackNote": "Resumo automático indisponível; mostrando os itens prioritários.",
+      "open": "Abrir",
+      "dismiss": "Dispensar"
+    }
+  },
+  "validation": {
+    "required": "Campo obrigatório.",
+    "tooShort": "Informe pelo menos {min} caracteres.",
+    "tooLong": "Use no máximo {max} caracteres.",
+    "invalidEmail": "E-mail inválido.",
+    "invalidUrl": "Endereço inválido."
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Empresa, equipe, tags e campos personalizados.",
+    "saving": "Salvando...",
+    "tabs": {
+      "perfil": "Perfil",
+      "empresa": "Empresa",
+      "equipe": "Equipe",
+      "tags": "Tags",
+      "campos": "Campos personalizados",
+      "notificacoes": "Notificações",
+      "email": "E-mail",
+      "captacao": "Captação",
+      "assistente": "Assistente"
+    },
+    "profile": {
+      "title": "Preferências pessoais",
+      "description": "Valem só para você: idioma, fuso horário das datas e tamanho do texto.",
+      "language": "Idioma",
+      "timeZone": "Fuso horário",
+      "textScale": "Tamanho do texto"
+    },
+    "errors": {
+      "unauthenticated": "Não autenticado.",
+      "invalidPrefs": "Preferências inválidas.",
+      "noPrefs": "Nenhuma preferência informada.",
+      "invalidTimeZone": "Fuso horário inválido."
+    },
+    "push": {
+      "title": "Notificações no aparelho",
+      "description": "Receba os avisos do Orbit mesmo com o app fechado.",
+      "enable": "Ativar notificações neste aparelho",
+      "on": "Ativado ✓",
+      "disable": "Desativar neste aparelho",
+      "sendTest": "Enviar notificação de teste",
+      "quiet": "Silêncio: 22h–7h no seu fuso ({timeZone}). Avisos desse horário chegam às 7h.",
+      "devices": "Seus aparelhos",
+      "deviceRow": "{label} — ativado em {date}",
+      "remove": "Remover",
+      "enabled": "Notificações ativadas neste aparelho.",
+      "enableFailed": "Não foi possível ativar as notificações.",
+      "disabled": "Notificações desativadas neste aparelho.",
+      "disableFailed": "Não foi possível desativar as notificações.",
+      "noneReceived": "Nenhum aparelho recebeu o teste. Ative e tente de novo.",
+      "testSent": "Teste enviado. Veja se a notificação chegou.",
+      "status": {
+        "unsupported": "Este navegador não recebe notificações.",
+        "ios-install": "No iPhone, primeiro instale o Orbit: toque em Compartilhar → Adicionar à Tela de Início. Depois abra o Orbit pelo ícone e ative aqui.",
+        "unavailable": "Notificações indisponíveis no momento.",
+        "denied": "As notificações estão bloqueadas neste navegador. Libere nas configurações do site (ícone de cadeado ao lado do endereço) e tente de novo."
+      },
+      "errors": {
+        "invalidSubscription": "Inscrição inválida.",
+        "sessionExpired": "Sessão expirada. Entre novamente.",
+        "invalidDevice": "Aparelho inválido.",
+        "tooManyTests": "Muitos testes seguidos. Aguarde um minuto.",
+        "testTitle": "Orbit: notificação de teste",
+        "testBody": "Se você está vendo isto, as notificações estão funcionando neste aparelho."
+      }
+    },
+    "notifications": {
+      "title": "Preferências de notificação",
+      "description": "Escolha como deseja receber os avisos.",
+      "emailReminders": "Receber lembretes por e-mail (tarefas vencendo e faturas vencidas)",
+      "inAppNote": "As notificações no app aparecem em tempo real, independentemente desta opção."
+    },
+    "saved": "Preferências atualizadas.",
+    "team": {
+      "invite": "Convidar",
+      "dialogTitle": "Convidar membro",
+      "email": "E-mail *",
+      "role": "Papel",
+      "roleMember": "Membro",
+      "roleAdmin": "Administrador",
+      "language": "Idioma",
+      "close": "Fechar",
+      "send": "Enviar convite",
+      "sending": "Enviando...",
+      "sent": "Convite enviado por e-mail.",
+      "createdCopyLink": "Convite criado. Copie o link abaixo e envie ao convidado.",
+      "errors": {
+        "noTenant": "Nenhuma empresa ativa.",
+        "noPermission": "Você não tem permissão para convidar membros.",
+        "invalidEmail": "E-mail inválido",
+        "invalidData": "Dados inválidos.",
+        "alreadyMember": "Esse e-mail já é membro da empresa.",
+        "pendingExists": "Já existe um convite pendente para este e-mail."
+      }
+    }
+  },
+  "auth": {
+    "layout": {
+      "tagline": "Clientes, projetos e finanças em um só lugar.",
+      "subtitle": "Organize entregas, acompanhe horas e fature com poucos cliques.",
+      "terms": "Termos de uso",
+      "privacy": "Privacidade"
+    },
+    "language": {
+      "label": "Idioma"
+    },
+    "consent": {
+      "signIn": "Ao entrar, você concorda com os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+      "acceptInvite": "Ao aceitar o convite, você concorda com os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>."
+    },
+    "login": {
+      "metaTitle": "Entrar",
+      "subtitle": "Acesse sua conta para continuar.",
+      "email": "E-mail",
+      "emailPlaceholder": "voce@empresa.com",
+      "password": "Senha",
+      "forgot": "Esqueci minha senha",
+      "submit": "Entrar",
+      "submitting": "Entrando...",
+      "portalPrompt": "É cliente?",
+      "portalLink": "Acesse o portal",
+      "demoLabel": "Acesso de demonstração (equipe) — outros usuários: bruno@ / carla@ / diego@orbit.demo"
+    },
+    "forgot": {
+      "metaTitle": "Esqueci minha senha",
+      "title": "Esqueci minha senha",
+      "description": "Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.",
+      "send": "Enviar link",
+      "sending": "Enviando...",
+      "backToLogin": "Voltar para o login"
+    },
+    "reset": {
+      "metaTitle": "Nova senha",
+      "title": "Criar nova senha",
+      "description": "Escolha a nova senha da sua conta.",
+      "incomplete": "Este link está incompleto. Peça um novo link de redefinição.",
+      "requestNew": "Pedir novo link",
+      "save": "Salvar nova senha",
+      "saving": "Salvando..."
+    },
+    "password": {
+      "new": "Nova senha",
+      "min": "Mínimo de 8 caracteres.",
+      "confirm": "Confirme a senha"
+    },
+    "invite": {
+      "title": "Convite",
+      "goLogin": "Ir para o login",
+      "accept": "Aceitar convite",
+      "invitedTo": "Você foi convidado para <b>{tenant}</b>.",
+      "invitedAs": "Você foi convidado para <b>{tenant}</b> como <b>{email}</b>. Defina seu nome e uma senha para entrar.",
+      "name": "Seu nome *",
+      "password": "Senha *",
+      "min": "Mínimo de 8 caracteres.",
+      "submit": "Aceitar e entrar",
+      "submitting": "Entrando...",
+      "fallbackTenant": "a empresa"
+    },
+    "errors": {
+      "signInInvalid": "Informe um e-mail e senha válidos.",
+      "tooManyAttempts": "Muitas tentativas. Tente novamente em instantes.",
+      "badCredentials": "Credenciais inválidas.",
+      "invalidEmail": "Informe um e-mail válido.",
+      "genericSent": "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira sua caixa de entrada (e o spam).",
+      "tooManyRequests": "Muitos pedidos. Tente novamente mais tarde.",
+      "invalidLink": "Link inválido. Peça um novo.",
+      "expiredLink": "Este link é inválido ou expirou. Peça um novo.",
+      "samePassword": "A nova senha precisa ser diferente da atual. Peça um novo link e tente outra.",
+      "saveFailed": "Não foi possível salvar a nova senha. Peça um novo link.",
+      "mismatch": "As senhas não conferem.",
+      "passwordMin": "A senha deve ter ao menos 8 caracteres",
+      "passwordMax": "A senha deve ter no máximo 72 caracteres",
+      "invalidData": "Dados inválidos.",
+      "inviteInvalid": "Convite inválido.",
+      "inviteUsed": "Este convite já foi utilizado.",
+      "inviteExpired": "Este convite expirou.",
+      "accountExists": "E-mail já cadastrado. Informe a senha correta da sua conta.",
+      "createFailed": "Não foi possível criar a conta.",
+      "signInFailed": "Não foi possível entrar.",
+      "nameRequired": "Informe seu nome"
+    }
+  },
+  "status": {
+    "task": {
+      "1": "Não iniciada",
+      "2": "Aguardando retorno",
+      "3": "Em teste",
+      "4": "Em andamento",
+      "5": "Concluída"
+    },
+    "project": {
+      "1": "Não iniciado",
+      "2": "Em andamento",
+      "3": "Em espera",
+      "4": "Concluído",
+      "5": "Cancelado"
+    },
+    "invoice": {
+      "1": "Em aberto",
+      "2": "Pago",
+      "3": "Parcial",
+      "5": "Cancelada",
+      "6": "Rascunho",
+      "overdue": "Vencida"
+    },
+    "estimate": {
+      "1": "Rascunho",
+      "2": "Enviado",
+      "3": "Recusado",
+      "4": "Aceito",
+      "5": "Expirado"
+    },
+    "contract": {
+      "1": "Ativo",
+      "2": "Encerrado",
+      "3": "Cancelado",
+      "expired": "Vencido"
+    },
+    "ticket": {
+      "1": "Aberto",
+      "2": "Pendente",
+      "3": "Em andamento",
+      "4": "Resolvido",
+      "5": "Fechado",
+      "6": "Cancelado"
+    },
+    "taskPriority": {
+      "1": "Baixa",
+      "2": "Média",
+      "3": "Alta",
+      "4": "Urgente"
+    },
+    "ticketPriority": {
+      "1": "Baixa",
+      "2": "Média",
+      "3": "Alta",
+      "4": "Crítica"
+    },
+    "milestone": {
+      "1": "Pendente",
+      "2": "Em andamento",
+      "3": "Concluído"
+    },
+    "socialPost": {
+      "draft": "Rascunho",
+      "pending_approval": "Aguardando aprovação",
+      "approved": "Aprovado",
+      "scheduled": "Agendado",
+      "publishing": "Publicando",
+      "published": "Publicado",
+      "partially_published": "Parcialmente publicado",
+      "failed": "Falhou",
+      "cancelled": "Cancelado",
+      "rejected": "Rejeitado"
+    },
+    "contractSignature": {
+      "signedAt": "Assinado em {date}",
+      "paper": "Assinado no papel",
+      "awaiting": "Aguardando assinatura"
+    }
+  },
+  "leads": {
+    "title": "Leads",
+    "subtitle": "{count, plural, one {# lead} other {# leads}} · pipeline comercial.",
+    "count": "{count, plural, one {# lead} other {# leads}}",
+    "viewList": "Lista",
+    "viewKanban": "Kanban",
+    "new": "Novo lead",
+    "importHint": "Colunas: Nome; Empresa; E-mail; Valor (cabeçalho opcional).",
+    "allStatuses": "Todos",
+    "noStatus": "Sem status",
+    "empty": "Nenhum lead cadastrado ainda.",
+    "columns": {
+      "name": "Nome",
+      "company": "Empresa",
+      "source": "Origem",
+      "status": "Status",
+      "assignee": "Responsável",
+      "value": "Valor",
+      "updated": "Atualizado"
+    },
+    "form": {
+      "newTitle": "Novo lead",
+      "editTitle": "Editar lead",
+      "name": "Nome *",
+      "company": "Empresa",
+      "title": "Cargo",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "website": "Site",
+      "status": "Status",
+      "noStatus": "— Nenhum —",
+      "source": "Origem",
+      "noSource": "— Nenhuma —",
+      "value": "Valor",
+      "assignee": "Responsável",
+      "noAssignee": "— Ninguém —",
+      "city": "Cidade",
+      "country": "País",
+      "description": "Descrição",
+      "saving": "Salvando..."
+    },
+    "statusSelect": {
+      "none": "— Sem status —"
+    },
+    "settings": {
+      "button": "Configurar",
+      "title": "Status e origens de leads",
+      "statuses": "Status",
+      "won": "ganho",
+      "lost": "perdido",
+      "confirmDeleteStatus": "Remover este status?",
+      "deleteStatusLabel": "Remover status",
+      "newStatus": "Novo status",
+      "color": "Cor",
+      "sources": "Origens",
+      "confirmDeleteSource": "Remover esta origem?",
+      "deleteSourceLabel": "Remover origem",
+      "newSource": "Nova origem"
+    },
+    "detail": {
+      "back": "Leads",
+      "converted": "Convertido",
+      "lost": "Perdido",
+      "viewClient": "Ver cliente",
+      "convert": "Converter em cliente",
+      "converting": "Convertendo...",
+      "confirmConvert": "Converter este lead em cliente? Uma empresa e um contato serão criados.",
+      "confirmDelete": "Excluir este lead?",
+      "description": "Descrição",
+      "activitiesTitle": "Atividades ({count})",
+      "noActivities": "Nenhuma atividade ainda.",
+      "system": "Sistema",
+      "nextStepPrefix": "Próximo passo:",
+      "nextStepTitle": "Próximo passo",
+      "noNextStepNote": "Sem descrição",
+      "markDone": "Marcar como feito",
+      "noNextStep": "Nenhum agendado. Registre uma atividade com o próximo passo.",
+      "dataTitle": "Dados",
+      "location": "Local",
+      "createdAt": "Criado em",
+      "statusTitle": "Status",
+      "assistantIntro": "Peça um resumo da negociação, o próximo passo recomendado ou um e-mail de follow-up.",
+      "assistantPlaceholder": "Ex.: escreva um follow-up para este lead"
+    },
+    "activity": {
+      "types": {
+        "note": "Nota",
+        "call": "Ligação",
+        "meeting": "Reunião",
+        "email": "E-mail",
+        "whatsapp": "WhatsApp"
+      },
+      "type": "Tipo",
+      "whatHappened": "O que aconteceu",
+      "placeholder": "Registrar uma interação...",
+      "nextStepLegend": "Próximo passo (opcional)",
+      "when": "Quando",
+      "whatToDo": "O que fazer",
+      "nextStepPlaceholder": "Ex.: ligar para fechar a proposta",
+      "nextStepHint": "No dia, o responsável pelo lead (ou quem registrou, se não houver) recebe um lembrete pela manhã, no sino e por e-mail. O próximo passo também aparece no painel e no calendário.",
+      "submit": "Registrar"
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "planLimit": "Limite do plano atingido.",
+      "invalidData": "Dados inválidos.",
+      "invalidLead": "Lead inválido.",
+      "notFound": "Lead não encontrado.",
+      "sessionExpired": "Sessão expirada. Entre novamente.",
+      "created": "Lead criado.",
+      "updated": "Lead atualizado.",
+      "activityCreated": "Atividade registrada.",
+      "activityWithNextStep": "Atividade registrada e próximo passo agendado.",
+      "invalidNextStepDate": "Data do próximo passo inválida.",
+      "nextStepNoteTooLong": "A nota do próximo passo deve ter até 500 caracteres.",
+      "convertFailed": "Não foi possível converter o lead.",
+      "convertedActivity": "Lead convertido no cliente \"{name}\"",
+      "statusCreated": "Status criado.",
+      "sourceCreated": "Origem criada."
+    }
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle": "{count, plural, one {# empresa} other {# empresas}} · contatos, telefone e localização.",
+    "importHint": "Colunas: Nome; Telefone; Site; Cidade; País (cabeçalho opcional).",
+    "new": "Novo cliente",
+    "empty": "Nenhum cliente cadastrado ainda.",
+    "shortcuts": {
+      "email": "E-mail",
+      "call": "Ligar",
+      "whatsapp": "WhatsApp"
+    },
+    "form": {
+      "newTitle": "Novo cliente",
+      "editTitle": "Editar cliente",
+      "name": "Nome *",
+      "vat": "CNPJ",
+      "phone": "Telefone",
+      "website": "Site",
+      "city": "Cidade",
+      "state": "Estado",
+      "zip": "CEP",
+      "country": "País",
+      "address": "Endereço",
+      "notes": "Observações",
+      "saving": "Salvando..."
+    },
+    "detail": {
+      "back": "Clientes",
+      "fallbackRole": "Cliente",
+      "confirmDelete": "Excluir este cliente? Os contatos ficarão ocultos.",
+      "receivable": "A receber",
+      "receivableOverdue": "A receber · {count, plural, one {# vencida} other {# vencidas}}",
+      "received": "Recebido",
+      "hoursLogged": "Horas registradas",
+      "activeProjects": "Projetos ativos",
+      "tabsAria": "Seções do cliente",
+      "tabs": {
+        "geral": "Visão geral",
+        "projetos": "Projetos",
+        "financeiro": "Financeiro",
+        "contratos": "Contratos",
+        "tickets": "Tickets",
+        "social": "Social",
+        "atividades": "Linha do tempo"
+      },
+      "infoTitle": "Dados do cliente",
+      "contactsTitle": "Contatos",
+      "newContact": "Novo contato",
+      "noContacts": "Nenhum contato cadastrado.",
+      "primary": "Principal",
+      "memberFallback": "Membro",
+      "contactColumns": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "title": "Cargo"
+      }
+    },
+    "contactForm": {
+      "newTitle": "Novo contato",
+      "editTitle": "Editar contato",
+      "firstName": "Nome *",
+      "lastName": "Sobrenome",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "title": "Cargo",
+      "isPrimary": "Contato principal",
+      "confirmRemove": "Remover este contato?"
+    },
+    "portalInvite": {
+      "activeBadge": "Portal ativo",
+      "noEmailTitle": "Cadastre um e-mail para o contato",
+      "grantAccess": "Dar acesso",
+      "title": "Acesso ao portal",
+      "copied": "Link copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione o link e copie.",
+      "linkNote": "Link do convite (vale por 7 dias e só pode ser usado uma vez):",
+      "copy": "Copiar",
+      "done": "Concluir",
+      "description": "Vamos enviar um convite por e-mail para <b>{name}</b>. Pelo link, o cliente cria a própria senha e entra no portal. Um convite novo substitui o anterior.",
+      "sending": "Enviando...",
+      "send": "Enviar convite"
+    },
+    "sections": {
+      "viewAll": "Ver todos",
+      "viewAllFem": "Ver todas",
+      "projects": {
+        "title": "Projetos",
+        "empty": "Nenhum projeto para este cliente.",
+        "colProject": "Projeto",
+        "colStatus": "Situação",
+        "colProgress": "Progresso",
+        "colDeadline": "Prazo"
+      },
+      "estimates": {
+        "title": "Orçamentos",
+        "empty": "Nenhum orçamento para este cliente.",
+        "colNumber": "Número",
+        "colStatus": "Situação",
+        "colDate": "Data",
+        "colExpiry": "Validade",
+        "colTotal": "Total"
+      },
+      "invoices": {
+        "title": "Faturas",
+        "empty": "Nenhuma fatura para este cliente.",
+        "colNumber": "Número",
+        "colStatus": "Situação",
+        "colDate": "Data",
+        "colDue": "Vencimento",
+        "colTotal": "Total"
+      },
+      "contracts": {
+        "title": "Contratos",
+        "empty": "Nenhum contrato para este cliente.",
+        "colContract": "Contrato",
+        "colStatus": "Situação",
+        "colSignature": "Assinatura",
+        "colTerm": "Vigência",
+        "colValue": "Valor"
+      },
+      "tickets": {
+        "title": "Tickets",
+        "empty": "Nenhum ticket deste cliente.",
+        "colNumber": "Número",
+        "colSubject": "Assunto",
+        "colStatus": "Situação",
+        "colPriority": "Prioridade",
+        "colOpenedAt": "Aberto em"
+      },
+      "social": {
+        "title": "Posts do Social",
+        "empty": "Nenhum post para este cliente.",
+        "noText": "(sem texto)",
+        "colPost": "Post",
+        "colStatus": "Situação",
+        "colScheduled": "Agendado",
+        "colPublished": "Publicado"
+      },
+      "timeline": {
+        "title": "Linha do tempo",
+        "subtitle": "Anotações do lead que originou o cliente e o que aconteceu nos documentos dele, do mais recente para o mais antigo.",
+        "empty": "Nenhuma atividade registrada ainda.",
+        "leadNote": "anotação do lead",
+        "convertedLead": "Lead \"{name}\" convertido em cliente",
+        "audit": "{action} {entity}{name}",
+        "actions": {
+          "insert": "Criou",
+          "update": "Atualizou",
+          "delete": "Excluiu"
+        },
+        "entities": {
+          "companies": "cliente",
+          "contacts": "contato",
+          "projects": "projeto",
+          "invoices": "fatura",
+          "payments": "pagamento",
+          "estimates": "orçamento",
+          "contracts": "contrato",
+          "tickets": "ticket"
+        }
+      }
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "planLimit": "Limite do plano atingido.",
+      "invalidData": "Dados inválidos.",
+      "invalidClient": "Cliente inválido.",
+      "created": "Cliente criado.",
+      "updated": "Cliente atualizado.",
+      "invalidContact": "Contato inválido.",
+      "contactCreated": "Contato adicionado.",
+      "contactUpdated": "Contato atualizado.",
+      "noPortalPermission": "Você não tem permissão para liberar acesso ao portal.",
+      "contactNotFound": "Contato não encontrado.",
+      "contactNoEmail": "Cadastre um e-mail para o contato antes de dar acesso.",
+      "contactHasAccess": "Este contato já possui acesso ao portal.",
+      "portalInviteFailed": "Falha ao criar o convite.",
+      "portalInviteSent": "Convite enviado para {email}.",
+      "portalInviteCreated": "Convite criado. Copie o link e envie ao cliente."
+    }
+  },
+  "calendar": {
+    "title": "Calendário",
+    "subtitle": "Eventos, prazos de tarefas, faturas e contratos.",
+    "newEvent": "Novo evento",
+    "prevMonth": "Mês anterior",
+    "today": "Hoje",
+    "nextMonth": "Próximo mês",
+    "monthEvents": "Eventos do mês",
+    "noEvents": "Nenhum evento neste mês.",
+    "confirmDelete": "Excluir este evento?",
+    "form": {
+      "newTitle": "Novo evento",
+      "editTitle": "Editar evento",
+      "title": "Título *",
+      "start": "Início *",
+      "end": "Término",
+      "client": "Cliente",
+      "project": "Projeto",
+      "none": "— Nenhum —",
+      "description": "Descrição",
+      "saving": "Salvando..."
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "invalidData": "Dados inválidos.",
+      "invalidEvent": "Evento inválido.",
+      "invalidStart": "Data de início inválida.",
+      "created": "Evento criado.",
+      "updated": "Evento atualizado."
+    }
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "subtitle": "{count, plural, one {# tarefa} other {# tarefas}} · responsáveis, prazos e prioridades.",
+    "viewList": "Lista",
+    "viewKanban": "Kanban",
+    "new": "Nova tarefa",
+    "empty": "Nenhuma tarefa cadastrada ainda.",
+    "unassigned": "Sem responsável",
+    "daysOverdue": "{days}d atrasado",
+    "daysRemaining": "{days}d restantes",
+    "confirmDelete": "Excluir esta tarefa?",
+    "form": {
+      "newTitle": "Nova tarefa",
+      "editTitle": "Editar tarefa",
+      "title": "Título *",
+      "project": "Projeto *",
+      "selectProject": "Selecione…",
+      "milestone": "Marco",
+      "none": "— Nenhum —",
+      "assignee": "Responsável",
+      "noAssignee": "— Ninguém —",
+      "status": "Status",
+      "priority": "Prioridade",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "hourlyRate": "Valor/hora",
+      "billable": "Faturável",
+      "description": "Descrição",
+      "saving": "Salvando..."
+    },
+    "detail": {
+      "back": "Tarefas",
+      "detailsTitle": "Detalhes",
+      "project": "Projeto",
+      "assignee": "Responsável",
+      "milestone": "Marco",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "finishedAt": "Concluída em",
+      "billable": "Faturável",
+      "hourlyRate": "Valor/hora",
+      "changeStatus": "Alterar status",
+      "openFullPage": "Abrir página completa →",
+      "checklistTitle": "Checklist",
+      "noChecklistItems": "Nenhum item no checklist.",
+      "uncheckItem": "Desmarcar item",
+      "checkItem": "Marcar item",
+      "removeItem": "Remover item",
+      "newItemPlaceholder": "Novo item...",
+      "addItem": "Adicionar",
+      "loggedTimeTitle": "Tempo registrado"
+    },
+    "actions": {
+      "noTenant": "Nenhuma empresa ativa.",
+      "invalidData": "Dados inválidos.",
+      "invalidTask": "Tarefa inválida.",
+      "selectProject": "Selecione um projeto",
+      "created": "Tarefa criada.",
+      "updated": "Tarefa atualizada."
+    }
+  },
+  "copilot": {
+    "metaTitle": "Assistente",
+    "newThreadMetaTitle": "Nova conversa",
+    "back": "Voltar",
+    "model": "Modelo",
+    "thinking": "Pensando…",
+    "budgetWarn": "O assistente já usou {percent}% do limite mensal (US$ {spent} de US$ {budget}).",
+    "budgetBlocked": "O limite mensal do assistente foi atingido.",
+    "placeholder": "Escreva sua mensagem…",
+    "messageLabel": "Mensagem",
+    "send": "Enviar",
+    "textScaleLabel": "A+ aumentar o texto (atual: {scale}%)",
+    "textScaleTitle": "Aumentar o texto",
+    "listen": "Ouvir",
+    "stop": "Parar",
+    "voice": {
+      "speak": "Falar",
+      "stop": "Parar de falar",
+      "listening": "Ouvindo…",
+      "micError": "Não consegui usar o microfone. Verifique a permissão do navegador.",
+      "help": "No Chrome e no Edge, o navegador envia o áudio ao Google ou à Microsoft para transcrever. O Orbit não grava áudio."
+    },
+    "timezoneHint": {
+      "message": "Seu fuso parece ser {zone} — usar este?",
+      "use": "Usar",
+      "notNow": "Agora não",
+      "saveFailed": "Não foi possível salvar."
+    },
+    "threads": {
+      "new": "Nova conversa",
+      "untitled": "Nova conversa",
+      "active": "Conversas",
+      "archived": "Arquivadas",
+      "emptyArchived": "Nenhuma conversa arquivada.",
+      "empty": "Nenhuma conversa ainda.",
+      "groups": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "last7Days": "Últimos 7 dias",
+        "older": "Mais antigas"
+      },
+      "renameInputLabel": "Novo título da conversa",
+      "rename": "Renomear {title}",
+      "archive": "Arquivar {title}",
+      "unarchive": "Desarquivar {title}",
+      "delete": "Apagar {title}",
+      "deleteDialogTitle": "Apagar conversa?",
+      "deleteDialogDesc": "A conversa e suas mensagens serão apagadas de forma definitiva. Isso não pode ser desfeito.",
+      "deleteConfirm": "Apagar"
+    },
+    "cards": {
+      "doneOpen": "Feito — abrir",
+      "done": "Feito",
+      "discarded": "Descartado",
+      "preparing": "Preparando o cartão…",
+      "waitThread": "Aguarde a conversa ser criada e tente de novo.",
+      "genericError": "Não foi possível concluir. Tente novamente.",
+      "confirm": "Confirmar",
+      "discard": "Descartar",
+      "lead": {
+        "title": "Novo lead",
+        "name": "Nome",
+        "company": "Empresa",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "city": "Cidade",
+        "value": "Valor",
+        "notes": "Observações"
+      },
+      "leadActivity": {
+        "title": "Registrar atividade",
+        "lead": "Lead: {name}",
+        "type": "Tipo",
+        "description": "Descrição",
+        "nextStepAt": "Próximo passo em",
+        "nextStepNote": "Nota do próximo passo"
+      },
+      "leadStatus": {
+        "title": "Mudar etapa do lead",
+        "lead": "Lead: {name}",
+        "newStatus": "Nova etapa: {status}"
+      },
+      "task": {
+        "title": "Nova tarefa",
+        "name": "Título",
+        "description": "Descrição",
+        "dueDate": "Prazo",
+        "priority": "Prioridade"
+      },
+      "event": {
+        "title": "Novo compromisso",
+        "name": "Título",
+        "start": "Início",
+        "end": "Fim",
+        "description": "Descrição"
+      }
+    }
+  },
+  "notifications": {
+    "taskDue": {
+      "title": "Tarefa vencendo: {task}",
+      "body": "Prazo em {dueDate}."
+    },
+    "invoiceOverdue": {
+      "title": "Fatura vencida: {number}",
+      "body": "Venceu em {dueDate}."
+    },
+    "leadNextStepLate": {
+      "title": "Próximo passo atrasado: {lead}",
+      "body": "{when}: {note}"
+    },
+    "leadNextStepToday": {
+      "title": "Próximo passo hoje: {lead}",
+      "body": "{when}: {note}"
+    },
+    "eventSoonNow": {
+      "title": "{title} começa agora",
+      "body": "{time}"
+    },
+    "eventSoonMinutes": {
+      "title": "{title} em {minutes} minutos",
+      "body": "{time}"
+    },
+    "portalEstimateAccepted": {
+      "title": "{who} aceitou o orçamento {number}"
+    },
+    "portalEstimateDeclined": {
+      "title": "{who} recusou o orçamento {number}"
+    },
+    "portalTicketOpened": {
+      "title": "Novo ticket de {who}: {number} {subject}",
+      "body": "{message}"
+    },
+    "portalTicketReply": {
+      "title": "{who} respondeu o ticket {number}",
+      "body": "{message}"
+    },
+    "socialApproved": {
+      "title": "Cliente aprovou o post: {summary}",
+      "body": "{note}"
+    },
+    "socialRejected": {
+      "title": "Cliente rejeitou o post: {summary}",
+      "body": "{note}"
+    },
+    "socialPublishDue": {
+      "title": "Post para publicar: {summary}",
+      "body": "Agendado para {scheduled}. Publicação manual."
+    },
+    "invoiceRecurringSent": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Enviada para {to}."
+    },
+    "invoiceRecurringFailed": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Não foi enviada: {reason} Ficou em rascunho."
+    },
+    "invoiceRecurringDraft": {
+      "title": "Fatura recorrente gerada: {number}",
+      "body": "Mensalidade de {template}. Ficou em rascunho: revise e envie ao cliente."
+    }
+  }
+}

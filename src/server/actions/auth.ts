@@ -1,6 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { signInSchema } from "@/lib/validations/auth"
 import { isLoginRateLimited } from "@/server/rate-limit"
@@ -11,24 +12,25 @@ export async function signInAction(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getTranslations("auth.errors")
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   })
 
   if (!parsed.success) {
-    return { error: "Informe um e-mail e senha válidos." }
+    return { error: t("signInInvalid") }
   }
 
   if (await isLoginRateLimited(parsed.data.email)) {
-    return { error: "Muitas tentativas. Tente novamente em instantes." }
+    return { error: t("tooManyAttempts") }
   }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
 
   if (error) {
-    return { error: "Credenciais inválidas." }
+    return { error: t("badCredentials") }
   }
 
   redirect("/app")

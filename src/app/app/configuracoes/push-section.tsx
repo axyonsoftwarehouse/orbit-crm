@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { urlBase64ToUint8Array } from "@/lib/push/client"
@@ -43,16 +44,16 @@ function isStandalone(): boolean {
   )
 }
 
-function formatDate(iso: string, timeZone: string): string {
+function formatDate(iso: string, timeZone: string, locale: string): string {
   try {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(locale, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
       timeZone,
     }).format(new Date(iso))
   } catch {
-    return new Intl.DateTimeFormat("pt-BR").format(new Date(iso))
+    return new Intl.DateTimeFormat(locale).format(new Date(iso))
   }
 }
 
@@ -86,15 +87,6 @@ async function detect(
   return { status: "off", endpoint: null }
 }
 
-const MESSAGES = {
-  unsupported: "Este navegador não recebe notificações.",
-  "ios-install":
-    "No iPhone, primeiro instale o Orbit: toque em Compartilhar → Adicionar à Tela de Início. Depois abra o Orbit pelo ícone e ative aqui.",
-  unavailable: "Notificações indisponíveis no momento.",
-  denied:
-    "As notificações estão bloqueadas neste navegador. Libere nas configurações do site (ícone de cadeado ao lado do endereço) e tente de novo.",
-} as const
-
 export function PushSection({
   vapidPublicKey,
   devices: initialDevices,
@@ -104,6 +96,8 @@ export function PushSection({
   devices: Device[]
   timeZone: string
 }) {
+  const t = useTranslations("settings.push")
+  const locale = useLocale()
   const [detected, setStatus] = useState<Status>("checking")
   // Endpoint da inscrição deste navegador e o último confirmado pelo servidor.
   const [localEndpoint, setLocalEndpoint] = useState<string | null>(null)
@@ -171,11 +165,11 @@ export function PushSection({
         setStatus("on")
         setLocalEndpoint(subscription.endpoint)
         setConfirmed(subscription.endpoint)
-        toast.success("Notificações ativadas neste aparelho.")
+        toast.success(t("enabled"))
       } catch {
         // A action pode ter falhado (rede) depois de o navegador assinar.
         await subscription?.unsubscribe().catch(() => false)
-        toast.error("Não foi possível ativar as notificações.")
+        toast.error(t("enableFailed"))
       }
     })
   }
@@ -193,9 +187,9 @@ export function PushSection({
         setStatus("off")
         setLocalEndpoint(null)
         setConfirmed(null)
-        toast.success("Notificações desativadas neste aparelho.")
+        toast.success(t("disabled"))
       } catch {
-        toast.error("Não foi possível desativar as notificações.")
+        toast.error(t("disableFailed"))
       }
     })
   }
@@ -205,8 +199,8 @@ export function PushSection({
       const result = await sendTestPushAction()
       if ("error" in result) toast.error(result.error)
       else if (result.sent === 0) {
-        toast.error("Nenhum aparelho recebeu o teste. Ative e tente de novo.")
-      } else toast.success("Teste enviado. Veja se a notificação chegou.")
+        toast.error(t("noneReceived"))
+      } else toast.success(t("testSent"))
     })
   }
 
@@ -237,21 +231,17 @@ export function PushSection({
   return (
     <section className="space-y-4 rounded-2xl border p-5">
       <div>
-        <h2 className="font-heading text-sm font-semibold">
-          Notificações no aparelho
-        </h2>
-        <p className="text-muted-foreground text-xs">
-          Receba os avisos do Orbit mesmo com o app fechado.
-        </p>
+        <h2 className="font-heading text-sm font-semibold">{t("title")}</h2>
+        <p className="text-muted-foreground text-xs">{t("description")}</p>
       </div>
 
       {status === "checking" ? null : status === "off" ? (
         <Button size="lg" onClick={enable} disabled={isPending}>
-          Ativar notificações neste aparelho
+          {t("enable")}
         </Button>
       ) : status === "on" ? (
         <div className="space-y-3">
-          <p className="text-sm font-medium">Ativado ✓</p>
+          <p className="text-sm font-medium">{t("on")}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="lg"
@@ -259,24 +249,24 @@ export function PushSection({
               onClick={disable}
               disabled={isPending}
             >
-              Desativar neste aparelho
+              {t("disable")}
             </Button>
             <Button size="lg" onClick={sendTest} disabled={isPending}>
-              Enviar notificação de teste
+              {t("sendTest")}
             </Button>
           </div>
         </div>
       ) : (
-        <p className="text-sm">{MESSAGES[status]}</p>
+        <p className="text-sm">{t(`status.${status}`)}</p>
       )}
 
       <p className="text-muted-foreground text-xs">
-        {`Silêncio: 22h–7h no seu fuso (${timeZone}). Avisos desse horário chegam às 7h.`}
+        {t("quiet", { timeZone })}
       </p>
 
       {devices.length > 0 ? (
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Seus aparelhos</h3>
+          <h3 className="text-sm font-medium">{t("devices")}</h3>
           <ul className="divide-y rounded-lg border">
             {devices.map((device) => (
               <li
@@ -284,8 +274,10 @@ export function PushSection({
                 className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
               >
                 <span>
-                  {device.label} — ativado em{" "}
-                  {formatDate(device.createdAt, timeZone)}
+                  {t("deviceRow", {
+                    label: device.label,
+                    date: formatDate(device.createdAt, timeZone, locale),
+                  })}
                 </span>
                 <Button
                   size="sm"
@@ -293,7 +285,7 @@ export function PushSection({
                   onClick={() => remove(device)}
                   disabled={isPending}
                 >
-                  Remover
+                  {t("remove")}
                 </Button>
               </li>
             ))}

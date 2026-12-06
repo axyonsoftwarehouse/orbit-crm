@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { useChat } from "@ai-sdk/react"
 import {
   DefaultChatTransport,
@@ -46,7 +47,6 @@ function assistantText(message: CopilotUIMessage): string {
 
 const API = "/api/ai/assistente"
 const BASE_PATH = "/app/assistente"
-const BLOCKED_MESSAGE = "O limite mensal do assistente foi atingido."
 
 export function CopilotChat({
   threadId: initialThreadId,
@@ -56,6 +56,7 @@ export function CopilotChat({
   budget,
   canSeeBudget,
 }: CopilotChatProps) {
+  const t = useTranslations("copilot")
   const router = useRouter()
   const [input, setInput] = useState("")
   const [scale, setScale] = useState<TextScale>(prefs.textScale)
@@ -181,9 +182,9 @@ export function CopilotChat({
       <div className="flex items-center justify-end gap-3">
         <TextScaleButton scale={scale} onChange={setScale} />
         <label className="flex items-center gap-2 text-xs">
-          <span className="text-muted-foreground">Modelo</span>
+          <span className="text-muted-foreground">{t("model")}</span>
           <select
-            aria-label="Modelo"
+            aria-label={t("model")}
             value={model}
             disabled={busy}
             onChange={(event) =>
@@ -205,8 +206,11 @@ export function CopilotChat({
           role="status"
           className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900"
         >
-          O assistente já usou {percent}% do limite mensal (US${" "}
-          {budget.spentUsd.toFixed(2)} de US$ {budget.budgetUsd.toFixed(2)}).
+          {t("budgetWarn", {
+            percent,
+            spent: budget.spentUsd.toFixed(2),
+            budget: budget.budgetUsd.toFixed(2),
+          })}
         </p>
       )}
 
@@ -296,14 +300,16 @@ export function CopilotChat({
             })}
           </div>
         ))}
-        {busy && <p className="text-muted-foreground text-sm">Pensando…</p>}
+        {busy && (
+          <p className="text-muted-foreground text-sm">{t("thinking")}</p>
+        )}
       </div>
 
       {error && <p className="text-destructive text-sm">{error.message}</p>}
 
       {blocked && (
         <p role="alert" className="text-destructive text-sm">
-          {BLOCKED_MESSAGE}
+          {t("budgetBlocked")}
         </p>
       )}
 
@@ -315,9 +321,9 @@ export function CopilotChat({
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) submit(e)
           }}
-          placeholder="Escreva sua mensagem…"
+          placeholder={t("placeholder")}
           rows={2}
-          aria-label="Mensagem"
+          aria-label={t("messageLabel")}
           className="min-w-0 flex-1 text-[1em] md:text-[1em]"
         />
         <VoiceButton
@@ -330,7 +336,7 @@ export function CopilotChat({
           type="submit"
           size="icon"
           disabled={blocked || busy || !input.trim()}
-          aria-label="Enviar"
+          aria-label={t("send")}
         >
           <Send />
         </Button>

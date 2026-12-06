@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Plus } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -12,16 +13,17 @@ import {
 import { NEW_ITEMS } from "./nav-items"
 
 export function NewMenu() {
+  const t = useTranslations("nav.new")
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button className="rounded-full" />}>
         <Plus className="size-4" />
-        Novo
+        {t("button")}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
         {NEW_ITEMS.map((item) => (
           <DropdownMenuItem key={item.href} render={<Link href={item.href} />}>
-            {item.label}
+            {t(item.key)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

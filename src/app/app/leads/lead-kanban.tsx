@@ -3,7 +3,9 @@
 import { useEffect, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { formatMoney } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 import { cn } from "@/lib/utils"
 import { setLeadStatusAction } from "@/server/actions/leads"
 import type { LeadListRow, LeadStatus } from "@/server/queries/leads"
@@ -17,6 +19,8 @@ export function LeadKanban({
   statuses: LeadStatus[]
   leads: LeadListRow[]
 }) {
+  const t = useTranslations("leads")
+  const locale = useLocale() as Locale
   const [leads, setLeads] = useState(initialLeads)
   const [dragId, setDragId] = useState<string | null>(null)
   const [overColumn, setOverColumn] = useState<string | null>(null)
@@ -29,7 +33,7 @@ export function LeadKanban({
 
   const columns: Column[] = [
     ...statuses.map((s) => ({ id: s.id, name: s.name, color: s.color })),
-    { id: "", name: "Sem status", color: "#92929d" },
+    { id: "", name: t("noStatus"), color: "#92929d" },
   ]
 
   function move(id: string, columnId: string) {
@@ -91,7 +95,7 @@ export function LeadKanban({
                 {column.name}
               </span>
               <span className="text-muted-foreground text-xs">
-                {items.length}
+                {t("count", { count: items.length })}
               </span>
             </div>
 
@@ -126,7 +130,7 @@ export function LeadKanban({
                     </span>
                     <span className="text-sm font-medium">
                       {lead.value !== null
-                        ? formatMoney(Number(lead.value))
+                        ? formatMoney(Number(lead.value), "BRL", locale)
                         : ""}
                     </span>
                   </div>

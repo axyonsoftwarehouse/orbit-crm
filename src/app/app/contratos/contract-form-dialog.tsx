@@ -15,6 +15,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useTranslations } from "next-intl"
+import { statusLabel } from "@/lib/i18n/status"
 import { CONTRACT_STATUSES } from "@/lib/constants"
 import {
   createContractAction,
@@ -35,6 +37,7 @@ export function ContractFormDialog({
   companies: { id: string; name: string }[]
   label: string
 }) {
+  const ts = useTranslations("status")
   const [open, setOpen] = useState(false)
   const action = contract ? updateContractAction : createContractAction
   const [state, formAction, isPending] = useActionState<
@@ -110,9 +113,9 @@ export function ContractFormDialog({
                 defaultValue={String(contract?.status ?? 1)}
                 className={fieldClass}
               >
-                {Object.entries(CONTRACT_STATUSES).map(([value, config]) => (
+                {Object.keys(CONTRACT_STATUSES).map((value) => (
                   <option key={value} value={value}>
-                    {config.label}
+                    {statusLabel(ts, "contract", value)}
                   </option>
                 ))}
               </select>

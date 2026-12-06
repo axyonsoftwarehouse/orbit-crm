@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useActionState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,6 +13,7 @@ import {
 } from "@/server/actions/password"
 
 export function ForgotPasswordForm({ area }: { area: AuthArea }) {
+  const t = useTranslations("auth")
   const [state, formAction, isPending] = useActionState<
     PasswordFormState,
     FormData
@@ -28,7 +30,7 @@ export function ForgotPasswordForm({ area }: { area: AuthArea }) {
           href={loginHref}
           className="text-primary block text-center text-sm hover:underline"
         >
-          Voltar para o login
+          {t("forgot.backToLogin")}
         </Link>
       </div>
     )
@@ -38,12 +40,12 @@ export function ForgotPasswordForm({ area }: { area: AuthArea }) {
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="area" value={area} />
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail</Label>
+        <Label htmlFor="email">{t("login.email")}</Label>
         <Input
           id="email"
           name="email"
           type="email"
-          placeholder="voce@empresa.com"
+          placeholder={t("login.emailPlaceholder")}
           autoComplete="email"
           required
         />
@@ -56,13 +58,13 @@ export function ForgotPasswordForm({ area }: { area: AuthArea }) {
       ) : null}
 
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? "Enviando..." : "Enviar link"}
+        {isPending ? t("forgot.sending") : t("forgot.send")}
       </Button>
       <Link
         href={loginHref}
         className="text-muted-foreground block text-center text-sm hover:underline"
       >
-        Voltar para o login
+        {t("forgot.backToLogin")}
       </Link>
     </form>
   )

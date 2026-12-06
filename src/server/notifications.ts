@@ -1,31 +1,52 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { after } from "next/server"
+import { translatorFor, type Locale } from "@/i18n/config"
 import { logger } from "@/lib/logger"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { deliverDuePush } from "@/server/push/deliver"
+import { getRecipientLocale } from "@/server/recipient-locale"
+
+export type NotificationMessage = {
+  key: string
+  params?: Record<string, string | number>
+}
 
 export type CreateNotificationInput = {
   tenantId: string
   userId: string
-  title: string
-  body?: string | null
+  message: NotificationMessage
+  /** Se já foi lido pelo chamador, evita outra ida a `profiles`. */
+  locale?: Locale
   url?: string | null
   type?: string
 }
 
 /**
- * Cria a notificação; devolve `false` (e loga) se o insert falhar. Com
- * sucesso, agenda o envio imediato do push daquele usuário.
+ * Cria a notificação no idioma do destinatário; devolve `false` (e loga) se o
+ * insert falhar. Com sucesso, agenda o envio imediato do push daquele usuário.
  */
 export async function createNotification(
   supabase: SupabaseClient,
   input: CreateNotificationInput,
 ): Promise<boolean> {
+  const locale =
+    input.locale ?? (await getRecipientLocale(supabase, input.userId))
+  const t = await translatorFor(locale, "notifications")
+  const params = input.message.params ?? {}
+  const titleKey = `${input.message.key}.title`
+  const bodyKey = `${input.message.key}.body`
+
+  const title = t(titleKey as never, params as never)
+  const rawBody = t.has(bodyKey as never)
+    ? t(bodyKey as never, params as never)
+    : ""
+  const body = rawBody.trim() ? rawBody : null
+
   const { error } = await supabase.from("notifications").insert({
     tenant_id: input.tenantId,
     user_id: input.userId,
-    title: input.title,
-    body: input.body ?? null,
+    title,
+    body,
     url: input.url ?? null,
     type: input.type ?? "info",
   })

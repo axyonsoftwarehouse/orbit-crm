@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { CornerDownLeft, Plus, Search, type LucideIcon } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { filterCommands } from "@/lib/search"
@@ -18,42 +19,43 @@ type Item = {
   keywords?: string
 }
 
-function buildCommands(copilotEnabled: boolean): Item[] {
+type Translator = ReturnType<typeof useTranslations>
+
+function buildCommands(copilotEnabled: boolean, t: Translator): Item[] {
   return [
     ...NEW_ITEMS.map((item) => ({
       id: `new:${item.href}`,
-      label: item.command,
+      label: t(`commands.${item.key}`),
       hint: null,
       href: item.href,
       icon: Plus,
-      group: "Criar",
-      keywords: `criar adicionar ${item.label}`,
+      group: t("commands.groupCreate"),
+      keywords: `${t("commands.createKeywords")} ${t(`new.${item.key}`)}`,
     })),
     ...visibleNavItems({ copilotEnabled }).map((item) => ({
       id: `nav:${item.href}`,
-      label: item.title,
+      label: t(`items.${item.key}`),
       hint: null,
       href: item.href,
       icon: item.icon,
-      group: "Ir para",
-      keywords: "ir abrir pagina",
+      group: t("commands.groupGo"),
+      keywords: t("commands.goKeywords"),
     })),
   ]
 }
 
-const COMMANDS_BASE = buildCommands(false)
-const COMMANDS_COPILOT = buildCommands(true)
-
 const SEARCH_DELAY_MS = 200
 
-function resultItem(result: SearchResult): Item {
+function resultItem(result: SearchResult, t: Translator): Item {
   return {
     id: `${result.type}:${result.id}`,
     label: result.title,
     hint: result.subtitle,
     href: result.href,
     icon: Search,
-    group: result.type,
+    group: t(
+      `search.types.${result.type === "orçamento" ? "orcamento" : result.type}`,
+    ),
   }
 }
 
@@ -62,6 +64,7 @@ export function CommandPalette({
 }: {
   copilotEnabled?: boolean
 }) {
+  const t = useTranslations("nav")
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -101,13 +104,10 @@ export function CommandPalette({
   }, [query])
 
   const items = useMemo(() => {
-    const commands = filterCommands(
-      copilotEnabled ? COMMANDS_COPILOT : COMMANDS_BASE,
-      query,
-    )
+    const commands = filterCommands(buildCommands(copilotEnabled, t), query)
     const visible = query.trim() ? commands.slice(0, 8) : commands
-    return [...results.map(resultItem), ...visible]
-  }, [query, results, copilotEnabled])
+    return [...results.map((result) => resultItem(result, t)), ...visible]
+  }, [query, results, copilotEnabled, t])
 
   useEffect(() => {
     setActive(0)
@@ -154,7 +154,7 @@ export function CommandPalette({
         className="bg-muted text-muted-foreground hover:bg-muted/70 hidden h-9 items-center gap-2 rounded-full px-3 text-sm md:flex"
       >
         <Search className="size-4" />
-        Buscar
+        {t("search.button")}
         <kbd className="bg-background ml-2 rounded border px-1.5 font-mono text-[10px]">
           Ctrl K
         </kbd>
@@ -167,7 +167,7 @@ export function CommandPalette({
           showCloseButton={false}
           className="top-[20%] translate-y-0 gap-0 p-0 sm:max-w-lg"
         >
-          <DialogTitle className="sr-only">Buscar e navegar</DialogTitle>
+          <DialogTitle className="sr-only">{t("search.title")}</DialogTitle>
           <div className="flex items-center gap-2 border-b px-3">
             <Search className="text-muted-foreground size-4 shrink-0" />
             <input
@@ -175,8 +175,8 @@ export function CommandPalette({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={onInputKeyDown}
-              placeholder="Buscar clientes, leads, tarefas… ou digite um comando"
-              aria-label="Buscar"
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.label")}
               role="combobox"
               aria-expanded
               aria-controls="command-palette-list"
@@ -194,12 +194,12 @@ export function CommandPalette({
           >
             {searching && (
               <p className="text-muted-foreground px-2 py-1.5 text-xs">
-                Buscando…
+                {t("search.searching")}
               </p>
             )}
             {!searching && items.length === 0 && (
               <p className="text-muted-foreground p-3 text-sm">
-                Nada encontrado.
+                {t("search.empty")}
               </p>
             )}
             {items.map((item, index) => {
