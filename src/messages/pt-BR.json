@@ -2685,5 +2685,58 @@
       "titleRequired": "Informe um título.",
       "titleTooLong": "O título aceita até {max} caracteres."
     }
+  },
+  "platform": {
+    "health": {
+      "title": "Diagnóstico do ambiente",
+      "subtitle": "Status das integrações e variáveis de produção (nenhum segredo é exibido).",
+      "requiredSummary": "{ok}/{total} obrigatórios ok",
+      "optionalSummary": "{ok}/{total} opcionais ativos",
+      "statusOk": "OK",
+      "statusMissing": "Pendente",
+      "statusInactive": "Desligado",
+      "items": {
+        "supabase": {
+          "label": "Supabase (Auth & DB)",
+          "hint": "URL, anon key e service role."
+        },
+        "email": {
+          "label": "E-mail (Resend)",
+          "hint": "Convites, redefinição de senha e envios."
+        },
+        "cron": {
+          "label": "Segredo de Cron",
+          "hint": "Protege /api/cron/reminders, push e seo."
+        },
+        "superAdmins": {
+          "label": "Super-admins",
+          "hint": "Lista SUPER_ADMIN_EMAILS."
+        },
+        "demoLoginSafe": {
+          "label": "Demo login desligado",
+          "hint": "NEXT_PUBLIC_DEMO_LOGIN deve ficar desligado."
+        },
+        "ai": {
+          "label": "IA (OpenRouter)",
+          "hint": "Resumo SEO e assistentes de entidade."
+        },
+        "copilot": {
+          "label": "Copiloto global",
+          "hint": "ASSISTANT_TENANT_ENABLED + OpenRouter."
+        },
+        "push": {
+          "label": "Notificações Push (VAPID)",
+          "hint": "Chaves VAPID + e-mail de contato."
+        },
+        "sentry": {
+          "label": "Monitoramento (Sentry)",
+          "hint": "Captura de erros em produção."
+        },
+        "socialNative": {
+          "label": "Publicação Social nativa",
+          "hint": "SOCIAL_NATIVE_ENABLED + Meta/LinkedIn."
+        }
+      }
+    }
   }
 }

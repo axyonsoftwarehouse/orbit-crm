@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server"
+import { AlertTriangle, CheckCircle2, CircleDashed } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -11,6 +13,7 @@ import {
 import { PLAN_LIMIT_FIELDS } from "@/lib/constants"
 import { formatDate, formatMoney } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
+import { getEnvHealth } from "@/server/platform/env-health"
 import { CreateTenantForm } from "./create-tenant-form"
 import { EditTenantDialog } from "./edit-tenant-dialog"
 import { PlanFormDialog, type PlanRow } from "./plan-form-dialog"
@@ -36,13 +39,21 @@ function limitsSummary(limits: Record<string, number | null> | null) {
 
 export default async function PlatformPage() {
   const supabase = await createClient()
-  const [{ data: tenantsData }, { data: plansData }] = await Promise.all([
-    supabase
-      .from("tenants")
-      .select("id, name, slug, status, plan_id, created_at")
-      .order("created_at", { ascending: false }),
-    supabase.from("plans").select("*").order("price", { ascending: true }),
-  ])
+  const [{ data: tenantsData }, { data: plansData }, tHealth] =
+    await Promise.all([
+      supabase
+        .from("tenants")
+        .select("id, name, slug, status, plan_id, created_at")
+        .order("created_at", { ascending: false }),
+      supabase.from("plans").select("*").order("price", { ascending: true }),
+      getTranslations("platform.health"),
+    ])
+
+  const envChecks = getEnvHealth()
+  const requiredChecks = envChecks.filter((c) => c.required)
+  const requiredOk = requiredChecks.filter((c) => c.ok).length
+  const optionalChecks = envChecks.filter((c) => !c.required)
+  const optionalOk = optionalChecks.filter((c) => c.ok).length
 
   const tenants = (tenantsData ?? []) as Tenant[]
   const plans = (plansData ?? []) as PlanRow[]
@@ -56,6 +67,70 @@ export default async function PlatformPage() {
           Crie e gerencie as empresas (tenants) e os planos da plataforma.
         </p>
       </div>
+
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-base">{tHealth("title")}</CardTitle>
+            <p className="text-muted-foreground text-xs">
+              {tHealth("subtitle")}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge
+              variant={
+                requiredOk === requiredChecks.length
+                  ? "secondary"
+                  : "destructive"
+              }
+            >
+              {tHealth("requiredSummary", {
+                ok: requiredOk,
+                total: requiredChecks.length,
+              })}
+            </Badge>
+            <Badge variant="outline">
+              {tHealth("optionalSummary", {
+                ok: optionalOk,
+                total: optionalChecks.length,
+              })}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {envChecks.map((check) => (
+              <div
+                key={check.key}
+                className="flex items-start gap-2.5 rounded-lg border px-3 py-2"
+              >
+                {check.ok ? (
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                ) : check.required ? (
+                  <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" />
+                ) : (
+                  <CircleDashed className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-sm font-medium">
+                    <span>{tHealth(`items.${check.key}.label`)}</span>
+                    <span className="text-muted-foreground text-[11px] font-normal">
+                      {check.ok
+                        ? tHealth("statusOk")
+                        : check.required
+                          ? tHealth("statusMissing")
+                          : tHealth("statusInactive")}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground text-xs">
+                    {tHealth(`items.${check.key}.hint`)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

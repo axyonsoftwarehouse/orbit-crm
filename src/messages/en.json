@@ -2685,5 +2685,58 @@
       "titleRequired": "Enter a title.",
       "titleTooLong": "Title may be at most {max} characters."
     }
+  },
+  "platform": {
+    "health": {
+      "title": "Environment health",
+      "subtitle": "Status of integrations and production variables (no secrets are exposed).",
+      "requiredSummary": "{ok}/{total} required ok",
+      "optionalSummary": "{ok}/{total} optional active",
+      "statusOk": "OK",
+      "statusMissing": "Missing",
+      "statusInactive": "Off",
+      "items": {
+        "supabase": {
+          "label": "Supabase (Auth & DB)",
+          "hint": "URL, anon key, and service role."
+        },
+        "email": {
+          "label": "Email (Resend)",
+          "hint": "Invites, password resets, and document emails."
+        },
+        "cron": {
+          "label": "Cron secret",
+          "hint": "Protects /api/cron/reminders, push, and seo."
+        },
+        "superAdmins": {
+          "label": "Super-admins",
+          "hint": "SUPER_ADMIN_EMAILS list."
+        },
+        "demoLoginSafe": {
+          "label": "Demo login disabled",
+          "hint": "NEXT_PUBLIC_DEMO_LOGIN must remain off."
+        },
+        "ai": {
+          "label": "AI (OpenRouter)",
+          "hint": "SEO summary and entity assistants."
+        },
+        "copilot": {
+          "label": "Global Copilot",
+          "hint": "ASSISTANT_TENANT_ENABLED + OpenRouter."
+        },
+        "push": {
+          "label": "Push notifications (VAPID)",
+          "hint": "VAPID keys + contact email."
+        },
+        "sentry": {
+          "label": "Monitoring (Sentry)",
+          "hint": "Production error tracking."
+        },
+        "socialNative": {
+          "label": "Native social publishing",
+          "hint": "SOCIAL_NATIVE_ENABLED + Meta/LinkedIn."
+        }
+      }
+    }
   }
 }
