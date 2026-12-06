@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { LifeBuoy } from "lucide-react"
 import {
   Table,
@@ -15,6 +16,7 @@ import {
 import { TagFilter } from "@/components/app/tag-filter"
 import { Pagination } from "@/components/app/pagination"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
@@ -40,6 +42,9 @@ export default async function TicketsPage({
     : undefined
 
   const [
+    rawLocale,
+    timeZone,
+    t,
     { rows: tickets, total },
     departments,
     companies,
@@ -47,6 +52,9 @@ export default async function TicketsPage({
     members,
     tags,
   ] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("supportSeo.tickets"),
     listTicketsPage(active.tenantId, {
       page,
       pageSize: PAGE_SIZE,
@@ -58,6 +66,7 @@ export default async function TicketsPage({
     listTenantMembers(active.tenantId),
     listTags(active.tenantId),
   ])
+  const locale = rawLocale as Locale
 
   const companyOptions = companies.map((c) => ({ id: c.id, name: c.name }))
   const projectOptions = projects.map((p) => ({ id: p.id, name: p.name }))
@@ -66,9 +75,9 @@ export default async function TicketsPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Tickets</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} ticket(s) · suporte e atendimento.
+            {t("subtitle", { total })}
           </p>
         </div>
         <TicketFormDialog
@@ -76,7 +85,7 @@ export default async function TicketsPage({
           companies={companyOptions}
           projects={projectOptions}
           members={members}
-          label="Novo ticket"
+          label={t("new")}
         />
       </div>
 
@@ -92,14 +101,14 @@ export default async function TicketsPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Número</TableHead>
-              <TableHead>Assunto</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Departamento</TableHead>
-              <TableHead>Responsável</TableHead>
-              <TableHead>Prioridade</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Atualizado</TableHead>
+              <TableHead>{t("colNumber")}</TableHead>
+              <TableHead>{t("colSubject")}</TableHead>
+              <TableHead>{t("colClient")}</TableHead>
+              <TableHead>{t("colDepartment")}</TableHead>
+              <TableHead>{t("colAssignee")}</TableHead>
+              <TableHead>{t("colPriority")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead>{t("colUpdated")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -108,7 +117,7 @@ export default async function TicketsPage({
                 <TableCell colSpan={8} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <LifeBuoy className="size-5" />
-                    Nenhum ticket cadastrado ainda.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
@@ -142,7 +151,7 @@ export default async function TicketsPage({
                     <TicketStatusBadge status={ticket.status} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(ticket.updated_at)}
+                    {formatDate(ticket.updated_at, timeZone, locale)}
                   </TableCell>
                 </TableRow>
               ))

@@ -1,9 +1,11 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft, Eye } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import {
@@ -28,7 +30,14 @@ export default async function ArticlePage({
   if (!article) notFound()
   await recordKbArticleView(article.id)
 
-  const categories = await listKbCategories(active.tenantId)
+  const [rawLocale, timeZone, t, tc, categories] = await Promise.all([
+    getLocale(),
+    getTimeZone(),
+    getTranslations("supportSeo.kb"),
+    getTranslations("common"),
+    listKbCategories(active.tenantId),
+  ])
+  const locale = rawLocale as Locale
   const categoryName =
     categories.find((c) => c.id === article.category_id)?.name ?? null
 
@@ -39,7 +48,7 @@ export default async function ArticlePage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Base de conhecimento
+        {t("title")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -52,16 +61,18 @@ export default async function ArticlePage({
               <Badge variant="outline">{categoryName}</Badge>
             ) : null}
             {article.is_published ? (
-              <Badge variant="secondary">Publicado</Badge>
+              <Badge variant="secondary">{t("published")}</Badge>
             ) : (
-              <Badge variant="secondary">Rascunho</Badge>
+              <Badge variant="secondary">{t("draft")}</Badge>
             )}
             <span className="text-muted-foreground flex items-center gap-1">
               <Eye className="size-3.5" />
-              {article.views} visualizações
+              {t("views", { count: article.views })}
             </span>
             <span className="text-muted-foreground">
-              Atualizado em {formatDate(article.updated_at)}
+              {t("updatedAt", {
+                date: formatDate(article.updated_at, timeZone, locale),
+              })}
             </span>
           </div>
         </div>
@@ -69,7 +80,7 @@ export default async function ArticlePage({
           <ArticleFormDialog
             article={article}
             categories={categories}
-            label="Editar"
+            label={tc("edit")}
           />
           <DeleteArticleIcon id={article.id} />
         </div>
@@ -77,11 +88,11 @@ export default async function ArticlePage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Conteúdo</CardTitle>
+          <CardTitle className="text-base">{t("content")}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm whitespace-pre-wrap">
-            {article.content || "Sem conteúdo."}
+            {article.content || t("noContent")}
           </p>
         </CardContent>
       </Card>

@@ -1751,5 +1751,202 @@
         "deleteGroup": "Excluir grupo"
       }
     }
+  },
+  "supportSeo": {
+    "tickets": {
+      "title": "Tickets",
+      "subtitle": "{total, plural, one {# ticket} other {# tickets}} · suporte e atendimento.",
+      "new": "Novo ticket",
+      "edit": "Editar ticket",
+      "colNumber": "Número",
+      "colSubject": "Assunto",
+      "colClient": "Cliente",
+      "colDepartment": "Departamento",
+      "colAssignee": "Responsável",
+      "colPriority": "Prioridade",
+      "colStatus": "Status",
+      "colUpdated": "Atualizado",
+      "empty": "Nenhum ticket cadastrado ainda.",
+      "types": {
+        "1": "Bug",
+        "2": "Solicitação",
+        "3": "Dúvida",
+        "4": "Incidente"
+      },
+      "form": {
+        "subject": "Assunto *",
+        "status": "Status",
+        "priority": "Prioridade",
+        "type": "Tipo",
+        "department": "Departamento",
+        "client": "Cliente",
+        "assignee": "Responsável",
+        "nobody": "— Ninguém —",
+        "project": "Projeto",
+        "description": "Descrição"
+      },
+      "confirmDelete": "Excluir este ticket?",
+      "detail": {
+        "description": "Descrição",
+        "noDescription": "Sem descrição.",
+        "conversation": "Conversa ({count})",
+        "noReplies": "Nenhuma resposta ainda.",
+        "userFallback": "Usuário",
+        "internalNoteSuffix": " · nota interna",
+        "replyPlaceholder": "Escreva uma resposta...",
+        "internalNote": "Nota interna",
+        "reply": "Responder",
+        "confirmRemoveReply": "Remover esta resposta?",
+        "removeReplyAria": "Remover resposta",
+        "assistantIntro": "Peça um resumo do ticket, procure a solução na base de conhecimento ou gere um rascunho de resposta.",
+        "assistantPlaceholder": "Ex.: sugira uma resposta para o cliente",
+        "details": "Detalhes",
+        "client": "Cliente",
+        "contact": "Contato",
+        "department": "Departamento",
+        "assignee": "Responsável",
+        "project": "Projeto",
+        "openedAt": "Aberto em",
+        "closedAt": "Fechado em",
+        "updateStatus": "Atualizar"
+      }
+    },
+    "kb": {
+      "title": "Base de conhecimento",
+      "subtitle": "{articles, plural, one {# artigo} other {# artigos}} · {faqs} FAQ · {categories, plural, one {# categoria} other {# categorias}}",
+      "tabs": {
+        "articles": "Artigos",
+        "categories": "Categorias",
+        "faq": "FAQ"
+      },
+      "newArticle": "Novo artigo",
+      "editArticle": "Editar artigo",
+      "newCategory": "Nova categoria",
+      "newFaq": "Nova FAQ",
+      "allCategories": "Todos",
+      "emptyCategories": "Nenhuma categoria ainda.",
+      "emptyFaqs": "Nenhuma FAQ ainda.",
+      "emptyArticles": "Nenhum artigo ainda.",
+      "published": "Publicado",
+      "draft": "Rascunho",
+      "views": "{count, plural, one {# visualização} other {# visualizações}}",
+      "updatedAt": "Atualizado em {date}",
+      "content": "Conteúdo",
+      "noContent": "Sem conteúdo.",
+      "articleForm": {
+        "title": "Título *",
+        "category": "Categoria",
+        "noCategory": "— Nenhuma —",
+        "publishedCheckbox": "Publicado (visível para clientes)",
+        "excerpt": "Resumo",
+        "content": "Conteúdo"
+      },
+      "categoryForm": {
+        "name": "Nome *",
+        "description": "Descrição"
+      },
+      "faqForm": {
+        "question": "Pergunta *",
+        "answer": "Resposta",
+        "publishedCheckbox": "Publicada (visível para clientes)"
+      },
+      "delete": {
+        "confirmArticle": "Excluir este artigo?",
+        "ariaArticle": "Excluir artigo",
+        "confirmCategory": "Excluir esta categoria?",
+        "ariaCategory": "Excluir categoria",
+        "confirmFaq": "Excluir esta FAQ?",
+        "ariaFaq": "Excluir FAQ"
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "subtitle": "{total, plural, one {# site monitorado} other {# sites monitorados}} com auditorias técnicas e de conteúdo.",
+      "newSite": "Novo site",
+      "newSiteTitle": "Novo site monitorado",
+      "emptyTitle": "Nenhum site monitorado",
+      "emptyDescription": "Adicione a URL de um cliente para executar a primeira auditoria.",
+      "colSite": "Site",
+      "colClient": "Cliente",
+      "colScore": "Score",
+      "colLastAudit": "Última auditoria",
+      "neverAudited": "Nunca auditado",
+      "auditShort": "Auditar",
+      "auditNow": "Auditar agora",
+      "auditing": "Auditando...",
+      "open": "Abrir",
+      "intervals": {
+        "0": "Manual",
+        "1": "Diário",
+        "7": "Semanal",
+        "30": "Mensal"
+      },
+      "badges": {
+        "noScore": "Sem nota",
+        "running": "Executando",
+        "error": "Erro",
+        "completed": "Concluída",
+        "pass": "OK",
+        "warn": "Atenção",
+        "fail": "Falha",
+        "major": "Crítico",
+        "moderate": "Moderado",
+        "minor": "Leve"
+      },
+      "categories": {
+        "Conteúdo": "Conteúdo",
+        "Técnico": "Técnico",
+        "Performance": "Performance",
+        "Segurança": "Segurança",
+        "Social": "Social"
+      },
+      "form": {
+        "url": "URL *",
+        "urlPlaceholder": "https://exemplo.com",
+        "name": "Nome",
+        "namePlaceholder": "Site institucional",
+        "client": "Cliente",
+        "monitoring": "Monitoramento automático",
+        "hint": "A auditoria verifica a página inicial e segue redirecionamentos HTTP. Sites internos ou endereços privados são bloqueados.",
+        "adding": "Adicionando...",
+        "add": "Adicionar"
+      },
+      "confirmDelete": "Remover este site e o histórico de auditorias?",
+      "detail": {
+        "noClient": "Sem cliente vinculado",
+        "pdf": "PDF",
+        "generateAi": "Gerar resumo com IA",
+        "generatingAi": "Gerando...",
+        "noAuditTitle": "Nenhuma auditoria ainda",
+        "noAuditDescription": "Execute a primeira auditoria para ver o score e os problemas encontrados.",
+        "runAudit": "Executar auditoria",
+        "failedTitle": "Falha na auditoria",
+        "failedFallback": "Não foi possível executar a auditoria.",
+        "executedAt": "Executada em {date}.",
+        "runningTitle": "Auditoria em andamento",
+        "runningDescription": "A página está sendo analisada. Recarregue em instantes.",
+        "score": "Score",
+        "of100": "de 100 pontos",
+        "checks": "Verificações",
+        "passed": "Aprovadas",
+        "issues": "Problemas",
+        "executedAtShort": "Executada em {date}",
+        "warningsAndFailures": "· {warnings, plural, one {# aviso} other {# avisos}}, {failed, plural, one {# falha} other {# falhas}}",
+        "aiSummary": "Resumo com IA",
+        "noDetails": "Não há detalhes salvos para esta auditoria.",
+        "monitoringTitle": "Monitoramento automático",
+        "frequency": "Frequência",
+        "nextRun": "Próxima execução: {date}",
+        "noNextRun": "Sem próxima execução agendada.",
+        "historyTitle": "Histórico",
+        "colDate": "Data",
+        "colStatus": "Status",
+        "colScore": "Score",
+        "colChecks": "Verificações",
+        "colIssues": "Problemas",
+        "emptyHistory": "Nenhuma auditoria registrada.",
+        "lastCheck": "Última verificação: {date}."
+      }
+    }
   }
 }

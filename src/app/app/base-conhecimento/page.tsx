@@ -1,9 +1,11 @@
 import Link from "next/link"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Eye } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { formatDate } from "@/lib/format"
+import type { Locale } from "@/i18n/config"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { listFaqs, listKbArticles, listKbCategories } from "@/server/queries/kb"
@@ -17,14 +19,14 @@ import {
 } from "./delete-icons"
 
 const TABS = [
-  { key: "artigos", label: "Artigos", href: "/app/base-conhecimento" },
+  { key: "artigos", labelKey: "articles", href: "/app/base-conhecimento" },
   {
     key: "categorias",
-    label: "Categorias",
+    labelKey: "categories",
     href: "/app/base-conhecimento?tab=categorias",
   },
-  { key: "faq", label: "FAQ", href: "/app/base-conhecimento?tab=faq" },
-]
+  { key: "faq", labelKey: "faq", href: "/app/base-conhecimento?tab=faq" },
+] as const
 
 export default async function KnowledgeBasePage({
   searchParams,
@@ -37,22 +39,28 @@ export default async function KnowledgeBasePage({
   const active = await getActiveTenant(memberships)
   if (!active) return null
 
-  const [articles, categories, faqs] = await Promise.all([
-    listKbArticles(active.tenantId, { categoryId: categoria }),
-    listKbCategories(active.tenantId),
-    listFaqs(active.tenantId),
-  ])
+  const [rawLocale, timeZone, t, articles, categories, faqs] =
+    await Promise.all([
+      getLocale(),
+      getTimeZone(),
+      getTranslations("supportSeo.kb"),
+      listKbArticles(active.tenantId, { categoryId: categoria }),
+      listKbCategories(active.tenantId),
+      listFaqs(active.tenantId),
+    ])
+  const locale = rawLocale as Locale
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            Base de conhecimento
-          </h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {articles.length} artigo(s) · {faqs.length} FAQ ·{" "}
-            {categories.length} categoria(s)
+            {t("subtitle", {
+              articles: articles.length,
+              faqs: faqs.length,
+              categories: categories.length,
+            })}
           </p>
         </div>
         {tab === "categorias" ? (
@@ -60,7 +68,7 @@ export default async function KnowledgeBasePage({
         ) : tab === "faq" ? (
           <FaqFormDialog />
         ) : (
-          <ArticleFormDialog categories={categories} label="Novo artigo" />
+          <ArticleFormDialog categories={categories} label={t("newArticle")} />
         )}
       </div>
 
@@ -76,7 +84,7 @@ export default async function KnowledgeBasePage({
                 : "text-muted-foreground hover:text-foreground border-transparent",
             )}
           >
-            {item.label}
+            {t(`tabs.${item.labelKey}`)}
           </Link>
         ))}
       </div>
@@ -85,7 +93,7 @@ export default async function KnowledgeBasePage({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {categories.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              Nenhuma categoria ainda.
+              {t("emptyCategories")}
             </p>
           ) : (
             categories.map((category) => (
@@ -108,7 +116,7 @@ export default async function KnowledgeBasePage({
       ) : tab === "faq" ? (
         <div className="space-y-3">
           {faqs.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Nenhuma FAQ ainda.</p>
+            <p className="text-muted-foreground text-sm">{t("emptyFaqs")}</p>
           ) : (
             faqs.map((faq) => (
               <Card key={faq.id}>
@@ -123,7 +131,7 @@ export default async function KnowledgeBasePage({
                   </div>
                   <div className="flex items-center gap-2">
                     {!faq.is_published ? (
-                      <Badge variant="secondary">Rascunho</Badge>
+                      <Badge variant="secondary">{t("draft")}</Badge>
                     ) : null}
                     <DeleteFaqIcon id={faq.id} />
                   </div>
@@ -145,7 +153,7 @@ export default async function KnowledgeBasePage({
                     : "text-muted-foreground",
                 )}
               >
-                Todos
+                {t("allCategories")}
               </Link>
               {categories.map((category) => (
                 <Link
@@ -167,7 +175,7 @@ export default async function KnowledgeBasePage({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {articles.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Nenhum artigo ainda.
+                {t("emptyArticles")}
               </p>
             ) : (
               articles.map((article) => (
@@ -190,15 +198,17 @@ export default async function KnowledgeBasePage({
                         <Badge variant="outline">{article.category.name}</Badge>
                       ) : null}
                       {article.is_published ? (
-                        <Badge variant="secondary">Publicado</Badge>
+                        <Badge variant="secondary">{t("published")}</Badge>
                       ) : (
-                        <Badge variant="secondary">Rascunho</Badge>
+                        <Badge variant="secondary">{t("draft")}</Badge>
                       )}
                       <span className="flex items-center gap-1">
                         <Eye className="size-3.5" />
                         {article.views}
                       </span>
-                      <span>{formatDate(article.updated_at)}</span>
+                      <span>
+                        {formatDate(article.updated_at, timeZone, locale)}
+                      </span>
                     </div>
                   </CardContent>
                 </Card>

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,7 @@ export function GenerateAiSummaryButton({
   auditId: string
 }) {
   const router = useRouter()
+  const t = useTranslations("supportSeo.seo.detail")
   const [state, formAction, isPending] = useActionState<
     SeoAiSummaryState,
     FormData
@@ -38,7 +40,7 @@ export function GenerateAiSummaryButton({
       <input type="hidden" name="audit_id" value={auditId} />
       <Button type="submit" size="sm" variant="outline" disabled={isPending}>
         <Sparkles className="size-3.5" />
-        {isPending ? "Gerando..." : "Gerar resumo com IA"}
+        {isPending ? t("generatingAi") : t("generateAi")}
       </Button>
     </form>
   )

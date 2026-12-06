@@ -1751,5 +1751,202 @@
         "deleteGroup": "Gruppe löschen"
       }
     }
+  },
+  "supportSeo": {
+    "tickets": {
+      "title": "Tickets",
+      "subtitle": "{total, plural, one {# Ticket} other {# Tickets}} · Support und Kundenservice.",
+      "new": "Neues Ticket",
+      "edit": "Ticket bearbeiten",
+      "colNumber": "Nummer",
+      "colSubject": "Betreff",
+      "colClient": "Kunde",
+      "colDepartment": "Abteilung",
+      "colAssignee": "Verantwortlich",
+      "colPriority": "Priorität",
+      "colStatus": "Status",
+      "colUpdated": "Aktualisiert",
+      "empty": "Noch keine Tickets vorhanden.",
+      "types": {
+        "1": "Fehler",
+        "2": "Anfrage",
+        "3": "Frage",
+        "4": "Vorfall"
+      },
+      "form": {
+        "subject": "Betreff *",
+        "status": "Status",
+        "priority": "Priorität",
+        "type": "Typ",
+        "department": "Abteilung",
+        "client": "Kunde",
+        "assignee": "Verantwortlich",
+        "nobody": "— Niemand —",
+        "project": "Projekt",
+        "description": "Beschreibung"
+      },
+      "confirmDelete": "Dieses Ticket löschen?",
+      "detail": {
+        "description": "Beschreibung",
+        "noDescription": "Keine Beschreibung.",
+        "conversation": "Verlauf ({count})",
+        "noReplies": "Noch keine Antworten.",
+        "userFallback": "Benutzer",
+        "internalNoteSuffix": " · interne Notiz",
+        "replyPlaceholder": "Antwort schreiben...",
+        "internalNote": "Interne Notiz",
+        "reply": "Antworten",
+        "confirmRemoveReply": "Diese Antwort entfernen?",
+        "removeReplyAria": "Antwort entfernen",
+        "assistantIntro": "Bitten Sie um eine Zusammenfassung des Tickets, suchen Sie die Lösung in der Wissensdatenbank oder erstellen Sie einen Antwortentwurf.",
+        "assistantPlaceholder": "z. B.: Schlagen Sie eine Antwort für den Kunden vor",
+        "details": "Details",
+        "client": "Kunde",
+        "contact": "Kontakt",
+        "department": "Abteilung",
+        "assignee": "Verantwortlich",
+        "project": "Projekt",
+        "openedAt": "Eröffnet am",
+        "closedAt": "Geschlossen am",
+        "updateStatus": "Aktualisieren"
+      }
+    },
+    "kb": {
+      "title": "Wissensdatenbank",
+      "subtitle": "{articles, plural, one {# Artikel} other {# Artikel}} · {faqs} FAQ · {categories, plural, one {# Kategorie} other {# Kategorien}}",
+      "tabs": {
+        "articles": "Artikel",
+        "categories": "Kategorien",
+        "faq": "FAQ"
+      },
+      "newArticle": "Neuer Artikel",
+      "editArticle": "Artikel bearbeiten",
+      "newCategory": "Neue Kategorie",
+      "newFaq": "Neue FAQ",
+      "allCategories": "Alle",
+      "emptyCategories": "Noch keine Kategorien.",
+      "emptyFaqs": "Noch keine FAQ.",
+      "emptyArticles": "Noch keine Artikel.",
+      "published": "Veröffentlicht",
+      "draft": "Entwurf",
+      "views": "{count, plural, one {# Aufruf} other {# Aufrufe}}",
+      "updatedAt": "Aktualisiert am {date}",
+      "content": "Inhalt",
+      "noContent": "Kein Inhalt.",
+      "articleForm": {
+        "title": "Titel *",
+        "category": "Kategorie",
+        "noCategory": "— Keine —",
+        "publishedCheckbox": "Veröffentlicht (für Kunden sichtbar)",
+        "excerpt": "Kurzbeschreibung",
+        "content": "Inhalt"
+      },
+      "categoryForm": {
+        "name": "Name *",
+        "description": "Beschreibung"
+      },
+      "faqForm": {
+        "question": "Frage *",
+        "answer": "Antwort",
+        "publishedCheckbox": "Veröffentlicht (für Kunden sichtbar)"
+      },
+      "delete": {
+        "confirmArticle": "Diesen Artikel löschen?",
+        "ariaArticle": "Artikel löschen",
+        "confirmCategory": "Diese Kategorie löschen?",
+        "ariaCategory": "Kategorie löschen",
+        "confirmFaq": "Diese FAQ löschen?",
+        "ariaFaq": "FAQ löschen"
+      }
+    },
+    "seo": {
+      "title": "SEO",
+      "subtitle": "{total, plural, one {# überwachte Website} other {# überwachte Websites}} mit technischen und inhaltlichen Audits.",
+      "newSite": "Neue Website",
+      "newSiteTitle": "Neue überwachte Website",
+      "emptyTitle": "Keine überwachten Websites",
+      "emptyDescription": "Fügen Sie die URL eines Kunden hinzu, um das erste Audit auszuführen.",
+      "colSite": "Website",
+      "colClient": "Kunde",
+      "colScore": "Score",
+      "colLastAudit": "Letztes Audit",
+      "neverAudited": "Nie geprüft",
+      "auditShort": "Prüfen",
+      "auditNow": "Jetzt prüfen",
+      "auditing": "Wird geprüft...",
+      "open": "Öffnen",
+      "intervals": {
+        "0": "Manuell",
+        "1": "Täglich",
+        "7": "Wöchentlich",
+        "30": "Monatlich"
+      },
+      "badges": {
+        "noScore": "Ohne Wertung",
+        "running": "Läuft",
+        "error": "Fehler",
+        "completed": "Abgeschlossen",
+        "pass": "OK",
+        "warn": "Hinweis",
+        "fail": "Fehler",
+        "major": "Kritisch",
+        "moderate": "Mittel",
+        "minor": "Gering"
+      },
+      "categories": {
+        "Conteúdo": "Inhalt",
+        "Técnico": "Technik",
+        "Performance": "Performance",
+        "Segurança": "Sicherheit",
+        "Social": "Social"
+      },
+      "form": {
+        "url": "URL *",
+        "urlPlaceholder": "https://beispiel.de",
+        "name": "Name",
+        "namePlaceholder": "Unternehmenswebsite",
+        "client": "Kunde",
+        "monitoring": "Automatisches Monitoring",
+        "hint": "Das Audit prüft die Startseite und folgt HTTP-Weiterleitungen. Interne Websites oder private Adressen werden blockiert.",
+        "adding": "Wird hinzugefügt...",
+        "add": "Hinzufügen"
+      },
+      "confirmDelete": "Diese Website und den gesamten Audit-Verlauf entfernen?",
+      "detail": {
+        "noClient": "Kein Kunde verknüpft",
+        "pdf": "PDF",
+        "generateAi": "KI-Zusammenfassung erstellen",
+        "generatingAi": "Wird erstellt...",
+        "noAuditTitle": "Noch kein Audit",
+        "noAuditDescription": "Führen Sie das erste Audit aus, um den Score und gefundene Probleme zu sehen.",
+        "runAudit": "Audit ausführen",
+        "failedTitle": "Audit fehlgeschlagen",
+        "failedFallback": "Das Audit konnte nicht ausgeführt werden.",
+        "executedAt": "Ausgeführt am {date}.",
+        "runningTitle": "Audit läuft",
+        "runningDescription": "Die Seite wird analysiert. Laden Sie in Kürze neu.",
+        "score": "Score",
+        "of100": "von 100 Punkten",
+        "checks": "Prüfungen",
+        "passed": "Bestanden",
+        "issues": "Probleme",
+        "executedAtShort": "Ausgeführt am {date}",
+        "warningsAndFailures": "· {warnings, plural, one {# Hinweis} other {# Hinweise}}, {failed, plural, one {# Fehler} other {# Fehler}}",
+        "aiSummary": "KI-Zusammenfassung",
+        "noDetails": "Für dieses Audit sind keine Details gespeichert.",
+        "monitoringTitle": "Automatisches Monitoring",
+        "frequency": "Häufigkeit",
+        "nextRun": "Nächste Ausführung: {date}",
+        "noNextRun": "Keine nächste Ausführung geplant.",
+        "historyTitle": "Verlauf",
+        "colDate": "Datum",
+        "colStatus": "Status",
+        "colScore": "Score",
+        "colChecks": "Prüfungen",
+        "colIssues": "Probleme",
+        "emptyHistory": "Keine Audits vorhanden.",
+        "lastCheck": "Letzte Prüfung: {date}."
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,8 @@ export function ArticleFormDialog({
   categories: { id: string; name: string }[]
   label: string
 }) {
+  const t = useTranslations("supportSeo.kb")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = article ? updateKbArticleAction : createKbArticleAction
   const [state, formAction, isPending] = useActionState<KbFormState, FormData>(
@@ -65,7 +68,9 @@ export function ArticleFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{article ? "Editar artigo" : "Novo artigo"}</DialogTitle>
+          <DialogTitle>
+            {article ? t("editArticle") : t("newArticle")}
+          </DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {article ? (
@@ -73,7 +78,7 @@ export function ArticleFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="kb-title">Título *</Label>
+            <Label htmlFor="kb-title">{t("articleForm.title")}</Label>
             <Input
               id="kb-title"
               name="title"
@@ -84,14 +89,14 @@ export function ArticleFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="kb-category">Categoria</Label>
+              <Label htmlFor="kb-category">{t("articleForm.category")}</Label>
               <select
                 id="kb-category"
                 name="category_id"
                 defaultValue={article?.category_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhuma —</option>
+                <option value="">{t("articleForm.noCategory")}</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -106,12 +111,12 @@ export function ArticleFormDialog({
                 defaultChecked={article?.is_published ?? false}
                 className="accent-primary size-4"
               />
-              Publicado (visível para clientes)
+              {t("articleForm.publishedCheckbox")}
             </label>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="kb-excerpt">Resumo</Label>
+            <Label htmlFor="kb-excerpt">{t("articleForm.excerpt")}</Label>
             <Input
               id="kb-excerpt"
               name="excerpt"
@@ -120,7 +125,7 @@ export function ArticleFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="kb-content">Conteúdo</Label>
+            <Label htmlFor="kb-content">{t("articleForm.content")}</Label>
             <Textarea
               id="kb-content"
               name="content"
@@ -135,10 +140,10 @@ export function ArticleFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tc("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

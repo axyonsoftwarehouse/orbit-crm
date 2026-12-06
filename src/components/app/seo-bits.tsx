@@ -1,9 +1,11 @@
+import { useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
 export function SeoScoreBadge({ score }: { score: number | null }) {
+  const t = useTranslations("supportSeo.seo.badges")
   if (score === null) {
-    return <Badge variant="outline">Sem nota</Badge>
+    return <Badge variant="outline">{t("noScore")}</Badge>
   }
 
   return (
@@ -23,18 +25,19 @@ export function SeoScoreBadge({ score }: { score: number | null }) {
 }
 
 export function SeoAuditStatusBadge({ status }: { status: number }) {
+  const t = useTranslations("supportSeo.seo.badges")
   if (status === 1) {
-    return <Badge variant="secondary">Executando</Badge>
+    return <Badge variant="secondary">{t("running")}</Badge>
   }
   if (status === 3) {
-    return <Badge variant="destructive">Erro</Badge>
+    return <Badge variant="destructive">{t("error")}</Badge>
   }
   return (
     <Badge
       variant="outline"
       className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
     >
-      Concluída
+      {t("completed")}
     </Badge>
   )
 }
@@ -44,13 +47,14 @@ export function SeoCheckStatusBadge({
 }: {
   status: "pass" | "warn" | "fail"
 }) {
+  const t = useTranslations("supportSeo.seo.badges")
   if (status === "pass") {
     return (
       <Badge
         variant="outline"
         className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
       >
-        OK
+        {t("pass")}
       </Badge>
     )
   }
@@ -60,11 +64,11 @@ export function SeoCheckStatusBadge({
         variant="outline"
         className="border-amber-500/30 text-amber-700 dark:text-amber-400"
       >
-        Atenção
+        {t("warn")}
       </Badge>
     )
   }
-  return <Badge variant="destructive">Falha</Badge>
+  return <Badge variant="destructive">{t("fail")}</Badge>
 }
 
 export function SeoSeverityBadge({
@@ -72,12 +76,6 @@ export function SeoSeverityBadge({
 }: {
   severity: "major" | "moderate" | "minor"
 }) {
-  const label =
-    severity === "major"
-      ? "Crítico"
-      : severity === "moderate"
-        ? "Moderado"
-        : "Leve"
-
-  return <Badge variant="secondary">{label}</Badge>
+  const t = useTranslations("supportSeo.seo.badges")
+  return <Badge variant="secondary">{t(severity)}</Badge>
 }
