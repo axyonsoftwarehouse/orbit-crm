@@ -107,6 +107,9 @@ export default async function ConfiguracoesPage({
           primaryColor={active.tenant.primaryColor}
           logoUrl={active.tenant.logoUrl}
           currency={active.tenant.currency}
+          invoicePrefix={active.tenant.invoicePrefix}
+          estimatePrefix={active.tenant.estimatePrefix}
+          ticketPrefix={active.tenant.ticketPrefix}
           canEdit={canManage}
         />
       )}

@@ -312,7 +312,12 @@
       "logo": "Logo",
       "logoHint": "PNG, JPG or SVG · up to 2 MB.",
       "currency": "Default currency",
-      "currencyHint": "Used for reports, goals, leads, expenses, contracts, and new documents."
+      "currencyHint": "Used for reports, goals, leads, expenses, contracts, and new documents.",
+      "prefixesTitle": "Numbering prefixes",
+      "prefixesHint": "Applied to new documents and tickets (e.g. INV-000001). Letters, numbers, hyphen or _ only.",
+      "invoicePrefix": "Invoices",
+      "estimatePrefix": "Estimates",
+      "ticketPrefix": "Tickets"
     },
     "tags": {
       "subtitle": "{total, plural, one {# tag} other {# tags}} · click a tag on records to assign it.",

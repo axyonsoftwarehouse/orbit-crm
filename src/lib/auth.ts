@@ -11,6 +11,9 @@ export type MembershipTenant = {
   primaryColor: string | null
   logoUrl: string | null
   currency: Currency
+  invoicePrefix: string
+  estimatePrefix: string
+  ticketPrefix: string
   webToLeadEnabled: boolean
   webToLeadSourceId: string | null
 }
@@ -38,6 +41,9 @@ type RawMembership = {
     primary_color: string | null
     logo_url: string | null
     currency: string | null
+    invoice_prefix: string | null
+    estimate_prefix: string | null
+    ticket_prefix: string | null
     web_to_lead_enabled: boolean
     web_to_lead_source_id: string | null
   } | null
@@ -79,7 +85,7 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
   const { data } = await supabase
     .from("memberships")
     .select(
-      "role, tenant:tenants(id, name, slug, primary_color, logo_url, currency, web_to_lead_enabled, web_to_lead_source_id)",
+      "role, tenant:tenants(id, name, slug, primary_color, logo_url, currency, invoice_prefix, estimate_prefix, ticket_prefix, web_to_lead_enabled, web_to_lead_source_id)",
     )
     .eq("user_id", user.id)
     .eq("status", "active")
@@ -98,6 +104,9 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
         primaryColor: row.tenant!.primary_color,
         logoUrl: row.tenant!.logo_url,
         currency: normalizeCurrency(row.tenant!.currency),
+        invoicePrefix: row.tenant!.invoice_prefix || "INV-",
+        estimatePrefix: row.tenant!.estimate_prefix || "EST-",
+        ticketPrefix: row.tenant!.ticket_prefix || "TCK-",
         webToLeadEnabled: row.tenant!.web_to_lead_enabled,
         webToLeadSourceId: row.tenant!.web_to_lead_source_id,
       },

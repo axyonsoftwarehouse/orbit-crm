@@ -312,7 +312,12 @@
       "logo": "Logo",
       "logoHint": "PNG, JPG ou SVG · até 2 MB.",
       "currency": "Moeda padrão",
-      "currencyHint": "Usada em relatórios, metas, leads, despesas, contratos e novos documentos."
+      "currencyHint": "Usada em relatórios, metas, leads, despesas, contratos e novos documentos.",
+      "prefixesTitle": "Prefixos de numeração",
+      "prefixesHint": "Aplicados aos novos documentos e tickets (ex.: FAT-000001). Apenas letras, números, hífen ou _.",
+      "invoicePrefix": "Faturas",
+      "estimatePrefix": "Orçamentos",
+      "ticketPrefix": "Tickets"
     },
     "tags": {
       "subtitle": "{total, plural, one {# tag} other {# tags}} · clique em uma tag nos registros para associar.",
