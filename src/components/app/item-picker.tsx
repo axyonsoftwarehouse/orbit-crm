@@ -1,9 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { Locale } from "@/i18n/config"
 import { formatMoney } from "@/lib/format"
 import { normalizeItemKey } from "@/lib/items/import"
 import type { ItemOption } from "@/server/queries/items"
@@ -17,6 +19,8 @@ export function ItemPicker({
   onSelect: (item: ItemOption) => void
   disabled?: boolean
 }) {
+  const t = useTranslations("commercial.shared")
+  const locale = useLocale() as Locale
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
@@ -33,13 +37,13 @@ export function ItemPicker({
   const grouped = useMemo(() => {
     const groups = new Map<string, { name: string; items: ItemOption[] }>()
     for (const item of filtered) {
-      const name = item.group?.name ?? "Sem grupo"
+      const name = item.group?.name ?? t("noGroup")
       const group = groups.get(name) ?? { name, items: [] }
       group.items.push(item)
       groups.set(name, group)
     }
     return [...groups.values()]
-  }, [filtered])
+  }, [filtered, t])
 
   function close() {
     setOpen(false)
@@ -86,14 +90,14 @@ export function ItemPicker({
         onClick={() => (open ? close() : setOpen(true))}
       >
         <Plus className="size-4" />
-        Do catálogo
+        {t("fromCatalog")}
       </Button>
 
       {open ? (
         <div className="bg-popover absolute z-50 mt-1 w-80 rounded-lg border p-2 shadow-md">
           <Input
             autoFocus
-            placeholder="Buscar item"
+            placeholder={t("searchItem")}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -104,7 +108,7 @@ export function ItemPicker({
           <div className="mt-2 max-h-64 overflow-auto">
             {filtered.length === 0 ? (
               <p className="text-muted-foreground px-2 py-3 text-sm">
-                Nenhum item ativo encontrado.
+                {t("noActiveItems")}
               </p>
             ) : (
               grouped.map((group) => (
@@ -136,7 +140,7 @@ export function ItemPicker({
                           ) : null}
                         </span>
                         <span className="text-muted-foreground shrink-0 text-xs">
-                          {formatMoney(Number(item.rate))}
+                          {formatMoney(Number(item.rate), "BRL", locale)}
                           {item.unit ? ` / ${item.unit}` : ""}
                         </span>
                       </button>

@@ -2,6 +2,7 @@
 
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { CheckCheck, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ export function ContractSignatureActions({
   signed: boolean
   markedAsSigned: boolean
 }) {
+  const t = useTranslations("commercial.contracts.signatureActions")
   const router = useRouter()
   const [pending, startTransition] = useTransition()
 
@@ -44,12 +46,10 @@ export function ContractSignatureActions({
           variant="outline"
           size="sm"
           disabled={pending}
-          onClick={() =>
-            run(markContractSignedAction, "Contrato marcado como assinado.")
-          }
+          onClick={() => run(markContractSignedAction, t("markedSuccess"))}
         >
           <CheckCheck className="size-4" />
-          Assinado no papel
+          {t("markSigned")}
         </Button>
       ) : null}
       {signed ? (
@@ -57,12 +57,10 @@ export function ContractSignatureActions({
           variant="outline"
           size="sm"
           disabled={pending}
-          onClick={() =>
-            run(clearContractSignatureAction, "Assinatura removida.")
-          }
+          onClick={() => run(clearContractSignatureAction, t("clearedSuccess"))}
         >
           <Undo2 className="size-4" />
-          Desfazer assinatura
+          {t("clearSignature")}
         </Button>
       ) : null}
     </div>

@@ -1,9 +1,19 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { render as rtlRender, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
+import ptMessages from "@/messages/pt-BR.json"
 import { ItemPicker } from "@/components/app/item-picker"
 import { DocumentItemsEditor } from "@/components/app/document-items-editor"
 import type { ItemOption } from "@/server/queries/items"
+
+function render(ui: React.ReactElement) {
+  return rtlRender(
+    <NextIntlClientProvider locale="pt-BR" messages={ptMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  )
+}
 
 const base = {
   long_description: null,

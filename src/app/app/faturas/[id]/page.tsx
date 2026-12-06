@@ -12,7 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { InvoiceStatusBadge } from "@/components/app/document-status-badge"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
+import type { Locale } from "@/i18n/config"
 import { statusLabel } from "@/lib/i18n/status"
 import { INVOICE_STATUSES } from "@/lib/constants"
 import { formatDate, formatMoney } from "@/lib/format"
@@ -55,7 +56,15 @@ export default async function InvoiceDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const ts = await getTranslations("status")
+  const [ts, t, tShared, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("status"),
+    getTranslations("commercial.invoices"),
+    getTranslations("commercial.shared"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
   const { id } = await params
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
@@ -112,7 +121,7 @@ export default async function InvoiceDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Faturas
+        {t("title")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -152,7 +161,7 @@ export default async function InvoiceDetailPage({
             render={<a href={`/app/faturas/${invoice.id}/pdf`} />}
           >
             <FileDown className="size-4" />
-            PDF
+            {tShared("pdf")}
           </Button>
           <RecordPaymentDialog
             invoiceId={invoice.id}
@@ -164,7 +173,7 @@ export default async function InvoiceDetailPage({
             companies={companyOptions}
             projects={projectOptions}
             defaultCurrency={settings.currency}
-            label="Editar"
+            label={tc("edit")}
             catalog={catalog}
           />
           <DeleteInvoiceButton id={invoice.id} />
@@ -174,17 +183,21 @@ export default async function InvoiceDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Itens</CardTitle>
+            <CardTitle className="text-base">{tShared("itemsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead className="text-right">Qtd</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
-                  <TableHead className="text-right">Imposto</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>{tShared("description")}</TableHead>
+                  <TableHead className="text-right">{tShared("qty")}</TableHead>
+                  <TableHead className="text-right">
+                    {tShared("rate")}
+                  </TableHead>
+                  <TableHead className="text-right">{tShared("tax")}</TableHead>
+                  <TableHead className="text-right">
+                    {tShared("total")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -200,13 +213,13 @@ export default async function InvoiceDetailPage({
                         {Number(item.qty)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatMoney(Number(item.rate), currency)}
+                        {formatMoney(Number(item.rate), currency, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         {item.tax_rate ? `${Number(item.tax_rate)}%` : "—"}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatMoney(amount + tax, currency)}
+                        {formatMoney(amount + tax, currency, locale)}
                       </TableCell>
                     </TableRow>
                   )
@@ -225,52 +238,66 @@ export default async function InvoiceDetailPage({
           ) : null}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Resumo</CardTitle>
+              <CardTitle className="text-base">{tShared("summary")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatMoney(invoice.subtotal, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("subtotal")}
+                </span>
+                <span>{formatMoney(invoice.subtotal, currency, locale)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Impostos</span>
-                <span>{formatMoney(invoice.total_tax, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("taxes")}
+                </span>
+                <span>{formatMoney(invoice.total_tax, currency, locale)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Desconto</span>
-                <span>- {formatMoney(invoice.discount_total, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("discount")}
+                </span>
+                <span>
+                  - {formatMoney(invoice.discount_total, currency, locale)}
+                </span>
               </div>
               <div className="flex justify-between border-t pt-1 font-medium">
-                <span>Total</span>
-                <span>{formatMoney(invoice.total, currency)}</span>
+                <span>{tShared("total")}</span>
+                <span>{formatMoney(invoice.total, currency, locale)}</span>
               </div>
               <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Pago</span>
-                <span>{formatMoney(paid, currency)}</span>
+                <span>{tShared("paid")}</span>
+                <span>{formatMoney(paid, currency, locale)}</span>
               </div>
               <div className="flex justify-between font-medium">
-                <span>Em aberto</span>
-                <span>{formatMoney(amountDue, currency)}</span>
+                <span>{tShared("balanceDue")}</span>
+                <span>{formatMoney(amountDue, currency, locale)}</span>
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Dados</CardTitle>
+              <CardTitle className="text-base">{tShared("details")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
-                <div className="text-muted-foreground text-xs">Cliente</div>
+                <div className="text-muted-foreground text-xs">
+                  {tShared("client")}
+                </div>
                 <div>{company?.name ?? "—"}</div>
               </div>
               <div>
-                <div className="text-muted-foreground text-xs">Data</div>
-                <div>{formatDate(invoice.date)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {tShared("date")}
+                </div>
+                <div>{formatDate(invoice.date, timeZone, locale)}</div>
               </div>
               <div>
-                <div className="text-muted-foreground text-xs">Vencimento</div>
-                <div>{formatDate(invoice.due_date)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {t("dueDate")}
+                </div>
+                <div>{formatDate(invoice.due_date, timeZone, locale)}</div>
               </div>
             </CardContent>
           </Card>
@@ -292,7 +319,7 @@ export default async function InvoiceDetailPage({
               ))}
             </select>
             <Button type="submit" variant="outline" size="sm">
-              Atualizar
+              {tShared("update")}
             </Button>
           </form>
         </div>
@@ -309,22 +336,22 @@ export default async function InvoiceDetailPage({
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-base">Pagamentos</CardTitle>
+          <CardTitle className="text-base">{t("payments.title")}</CardTitle>
           <RecordPaymentDialog
             invoiceId={invoice.id}
             amountDue={amountDue > 0 ? amountDue : 0}
-            label="Novo pagamento"
+            label={t("payments.newPayment")}
           />
         </CardHeader>
         <CardContent className="px-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Data</TableHead>
-                <TableHead>Forma</TableHead>
-                <TableHead>Transação</TableHead>
-                <TableHead>Nota</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
+                <TableHead>{tShared("date")}</TableHead>
+                <TableHead>{t("payments.mode")}</TableHead>
+                <TableHead>{t("payments.transaction")}</TableHead>
+                <TableHead>{t("payments.note")}</TableHead>
+                <TableHead className="text-right">{tShared("rate")}</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
@@ -335,14 +362,14 @@ export default async function InvoiceDetailPage({
                     colSpan={6}
                     className="text-muted-foreground h-20 text-center text-sm"
                   >
-                    Nenhum pagamento registrado.
+                    {t("payments.empty")}
                   </TableCell>
                 </TableRow>
               ) : (
                 payments.map((payment) => (
                   <TableRow key={payment.id}>
                     <TableCell className="text-muted-foreground">
-                      {formatDate(payment.payment_date)}
+                      {formatDate(payment.payment_date, timeZone, locale)}
                     </TableCell>
                     <TableCell>{payment.payment_mode ?? "—"}</TableCell>
                     <TableCell className="text-muted-foreground">
@@ -352,7 +379,7 @@ export default async function InvoiceDetailPage({
                       {payment.note ?? "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      {formatMoney(Number(payment.amount), currency)}
+                      {formatMoney(Number(payment.amount), currency, locale)}
                     </TableCell>
                     <TableCell className="text-right">
                       <DeletePaymentButton
@@ -373,7 +400,7 @@ export default async function InvoiceDetailPage({
           {invoice.client_note ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Observações</CardTitle>
+                <CardTitle className="text-base">{tShared("notes")}</CardTitle>
               </CardHeader>
               <CardContent className="text-muted-foreground text-sm whitespace-pre-wrap">
                 {invoice.client_note}
@@ -383,7 +410,7 @@ export default async function InvoiceDetailPage({
           {invoice.terms ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Termos</CardTitle>
+                <CardTitle className="text-base">{tShared("terms")}</CardTitle>
               </CardHeader>
               <CardContent className="text-muted-foreground text-sm whitespace-pre-wrap">
                 {invoice.terms}

@@ -12,7 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { EstimateStatusBadge } from "@/components/app/document-status-badge"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
+import type { Locale } from "@/i18n/config"
 import { statusLabel } from "@/lib/i18n/status"
 import { ESTIMATE_STATUSES } from "@/lib/constants"
 import { formatDate, formatMoney } from "@/lib/format"
@@ -44,7 +45,15 @@ export default async function EstimateDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const ts = await getTranslations("status")
+  const [ts, t, tShared, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("status"),
+    getTranslations("commercial.estimates"),
+    getTranslations("commercial.shared"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
   const { id } = await params
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
@@ -80,7 +89,7 @@ export default async function EstimateDetailPage({
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
       >
         <ArrowLeft className="size-4" />
-        Orçamentos
+        {t("title")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -111,7 +120,7 @@ export default async function EstimateDetailPage({
             render={<a href={`/app/orcamentos/${estimate.id}/pdf`} />}
           >
             <FileDown className="size-4" />
-            PDF
+            {tShared("pdf")}
           </Button>
           <EstimateFormDialog
             estimate={estimate}
@@ -119,7 +128,7 @@ export default async function EstimateDetailPage({
             companies={companyOptions}
             projects={projectOptions}
             defaultCurrency={settings.currency}
-            label="Editar"
+            label={tc("edit")}
             catalog={catalog}
           />
           {estimate.invoice_id ? (
@@ -129,13 +138,13 @@ export default async function EstimateDetailPage({
               render={<Link href={`/app/faturas/${estimate.invoice_id}`} />}
               nativeButton={false}
             >
-              Ver fatura
+              {t("viewInvoice")}
             </Button>
           ) : (
             <form action={convertEstimateToInvoiceAction}>
               <input type="hidden" name="id" value={estimate.id} />
               <Button type="submit" size="sm">
-                Converter em fatura
+                {t("convertToInvoice")}
               </Button>
             </form>
           )}
@@ -146,17 +155,21 @@ export default async function EstimateDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Itens</CardTitle>
+            <CardTitle className="text-base">{tShared("itemsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead className="text-right">Qtd</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
-                  <TableHead className="text-right">Imposto</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>{tShared("description")}</TableHead>
+                  <TableHead className="text-right">{tShared("qty")}</TableHead>
+                  <TableHead className="text-right">
+                    {tShared("rate")}
+                  </TableHead>
+                  <TableHead className="text-right">{tShared("tax")}</TableHead>
+                  <TableHead className="text-right">
+                    {tShared("total")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -172,13 +185,13 @@ export default async function EstimateDetailPage({
                         {Number(item.qty)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatMoney(Number(item.rate), currency)}
+                        {formatMoney(Number(item.rate), currency, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         {item.tax_rate ? `${Number(item.tax_rate)}%` : "—"}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatMoney(amount + tax, currency)}
+                        {formatMoney(amount + tax, currency, locale)}
                       </TableCell>
                     </TableRow>
                   )
@@ -191,49 +204,63 @@ export default async function EstimateDetailPage({
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Resumo</CardTitle>
+              <CardTitle className="text-base">{tShared("summary")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatMoney(estimate.subtotal, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("subtotal")}
+                </span>
+                <span>{formatMoney(estimate.subtotal, currency, locale)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Impostos</span>
-                <span>{formatMoney(estimate.total_tax, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("taxes")}
+                </span>
+                <span>{formatMoney(estimate.total_tax, currency, locale)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Desconto</span>
-                <span>- {formatMoney(estimate.discount_total, currency)}</span>
+                <span className="text-muted-foreground">
+                  {tShared("discount")}
+                </span>
+                <span>
+                  - {formatMoney(estimate.discount_total, currency, locale)}
+                </span>
               </div>
               <div className="flex justify-between border-t pt-1 font-medium">
-                <span>Total</span>
-                <span>{formatMoney(estimate.total, currency)}</span>
+                <span>{tShared("total")}</span>
+                <span>{formatMoney(estimate.total, currency, locale)}</span>
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Dados</CardTitle>
+              <CardTitle className="text-base">{tShared("details")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
-                <div className="text-muted-foreground text-xs">Cliente</div>
+                <div className="text-muted-foreground text-xs">
+                  {tShared("client")}
+                </div>
                 <div>{company?.name ?? "—"}</div>
               </div>
               <div>
-                <div className="text-muted-foreground text-xs">Data</div>
-                <div>{formatDate(estimate.date)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {tShared("date")}
+                </div>
+                <div>{formatDate(estimate.date, timeZone, locale)}</div>
               </div>
               <div>
-                <div className="text-muted-foreground text-xs">Validade</div>
-                <div>{formatDate(estimate.expiry_date)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {t("expiry")}
+                </div>
+                <div>{formatDate(estimate.expiry_date, timeZone, locale)}</div>
               </div>
               {estimate.reference_no ? (
                 <div>
                   <div className="text-muted-foreground text-xs">
-                    Referência
+                    {tShared("reference")}
                   </div>
                   <div>{estimate.reference_no}</div>
                 </div>
@@ -258,7 +285,7 @@ export default async function EstimateDetailPage({
               ))}
             </select>
             <Button type="submit" variant="outline" size="sm">
-              Atualizar
+              {tShared("update")}
             </Button>
           </form>
         </div>
@@ -269,7 +296,7 @@ export default async function EstimateDetailPage({
           {estimate.client_note ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Observações</CardTitle>
+                <CardTitle className="text-base">{tShared("notes")}</CardTitle>
               </CardHeader>
               <CardContent className="text-muted-foreground text-sm whitespace-pre-wrap">
                 {estimate.client_note}
@@ -279,7 +306,7 @@ export default async function EstimateDetailPage({
           {estimate.terms ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Termos</CardTitle>
+                <CardTitle className="text-base">{tShared("terms")}</CardTitle>
               </CardHeader>
               <CardContent className="text-muted-foreground text-sm whitespace-pre-wrap">
                 {estimate.terms}

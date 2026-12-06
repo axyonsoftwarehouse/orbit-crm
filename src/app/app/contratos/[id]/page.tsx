@@ -1,11 +1,13 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   ContractSignatureBadge,
   ContractStatusBadge,
 } from "@/components/app/contract-bits"
+import type { Locale } from "@/i18n/config"
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
@@ -15,15 +17,15 @@ import { ContractFormDialog } from "../contract-form-dialog"
 import { SendContractDialog } from "./send-contract-dialog"
 import { ContractSignatureActions } from "./contract-signature-actions"
 
-const EVENT_LABEL: Record<string, string> = {
-  created: "Criado",
-  sent: "Enviado para assinatura",
-  viewed: "Visualizado pelo cliente",
-  signed: "Assinado pelo cliente",
-  unsigned: "Assinatura desfeita",
-  marked_signed: "Marcado como assinado no papel",
-  reminder: "Lembrete enviado",
-}
+const KNOWN_EVENTS = new Set([
+  "created",
+  "sent",
+  "viewed",
+  "signed",
+  "unsigned",
+  "marked_signed",
+  "reminder",
+])
 
 export default async function ContractDetailPage({
   params,
@@ -38,13 +40,19 @@ export default async function ContractDetailPage({
   const contract = await getContract(active.tenantId, id)
   if (!contract) notFound()
 
-  const [events, contacts, companies] = await Promise.all([
-    listContractEvents(active.tenantId, id),
-    contract.company_id
-      ? listContacts(active.tenantId, contract.company_id)
-      : Promise.resolve([]),
-    listCompanies(active.tenantId),
-  ])
+  const [events, contacts, companies, t, tc, localeName, timeZone] =
+    await Promise.all([
+      listContractEvents(active.tenantId, id),
+      contract.company_id
+        ? listContacts(active.tenantId, contract.company_id)
+        : Promise.resolve([]),
+      listCompanies(active.tenantId),
+      getTranslations("commercial.contracts"),
+      getTranslations("common"),
+      getLocale(),
+      getTimeZone(),
+    ])
+  const locale = localeName as Locale
 
   const signed = Boolean(contract.signed_at)
   const markedAsSigned = Boolean(contract.marked_as_signed_at)
@@ -62,7 +70,7 @@ export default async function ContractDetailPage({
             className="-ml-2"
           >
             <ArrowLeft className="size-4" />
-            Contratos
+            {t("title")}
           </Button>
           <h1 className="text-xl font-semibold tracking-tight">
             {contract.title}
@@ -98,7 +106,7 @@ export default async function ContractDetailPage({
               id: company.id,
               name: company.name,
             }))}
-            label="Editar"
+            label={tc("edit")}
           />
         </div>
       </div>
@@ -108,43 +116,56 @@ export default async function ContractDetailPage({
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-muted-foreground text-xs uppercase">
-                Cliente
+                {t("colClient")}
               </dt>
               <dd>{contract.company?.name ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs uppercase">Valor</dt>
+              <dt className="text-muted-foreground text-xs uppercase">
+                {t("colValue")}
+              </dt>
               <dd>
-                {contract.value === null ? "—" : formatMoney(contract.value)}
+                {contract.value === null
+                  ? "—"
+                  : formatMoney(contract.value, "BRL", locale)}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground text-xs uppercase">
-                Início
+                {t("colStart")}
               </dt>
-              <dd>{formatDate(contract.start_date)}</dd>
+              <dd>{formatDate(contract.start_date, timeZone, locale)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground text-xs uppercase">
-                Término
+                {t("colEnd")}
               </dt>
-              <dd>{formatDate(contract.end_date)}</dd>
+              <dd>{formatDate(contract.end_date, timeZone, locale)}</dd>
             </div>
           </dl>
 
           <div className="space-y-2">
-            <h2 className="text-sm font-semibold">Conteúdo</h2>
+            <h2 className="text-sm font-semibold">
+              {t("detail.contentTitle")}
+            </h2>
             <div className="bg-muted/40 rounded-xl border p-4 text-sm leading-relaxed whitespace-pre-wrap">
               {contract.content?.trim() ||
                 contract.description?.trim() ||
-                "Sem conteúdo cadastrado. Edite o contrato para incluir o texto e os placeholders ({{cliente.nome}}, {{contrato.valor}}, {{data.hoje}})."}
+                t("detail.emptyContent")}
             </div>
           </div>
 
           {signed ? (
             <div className="rounded-xl border border-green-600/30 bg-green-600/10 p-4 text-sm">
               <p className="font-semibold">
-                Assinado em {formatDateTime(contract.signed_at)}
+                {t("detail.signedAt", {
+                  date: formatDateTime(
+                    contract.signed_at,
+                    undefined,
+                    timeZone,
+                    locale,
+                  ),
+                })}
               </p>
               {contract.content_hash ? (
                 <p className="text-muted-foreground mt-1 font-mono text-xs">
@@ -158,36 +179,47 @@ export default async function ContractDetailPage({
         <aside className="space-y-4">
           {canManage ? (
             <div className="bg-card space-y-3 rounded-2xl border p-5">
-              <h2 className="text-sm font-semibold">Assinatura</h2>
+              <h2 className="text-sm font-semibold">
+                {t("detail.signatureSection")}
+              </h2>
               <ContractSignatureActions
                 contractId={contract.id}
                 signed={signed}
                 markedAsSigned={markedAsSigned}
               />
               <p className="text-muted-foreground text-xs">
-                O link de assinatura é enviado por e-mail. Manifestação do
-                cliente fica registrada com nome, e-mail, data, IP e hash do
-                conteúdo.
+                {t("detail.signatureHelp")}
               </p>
             </div>
           ) : null}
 
           <div className="bg-card space-y-3 rounded-2xl border p-5">
-            <h2 className="text-sm font-semibold">Histórico</h2>
+            <h2 className="text-sm font-semibold">
+              {t("detail.historyTitle")}
+            </h2>
             {events.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Nenhum evento ainda.
+                {t("detail.noEvents")}
               </p>
             ) : (
               <ol className="space-y-3 text-sm">
                 {events.map((event) => (
                   <li key={event.id} className="border-muted border-l-2 pl-3">
                     <p className="font-medium">
-                      {EVENT_LABEL[event.kind] ?? event.kind}
+                      {KNOWN_EVENTS.has(event.kind)
+                        ? t(`detail.events.${event.kind}`)
+                        : event.kind}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      {formatDateTime(event.created_at)}
-                      {event.actor_kind === "client" ? " · cliente" : ""}
+                      {formatDateTime(
+                        event.created_at,
+                        undefined,
+                        timeZone,
+                        locale,
+                      )}
+                      {event.actor_kind === "client"
+                        ? ` · ${t("detail.clientActor")}`
+                        : ""}
                       {event.ip ? ` · ${event.ip}` : ""}
                     </p>
                   </li>

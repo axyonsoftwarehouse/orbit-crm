@@ -38,6 +38,9 @@ export function ContractFormDialog({
   label: string
 }) {
   const ts = useTranslations("status")
+  const t = useTranslations("commercial.contracts")
+  const tShared = useTranslations("commercial.shared")
+  const tc = useTranslations("common")
   const [open, setOpen] = useState(false)
   const action = contract ? updateContractAction : createContractAction
   const [state, formAction, isPending] = useActionState<
@@ -69,9 +72,7 @@ export function ContractFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {contract ? "Editar contrato" : "Novo contrato"}
-          </DialogTitle>
+          <DialogTitle>{contract ? t("edit") : t("new")}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {contract ? (
@@ -79,7 +80,7 @@ export function ContractFormDialog({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="contract-title">Título *</Label>
+            <Label htmlFor="contract-title">{t("form.title")}</Label>
             <Input
               id="contract-title"
               name="title"
@@ -90,14 +91,14 @@ export function ContractFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="contract-company">Cliente</Label>
+              <Label htmlFor="contract-company">{t("form.client")}</Label>
               <select
                 id="contract-company"
                 name="company_id"
                 defaultValue={contract?.company_id ?? ""}
                 className={fieldClass}
               >
-                <option value="">— Nenhum —</option>
+                <option value="">{tShared("noneOption")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -106,7 +107,7 @@ export function ContractFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contract-status">Status</Label>
+              <Label htmlFor="contract-status">{t("form.status")}</Label>
               <select
                 id="contract-status"
                 name="status"
@@ -121,7 +122,7 @@ export function ContractFormDialog({
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contract-value">Valor</Label>
+              <Label htmlFor="contract-value">{t("form.value")}</Label>
               <Input
                 id="contract-value"
                 name="value"
@@ -132,7 +133,7 @@ export function ContractFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contract-start">Início</Label>
+              <Label htmlFor="contract-start">{t("form.start")}</Label>
               <Input
                 id="contract-start"
                 name="start_date"
@@ -141,7 +142,7 @@ export function ContractFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contract-end">Término</Label>
+              <Label htmlFor="contract-end">{t("form.end")}</Label>
               <Input
                 id="contract-end"
                 name="end_date"
@@ -152,24 +153,23 @@ export function ContractFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="contract-content">Conteúdo do contrato</Label>
+            <Label htmlFor="contract-content">{t("form.content")}</Label>
             <Textarea
               id="contract-content"
               name="content"
               rows={8}
               defaultValue={contract?.content ?? ""}
-              placeholder={
-                "Use {{cliente.nome}}, {{contrato.valor}}, {{contrato.inicio}}, {{contrato.fim}}, {{empresa.nome}} e {{data.hoje}}."
-              }
+              placeholder={t("form.contentPlaceholder")}
             />
             <p className="text-muted-foreground text-xs">
-              Os placeholders são preenchidos e congelados no momento da
-              assinatura.
+              {t("form.contentHint")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="contract-description">Descrição</Label>
+            <Label htmlFor="contract-description">
+              {t("form.description")}
+            </Label>
             <Textarea
               id="contract-description"
               name="description"
@@ -179,7 +179,7 @@ export function ContractFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="contract-note">Observações</Label>
+            <Label htmlFor="contract-note">{t("form.notes")}</Label>
             <Textarea
               id="contract-note"
               name="note"
@@ -194,10 +194,10 @@ export function ContractFormDialog({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+              {isPending ? tShared("saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

@@ -18,7 +18,8 @@ import { formatDate, formatMoney } from "@/lib/format"
 import { getMemberships } from "@/lib/auth"
 import { getActiveTenant } from "@/lib/tenant"
 import { PAGE_SIZE, parsePage } from "@/lib/pagination"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
+import type { Locale } from "@/i18n/config"
 import { statusLabel } from "@/lib/i18n/status"
 import { CONTRACT_STATUSES } from "@/lib/constants"
 import { listCompanies } from "@/server/queries/companies"
@@ -34,7 +35,14 @@ export default async function ContratosPage({
 }: {
   searchParams: Promise<{ page?: string; company?: string; status?: string }>
 }) {
-  const ts = await getTranslations("status")
+  const [ts, t, tc, localeName, timeZone] = await Promise.all([
+    getTranslations("status"),
+    getTranslations("commercial.contracts"),
+    getTranslations("common"),
+    getLocale(),
+    getTimeZone(),
+  ])
+  const locale = localeName as Locale
   const { page: pageParam, company, status } = await searchParams
   const page = parsePage(pageParam)
   const memberships = await getMemberships()
@@ -60,12 +68,12 @@ export default async function ContratosPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Contratos</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
-            {total} contrato(s) · vigência e valores.
+            {t("subtitle", { total })}
           </p>
         </div>
-        <ContractFormDialog companies={companyOptions} label="Novo contrato" />
+        <ContractFormDialog companies={companyOptions} label={t("new")} />
       </div>
 
       <form
@@ -78,7 +86,7 @@ export default async function ContratosPage({
           defaultValue={company ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os clientes</option>
+          <option value="">{t("allClients")}</option>
           {companyOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -90,7 +98,7 @@ export default async function ContratosPage({
           defaultValue={status ?? ""}
           className={fieldClass}
         >
-          <option value="">Todos os status</option>
+          <option value="">{t("allStatuses")}</option>
           {Object.keys(CONTRACT_STATUSES).map((value) => (
             <option key={value} value={value}>
               {statusLabel(ts, "contract", value)}
@@ -98,14 +106,14 @@ export default async function ContratosPage({
           ))}
         </select>
         <Button type="submit" variant="outline" size="sm">
-          Filtrar
+          {t("filter")}
         </Button>
         {company || status ? (
           <Link
             href="/app/contratos"
             className="text-muted-foreground text-sm hover:underline"
           >
-            Limpar
+            {t("clear")}
           </Link>
         ) : null}
       </form>
@@ -114,13 +122,13 @@ export default async function ContratosPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Título</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Início</TableHead>
-              <TableHead>Término</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Assinatura</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
+              <TableHead>{t("colTitle")}</TableHead>
+              <TableHead>{t("colClient")}</TableHead>
+              <TableHead>{t("colStart")}</TableHead>
+              <TableHead>{t("colEnd")}</TableHead>
+              <TableHead>{t("colStatus")}</TableHead>
+              <TableHead>{t("colSignature")}</TableHead>
+              <TableHead className="text-right">{t("colValue")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -130,7 +138,7 @@ export default async function ContratosPage({
                 <TableCell colSpan={8} className="h-24 text-center">
                   <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
                     <FileSignature className="size-5" />
-                    Nenhum contrato cadastrado ainda.
+                    {t("empty")}
                   </div>
                 </TableCell>
               </TableRow>
@@ -149,10 +157,10 @@ export default async function ContratosPage({
                     {contract.company?.name ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(contract.start_date)}
+                    {formatDate(contract.start_date, timeZone, locale)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(contract.end_date)}
+                    {formatDate(contract.end_date, timeZone, locale)}
                   </TableCell>
                   <TableCell>
                     <ContractStatusBadge
@@ -167,14 +175,14 @@ export default async function ContratosPage({
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(contract.value)}
+                    {formatMoney(contract.value, "BRL", locale)}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
                       <ContractFormDialog
                         contract={contract}
                         companies={companyOptions}
-                        label="Editar"
+                        label={tc("edit")}
                       />
                       <DeleteContractButton id={contract.id} />
                     </div>

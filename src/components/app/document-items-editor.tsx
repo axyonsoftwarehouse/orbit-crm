@@ -1,6 +1,7 @@
 "use client"
 
 import { Plus, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ItemPicker } from "@/components/app/item-picker"
@@ -18,6 +19,8 @@ export function DocumentItemsEditor({
   onChange: (items: LineItemInput[]) => void
   catalog?: ItemOption[]
 }) {
+  const t = useTranslations("commercial.shared")
+
   function update(index: number, patch: Partial<LineItemInput>) {
     onChange(
       items.map((item, i) => (i === index ? { ...item, ...patch } : item)),
@@ -57,11 +60,11 @@ export function DocumentItemsEditor({
       <div
         className={`${gridClass} text-muted-foreground items-center text-xs`}
       >
-        <span>Descrição</span>
-        <span>Qtd</span>
-        <span>Valor</span>
-        <span>Un.</span>
-        <span>Imp. %</span>
+        <span>{t("description")}</span>
+        <span>{t("qty")}</span>
+        <span>{t("rate")}</span>
+        <span>{t("unit")}</span>
+        <span>{t("taxPercent")}</span>
         <span />
         <span />
       </div>
@@ -69,7 +72,7 @@ export function DocumentItemsEditor({
         <div key={index} className={`${gridClass} items-center`}>
           <Input
             value={item.description}
-            placeholder="Descrição"
+            placeholder={t("description")}
             onChange={(event) =>
               update(index, { description: event.target.value })
             }
@@ -125,7 +128,7 @@ export function DocumentItemsEditor({
       ))}
       <Button type="button" variant="outline" size="sm" onClick={add}>
         <Plus className="size-4" />
-        Adicionar item
+        {t("addItem")}
       </Button>
     </div>
   )
