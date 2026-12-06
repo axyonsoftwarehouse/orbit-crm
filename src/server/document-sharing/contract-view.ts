@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { normalizeCurrency, type Currency } from "@/lib/format"
 
 /** Tudo que a pÃ¡gina pÃºblica e o PDF do contrato mostram. */
 export type ContractView = {
@@ -37,6 +38,7 @@ export type ContractView = {
     logoUrl: string | null
     primaryColor: string | null
     legalText: string | null
+    currency?: Currency
   }
 }
 
@@ -86,7 +88,7 @@ export async function loadContractView(
   const [{ data: tenantData }, { data: companyData }] = await Promise.all([
     supabase
       .from("tenants")
-      .select("name, logo_url, primary_color, e_sign_legal_text")
+      .select("name, logo_url, primary_color, e_sign_legal_text, currency")
       .eq("id", tenantId)
       .maybeSingle(),
     row.company_id
@@ -104,6 +106,7 @@ export async function loadContractView(
     logo_url: string | null
     primary_color: string | null
     e_sign_legal_text: string | null
+    currency: string | null
   } | null
 
   let signatureUrl: string | null = null
@@ -141,6 +144,7 @@ export async function loadContractView(
       logoUrl: tenant?.logo_url ?? null,
       primaryColor: tenant?.primary_color ?? null,
       legalText: tenant?.e_sign_legal_text ?? null,
+      currency: normalizeCurrency(tenant?.currency),
     },
   }
 }

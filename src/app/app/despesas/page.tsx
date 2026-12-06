@@ -183,7 +183,11 @@ export default async function DespesasPage({
                     {expense.billable ? t("yes") : t("no")}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(expense.amount), "BRL", locale)}
+                    {formatMoney(
+                      Number(expense.amount),
+                      active.tenant.currency,
+                      locale,
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">

@@ -152,7 +152,11 @@ export default async function LeadsPage({
       />
 
       {kanban ? (
-        <LeadKanban statuses={statuses} leads={leads} />
+        <LeadKanban
+          statuses={statuses}
+          leads={leads}
+          currency={active.tenant.currency}
+        />
       ) : (
         <>
           {statuses.length > 0 ? (
@@ -251,7 +255,11 @@ export default async function LeadsPage({
                       </TableCell>
                       <TableCell className="text-right">
                         {lead.value !== null
-                          ? formatMoney(Number(lead.value), "BRL", locale)
+                          ? formatMoney(
+                              Number(lead.value),
+                              active.tenant.currency,
+                              locale,
+                            )
                           : "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">

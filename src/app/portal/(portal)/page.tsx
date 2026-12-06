@@ -72,7 +72,7 @@ export default async function PortalHomePage() {
         />
         <StatCard
           label={t("openAmount")}
-          value={formatMoney(openAmount, "BRL", locale)}
+          value={formatMoney(openAmount, contact.tenant_currency, locale)}
           icon={Receipt}
           tone="green"
         />
@@ -143,7 +143,11 @@ export default async function PortalHomePage() {
                   dueDate={invoice.due_date}
                 />
                 <span className="w-24 text-right">
-                  {formatMoney(Number(invoice.total), "BRL", locale)}
+                  {formatMoney(
+                    Number(invoice.total),
+                    contact.tenant_currency,
+                    locale,
+                  )}
                 </span>
               </div>
             ))}
@@ -182,7 +186,11 @@ export default async function PortalHomePage() {
                 </span>
                 <EstimateStatusBadge status={estimate.status} />
                 <span className="w-24 text-right">
-                  {formatMoney(Number(estimate.total), "BRL", locale)}
+                  {formatMoney(
+                    Number(estimate.total),
+                    contact.tenant_currency,
+                    locale,
+                  )}
                 </span>
               </div>
             ))}

@@ -85,15 +85,15 @@ export default async function ProjectDetailPage({
     getTranslations("operations.timesheet"),
   ])
   const locale = rawLocale as Locale
-  const money = (value: number | null) =>
-    value === null || value === undefined
-      ? null
-      : formatMoney(Number(value), "BRL", locale)
   const date = (value: string | null) =>
     value ? formatDate(value, timeZone, locale) : null
   const memberships = await getMemberships()
   const active = await getActiveTenant(memberships)
   if (!active) return null
+  const money = (value: number | null) =>
+    value === null || value === undefined
+      ? null
+      : formatMoney(Number(value), active.tenant.currency, locale)
 
   const project = await getProject(active.tenantId, id)
   if (!project) notFound()
@@ -465,7 +465,11 @@ export default async function ProjectDetailPage({
             {t("detail.unbilledSummary", {
               count: billable.count,
               duration: formatDuration(billable.seconds),
-              amount: formatMoney(billable.amount, "BRL", locale),
+              amount: formatMoney(
+                billable.amount,
+                active.tenant.currency,
+                locale,
+              ),
             })}
           </p>
           <InvoiceTimeButton projectId={project.id} />

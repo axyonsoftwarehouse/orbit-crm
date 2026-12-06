@@ -15,9 +15,11 @@ type Column = { id: string; name: string; color: string }
 export function LeadKanban({
   statuses,
   leads: initialLeads,
+  currency = "BRL",
 }: {
   statuses: LeadStatus[]
   leads: LeadListRow[]
+  currency?: string
 }) {
   const t = useTranslations("leads")
   const locale = useLocale() as Locale
@@ -130,7 +132,7 @@ export function LeadKanban({
                     </span>
                     <span className="text-sm font-medium">
                       {lead.value !== null
-                        ? formatMoney(Number(lead.value), "BRL", locale)
+                        ? formatMoney(Number(lead.value), currency, locale)
                         : ""}
                     </span>
                   </div>

@@ -14,10 +14,12 @@ export function ItemPicker({
   items,
   onSelect,
   disabled,
+  currency = "BRL",
 }: {
   items: ItemOption[]
   onSelect: (item: ItemOption) => void
   disabled?: boolean
+  currency?: string
 }) {
   const t = useTranslations("commercial.shared")
   const locale = useLocale() as Locale
@@ -140,7 +142,7 @@ export function ItemPicker({
                           ) : null}
                         </span>
                         <span className="text-muted-foreground shrink-0 text-xs">
-                          {formatMoney(Number(item.rate), "BRL", locale)}
+                          {formatMoney(Number(item.rate), currency, locale)}
                           {item.unit ? ` / ${item.unit}` : ""}
                         </span>
                       </button>

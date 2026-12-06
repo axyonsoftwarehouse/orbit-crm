@@ -140,7 +140,7 @@ export default async function FaturasPage({
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(invoice.total, "BRL", locale)}
+                    {formatMoney(invoice.total, active.tenant.currency, locale)}
                   </TableCell>
                 </TableRow>
               ))

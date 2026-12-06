@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
+  CURRENCY_LABELS,
+  DEFAULT_CURRENCY,
+  SUPPORTED_CURRENCIES,
+  type Currency,
+} from "@/lib/format"
+import {
   updateTenantSettingsAction,
   type TenantSettingsState,
 } from "@/server/actions/tenant"
@@ -15,11 +21,13 @@ export function CompanySettingsForm({
   name,
   primaryColor,
   logoUrl,
+  currency = DEFAULT_CURRENCY,
   canEdit,
 }: {
   name: string
   primaryColor: string | null
   logoUrl: string | null
+  currency?: Currency
   canEdit: boolean
 }) {
   const t = useTranslations("settings.company")
@@ -44,6 +52,10 @@ export function CompanySettingsForm({
         <div>
           <p className="text-muted-foreground text-xs">{t("name")}</p>
           <p className="text-sm">{name}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground text-xs">{t("currency")}</p>
+          <p className="text-sm">{CURRENCY_LABELS[currency]}</p>
         </div>
         <div>
           <p className="text-muted-foreground text-xs">{t("primaryColor")}</p>
@@ -81,6 +93,23 @@ export function CompanySettingsForm({
           required
           maxLength={120}
         />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="tenant-currency">{t("currency")}</Label>
+        <select
+          id="tenant-currency"
+          name="currency"
+          defaultValue={currency}
+          className="border-input bg-background flex h-9 w-full max-w-xs rounded-md border px-3 py-1 text-sm shadow-xs"
+        >
+          {SUPPORTED_CURRENCIES.map((code) => (
+            <option key={code} value={code}>
+              {CURRENCY_LABELS[code]}
+            </option>
+          ))}
+        </select>
+        <p className="text-muted-foreground text-xs">{t("currencyHint")}</p>
       </div>
 
       <div className="space-y-2">

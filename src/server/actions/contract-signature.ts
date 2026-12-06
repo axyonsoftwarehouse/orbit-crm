@@ -5,7 +5,7 @@ import { translatorFor } from "@/i18n/config"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { logger } from "@/lib/logger"
-import { todayIso } from "@/lib/format"
+import { normalizeCurrency, todayIso } from "@/lib/format"
 import {
   hashContractContent,
   contractVars,
@@ -89,7 +89,7 @@ export async function signContractAction(input: {
   const [{ data: tenantData }, { data: companyData }] = await Promise.all([
     admin
       .from("tenants")
-      .select("name")
+      .select("name, currency")
       .eq("id", contract.tenant_id)
       .maybeSingle(),
     contract.company_id
@@ -109,7 +109,9 @@ export async function signContractAction(input: {
       companyName: (companyData as { name?: string } | null)?.name ?? null,
       companyVat: (companyData as { vat?: string | null } | null)?.vat ?? null,
       value: contract.value === null ? null : Number(contract.value),
-      currency: "BRL",
+      currency: normalizeCurrency(
+        (tenantData as { currency?: string | null } | null)?.currency,
+      ),
       startDate: contract.start_date,
       endDate: contract.end_date,
       today: todayIso(),

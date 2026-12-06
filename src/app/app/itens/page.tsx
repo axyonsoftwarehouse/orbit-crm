@@ -187,7 +187,11 @@ export default async function ItemsPage({
                     {item.unit ?? "—"}
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(Number(item.rate), "BRL", locale)}
+                    {formatMoney(
+                      Number(item.rate),
+                      active.tenant.currency,
+                      locale,
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {item.tax_name

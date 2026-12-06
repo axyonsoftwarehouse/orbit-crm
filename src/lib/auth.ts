@@ -2,6 +2,7 @@ import { cache } from "react"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import type { Role } from "@/lib/constants"
+import { normalizeCurrency, type Currency } from "@/lib/format"
 
 export type MembershipTenant = {
   id: string
@@ -9,6 +10,7 @@ export type MembershipTenant = {
   slug: string
   primaryColor: string | null
   logoUrl: string | null
+  currency: Currency
   webToLeadEnabled: boolean
   webToLeadSourceId: string | null
 }
@@ -35,6 +37,7 @@ type RawMembership = {
     slug: string
     primary_color: string | null
     logo_url: string | null
+    currency: string | null
     web_to_lead_enabled: boolean
     web_to_lead_source_id: string | null
   } | null
@@ -76,7 +79,7 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
   const { data } = await supabase
     .from("memberships")
     .select(
-      "role, tenant:tenants(id, name, slug, primary_color, logo_url, web_to_lead_enabled, web_to_lead_source_id)",
+      "role, tenant:tenants(id, name, slug, primary_color, logo_url, currency, web_to_lead_enabled, web_to_lead_source_id)",
     )
     .eq("user_id", user.id)
     .eq("status", "active")
@@ -94,6 +97,7 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
         slug: row.tenant!.slug,
         primaryColor: row.tenant!.primary_color,
         logoUrl: row.tenant!.logo_url,
+        currency: normalizeCurrency(row.tenant!.currency),
         webToLeadEnabled: row.tenant!.web_to_lead_enabled,
         webToLeadSourceId: row.tenant!.web_to_lead_source_id,
       },

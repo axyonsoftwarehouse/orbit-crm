@@ -85,7 +85,11 @@ export default async function PortalContractsPage() {
                     />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(contract.value, "BRL", locale)}
+                    {formatMoney(
+                      contract.value,
+                      contact.tenant_currency,
+                      locale,
+                    )}
                   </TableCell>
                 </TableRow>
               ))

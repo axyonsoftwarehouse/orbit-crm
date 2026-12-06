@@ -128,7 +128,11 @@ export default async function OrcamentosPage({
                     <EstimateStatusBadge status={estimate.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    {formatMoney(estimate.total, "BRL", locale)}
+                    {formatMoney(
+                      estimate.total,
+                      active.tenant.currency,
+                      locale,
+                    )}
                   </TableCell>
                 </TableRow>
               ))

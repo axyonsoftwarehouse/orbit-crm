@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { normalizeCurrency, type Currency } from "@/lib/format"
 import type { SeoAuditResult } from "@/server/seo/audit"
 
 export type PortalContact = {
@@ -10,6 +12,7 @@ export type PortalContact = {
   company_name: string
   tenant_id: string
   tenant_name: string
+  tenant_currency: Currency
 }
 
 export async function getPortalContact(): Promise<PortalContact | null> {
@@ -23,6 +26,13 @@ export async function getPortalContact(): Promise<PortalContact | null> {
   const row = (data ?? [])[0]
   if (!row) return null
 
+  const admin = createAdminClient()
+  const { data: tenantRow } = await admin
+    .from("tenants")
+    .select("currency")
+    .eq("id", row.tenant_id)
+    .maybeSingle()
+
   return {
     id: row.id,
     first_name: row.first_name,
@@ -32,6 +42,9 @@ export async function getPortalContact(): Promise<PortalContact | null> {
     company_name: row.company_name,
     tenant_id: row.tenant_id,
     tenant_name: row.tenant_name,
+    tenant_currency: normalizeCurrency(
+      (tenantRow as { currency?: string | null } | null)?.currency,
+    ),
   }
 }
 
