@@ -6,6 +6,7 @@ import {
   proposeLeadActivityInputSchema,
   proposeLeadInputSchema,
   proposeLeadStatusChangeInputSchema,
+  proposeSocialPostInputSchema,
 } from "@/lib/ai/copilot-schemas"
 import { draftEmailTool } from "../common"
 
@@ -56,6 +57,13 @@ export function buildCopilotCardTools() {
         LOCAL_TIME +
         CONFIRM,
       inputSchema: proposeCalendarEventInputSchema,
+      outputSchema: cardOutputSchema,
+    }),
+    proposeSocialPost: tool({
+      description:
+        "Propõe criar um post social para um cliente em /app/social. Antes de chamar, use getClientBrandKit para ler o Kit de Marca (tom de voz, cores, referências), as contas sociais conectadas (target_ids) e mídias da biblioteca (brand_asset_id). Respeite o Kit de Marca quando enforce_brand estiver ativo, a menos que a pessoa peça para fugir do padrão." +
+        CONFIRM,
+      inputSchema: proposeSocialPostInputSchema,
       outputSchema: cardOutputSchema,
     }),
   }

@@ -1091,6 +1091,17 @@
         "start": "Beginn",
         "end": "Ende",
         "description": "Beschreibung"
+      },
+      "socialPost": {
+        "title": "Neuer Social-Media-Beitrag",
+        "client": "Kunde",
+        "accounts": "Konten",
+        "caption": "Beitragstext",
+        "attachedAsset": "Medium aus der Bibliothek anhängen: {name}",
+        "libraryMedia": "Markenmedium",
+        "requiresApproval": "Vor der Planung Kundenfreigabe einholen",
+        "brandFollowed": "Richtet sich nach dem Marken-Kit des Kunden.",
+        "brandFlexible": "Freier Stil (bewusst außerhalb des Markenstandards)."
       }
     }
   },

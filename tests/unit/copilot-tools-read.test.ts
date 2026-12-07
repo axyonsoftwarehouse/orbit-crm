@@ -625,6 +625,67 @@ describe("tickets e base de conhecimento", () => {
       url: "/app/base-conhecimento/a1",
     })
   })
+
+  it("getClientBrandKit devolve kit, referências e contas sociais do cliente", async () => {
+    const mock = createSupabaseMock({
+      companies: { data: { id: ID, name: "Padaria Central" }, error: null },
+      company_brand_kits: {
+        data: {
+          enforce_brand: true,
+          primary_color: "#FF6600",
+          secondary_color: null,
+          accent_color: null,
+          tone_of_voice: "Acolhedor",
+          visual_style: "Fotos quentes",
+          audience: "Bairro",
+          guidelines: "Sem jargão",
+        },
+        error: null,
+      },
+      company_brand_assets: {
+        data: [
+          {
+            id: "asset-1",
+            kind: "image",
+            title: "Pão artesanal",
+            file_name: "pao.jpg",
+            mime_type: "image/jpeg",
+            is_reference: true,
+            note: "Estilo luz natural",
+          },
+        ],
+        error: null,
+      },
+      social_accounts: {
+        data: [
+          {
+            id: "acc-1",
+            provider: "instagram",
+            display_name: "@padariacentral",
+            company_id: ID,
+          },
+        ],
+        error: null,
+      },
+    })
+    const result = await run(mock, "getClientBrandKit", { company_id: ID })
+    expect(result.company).toMatchObject({
+      id: ID,
+      name: "Padaria Central",
+      url: `/app/clientes/${ID}`,
+    })
+    expect(result.brandKit?.tone_of_voice).toBe("Acolhedor")
+    expect(result.brandBrief).toContain("#FF6600")
+    expect(result.assets).toHaveLength(1)
+    expect(result.socialAccounts).toEqual([
+      {
+        id: "acc-1",
+        provider: "instagram",
+        display_name: "@padariacentral",
+        scope: "client",
+      },
+    ])
+  })
 })
 
 describe("erros do Supabase", () => {
@@ -640,6 +701,7 @@ describe("erros do Supabase", () => {
     ["getCalendar", {}, "calendar_events"],
     ["listTickets", {}, "tickets"],
     ["searchKnowledgeBase", { query: "senha" }, "kb_articles"],
+    ["getClientBrandKit", { company_id: ID }, "companies"],
   ])("%s devolve QUERY_ERROR e loga", async (name, input, table) => {
     const mock = createSupabaseMock({
       [table]: { data: null, error: { message: "boom" } },

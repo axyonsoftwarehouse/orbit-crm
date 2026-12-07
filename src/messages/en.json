@@ -1091,6 +1091,17 @@
         "start": "Start",
         "end": "End",
         "description": "Description"
+      },
+      "socialPost": {
+        "title": "New social post",
+        "client": "Client",
+        "accounts": "Accounts",
+        "caption": "Post caption",
+        "attachedAsset": "Attach library media: {name}",
+        "libraryMedia": "brand media",
+        "requiresApproval": "Request client approval before scheduling",
+        "brandFollowed": "Following the client's Brand Kit.",
+        "brandFlexible": "Free style (outside the brand standard by choice)."
       }
     }
   },
