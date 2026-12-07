@@ -16,7 +16,7 @@ export async function verifyUploadedFile(
   supabase: SupabaseClient,
   params: {
     bucket: string
-    table: "attachments" | "social_media"
+    table: "attachments" | "social_media" | "company_brand_assets"
     path: string
     tenantId: string
   },

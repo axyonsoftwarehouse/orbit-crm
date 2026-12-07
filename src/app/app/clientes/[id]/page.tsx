@@ -39,6 +39,11 @@ import { resolveClientLocale } from "@/lib/i18n/client-locale"
 import { formatHours, type TimelineLabels } from "@/lib/client-360"
 import { getClient360 } from "@/server/queries/client-360"
 import {
+  getCompanyBrandKit,
+  listCompanyBrandAssets,
+} from "@/server/queries/brand-kit"
+import { BrandKitSection } from "./brand-kit-section"
+import {
   ClientTabsNav,
   ContractsSection,
   EstimatesSection,
@@ -117,6 +122,8 @@ export default async function CompanyDetailPage({
     user,
     teamMembers,
     client360,
+    brandKit,
+    brandAssets,
   ] = await Promise.all([
     listContacts(active.tenantId, company.id),
     tagsForEntity(active.tenantId, "company", company.id),
@@ -126,6 +133,8 @@ export default async function CompanyDetailPage({
     getUser(),
     listTeamMembers(active.tenantId),
     getClient360(active.tenantId, company.id, { timeZone, timelineLabels }),
+    getCompanyBrandKit(active.tenantId, company.id),
+    listCompanyBrandAssets(active.tenantId, company.id),
   ])
 
   const primaryContact =
@@ -217,6 +226,11 @@ export default async function CompanyDetailPage({
         active={tab}
         tabs={[
           { key: "geral", label: t("detail.tabs.geral") },
+          {
+            key: "marca",
+            label: t("detail.tabs.marca"),
+            count: brandAssets.length,
+          },
           {
             key: "projetos",
             label: t("detail.tabs.projetos"),
@@ -368,6 +382,13 @@ export default async function CompanyDetailPage({
             </CardContent>
           </Card>
         </>
+      )}
+      {tab === "marca" && (
+        <BrandKitSection
+          companyId={company.id}
+          kit={brandKit}
+          assets={brandAssets}
+        />
       )}
       {tab === "projetos" && <ProjectsSection projects={client360.projects} />}
       {tab === "financeiro" && (

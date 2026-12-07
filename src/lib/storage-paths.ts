@@ -22,6 +22,8 @@ export function attachmentEntityTable(
 }
 
 export const SOCIAL_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+export const BRAND_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+export const BRAND_VIDEO_MAX_BYTES = 50 * 1024 * 1024
 
 export function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120)
@@ -51,4 +53,9 @@ export function attachmentFolder(
 /** Pasta esperada de uma mídia do Social, para conferir o caminho no registro. */
 export function socialMediaFolder(tenantId: string, postId: string): string {
   return `${tenantId}/social/${postId}/`
+}
+
+/** Pasta esperada de um ativo da biblioteca de marca do cliente. */
+export function brandAssetFolder(tenantId: string, companyId: string): string {
+  return `${tenantId}/brand/${companyId}/`
 }

@@ -707,6 +707,42 @@
       "notes": "Observações",
       "saving": "Salvando..."
     },
+    "brandKit": {
+      "title": "Kit de Marca",
+      "subtitle": "Defina a identidade visual e o tom de voz deste cliente para manter consistência nas campanhas e criações com IA.",
+      "enforceLabel": "Seguir identidade do cliente nas criações",
+      "enforceHint": "Quando ligado, o assistente e os posts respeitam paleta, tom e referências abaixo. Desmarque para criar livremente.",
+      "primaryColor": "Cor primária",
+      "secondaryColor": "Cor secundária",
+      "accentColor": "Cor de destaque",
+      "toneOfVoice": "Tom de voz",
+      "tonePlaceholder": "Ex.: Acolhedor, claro, direto, sem jargões técnicos",
+      "audience": "Público-alvo",
+      "audiencePlaceholder": "Ex.: Pequenos empresários e gestores locais",
+      "visualStyle": "Estilo visual",
+      "stylePlaceholder": "Ex.: Minimalista, fotos reais com luz natural, tipografia limpa",
+      "guidelines": "Diretrizes e o que evitar",
+      "guidelinesPlaceholder": "Ex.: Sempre usar logotipo no canto inferior; evitar cores neon ou gírias.",
+      "assets": {
+        "title": "Biblioteca de Mídia e Referências",
+        "subtitle": "Guarde imagens e vídeos curtos aprovados deste cliente para reutilizar em posts ou orientar novas criações.",
+        "nameLabel": "Título (opcional)",
+        "namePlaceholder": "Ex.: Capa padrão Instagram",
+        "noteLabel": "Observação / uso",
+        "notePlaceholder": "Ex.: Referência de iluminação e enquadramento",
+        "markAsReference": "Usar como referência visual",
+        "uploadButton": "Enviar imagem ou vídeo",
+        "uploading": "Enviando...",
+        "uploaded": "Arquivo adicionado à biblioteca.",
+        "uploadFailed": "Não foi possível enviar o arquivo.",
+        "empty": "Nenhuma imagem ou vídeo cadastrado para este cliente ainda.",
+        "kindImage": "Imagem",
+        "kindVideo": "Vídeo",
+        "referenceBadge": "Referência",
+        "markReference": "Marcar referência",
+        "unmarkReference": "Remover referência"
+      }
+    },
     "detail": {
       "back": "Clientes",
       "fallbackRole": "Cliente",
@@ -719,6 +755,7 @@
       "tabsAria": "Seções do cliente",
       "tabs": {
         "geral": "Visão geral",
+        "marca": "Marca",
         "projetos": "Projetos",
         "financeiro": "Financeiro",
         "contratos": "Contratos",
@@ -2615,9 +2652,14 @@
     "storage": {
       "invalidFile": "Arquivo inválido.",
       "imagesOnly": "Envie apenas imagens.",
+      "mediaOnly": "Envie apenas imagens ou vídeos.",
       "imageTooLarge": "A imagem deve ter no máximo 10 MB.",
+      "videoTooLarge": "O vídeo deve ter no máximo 50 MB.",
       "invalidPost": "Post inválido.",
       "prepareUploadFailed": "Não foi possível preparar o envio. Tente novamente."
+    },
+    "brandKit": {
+      "saved": "Kit de marca salvo."
     },
     "email": {
       "noPermission": "Você não tem permissão para editar modelos.",

@@ -707,6 +707,42 @@
       "notes": "Notes",
       "saving": "Saving..."
     },
+    "brandKit": {
+      "title": "Brand Kit",
+      "subtitle": "Define this client's visual identity and tone of voice to keep campaigns and AI creations consistent.",
+      "enforceLabel": "Follow client identity in creations",
+      "enforceHint": "When enabled, the assistant and posts follow the palette, tone, and references below. Uncheck to create freely.",
+      "primaryColor": "Primary color",
+      "secondaryColor": "Secondary color",
+      "accentColor": "Accent color",
+      "toneOfVoice": "Tone of voice",
+      "tonePlaceholder": "E.g. Warm, clear, direct, no technical jargon",
+      "audience": "Target audience",
+      "audiencePlaceholder": "E.g. Small business owners and local managers",
+      "visualStyle": "Visual style",
+      "stylePlaceholder": "E.g. Minimalist, real photos with natural lighting, clean typography",
+      "guidelines": "Guidelines & what to avoid",
+      "guidelinesPlaceholder": "E.g. Always place logo bottom-right; avoid neon colors or slang.",
+      "assets": {
+        "title": "Media & Reference Library",
+        "subtitle": "Store approved images and short videos for this client to reuse in posts or guide new creations.",
+        "nameLabel": "Title (optional)",
+        "namePlaceholder": "E.g. Standard Instagram cover",
+        "noteLabel": "Note / usage",
+        "notePlaceholder": "E.g. Lighting and framing reference",
+        "markAsReference": "Use as visual reference",
+        "uploadButton": "Upload image or video",
+        "uploading": "Uploading...",
+        "uploaded": "File added to library.",
+        "uploadFailed": "Could not upload file.",
+        "empty": "No images or videos saved for this client yet.",
+        "kindImage": "Image",
+        "kindVideo": "Video",
+        "referenceBadge": "Reference",
+        "markReference": "Mark as reference",
+        "unmarkReference": "Remove reference"
+      }
+    },
     "detail": {
       "back": "Clients",
       "fallbackRole": "Client",
@@ -719,6 +755,7 @@
       "tabsAria": "Client sections",
       "tabs": {
         "geral": "Overview",
+        "marca": "Brand",
         "projetos": "Projects",
         "financeiro": "Finance",
         "contratos": "Contracts",
@@ -2615,9 +2652,14 @@
     "storage": {
       "invalidFile": "Invalid file.",
       "imagesOnly": "Upload images only.",
+      "mediaOnly": "Upload images or videos only.",
       "imageTooLarge": "Image must be at most 10 MB.",
+      "videoTooLarge": "Video must be at most 50 MB.",
       "invalidPost": "Invalid post.",
       "prepareUploadFailed": "Could not prepare upload. Please try again."
+    },
+    "brandKit": {
+      "saved": "Brand kit saved."
     },
     "email": {
       "noPermission": "You do not have permission to edit templates.",

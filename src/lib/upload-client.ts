@@ -10,6 +10,7 @@ import { UserFacingError } from "@/lib/errors"
 type UploadTarget =
   | { kind: "attachment"; entityType: string; entityId: string }
   | { kind: "social_media"; postId: string }
+  | { kind: "brand_asset"; companyId: string }
 
 /**
  * Envia um arquivo ao Storage por URL assinada: o servidor valida e devolve o
