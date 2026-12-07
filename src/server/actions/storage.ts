@@ -7,6 +7,8 @@ import { logger } from "@/lib/logger"
 import { checkStorageLimit } from "@/server/plan-limits"
 import {
   attachmentEntityTable,
+  BRAND_IMAGE_MAX_BYTES,
+  BRAND_VIDEO_MAX_BYTES,
   SOCIAL_IMAGE_MAX_BYTES,
   storageObjectPath,
 } from "@/lib/storage-paths"
@@ -14,6 +16,7 @@ import {
 export type UploadUrlInput = (
   | { kind: "attachment"; entityType: string; entityId: string }
   | { kind: "social_media"; postId: string }
+  | { kind: "brand_asset"; companyId: string }
 ) & { fileName: string; mimeType: string; sizeBytes: number }
 
 export type UploadUrlResult =
@@ -52,7 +55,7 @@ export async function createUploadUrlAction(
     if (!entity) return { error: t("recordNotFound") }
     bucket = "attachments"
     folder = `${input.entityType}/${input.entityId}`
-  } else {
+  } else if (input.kind === "social_media") {
     if (!input.mimeType.startsWith("image/")) {
       return { error: t("storage.imagesOnly") }
     }
@@ -69,6 +72,30 @@ export async function createUploadUrlAction(
     if (!post) return { error: t("storage.invalidPost") }
     bucket = "social_media"
     folder = `social/${input.postId}`
+  } else {
+    const isImage = input.mimeType.startsWith("image/")
+    const isVideo = input.mimeType.startsWith("video/")
+    if (!isImage && !isVideo) {
+      return { error: t("storage.mediaOnly") }
+    }
+    const maxBytes = isVideo ? BRAND_VIDEO_MAX_BYTES : BRAND_IMAGE_MAX_BYTES
+    if (input.sizeBytes > maxBytes) {
+      return {
+        error: isVideo
+          ? t("storage.videoTooLarge")
+          : t("storage.imageTooLarge"),
+      }
+    }
+    const { data: company } = await supabase
+      .from("companies")
+      .select("id")
+      .eq("id", input.companyId)
+      .eq("tenant_id", active.tenantId)
+      .is("deleted_at", null)
+      .maybeSingle()
+    if (!company) return { error: t("recordNotFound") }
+    bucket = "brand_assets"
+    folder = `brand/${input.companyId}`
   }
 
   const limit = await checkStorageLimit(active.tenantId, input.sizeBytes)

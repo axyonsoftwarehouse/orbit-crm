@@ -44,6 +44,7 @@ import type {
 
 export const CLIENT_TABS = [
   "geral",
+  "marca",
   "projetos",
   "financeiro",
   "contratos",

@@ -640,6 +640,99 @@ export type Database = {
           },
         ]
       }
+      company_brand_assets: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          file_name: string
+          id: string
+          is_reference: boolean
+          kind: string
+          mime_type: string | null
+          note: string | null
+          size_bytes: number | null
+          storage_path: string
+          tenant_id: string
+          title: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          file_name: string
+          id?: string
+          is_reference?: boolean
+          kind: string
+          mime_type?: string | null
+          note?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          tenant_id: string
+          title: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string
+          id?: string
+          is_reference?: boolean
+          kind?: string
+          mime_type?: string | null
+          note?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          tenant_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      company_brand_kits: {
+        Row: {
+          accent_color: string | null
+          audience: string | null
+          company_id: string
+          enforce_brand: boolean
+          guidelines: string | null
+          primary_color: string | null
+          secondary_color: string | null
+          tenant_id: string
+          tone_of_voice: string | null
+          updated_at: string
+          updated_by: string | null
+          visual_style: string | null
+        }
+        Insert: {
+          accent_color?: string | null
+          audience?: string | null
+          company_id: string
+          enforce_brand?: boolean
+          guidelines?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          tenant_id: string
+          tone_of_voice?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          visual_style?: string | null
+        }
+        Update: {
+          accent_color?: string | null
+          audience?: string | null
+          company_id?: string
+          enforce_brand?: boolean
+          guidelines?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          tenant_id?: string
+          tone_of_voice?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          visual_style?: string | null
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           address: string | null

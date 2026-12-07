@@ -707,6 +707,42 @@
       "notes": "Notizen",
       "saving": "Wird gespeichert..."
     },
+    "brandKit": {
+      "title": "Marken-Kit",
+      "subtitle": "Legen Sie visuelle Identität und Tonalität dieses Kunden fest, damit Kampagnen und KI-Ergebnisse konsistent bleiben.",
+      "enforceLabel": "Markenidentität bei Kreationen einhalten",
+      "enforceHint": "Wenn aktiv, berücksichtigen Assistent und Beiträge Farbpalette, Tonalität und Referenzen. Deaktivieren Sie es für freie Entwürfe.",
+      "primaryColor": "Primärfarbe",
+      "secondaryColor": "Sekundärfarbe",
+      "accentColor": "Akzentfarbe",
+      "toneOfVoice": "Tonalität",
+      "tonePlaceholder": "Z. B. Freundlich, klar, direkt, ohne Fachjargon",
+      "audience": "Zielgruppe",
+      "audiencePlaceholder": "Z. B. Kleine Unternehmen und lokale Geschäftsführungen",
+      "visualStyle": "Visueller Stil",
+      "stylePlaceholder": "Z. B. Minimalistisch, echte Fotos mit natürlichem Licht, klare Typografie",
+      "guidelines": "Richtlinien & No-Gos",
+      "guidelinesPlaceholder": "Z. B. Logo immer unten rechts; keine Neonfarben oder Slang.",
+      "assets": {
+        "title": "Medien- und Referenzbibliothek",
+        "subtitle": "Speichern Sie freigegebene Bilder und Kurzvideos dieses Kunden zur Wiederverwendung oder als Stilvorlage.",
+        "nameLabel": "Titel (optional)",
+        "namePlaceholder": "Z. B. Standard-Cover Instagram",
+        "noteLabel": "Hinweis / Verwendung",
+        "notePlaceholder": "Z. B. Referenz für Lichtstimmung und Bildausschnitt",
+        "markAsReference": "Als visuelle Referenz verwenden",
+        "uploadButton": "Bild oder Video hochladen",
+        "uploading": "Wird hochgeladen...",
+        "uploaded": "Datei zur Bibliothek hinzugefügt.",
+        "uploadFailed": "Datei konnte nicht hochgeladen werden.",
+        "empty": "Für diesen Kunden wurden noch keine Bilder oder Videos gespeichert.",
+        "kindImage": "Bild",
+        "kindVideo": "Video",
+        "referenceBadge": "Referenz",
+        "markReference": "Als Referenz markieren",
+        "unmarkReference": "Referenz entfernen"
+      }
+    },
     "detail": {
       "back": "Kunden",
       "fallbackRole": "Kunde",
@@ -719,6 +755,7 @@
       "tabsAria": "Kundenbereiche",
       "tabs": {
         "geral": "Übersicht",
+        "marca": "Marke",
         "projetos": "Projekte",
         "financeiro": "Finanzen",
         "contratos": "Verträge",
@@ -2615,9 +2652,14 @@
     "storage": {
       "invalidFile": "Ungültige Datei.",
       "imagesOnly": "Laden Sie nur Bilder hoch.",
+      "mediaOnly": "Laden Sie nur Bilder oder Videos hoch.",
       "imageTooLarge": "Das Bild darf maximal 10 MB groß sein.",
+      "videoTooLarge": "Das Video darf maximal 50 MB groß sein.",
       "invalidPost": "Ungültiger Beitrag.",
       "prepareUploadFailed": "Upload konnte nicht vorbereitet werden. Bitte versuchen Sie es erneut."
+    },
+    "brandKit": {
+      "saved": "Marken-Kit gespeichert."
     },
     "email": {
       "noPermission": "Sie haben keine Berechtigung, Vorlagen zu bearbeiten.",
