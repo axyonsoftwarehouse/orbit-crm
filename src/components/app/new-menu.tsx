@@ -18,7 +18,7 @@ export function NewMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button className="rounded-full" />}>
         <Plus className="size-4" />
-        {t("button")}
+        <span className="max-sm:sr-only">{t("button")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
         {NEW_ITEMS.map((item) => (
