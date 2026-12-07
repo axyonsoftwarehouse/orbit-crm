@@ -65,7 +65,7 @@ export default async function FaturasPage({
     <div className="space-y-6">
       <div
         data-tour="invoices-header"
-        className="flex items-center justify-between"
+        className="flex flex-wrap items-center justify-between gap-3"
       >
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>

@@ -87,25 +87,25 @@ export default async function AppLayout({
         isSuperAdmin={profile?.is_super_admin ?? false}
         copilotEnabled={copilotEnabled}
       />
-      <SidebarInset>
-        <header className="bg-background/80 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
+      <SidebarInset className="min-w-0">
+        <header className="bg-background/80 flex h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
           <SidebarTrigger />
           <Separator
             orientation="vertical"
-            className="data-[orientation=vertical]:h-5"
+            className="hidden data-[orientation=vertical]:h-5 sm:block"
           />
           {active.tenant.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={active.tenant.logoUrl}
               alt={active.tenant.name}
-              className="h-6 w-auto object-contain"
+              className="h-6 w-auto max-w-20 min-w-0 object-contain sm:max-w-none"
             />
           ) : null}
-          <span className="font-heading text-sm font-semibold">
+          <span className="font-heading min-w-0 truncate text-sm font-semibold">
             {active.tenant.name}
           </span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <GuidedTourButton />
             <div data-tour="command-search">
               <CommandPalette copilotEnabled={copilotEnabled} />

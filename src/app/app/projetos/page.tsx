@@ -165,7 +165,7 @@ export default async function ProjetosPage({
     <div className="space-y-6">
       <div
         data-tour="projects-header"
-        className="flex items-center justify-between"
+        className="flex flex-wrap items-center justify-between gap-3"
       >
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>

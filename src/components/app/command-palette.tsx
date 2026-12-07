@@ -154,8 +154,8 @@ export function CommandPalette({
         className="bg-muted text-muted-foreground hover:bg-muted/70 hidden h-9 items-center gap-2 rounded-full px-3 text-sm md:flex"
       >
         <Search className="size-4" />
-        {t("search.button")}
-        <kbd className="bg-background ml-2 rounded border px-1.5 font-mono text-[10px]">
+        <span className="max-lg:sr-only">{t("search.button")}</span>
+        <kbd className="bg-background ml-2 hidden rounded border px-1.5 font-mono text-[10px] lg:inline">
           Ctrl K
         </kbd>
       </button>

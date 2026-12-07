@@ -107,7 +107,7 @@ export default async function TaskDetailPage({
         {t("back")}
       </Link>
 
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-xl font-semibold tracking-tight">{task.name}</h1>
           <div className="flex items-center gap-3">
