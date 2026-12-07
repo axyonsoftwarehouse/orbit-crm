@@ -1617,14 +1617,14 @@
         "start": "Start",
         "end": "End",
         "content": "Contract content",
-        "contentPlaceholder": "Use {{cliente.nome}}, {{contrato.valor}}, {{contrato.inicio}}, {{contrato.fim}}, {{empresa.nome}}, and {{data.hoje}}.",
+        "contentPlaceholder": "Use '{{cliente.nome}}', '{{contrato.valor}}', '{{contrato.inicio}}', '{{contrato.fim}}', '{{empresa.nome}}', and '{{data.hoje}}'.",
         "contentHint": "Placeholders are filled and frozen when the contract is signed.",
         "description": "Description",
         "notes": "Notes"
       },
       "detail": {
         "contentTitle": "Content",
-        "emptyContent": "No content yet. Edit the contract to add text and placeholders ({{cliente.nome}}, {{contrato.valor}}, {{data.hoje}}).",
+        "emptyContent": "No content yet. Edit the contract to add text and placeholders ('{{cliente.nome}}', '{{contrato.valor}}', '{{data.hoje}}').",
         "signedAt": "Signed on {date}",
         "signatureSection": "Signature",
         "signatureHelp": "The signature link is sent by email. Client acceptance is recorded with name, email, date, IP, and content hash.",
@@ -2159,6 +2159,7 @@
     "sentAt": "Sent on {date}",
     "createdAt": "Created on {date}",
     "sendNow": "Send campaign now ({count})",
+    "resumeSend": "Resume sending ({count})",
     "confirmSendPrompt": "Send now to {count} recipients?",
     "confirmSendButton": "Confirm send",
     "sending": "Sending...",
@@ -2396,7 +2397,7 @@
       "confirmDelete": "Delete this goal?",
       "metrics": {
         "revenue": "Revenue",
-        "revenueOption": "Revenue (R$)",
+        "revenueOption": "Revenue ({currency})",
         "leads": "New leads",
         "hours": "Billable hours"
       },
@@ -2743,6 +2744,8 @@
       "noValidRecipients": "Select at least one lead with a valid email address.",
       "notFound": "Campaign not found.",
       "alreadySent": "This campaign has already been sent.",
+      "emailNotConfigured": "Email sending is not configured. Nothing was sent and the campaign is unchanged.",
+      "stillSending": "This campaign is still being sent. Wait a few minutes and refresh the page.",
       "unsubscribeLink": "Unsubscribe from these emails"
     },
     "email": {

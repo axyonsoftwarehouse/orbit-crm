@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { z } from "zod"
+import { createTranslator } from "next-intl"
 
 const logged = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }))
 vi.mock("@/lib/logger", () => ({
@@ -82,6 +83,38 @@ describe("arquivos de mensagens", () => {
         .map(([k]) => k)
       expect(empty).toEqual([])
     }
+  })
+  it("toda mensagem é ICU válida (chaves literais entre aspas simples)", () => {
+    for (const [locale, messages] of [
+      ["pt-BR", ptBR],
+      ["de-DE", deDE],
+      ["en", en],
+    ] as const) {
+      const invalid: string[] = []
+      let current = ""
+      const t = createTranslator({
+        locale,
+        messages: messages as Record<string, unknown>,
+        // Falta de argumento (FORMATTING_ERROR) é esperada aqui.
+        onError: (error) => {
+          if (error.code === "INVALID_MESSAGE") invalid.push(current)
+        },
+        getMessageFallback: () => "",
+      }) as unknown as (key: string) => string
+      for (const key of Object.keys(flatten(messages))) {
+        current = key
+        t(key)
+      }
+      expect(invalid, locale).toEqual([])
+    }
+  })
+  it("a dica do contrato mostra os marcadores {{...}}", async () => {
+    const t = (await translatorFor(
+      "pt-BR",
+      "commercial.contracts" as never,
+    )) as (key: string) => string
+    expect(t("form.contentPlaceholder")).toContain("{{cliente.nome}}")
+    expect(t("detail.emptyContent")).toContain("({{cliente.nome}}, ")
   })
 })
 

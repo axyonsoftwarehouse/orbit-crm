@@ -1,5 +1,6 @@
 "use client"
 
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { deletePlanAction, deleteTenantAction } from "@/server/actions/platform"
 
@@ -27,7 +28,10 @@ export function DeletePlanButton({ id }: { id: string }) {
 export function DeleteTenantButton({ id }: { id: string }) {
   return (
     <form
-      action={deleteTenantAction}
+      action={async (formData) => {
+        const result = await deleteTenantAction(formData)
+        if (result?.error) toast.error(result.error)
+      }}
       onSubmit={(event) => {
         if (
           !confirm(

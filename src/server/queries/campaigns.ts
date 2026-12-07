@@ -32,6 +32,7 @@ export type CampaignDetail = {
   status: string
   sent_at: string | null
   created_at: string
+  updated_at: string
   created_by: string | null
   recipients: CampaignRecipientRow[]
 }
@@ -52,52 +53,23 @@ export async function listCampaigns(
   const supabase = await createClient()
   const { data: campaigns } = await supabase
     .from("email_campaigns")
-    .select("id, name, subject, status, sent_at, created_at")
+    // Embutido: o teto de 1000 linhas da API vale por consulta, não por campanha.
+    .select(
+      "id, name, subject, status, sent_at, created_at, recipients:email_campaign_recipients(status)",
+    )
     .eq("tenant_id", tenantId)
     .order("created_at", { ascending: false })
     .limit(100)
 
-  const list = campaigns ?? []
-  if (list.length === 0) return []
-
-  const ids = list.map((c) => c.id)
-  const { data: recipients } = await supabase
-    .from("email_campaign_recipients")
-    .select("campaign_id, status")
-    .eq("tenant_id", tenantId)
-    .in("campaign_id", ids)
-
-  const stats = new Map<
-    string,
-    { total: number; sent: number; failed: number; skipped: number }
-  >()
-  for (const r of recipients ?? []) {
-    const s = stats.get(r.campaign_id) ?? {
-      total: 0,
-      sent: 0,
-      failed: 0,
-      skipped: 0,
-    }
-    s.total += 1
-    if (r.status === "sent") s.sent += 1
-    else if (r.status === "failed") s.failed += 1
-    else if (r.status === "skipped") s.skipped += 1
-    stats.set(r.campaign_id, s)
-  }
-
-  return list.map((c) => {
-    const s = stats.get(c.id) ?? {
-      total: 0,
-      sent: 0,
-      failed: 0,
-      skipped: 0,
-    }
+  return (campaigns ?? []).map(({ recipients, ...campaign }) => {
+    const count = (status: string) =>
+      recipients.filter((r) => r.status === status).length
     return {
-      ...c,
-      total_recipients: s.total,
-      sent_count: s.sent,
-      failed_count: s.failed,
-      skipped_count: s.skipped,
+      ...campaign,
+      total_recipients: recipients.length,
+      sent_count: count("sent"),
+      failed_count: count("failed"),
+      skipped_count: count("skipped"),
     }
   })
 }
@@ -111,7 +83,7 @@ export async function getCampaignDetail(
     supabase
       .from("email_campaigns")
       .select(
-        "id, name, subject, body, status, sent_at, created_at, created_by",
+        "id, name, subject, body, status, sent_at, created_at, updated_at, created_by",
       )
       .eq("tenant_id", tenantId)
       .eq("id", id)

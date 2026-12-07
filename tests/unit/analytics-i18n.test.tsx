@@ -17,18 +17,19 @@ describe("metas, relatórios e atividades i18n (de-DE e en)", () => {
   it("GoalFormDialog e DeleteGoalButton traduzem em de-DE e en", async () => {
     const { rerender } = render(
       <NextIntlClientProvider locale="de-DE" messages={deMessages}>
-        <GoalFormDialog label="Neues Ziel" />
+        <GoalFormDialog label="Neues Ziel" currency="EUR" />
         <DeleteGoalButton id="g1" />
       </NextIntlClientProvider>,
     )
     expect(screen.getByText("Löschen")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Neues Ziel" }))
     expect(screen.getByLabelText("Kennzahl")).toBeInTheDocument()
+    expect(screen.getByText("Umsatz (EUR)")).toBeInTheDocument()
     expect(screen.getByText("Abrechenbare Stunden")).toBeInTheDocument()
 
     rerender(
       <NextIntlClientProvider locale="en" messages={enMessages}>
-        <GoalFormDialog label="New goal" />
+        <GoalFormDialog label="New goal" currency="USD" />
         <DeleteGoalButton id="g1" />
       </NextIntlClientProvider>,
     )

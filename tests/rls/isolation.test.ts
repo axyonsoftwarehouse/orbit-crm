@@ -415,7 +415,11 @@ describe.runIf(hasEnv)("RLS: isolamento entre tenants", () => {
       await admin.storage.from("social_media").remove(socialMediaPaths)
     }
     if (tenantA && tenantB) {
-      await admin.from("tenants").delete().in("id", [tenantA, tenantB])
+      const { error } = await admin
+        .from("tenants")
+        .delete()
+        .in("id", [tenantA, tenantB])
+      if (error) throw error
     }
     if (userAId) await admin.auth.admin.deleteUser(userAId)
     if (userBId) await admin.auth.admin.deleteUser(userBId)
@@ -2403,6 +2407,100 @@ describe.runIf(hasEnv)("RLS: isolamento entre tenants", () => {
       p_tenant: tenantA,
     })
     expect(anonRes.error).not.toBeNull()
+  })
+
+  it("tenant_storage_bytes inclui a biblioteca de marca", async () => {
+    const before = await clientA.rpc("tenant_storage_bytes", {
+      p_tenant: tenantA,
+    })
+    const inserted = await admin.from("company_brand_assets").insert({
+      tenant_id: tenantA,
+      company_id: companyAId,
+      kind: "video",
+      title: "Vídeo",
+      storage_path: `${tenantA}/brand/${companyAId}/quota-${suffix}.mp4`,
+      file_name: "quota.mp4",
+      size_bytes: 2500,
+    })
+    expect(inserted.error).toBeNull()
+    const after = await clientA.rpc("tenant_storage_bytes", {
+      p_tenant: tenantA,
+    })
+    expect(Number(after.data)).toBe(Number(before.data ?? 0) + 2500)
+  })
+
+  it("Excluir um tenant com dados remove tudo (log de atividades não bloqueia)", async () => {
+    const tenant = await admin
+      .from("tenants")
+      .insert({ name: `Excluir ${suffix}`, slug: `rls-del-${suffix}` })
+      .select("id")
+      .single()
+    if (tenant.error) throw tenant.error
+    const id = tenant.data.id
+    const lead = await admin
+      .from("leads")
+      .insert({ tenant_id: id, name: "Lead" })
+    expect(lead.error).toBeNull()
+
+    const { error } = await admin.from("tenants").delete().eq("id", id)
+    expect(error).toBeNull()
+    const left = await admin.from("leads").select("id").eq("tenant_id", id)
+    expect(left.data).toEqual([])
+  })
+
+  it("Campanhas e kit de marca: B e anônimo não leem nem gravam em A", async () => {
+    const campaign = await clientA
+      .from("email_campaigns")
+      .insert({ tenant_id: tenantA, name: "C", subject: "S", body: "B" })
+      .select("id")
+      .single()
+    expect(campaign.error).toBeNull()
+    const campaignId = campaign.data!.id
+
+    const rows = {
+      email_campaigns: { name: "X", subject: "X", body: "X" },
+      email_campaign_recipients: {
+        campaign_id: campaignId,
+        email: `a-${suffix}@orbit.test`,
+        name: "A",
+      },
+      email_unsubscribes: { email: `a-${suffix}@orbit.test` },
+      company_brand_kits: { company_id: companyAId, tone_of_voice: "X" },
+      company_brand_assets: {
+        company_id: companyAId,
+        kind: "image",
+        title: "X",
+        storage_path: `${tenantA}/brand/${companyAId}/rls-${suffix}.png`,
+        file_name: "x.png",
+      },
+    }
+    const anon = createClient(url!, anonKey!)
+    for (const [table, row] of Object.entries(rows)) {
+      for (const intruder of [clientB, anon]) {
+        const denied = await intruder
+          .from(table)
+          .insert({ tenant_id: tenantA, ...row })
+        expect(denied.error, table).not.toBeNull()
+      }
+      const own = await clientA
+        .from(table)
+        .insert({ tenant_id: tenantA, ...row })
+      expect(own.error, table).toBeNull()
+
+      for (const intruder of [clientB, anon]) {
+        const read = await intruder
+          .from(table)
+          .select("tenant_id")
+          .eq("tenant_id", tenantA)
+        expect(read.data ?? [], table).toEqual([])
+        await intruder.from(table).delete().eq("tenant_id", tenantA)
+      }
+      const kept = await clientA
+        .from(table)
+        .select("tenant_id")
+        .eq("tenant_id", tenantA)
+      expect(kept.data?.length, table).toBeGreaterThan(0)
+    }
   })
 
   it("social_settings.updated_at muda quando owner altera a configuração", async () => {

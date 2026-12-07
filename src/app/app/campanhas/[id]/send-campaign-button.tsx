@@ -10,9 +10,12 @@ import { sendCampaignAction } from "@/server/actions/campaigns"
 export function SendCampaignButton({
   campaignId,
   pendingCount,
+  mode = "send",
 }: {
   campaignId: string
   pendingCount: number
+  /** `resume`: retoma um envio interrompido ou reenvia as falhas. */
+  mode?: "send" | "resume"
 }) {
   const t = useTranslations("campaigns")
   const router = useRouter()
@@ -48,10 +51,12 @@ export function SendCampaignButton({
         <Button
           type="button"
           onClick={() => setConfirming(true)}
-          disabled={pendingCount === 0 || isPending}
+          disabled={(mode === "send" && pendingCount === 0) || isPending}
         >
           <Send className="mr-1.5 size-4" />
-          {t("sendNow", { count: pendingCount })}
+          {t(mode === "resume" ? "resumeSend" : "sendNow", {
+            count: pendingCount,
+          })}
         </Button>
       ) : (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">

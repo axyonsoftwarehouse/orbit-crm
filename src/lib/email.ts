@@ -12,6 +12,8 @@ type SendEmailInput = {
   subject: string
   html: string
   attachments?: EmailAttachment[]
+  /** Evita entrega duplicada se o mesmo envio for repetido em até 24 h. */
+  idempotencyKey?: string
 }
 
 /** Rodapé com o link da Política de privacidade, em todo e-mail enviado. */
@@ -30,6 +32,7 @@ export async function sendEmail({
   subject,
   html,
   attachments,
+  idempotencyKey,
 }: SendEmailInput): Promise<{
   sent: boolean
   skipped?: boolean
@@ -49,6 +52,7 @@ export async function sendEmail({
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       body: JSON.stringify({
         from,

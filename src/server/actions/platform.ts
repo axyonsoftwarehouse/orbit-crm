@@ -271,10 +271,13 @@ export async function setTenantPlanAction(formData: FormData) {
   revalidatePath("/plataforma")
 }
 
-export async function deleteTenantAction(formData: FormData) {
+export async function deleteTenantAction(
+  formData: FormData,
+): Promise<{ error?: string } | undefined> {
   if (!(await requireSuperAdminOrError())) return
   const id = String(formData.get("id") ?? "")
   const supabase = await createClient()
-  await supabase.from("tenants").delete().eq("id", id)
+  const { error } = await supabase.from("tenants").delete().eq("id", id)
+  if (error) return dbError("tenants", error)
   revalidatePath("/plataforma")
 }
