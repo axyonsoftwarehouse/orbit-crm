@@ -5,6 +5,7 @@ export type TourId =
   | "projects"
   | "invoices"
   | "social"
+  | "campaigns"
   | "assistant"
   | "general"
 
@@ -23,6 +24,7 @@ export function resolveTourId(pathname: string): TourId {
   if (pathname.startsWith("/app/projetos")) return "projects"
   if (pathname.startsWith("/app/faturas")) return "invoices"
   if (pathname.startsWith("/app/social")) return "social"
+  if (pathname.startsWith("/app/campanhas")) return "campaigns"
   if (pathname.startsWith("/app/assistente")) return "assistant"
   return "general"
 }
@@ -95,6 +97,14 @@ const PAGE_STEPS: Record<TourId, TourStepDef[]> = {
     {
       key: "socialIntro",
       selector: '[data-tour="social-header"]',
+      side: "bottom",
+    },
+    ...SHELL_STEPS.slice(0, 2),
+  ],
+  campaigns: [
+    {
+      key: "campaignsIntro",
+      selector: '[data-tour="campaigns-header"]',
       side: "bottom",
     },
     ...SHELL_STEPS.slice(0, 2),

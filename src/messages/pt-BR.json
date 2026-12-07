@@ -82,6 +82,7 @@
       "leads": "Leads",
       "seo": "SEO",
       "social": "Social",
+      "campaigns": "Campanhas",
       "projects": "Projetos",
       "tasks": "Tarefas",
       "timesheet": "Timesheet",
@@ -2111,6 +2112,72 @@
       }
     }
   },
+  "campaigns": {
+    "title": "Campanhas de E-mail",
+    "subtitle": "Envie e-mails de prospecção (cold mail) personalizados para seus leads, com descadastro automático.",
+    "newCampaign": "Nova campanha",
+    "emptyTitle": "Nenhuma campanha criada ainda",
+    "emptyDescription": "Crie sua primeira campanha para abordar leads com nome e empresa personalizados e registrar o contato automaticamente.",
+    "status": {
+      "draft": "Rascunho",
+      "sending": "Enviando",
+      "sent": "Enviada"
+    },
+    "stats": "{sent} de {total} enviados",
+    "back": "Voltar para campanhas",
+    "newTitle": "Nova campanha de e-mail",
+    "newSubtitle": "Escreva a mensagem, escolha os leads e confira a prévia antes de salvar.",
+    "stepMessage": "1. Mensagem",
+    "stepRecipients": "2. Leads selecionados ({count} de {max})",
+    "fields": {
+      "name": "Nome interno da campanha",
+      "subject": "Assunto do e-mail",
+      "body": "Mensagem"
+    },
+    "placeholders": {
+      "name": "Ex.: Apresentação agência — clínicas da região",
+      "subject": "Ideia rápida para atrair mais clientes",
+      "body": "Olá! Vi o trabalho da sua empresa e preparei uma ideia rápida para aumentar o alcance nas redes sociais. Podemos conversar 10 minutos esta semana?"
+    },
+    "insertVar": "Inserir variável",
+    "lgpdNote": "Cada e-mail inclui automaticamente um link de descadastro em 1 clique (LGPD) e registra a atividade no histórico do lead.",
+    "filterStage": "Filtrar por etapa",
+    "allStages": "Todas as etapas",
+    "selectAll": "Selecionar etapa",
+    "clearSelection": "Limpar",
+    "noLeadsWithEmail": "Nenhum lead com e-mail nesta etapa.",
+    "unsubscribedBadge": "Descadastrado",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "saveDraft": "Salvar rascunho e revisar",
+    "livePreview": "Prévia do e-mail",
+    "previewSubjectLabel": "Assunto",
+    "previewSubjectFallback": "Assunto da sua campanha",
+    "previewBodyFallback": "O texto da sua mensagem aparecerá aqui já personalizado com o nome do primeiro lead selecionado.",
+    "previewUnsubscribe": "Não quero mais receber estes e-mails",
+    "delete": "Excluir rascunho",
+    "sentAt": "Enviada em {date}",
+    "createdAt": "Criada em {date}",
+    "sendNow": "Enviar campanha agora ({count})",
+    "confirmSendPrompt": "Enviar agora para {count} destinatários?",
+    "confirmSendButton": "Confirmar envio",
+    "sending": "Enviando...",
+    "sentSummary": "Concluído: {sent} enviados, {skipped} pulados, {failed} com falha.",
+    "counters": {
+      "total": "Total",
+      "sent": "Enviados",
+      "skipped": "Pulados",
+      "failed": "Falhas"
+    },
+    "messagePreview": "Mensagem da campanha",
+    "recipientsTitle": "Destinatários",
+    "recipientStatus": {
+      "pending": "Pendente",
+      "sent": "Enviado",
+      "skipped": "Pulado",
+      "failed": "Falha"
+    }
+  },
   "social": {
     "title": "Social",
     "subtitle": "{posts, plural, one {# post} other {# posts}} e {accounts, plural, one {# conta conectada} other {# contas conectadas}}.",
@@ -2672,6 +2739,12 @@
     "brandKit": {
       "saved": "Kit de marca salvo."
     },
+    "campaigns": {
+      "noValidRecipients": "Selecione ao menos um lead com e-mail válido.",
+      "notFound": "Campanha não encontrada.",
+      "alreadySent": "Esta campanha já foi enviada.",
+      "unsubscribeLink": "Não quero mais receber estes e-mails"
+    },
     "email": {
       "noPermission": "Você não tem permissão para editar modelos.",
       "invalidTemplate": "Modelo inválido.",
@@ -2866,6 +2939,10 @@
       "socialIntro": {
         "title": "Social Media",
         "description": "Crie posts para Instagram, LinkedIn e outras redes, envie para aprovação do cliente e agende a publicação no calendário."
+      },
+      "campaignsIntro": {
+        "title": "Campanhas de E-mail (Cold Mail)",
+        "description": "Envie e-mails personalizados para seus leads em lote, com prévia antes de disparar e link automático de descadastro (LGPD)."
       },
       "assistantIntro": {
         "title": "Assistente de IA (Copiloto)",

@@ -82,6 +82,7 @@
       "leads": "Leads",
       "seo": "SEO",
       "social": "Social",
+      "campaigns": "Campaigns",
       "projects": "Projects",
       "tasks": "Tasks",
       "timesheet": "Timesheet",
@@ -2111,6 +2112,72 @@
       }
     }
   },
+  "campaigns": {
+    "title": "Email Campaigns",
+    "subtitle": "Send personalized cold-mail outreach to your leads with automatic 1-click unsubscribe.",
+    "newCampaign": "New campaign",
+    "emptyTitle": "No campaigns created yet",
+    "emptyDescription": "Create your first campaign to reach leads with personalized name and company fields and automatically log the activity.",
+    "status": {
+      "draft": "Draft",
+      "sending": "Sending",
+      "sent": "Sent"
+    },
+    "stats": "{sent} of {total} sent",
+    "back": "Back to campaigns",
+    "newTitle": "New email campaign",
+    "newSubtitle": "Write your message, pick your leads, and review the preview before saving.",
+    "stepMessage": "1. Message",
+    "stepRecipients": "2. Selected leads ({count} of {max})",
+    "fields": {
+      "name": "Internal campaign name",
+      "subject": "Email subject",
+      "body": "Message"
+    },
+    "placeholders": {
+      "name": "e.g. Agency intro — local clinics",
+      "subject": "Quick idea to bring in more clients",
+      "body": "Hi! I took a look at your company and put together a quick idea to boost your social media reach. Do you have 10 minutes this week?"
+    },
+    "insertVar": "Insert variable",
+    "lgpdNote": "Every email automatically includes a 1-click unsubscribe link and logs an email activity on the lead.",
+    "filterStage": "Filter by stage",
+    "allStages": "All stages",
+    "selectAll": "Select stage",
+    "clearSelection": "Clear",
+    "noLeadsWithEmail": "No leads with an email in this stage.",
+    "unsubscribedBadge": "Unsubscribed",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "saveDraft": "Save draft and review",
+    "livePreview": "Email preview",
+    "previewSubjectLabel": "Subject",
+    "previewSubjectFallback": "Your campaign subject",
+    "previewBodyFallback": "Your message will appear here personalized for the first selected lead.",
+    "previewUnsubscribe": "Unsubscribe from these emails",
+    "delete": "Delete draft",
+    "sentAt": "Sent on {date}",
+    "createdAt": "Created on {date}",
+    "sendNow": "Send campaign now ({count})",
+    "confirmSendPrompt": "Send now to {count} recipients?",
+    "confirmSendButton": "Confirm send",
+    "sending": "Sending...",
+    "sentSummary": "Done: {sent} sent, {skipped} skipped, {failed} failed.",
+    "counters": {
+      "total": "Total",
+      "sent": "Sent",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "messagePreview": "Campaign message",
+    "recipientsTitle": "Recipients",
+    "recipientStatus": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    }
+  },
   "social": {
     "title": "Social",
     "subtitle": "{posts, plural, one {# post} other {# posts}} and {accounts, plural, one {# connected account} other {# connected accounts}}.",
@@ -2672,6 +2739,12 @@
     "brandKit": {
       "saved": "Brand kit saved."
     },
+    "campaigns": {
+      "noValidRecipients": "Select at least one lead with a valid email address.",
+      "notFound": "Campaign not found.",
+      "alreadySent": "This campaign has already been sent.",
+      "unsubscribeLink": "Unsubscribe from these emails"
+    },
     "email": {
       "noPermission": "You do not have permission to edit templates.",
       "invalidTemplate": "Invalid template.",
@@ -2866,6 +2939,10 @@
       "socialIntro": {
         "title": "Social Media",
         "description": "Draft posts for Instagram, LinkedIn, and other networks, request client approval, and schedule publishing."
+      },
+      "campaignsIntro": {
+        "title": "Email Campaigns (Cold Mail)",
+        "description": "Send personalized outreach emails to your leads in batches, with live preview and automatic 1-click unsubscribe."
       },
       "assistantIntro": {
         "title": "AI Assistant (Copilot)",
