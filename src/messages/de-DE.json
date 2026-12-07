@@ -66,6 +66,14 @@
       "tomorrow": "Morgen um {time}",
       "yesterday": "Gestern um {time}",
       "dateAt": "{date} um {time}"
+    },
+    "errorPage": {
+      "title": "Etwas ist schiefgelaufen",
+      "description": "Diese Seite konnte nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
+      "code": "Fehlercode: {code}",
+      "retry": "Erneut versuchen",
+      "notFound": "Seite nicht gefunden",
+      "goToApp": "Zur App"
     }
   },
   "nav": {
@@ -211,7 +219,34 @@
       "loading": "„Heute“ wird geladen ...",
       "fallbackNote": "Automatische Zusammenfassung nicht verfügbar; es werden die wichtigsten Punkte angezeigt.",
       "open": "Öffnen",
-      "dismiss": "Ausblenden"
+      "dismiss": "Ausblenden",
+      "briefing": {
+        "emptySummary": "Heute steht nichts Dringendes an.",
+        "genericSummary": "Einige Punkte brauchen heute Ihre Aufmerksamkeit.",
+        "countSummary": "{count, plural, one {# Punkt braucht heute Ihre Aufmerksamkeit.} other {# Punkte brauchen heute Ihre Aufmerksamkeit.}}",
+        "why": "Dieser Punkt braucht heute Ihre Aufmerksamkeit.",
+        "nextStep": "Öffnen Sie den Eintrag, um die Details zu prüfen.",
+        "task": "Aufgabe: {name}",
+        "project": "Projekt: {name}",
+        "invoice": "Rechnung {number}",
+        "contract": "Vertrag: {name}",
+        "lead": "Nächster Schritt: {name}",
+        "ticket": "Ticket {number}: {name}",
+        "due": "Fällig am {date}",
+        "deadline": "Frist: {date}",
+        "progress": "Fortschritt: {value}%",
+        "client": "Kunde: {name}",
+        "status": "Status: {label}",
+        "priority": "Priorität: {label}",
+        "total": "Gesamt: {value}",
+        "value": "Wert: {value}",
+        "expired": "Abgelaufen am {date}",
+        "ends": "Endet am {date}",
+        "at": "Termin: {when}",
+        "note": "Notiz: {note}",
+        "noNote": "keine Notiz",
+        "stale": "Keine Aktualisierung seit {date}"
+      }
     }
   },
   "validation": {
@@ -393,6 +428,21 @@
       "sourceLabel": "Quelle der erfassten Leads",
       "noSource": "— Keine —",
       "linkLabel": "Formular-Link"
+    },
+    "assistantForm": {
+      "title": "Assistent",
+      "unavailable": "Der Assistent ist in dieser Umgebung nicht verfügbar.",
+      "status": "Status:",
+      "on": "Aktiviert",
+      "off": "Deaktiviert",
+      "onlyManagers": "Nur Inhaber oder Administratoren können diese Einstellung ändern.",
+      "description": "Der Assistent fasst Aufgaben, Projekte, Rechnungen, Verträge, Leads und Tickets Ihres Unternehmens zusammen.",
+      "enable": "Assistent aktivieren",
+      "chat": "Assistenten-Chat",
+      "budget": "Monatliches Limit (US$)",
+      "spent": "Verbrauch in diesem Monat: US$ {spent} von US$ {budget}",
+      "save": "Speichern",
+      "saving": "Wird gespeichert ..."
     }
   },
   "auth": {
@@ -1104,6 +1154,37 @@
         "brandFollowed": "Richtet sich nach dem Marken-Kit des Kunden.",
         "brandFlexible": "Freier Stil (bewusst außerhalb des Markenstandards)."
       }
+    },
+    "entity": {
+      "title": "Assistent",
+      "model": "Modell",
+      "unavailable": "Assistent nicht verfügbar.",
+      "thinking": "Denkt nach …",
+      "retry": "Erneut versuchen",
+      "messageLabel": "Nachricht an den Assistenten",
+      "send": "Senden",
+      "clientIntro": "Fragen Sie etwas zu diesem Kunden oder lassen Sie eine Aufgabe oder einen E-Mail-Entwurf erstellen.",
+      "clientPlaceholder": "Z. B.: Welche Rechnungen sind offen?",
+      "taskCreated": "Aufgabe erstellt.",
+      "taskDiscarded": "Aufgabenvorschlag verworfen.",
+      "taskFailed": "Die Aufgabe konnte nicht erstellt werden: {message}",
+      "taskFailedRetry": "Die Aufgabe konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      "taskProposal": "Aufgabenvorschlag",
+      "taskName": "Titel",
+      "project": "Projekt",
+      "select": "Auswählen",
+      "dueDate": "Fällig am",
+      "assignee": "Zuständig",
+      "me": "Ich",
+      "createTask": "Aufgabe erstellen",
+      "discard": "Verwerfen",
+      "emailDraft": "E-Mail-Entwurf",
+      "to": "An:",
+      "subject": "Betreff:",
+      "copy": "Kopieren",
+      "openInEmail": "Im E-Mail-Programm öffnen",
+      "replyDraft": "Antwortentwurf",
+      "useInReply": "In Antwort übernehmen"
     }
   },
   "notifications": {
@@ -1894,6 +1975,18 @@
         "moveAndDelete": "Verschieben und löschen",
         "deleteGroup": "Gruppe löschen"
       }
+    },
+    "gantt": {
+      "empty": "Legen Sie Termine für Aufgaben oder Meilensteine fest, um den Zeitplan zu sehen.",
+      "adjustStart": "Beginn anpassen",
+      "adjustEnd": "Ende anpassen",
+      "dependencies": "Abhängigkeiten",
+      "predecessors": "Vorgänger",
+      "noDependencies": "Noch keine Abhängigkeiten.",
+      "addPredecessor": "Vorgänger hinzufügen",
+      "select": "Auswählen ...",
+      "add": "Hinzufügen",
+      "remove": "Abhängigkeit entfernen"
     }
   },
   "supportSeo": {
@@ -2474,7 +2567,9 @@
         "statBillableValue": "Abrechenbarer Wert",
         "byProject": "Nach Projekt",
         "byPerson": "Nach Person"
-      }
+      },
+      "noSource": "Ohne Quelle",
+      "noCategory": "Ohne Kategorie"
     },
     "activities": {
       "title": "Aktivitäten",

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render as baseRender, screen, waitFor } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
 import userEvent from "@testing-library/user-event"
+import ptBR from "@/messages/pt-BR.json"
 
 const { actionMock, chatState } = vi.hoisted(() => ({
   actionMock: vi.fn(),
@@ -45,6 +47,18 @@ const taskProps = {
   projects: [{ id: PROJECT, name: "Site novo" }],
   members: [{ user_id: USER, label: "Ana" }],
   currentUserId: USER,
+}
+
+function render(node: React.ReactNode) {
+  return baseRender(
+    <NextIntlClientProvider
+      locale="pt-BR"
+      messages={ptBR}
+      timeZone="America/Sao_Paulo"
+    >
+      {node}
+    </NextIntlClientProvider>,
+  )
 }
 
 describe("TaskProposalCard", () => {

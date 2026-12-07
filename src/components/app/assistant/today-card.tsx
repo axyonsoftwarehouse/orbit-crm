@@ -1,9 +1,10 @@
-import { getTimeZone } from "next-intl/server"
+import { getLocale, getTimeZone } from "next-intl/server"
 import type { TodayBriefingResponse } from "@/lib/ai/today"
 import type { Role } from "@/lib/constants"
 import { todayIso } from "@/lib/format"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
+import type { Locale } from "@/lib/user-prefs"
 import {
   buildFallbackBriefing,
   limitBriefingForRole,
@@ -11,6 +12,7 @@ import {
 import { collectTodaySignals } from "@/server/ai/assistant/tenant/signals"
 import {
   getCachedBriefing,
+  isBriefingInLocale,
   listDismissedItemKeys,
   toBriefingResponse,
 } from "@/server/queries/assistant-briefings"
@@ -30,10 +32,11 @@ export async function TodayCard({
   userId: string
   role: Role
 }) {
-  const timeZone = await getTimeZone()
+  const [timeZone, rawLocale] = await Promise.all([getTimeZone(), getLocale()])
+  const locale = rawLocale as Locale
   const today = todayIso(new Date(), timeZone)
   const supabase = await createClient()
-  const key = `${tenantId}:${today}:${role}`
+  const key = `${tenantId}:${today}:${role}:${locale}`
   const cached = await getCachedBriefing({
     tenantId,
     userId,
@@ -42,8 +45,8 @@ export async function TodayCard({
   })
 
   // Papel diferente invalida o cache: ele foi gerado para outro recorte e pode
-  // conter finanças que o member atual não pode ver.
-  if (cached && cached.role === role) {
+  // conter finanças que o member atual não pode ver. Idioma diferente também.
+  if (cached && cached.role === role && isBriefingInLocale(cached, locale)) {
     const dismissed = await listDismissedItemKeys({
       tenantId,
       userId,
@@ -55,7 +58,7 @@ export async function TodayCard({
       return (
         <TodayCardClient
           key={key}
-          initial={limitBriefingForRole(response, role)}
+          initial={limitBriefingForRole(response, role, locale)}
         />
       )
     }
@@ -69,10 +72,12 @@ export async function TodayCard({
       userId,
       role,
       today,
+      locale,
+      timeZone,
     })
     initial = {
       briefingId: null,
-      ...buildFallbackBriefing(signals),
+      ...buildFallbackBriefing(signals, locale),
       source: "fallback",
       generatedAt: new Date().toISOString(),
     }

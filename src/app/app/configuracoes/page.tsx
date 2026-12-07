@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LinkPending } from "@/components/app/link-pending"
 import { getTranslations } from "next-intl/server"
 import { cn } from "@/lib/utils"
 import { getMemberships, getProfile } from "@/lib/auth"
@@ -72,6 +73,7 @@ export default async function ConfiguracoesPage({
             )}
           >
             {t(`tabs.${key}`)}
+            <LinkPending />
           </Link>
         ))}
       </div>

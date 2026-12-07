@@ -6,10 +6,10 @@ import deDE from "@/messages/de-DE.json"
 import en from "@/messages/en.json"
 import {
   buildCampaignEmailHtml,
-  renderCampaignText,
   signUnsubscribeToken,
   verifyUnsubscribeToken,
 } from "@/lib/campaigns"
+import { renderCampaignText } from "@/lib/campaign-text"
 import { resolveTourId } from "@/lib/tours/definitions"
 
 vi.mock("@/server/actions/campaigns", () => ({

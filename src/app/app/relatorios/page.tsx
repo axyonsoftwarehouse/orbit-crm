@@ -259,7 +259,7 @@ export default async function RelatoriosPage({
                     {conversionRows.map((row) => (
                       <TableRow key={row.sourceId ?? "none"}>
                         <TableCell className="font-medium">
-                          {row.source}
+                          {row.source ?? t("noSource")}
                         </TableCell>
                         <TableCell className="text-right">
                           {row.total}
@@ -501,9 +501,11 @@ export default async function RelatoriosPage({
                 <p className="text-muted-foreground text-sm">{t("noData")}</p>
               ) : (
                 topCategories.map(([name, value]) => (
-                  <div key={name} className="space-y-1">
+                  <div key={name ?? ""} className="space-y-1">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="truncate">{name}</span>
+                      <span className="truncate">
+                        {name ?? t("noCategory")}
+                      </span>
                       <span className="font-medium">{money(value)}</span>
                     </div>
                     <div className="bg-muted h-2 overflow-hidden rounded-full">

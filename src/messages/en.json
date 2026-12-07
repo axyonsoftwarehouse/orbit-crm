@@ -66,6 +66,14 @@
       "tomorrow": "Tomorrow at {time}",
       "yesterday": "Yesterday at {time}",
       "dateAt": "{date} at {time}"
+    },
+    "errorPage": {
+      "title": "Something went wrong",
+      "description": "This page could not be loaded. Please try again in a moment.",
+      "code": "Error code: {code}",
+      "retry": "Try again",
+      "notFound": "Page not found",
+      "goToApp": "Go to the app"
     }
   },
   "nav": {
@@ -211,7 +219,34 @@
       "loading": "Loading Today...",
       "fallbackNote": "Automatic summary unavailable; showing the priority items.",
       "open": "Open",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "briefing": {
+        "emptySummary": "Nothing urgent here today.",
+        "genericSummary": "Some items need attention today.",
+        "countSummary": "{count, plural, one {# item needs attention today.} other {# items need attention today.}}",
+        "why": "This item needs your attention today.",
+        "nextStep": "Open the item to review the details.",
+        "task": "Task: {name}",
+        "project": "Project: {name}",
+        "invoice": "Invoice {number}",
+        "contract": "Contract: {name}",
+        "lead": "Next step: {name}",
+        "ticket": "Ticket {number}: {name}",
+        "due": "Due on {date}",
+        "deadline": "Deadline: {date}",
+        "progress": "Progress: {value}%",
+        "client": "Client: {name}",
+        "status": "Status: {label}",
+        "priority": "Priority: {label}",
+        "total": "Total: {value}",
+        "value": "Value: {value}",
+        "expired": "Expired on {date}",
+        "ends": "Ends on {date}",
+        "at": "Due: {when}",
+        "note": "Note: {note}",
+        "noNote": "no note",
+        "stale": "No update since {date}"
+      }
     }
   },
   "validation": {
@@ -393,6 +428,21 @@
       "sourceLabel": "Source for captured leads",
       "noSource": "— None —",
       "linkLabel": "Form link"
+    },
+    "assistantForm": {
+      "title": "Assistant",
+      "unavailable": "The assistant is unavailable in this environment.",
+      "status": "Status:",
+      "on": "Enabled",
+      "off": "Disabled",
+      "onlyManagers": "Only an owner or admin can change this setting.",
+      "description": "The assistant summarizes your company's tasks, projects, invoices, contracts, leads and tickets.",
+      "enable": "Enable assistant",
+      "chat": "Assistant chat",
+      "budget": "Monthly limit (US$)",
+      "spent": "Spent this month: US$ {spent} of US$ {budget}",
+      "save": "Save",
+      "saving": "Saving..."
     }
   },
   "auth": {
@@ -1104,6 +1154,37 @@
         "brandFollowed": "Following the client's Brand Kit.",
         "brandFlexible": "Free style (outside the brand standard by choice)."
       }
+    },
+    "entity": {
+      "title": "Assistant",
+      "model": "Model",
+      "unavailable": "Assistant unavailable.",
+      "thinking": "Thinking…",
+      "retry": "Try again",
+      "messageLabel": "Message to the assistant",
+      "send": "Send",
+      "clientIntro": "Ask about this client, or request a task or an email draft.",
+      "clientPlaceholder": "E.g.: which invoices are open?",
+      "taskCreated": "Task created.",
+      "taskDiscarded": "Task proposal discarded.",
+      "taskFailed": "Could not create the task: {message}",
+      "taskFailedRetry": "Could not create the task. Please try again.",
+      "taskProposal": "Task proposal",
+      "taskName": "Title",
+      "project": "Project",
+      "select": "Select",
+      "dueDate": "Due date",
+      "assignee": "Assignee",
+      "me": "Me",
+      "createTask": "Create task",
+      "discard": "Discard",
+      "emailDraft": "Email draft",
+      "to": "To:",
+      "subject": "Subject:",
+      "copy": "Copy",
+      "openInEmail": "Open in email",
+      "replyDraft": "Reply draft",
+      "useInReply": "Use in reply"
     }
   },
   "notifications": {
@@ -1894,6 +1975,18 @@
         "moveAndDelete": "Move and delete",
         "deleteGroup": "Delete group"
       }
+    },
+    "gantt": {
+      "empty": "Set dates on tasks or milestones to see the timeline.",
+      "adjustStart": "Adjust start",
+      "adjustEnd": "Adjust end",
+      "dependencies": "Dependencies",
+      "predecessors": "Predecessors",
+      "noDependencies": "No dependencies yet.",
+      "addPredecessor": "Add predecessor",
+      "select": "Select...",
+      "add": "Add",
+      "remove": "Remove dependency"
     }
   },
   "supportSeo": {
@@ -2474,7 +2567,9 @@
         "statBillableValue": "Billable value",
         "byProject": "By project",
         "byPerson": "By person"
-      }
+      },
+      "noSource": "No source",
+      "noCategory": "No category"
     },
     "activities": {
       "title": "Activities",

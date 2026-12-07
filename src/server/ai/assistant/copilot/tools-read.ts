@@ -9,7 +9,7 @@ import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
 } from "@/lib/constants"
-import { APP_TIME_ZONE, todayIso } from "@/lib/format"
+import { todayIso } from "@/lib/format"
 import { sanitizeSearchTerm } from "@/lib/search"
 import { addDaysIso, startOfDayUtc, todayInZone } from "@/lib/timezone"
 import { formatBrandKitForPrompt } from "@/lib/validations/brand-kit"
@@ -59,8 +59,8 @@ export function buildCopilotReadTools(ctx: CopilotContext): ToolSet {
         "Resumo do dia (o mesmo cartão Hoje): itens que pedem atenção hoje, com link. Use para 'o que preciso fazer hoje?'.",
       inputSchema: noInput,
       execute: async () => {
-        // O Hoje fecha o dia no fuso do app (cache e sinais usam a mesma data).
-        const today = todayIso(new Date(), APP_TIME_ZONE)
+        // Mesmo dia do cartão Hoje: o fuso da pessoa (cache e sinais).
+        const today = todayIso(new Date(), tz)
         const cached = await getCachedBriefing({
           tenantId,
           userId,
@@ -88,6 +88,7 @@ export function buildCopilotReadTools(ctx: CopilotContext): ToolSet {
           userId,
           role,
           today,
+          timeZone: tz,
         })
         return {
           date: today,

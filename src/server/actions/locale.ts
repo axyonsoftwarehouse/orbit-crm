@@ -20,7 +20,7 @@ export async function setGuestLocaleAction(locale: Locale): Promise<void> {
   })
 }
 
-/** Atualiza o idioma do usuário logado (ex.: seletor no cabeçalho do portal). */
+/** Atualiza o idioma do usuário logado (seletor no cabeçalho do app e do portal). */
 export async function setUserLocaleAction(locale: Locale): Promise<void> {
   if (!(LOCALES as readonly string[]).includes(locale)) return
   const store = await cookies()
@@ -34,5 +34,5 @@ export async function setUserLocaleAction(locale: Locale): Promise<void> {
 
   const supabase = await createClient()
   await supabase.from("profiles").update({ locale }).eq("id", user.id)
-  revalidatePath("/portal", "layout")
+  revalidatePath("/", "layout")
 }

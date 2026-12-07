@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useTransition } from "react"
 import { useTranslations } from "next-intl"
-import { LogOut, ShieldCheck } from "lucide-react"
+import { Languages, LogOut, ShieldCheck } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -32,6 +32,8 @@ export function UserMenu({
 }) {
   const t = useTranslations("nav")
   const tc = useTranslations("common")
+  const ts = useTranslations("settings.tabs")
+  const tl = useTranslations("auth.language")
   const [isPending, startTransition] = useTransition()
 
   return (
@@ -63,6 +65,12 @@ export function UserMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          render={<Link href="/app/configuracoes?tab=perfil" />}
+        >
+          <Languages className="size-4" />
+          {ts("perfil")} · {tl("label")}
+        </DropdownMenuItem>
         {profile?.is_super_admin ? (
           <DropdownMenuItem render={<Link href="/plataforma" />}>
             <ShieldCheck className="size-4" />

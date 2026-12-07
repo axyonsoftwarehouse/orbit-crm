@@ -96,7 +96,7 @@ export function buildProductivity(
 
 export type LeadConversionRow = {
   sourceId: string | null
-  source: string
+  source: string | null
   total: number
   won: number
   lost: number
@@ -121,7 +121,7 @@ export function buildLeadConversionBySource(
     const key = sourceId ?? "__none"
     const row = groups.get(key) ?? {
       sourceId,
-      source: lead.source?.name ?? "Sem origem",
+      source: lead.source?.name ?? null,
       total: 0,
       won: 0,
       lost: 0,

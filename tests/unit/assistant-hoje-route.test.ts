@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
     role: "member" | "admin" | "owner"
   } | null,
   profile: { full_name: "Ana" } as { full_name: string | null } | null,
+  locale: "pt-BR",
   enabled: true,
   configured: true,
   rateLimit: "allowed" as "allowed" | "limited" | "unavailable",
@@ -45,6 +46,10 @@ const {
   loggerError: vi.fn(),
 }))
 
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => state.locale,
+  getTimeZone: async () => "America/Sao_Paulo",
+}))
 vi.mock("@/lib/auth", () => ({
   getUser: async () => state.user,
   getProfile: async () => state.profile,
@@ -196,6 +201,7 @@ describe("POST /api/ai/hoje", () => {
     state.user = { id: "u1" }
     state.membership = { tenantId: "t1", role: "member" }
     state.profile = { full_name: "Ana" }
+    state.locale = "pt-BR"
     state.enabled = true
     state.configured = true
     state.rateLimit = "allowed"
@@ -397,6 +403,23 @@ describe("POST /api/ai/hoje", () => {
       briefingId: "b1",
       source: "ai",
     })
+  })
+
+  it("idioma diferente do cache gera de novo, no idioma da pessoa", async () => {
+    getCachedBriefingMock.mockResolvedValue(cachedRow())
+    state.locale = "de-DE"
+
+    const res = await POST(request({}))
+
+    expect(res.status).toBe(200)
+    expect(generateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: "de-DE" }),
+    )
+    expect(upsertBriefingMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({ locale: "de-DE" }),
+      }),
+    )
   })
 
   it("sem chave de IA → 200 com fallback", async () => {

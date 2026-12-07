@@ -1,15 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { TodaySignalKind } from "@/lib/ai/today"
-import {
-  TASK_STATUSES,
-  TICKET_PRIORITIES,
-  TICKET_STATUSES,
-} from "@/lib/constants"
 import type { Role } from "@/lib/constants"
 import type { Database } from "@/lib/database.types"
 import { addDaysIso, formatDate, formatMoney, todayIso } from "@/lib/format"
 import { endOfTodayUtc, formatNextStep } from "@/lib/lead-activity"
+import type { Locale } from "@/lib/user-prefs"
 import { listOpenNextSteps } from "@/server/queries/lead-next-steps"
+import { nextStepPhrases, statusTexts, todayTexts } from "./texts"
 
 export const SIGNAL_LIMIT = 12
 export const SIGNAL_ROW_LIMIT = 20
@@ -33,6 +30,8 @@ type Context = {
   tenantId: string
   userId: string
   today: string
+  locale?: Locale
+  timeZone?: string
 }
 
 type TaskRow = {
@@ -88,16 +87,16 @@ function daysBetween(fromIso: string, toIso: string) {
   return Math.round((to - from) / DAY_MS)
 }
 
-function labelOf(map: Record<number, { label: string }>, value: number) {
-  return map[value]?.label ?? String(value)
-}
-
 async function collectTasks({
   supabase,
   tenantId,
   userId,
   today,
+  locale,
+  timeZone,
 }: Context): Promise<TodaySignal[]> {
+  const t = todayTexts(locale)
+  const status = statusTexts(locale)
   const { data, error } = await supabase
     .from("tasks")
     .select("id, name, status, priority, due_date, project:projects(name)")
@@ -120,11 +119,11 @@ async function collectTasks({
       return {
         id: `task:${row.id}`,
         kind: "task",
-        title: `Tarefa: ${row.name}`,
+        title: t("task", { name: row.name }),
         facts: [
-          `Vence em ${formatDate(row.due_date)}`,
-          `Projeto: ${row.project?.name ?? "—"}`,
-          `Status: ${labelOf(TASK_STATUSES, row.status)}`,
+          t("due", { date: formatDate(row.due_date, timeZone, locale) }),
+          t("project", { name: row.project?.name ?? "—" }),
+          t("status", { label: status("task", row.status) }),
         ],
         severity,
         url: `/app/tarefas/${row.id}`,
@@ -137,7 +136,8 @@ async function collectProjects(
   context: Context,
   isManager: boolean,
 ): Promise<TodaySignal[]> {
-  const { supabase, tenantId, userId, today } = context
+  const { supabase, tenantId, userId, today, locale, timeZone } = context
+  const t = todayTexts(locale)
 
   let projectIds: string[] | null = null
   if (!isManager) {
@@ -173,11 +173,11 @@ async function collectProjects(
       return {
         id: `project:${row.id}`,
         kind: "project",
-        title: `Projeto: ${row.name}`,
+        title: t("project", { name: row.name }),
         facts: [
-          `Prazo: ${formatDate(row.deadline)}`,
-          `Progresso: ${row.progress}%`,
-          `Cliente: ${row.company?.name ?? "—"}`,
+          t("deadline", { date: formatDate(row.deadline, timeZone, locale) }),
+          t("progress", { value: String(row.progress) }),
+          t("client", { name: row.company?.name ?? "—" }),
         ],
         severity,
         url: `/app/projetos/${row.id}`,
@@ -190,7 +190,10 @@ async function collectInvoices({
   supabase,
   tenantId,
   today,
+  locale,
+  timeZone,
 }: Context): Promise<TodaySignal[]> {
+  const t = todayTexts(locale)
   const { data, error } = await supabase
     .from("invoices")
     .select(
@@ -212,11 +215,11 @@ async function collectInvoices({
       return {
         id: `invoice:${row.id}`,
         kind: "invoice",
-        title: `Fatura ${row.formatted_number}`,
+        title: t("invoice", { number: row.formatted_number }),
         facts: [
-          `Vence em ${formatDate(row.due_date)}`,
-          `Total: ${formatMoney(row.total, row.currency)}`,
-          `Cliente: ${row.company?.name ?? "—"}`,
+          t("due", { date: formatDate(row.due_date, timeZone, locale) }),
+          t("total", { value: formatMoney(row.total, row.currency, locale) }),
+          t("client", { name: row.company?.name ?? "—" }),
         ],
         severity,
         url: `/app/faturas/${row.id}`,
@@ -229,7 +232,10 @@ async function collectContracts({
   supabase,
   tenantId,
   today,
+  locale,
+  timeZone,
 }: Context): Promise<TodaySignal[]> {
+  const t = todayTexts(locale)
   const { data, error } = await supabase
     .from("contracts")
     .select("id, title, status, value, end_date")
@@ -249,12 +255,12 @@ async function collectContracts({
       return {
         id: `contract:${row.id}`,
         kind: "contract",
-        title: `Contrato: ${row.title}`,
+        title: t("contract", { name: row.title }),
         facts: [
           days < 0
-            ? `Venceu em ${formatDate(row.end_date)}`
-            : `Termina em ${formatDate(row.end_date)}`,
-          `Valor: ${formatMoney(row.value)}`,
+            ? t("expired", { date: formatDate(row.end_date, timeZone, locale) })
+            : t("ends", { date: formatDate(row.end_date, timeZone, locale) }),
+          t("value", { value: formatMoney(row.value, undefined, locale) }),
         ],
         // Vencido é urgente, mas com teto: muitos contratos antigos não podem
         // empurrar as renovações que estão chegando.
@@ -267,11 +273,13 @@ async function collectContracts({
 }
 
 async function collectLeads(
-  { supabase, tenantId, userId, today }: Context,
+  { supabase, tenantId, userId, today, locale, timeZone }: Context,
   isManager: boolean,
 ): Promise<TodaySignal[]> {
+  const t = todayTexts(locale)
+  const phrases = nextStepPhrases(locale)
   const steps = await listOpenNextSteps(tenantId, {
-    untilIso: endOfTodayUtc(),
+    untilIso: endOfTodayUtc(new Date(), timeZone),
     client: supabase,
   })
 
@@ -279,14 +287,22 @@ async function collectLeads(
     .filter((step) => isManager || step.owner_id === userId)
     .slice(0, SIGNAL_ROW_LIMIT)
     .map((step): TodaySignal => {
-      const late = todayIso(new Date(step.next_step_at)) < today
+      const late = todayIso(new Date(step.next_step_at), timeZone) < today
       return {
         id: `lead:${step.id}`,
         kind: "lead",
-        title: `Próximo passo: ${step.lead_name}`,
+        title: t("lead", { name: step.lead_name }),
         facts: [
-          `Para ${formatNextStep(step.next_step_at)}`,
-          `Nota: ${step.next_step_note ?? "sem nota"}`,
+          t("at", {
+            when: formatNextStep(
+              step.next_step_at,
+              new Date(),
+              timeZone,
+              locale,
+              phrases,
+            ),
+          }),
+          t("note", { note: step.next_step_note ?? t("noNote") }),
         ],
         severity: late ? 88 : 84,
         url: `/app/leads/${step.lead_id}`,
@@ -295,9 +311,11 @@ async function collectLeads(
 }
 
 async function collectTickets(
-  { supabase, tenantId, userId, today }: Context,
+  { supabase, tenantId, userId, today, locale, timeZone }: Context,
   isManager: boolean,
 ): Promise<TodaySignal[]> {
+  const t = todayTexts(locale)
+  const status = statusTexts(locale)
   let query = supabase
     .from("tickets")
     .select(
@@ -320,11 +338,11 @@ async function collectTickets(
   return ((data ?? []) as unknown as TicketRow[]).map((row): TodaySignal => ({
     id: `ticket:${row.id}`,
     kind: "ticket",
-    title: `Ticket ${row.formatted_number}: ${row.subject}`,
+    title: t("ticket", { number: row.formatted_number, name: row.subject }),
     facts: [
-      `Status: ${labelOf(TICKET_STATUSES, row.status)}`,
-      `Prioridade: ${labelOf(TICKET_PRIORITIES, row.priority)}`,
-      `Sem atualização desde ${formatDate(row.updated_at)}`,
+      t("status", { label: status("ticket", row.status) }),
+      t("priority", { label: status("ticketPriority", row.priority) }),
+      t("stale", { date: formatDate(row.updated_at, timeZone, locale) }),
     ],
     severity: 60 + row.priority,
     url: `/app/tickets/${row.id}`,
@@ -342,6 +360,8 @@ export async function collectTodaySignals(input: {
   userId: string
   role: Role
   today: string
+  locale?: Locale
+  timeZone?: string
 }): Promise<TodaySignal[]> {
   const context: Context = input
   const isManager = input.role === "owner" || input.role === "admin"

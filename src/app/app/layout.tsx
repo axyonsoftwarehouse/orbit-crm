@@ -14,6 +14,7 @@ import { ServiceWorkerRegister } from "@/components/app/service-worker-register"
 import { NewMenu } from "@/components/app/new-menu"
 import { UserMenu } from "@/components/app/user-menu"
 import { NotificationsBell } from "@/components/app/notifications-bell"
+import { PortalLanguageSwitcher as LanguageSwitcher } from "@/components/portal/portal-language-switcher"
 import { GuidedTourButton } from "@/components/app/guided-tour-button"
 import { listNotifications, unreadCount } from "@/server/queries/notifications"
 import { getActiveTenant } from "@/lib/tenant"
@@ -117,6 +118,9 @@ export default async function AppLayout({
                 notifications={notifications}
                 unread={unread}
               />
+            </div>
+            <div className="hidden lg:block">
+              <LanguageSwitcher />
             </div>
             <ThemeToggle />
             <UserMenu profile={profile} email={user.email ?? null} />

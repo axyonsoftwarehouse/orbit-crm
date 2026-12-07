@@ -21,6 +21,7 @@ const {
 }))
 
 vi.mock("next-intl/server", () => ({
+  getLocale: async () => "pt-BR",
   getTimeZone: async () => "America/Sao_Paulo",
 }))
 vi.mock("@/lib/supabase/server", () => ({
@@ -146,7 +147,7 @@ describe("TodayCard", () => {
     })
     expect(initial?.items.map((item) => item.signalId)).toEqual(["signal-2"])
     expect(collectTodaySignalsMock).not.toHaveBeenCalled()
-    expect(element.key).toBe(`t1:${todayIso()}:member`)
+    expect(element.key).toBe(`t1:${todayIso()}:member:pt-BR`)
   })
 
   it("cache de outro papel não é usado e cai no fallback dos sinais", async () => {
@@ -156,14 +157,14 @@ describe("TodayCard", () => {
     const { element, initial } = await renderCard()
 
     expect(listDismissedItemKeysMock).not.toHaveBeenCalled()
-    expect(buildFallbackBriefingMock).toHaveBeenCalledWith([signal])
+    expect(buildFallbackBriefingMock).toHaveBeenCalledWith([signal], "pt-BR")
     expect(initial).toMatchObject({
       briefingId: null,
       source: "fallback",
       summary: fallbackBriefing.summary,
       items: fallbackBriefing.items,
     })
-    expect(element.key).toBe(`t1:${todayIso()}:member`)
+    expect(element.key).toBe(`t1:${todayIso()}:member:pt-BR`)
   })
 
   it("sem cache entrega o fallback determinístico sem briefingId", async () => {
@@ -171,7 +172,7 @@ describe("TodayCard", () => {
 
     const { element, initial } = await renderCard()
 
-    expect(buildFallbackBriefingMock).toHaveBeenCalledWith([signal])
+    expect(buildFallbackBriefingMock).toHaveBeenCalledWith([signal], "pt-BR")
     expect(listDismissedItemKeysMock).not.toHaveBeenCalled()
     expect(initial).toMatchObject({
       briefingId: null,
@@ -180,7 +181,7 @@ describe("TodayCard", () => {
       items: fallbackBriefing.items,
       generatedAt: expect.any(String),
     })
-    expect(element.key).toBe(`t1:${todayIso()}:member`)
+    expect(element.key).toBe(`t1:${todayIso()}:member:pt-BR`)
   })
 
   it("falha na coleta entrega initial nulo e registra o erro", async () => {

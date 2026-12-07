@@ -113,7 +113,7 @@ describe("getToday", () => {
     url: "/app/faturas/1",
   }
 
-  it("usa o briefing em cache, filtrado pelo papel, e o dia do app", async () => {
+  it("usa o briefing em cache, filtrado pelo papel, e o dia no fuso da pessoa", async () => {
     getCachedBriefing.mockResolvedValue({
       payload: { summary: "1 item pede atenção hoje.", items: [item] },
     })
@@ -127,7 +127,7 @@ describe("getToday", () => {
     )
     expect(getCachedBriefing).toHaveBeenCalledWith(
       expect.objectContaining({
-        date: "2026-12-03",
+        date: "2026-12-04",
         tenantId: "t1",
         userId: "u1",
       }),
@@ -150,7 +150,7 @@ describe("getToday", () => {
     ])
     const result = await run(createSupabaseMock(), "getToday")
     expect(collectTodaySignals).toHaveBeenCalledWith(
-      expect.objectContaining({ role: "admin", today: "2026-12-03" }),
+      expect.objectContaining({ role: "admin", today: "2026-12-04" }),
     )
     expect(result.items[0]).toMatchObject({ url: "/app/tarefas/1" })
   })

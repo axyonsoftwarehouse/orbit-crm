@@ -6,6 +6,7 @@ import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai"
+import { useTranslations } from "next-intl"
 import { Send, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,12 +21,6 @@ import {
   type AssistantMember,
   type AssistantProject,
 } from "./task-proposal-card"
-
-function taskResultText(output: ProposeTaskOutput): string {
-  if (output.status === "created") return "Tarefa criada."
-  if (output.status === "discarded") return "Proposta de tarefa descartada."
-  return `Não foi possível criar a tarefa: ${output.message}`
-}
 
 /** Mostra o cartão e avisa uma única vez que ele foi exibido. */
 function Shown({
@@ -70,6 +65,14 @@ export function EntityAssistant({
   tasks?: AssistantTaskContext
   defaultModel: AssistantModelId
 }) {
+  const t = useTranslations("copilot.entity")
+
+  function taskResultText(output: ProposeTaskOutput): string {
+    if (output.status === "created") return t("taskCreated")
+    if (output.status === "discarded") return t("taskDiscarded")
+    return t("taskFailed", { message: output.message })
+  }
+
   const [input, setInput] = useState("")
   const [model, setModel] = useState<AssistantModelId>(defaultModel)
   const modelRef = useRef<AssistantModelId>(defaultModel)
@@ -102,13 +105,13 @@ export function EntityAssistant({
       <CardHeader className="flex-row items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="size-4" />
-          Assistente
+          {t("title")}
         </CardTitle>
         {enabled ? (
           <label className="flex items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Modelo</span>
+            <span className="text-muted-foreground">{t("model")}</span>
             <select
-              aria-label="Modelo"
+              aria-label={t("model")}
               value={model}
               disabled={busy}
               onChange={(event) =>
@@ -127,9 +130,7 @@ export function EntityAssistant({
       </CardHeader>
       <CardContent className="space-y-3">
         {!enabled ? (
-          <p className="text-muted-foreground text-sm">
-            Assistente indisponível.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("unavailable")}</p>
         ) : (
           <>
             <div className="max-h-[28rem] space-y-3 overflow-y-auto">
@@ -239,7 +240,7 @@ export function EntityAssistant({
                 </div>
               ))}
               {busy && (
-                <p className="text-muted-foreground text-sm">Pensando…</p>
+                <p className="text-muted-foreground text-sm">{t("thinking")}</p>
               )}
             </div>
 
@@ -252,7 +253,7 @@ export function EntityAssistant({
                   variant="outline"
                   onClick={() => regenerate()}
                 >
-                  Tentar novamente
+                  {t("retry")}
                 </Button>
               </div>
             )}
@@ -266,13 +267,13 @@ export function EntityAssistant({
                 }}
                 placeholder={placeholder}
                 rows={2}
-                aria-label="Mensagem para o assistente"
+                aria-label={t("messageLabel")}
               />
               <Button
                 type="submit"
                 size="icon"
                 disabled={busy || !input.trim()}
-                aria-label="Enviar"
+                aria-label={t("send")}
               >
                 <Send />
               </Button>

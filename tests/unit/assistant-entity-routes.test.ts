@@ -20,6 +20,7 @@ const usageState = vi.hoisted(() => ({
 }))
 const { recordUsageMock } = vi.hoisted(() => ({ recordUsageMock: vi.fn() }))
 
+vi.mock("next-intl/server", () => ({ getLocale: async () => "pt-BR" }))
 vi.mock("@/lib/auth", () => ({
   getUser: async () => ({ id: "u1" }),
   getProfile: async () => ({ full_name: "Ana" }),
