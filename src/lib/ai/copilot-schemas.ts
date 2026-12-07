@@ -78,6 +78,22 @@ export type ProposeCalendarEventInput = z.infer<
   typeof proposeCalendarEventInputSchema
 >
 
+export const proposeSocialPostInputSchema = z.object({
+  company_id: z.string().uuid(),
+  content: z.string().trim().min(1, "Escreva o texto do post").max(3000),
+  target_ids: z
+    .array(z.string().uuid())
+    .min(1, "Escolha ao menos uma conta social")
+    .max(10),
+  requires_approval: z.boolean().optional(),
+  brand_asset_id: z.string().uuid().optional(),
+  follow_brand_kit: z.boolean().optional(),
+})
+
+export type ProposeSocialPostInput = z.infer<
+  typeof proposeSocialPostInputSchema
+>
+
 /** Resultado de um cartão, gravado pela server action (nunca pelo modelo). */
 export const cardOutputSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("done"), id: z.string(), url: z.string() }),
@@ -93,6 +109,7 @@ export const CARD_TOOL_NAMES = [
   "proposeLeadStatusChange",
   "proposeTask",
   "proposeCalendarEvent",
+  "proposeSocialPost",
 ] as const
 
 export type CardToolName = (typeof CARD_TOOL_NAMES)[number]

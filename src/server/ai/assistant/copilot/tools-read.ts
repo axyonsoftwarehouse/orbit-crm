@@ -12,6 +12,7 @@ import {
 import { APP_TIME_ZONE, todayIso } from "@/lib/format"
 import { sanitizeSearchTerm } from "@/lib/search"
 import { addDaysIso, startOfDayUtc, todayInZone } from "@/lib/timezone"
+import { formatBrandKitForPrompt } from "@/lib/validations/brand-kit"
 import { getCachedBriefing } from "@/server/queries/assistant-briefings"
 import { listOpenNextSteps } from "@/server/queries/lead-next-steps"
 import { limitBriefingForRole } from "../tenant/briefing"
@@ -749,6 +750,88 @@ export function buildCopilotReadTools(ctx: CopilotContext): ToolSet {
           faqs: result.faqs.map((f) => ({
             question: f.question,
             answer: clip(f.answer),
+          })),
+        }
+      },
+    }),
+
+    getClientBrandKit: tool({
+      description:
+        "Lê o Kit de Marca (cores, tom de voz, estilo visual, público-alvo, diretrizes e se deve seguir o padrão), as mídias/referências da biblioteca e as contas sociais conectadas de um cliente. Use antes de propor um post social ou campanha.",
+      inputSchema: z.object({ company_id: idInput }),
+      execute: async ({ company_id }) => {
+        const [company, kit, assets, accounts] = await Promise.all([
+          supabase
+            .from("companies")
+            .select("id, name")
+            .eq("tenant_id", tenantId)
+            .eq("id", company_id)
+            .is("deleted_at", null)
+            .maybeSingle(),
+          supabase
+            .from("company_brand_kits")
+            .select(
+              "enforce_brand, primary_color, secondary_color, accent_color, tone_of_voice, visual_style, audience, guidelines",
+            )
+            .eq("tenant_id", tenantId)
+            .eq("company_id", company_id)
+            .maybeSingle(),
+          supabase
+            .from("company_brand_assets")
+            .select("id, kind, title, note, file_name, mime_type, is_reference")
+            .eq("tenant_id", tenantId)
+            .eq("company_id", company_id)
+            .order("is_reference", { ascending: false })
+            .order("created_at", { ascending: false })
+            .limit(ROW_LIMIT),
+          supabase
+            .from("social_accounts")
+            .select("id, provider, display_name, company_id")
+            .eq("tenant_id", tenantId)
+            .is("deleted_at", null)
+            .or(`company_id.eq.${company_id},company_id.is.null`)
+            .order("display_name", { ascending: true })
+            .limit(ROW_LIMIT),
+        ])
+
+        for (const result of [company, kit, assets, accounts]) {
+          if (result.error) return fail("getClientBrandKit", result.error)
+        }
+        if (!company.data) return { company: null }
+
+        const assetRows = assets.data ?? []
+        const brief = formatBrandKitForPrompt(
+          kit.data ?? null,
+          assetRows.map((a) => ({
+            kind: a.kind === "video" ? "video" : "image",
+            title: a.title,
+            note: a.note,
+            is_reference: a.is_reference,
+          })),
+        )
+
+        return {
+          company: {
+            id: company.data.id,
+            name: company.data.name,
+            url: copilotUrl("company", company_id),
+          },
+          brandKit: kit.data ?? null,
+          brandBrief: brief,
+          assets: assetRows.map((a) => ({
+            id: a.id,
+            kind: a.kind,
+            title: a.title,
+            file_name: a.file_name,
+            mime_type: a.mime_type,
+            is_reference: a.is_reference,
+            note: a.note,
+          })),
+          socialAccounts: (accounts.data ?? []).map((acc) => ({
+            id: acc.id,
+            provider: acc.provider,
+            display_name: acc.display_name,
+            scope: acc.company_id ? "client" : "agency",
           })),
         }
       },

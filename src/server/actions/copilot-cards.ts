@@ -20,9 +20,15 @@ import {
   proposeLeadActivityInputSchema,
   proposeLeadInputSchema,
   proposeLeadStatusChangeInputSchema,
+  proposeSocialPostInputSchema,
   type CardOutput,
   type CardToolName,
 } from "@/lib/ai/copilot-schemas"
+import { dbError } from "@/lib/db-error"
+import { validatePostTargets } from "@/lib/social-accounts"
+import { resolveRequiresApproval } from "@/lib/social-approval"
+import { sanitizeFileName, socialMediaFolder } from "@/lib/storage-paths"
+import { getSocialSettings } from "@/server/queries/social"
 import { claimToolCall, finishToolCall } from "@/server/assistant/tool-calls"
 import { copilotUrl } from "@/server/ai/assistant/copilot/links"
 import { insertCalendarEvent } from "@/server/calendar/insert-event"
@@ -455,6 +461,147 @@ export async function confirmCalendarEventAction(
       }
     },
     () => ["/app/calendario"],
+  )
+}
+
+export async function confirmSocialPostAction(
+  input: CardActionInput,
+): Promise<CardOutput> {
+  return runCard(
+    "proposeSocialPost",
+    input,
+    parseWith(proposeSocialPostInputSchema),
+    async ({ supabase, tenantId, userId, t }, post) => {
+      const limit = await checkPlanLimit(tenantId, "social_posts_month")
+      if (!limit.ok) {
+        return { error: limit.message ?? t("planLimitReached") }
+      }
+
+      if (
+        !(await existsInTenant(
+          supabase,
+          "companies",
+          post.company_id,
+          tenantId,
+        ))
+      ) {
+        return { error: t("copilot.clientNotFound") }
+      }
+
+      const targetIds = [...new Set(post.target_ids)]
+      const { data: accounts, error: accError } = await supabase
+        .from("social_accounts")
+        .select("id, company_id")
+        .eq("tenant_id", tenantId)
+        .is("deleted_at", null)
+        .in("id", targetIds)
+      if (accError)
+        return dbError("social_accounts", accError, t("operationFailed"))
+
+      const validated = validatePostTargets(
+        targetIds,
+        accounts ?? [],
+        post.company_id,
+      )
+      if (!validated.ok) {
+        return {
+          error:
+            validated.reason === "other_company"
+              ? t("social.targetsOtherCompany")
+              : t("social.targetsInvalid"),
+        }
+      }
+
+      const settings = await getSocialSettings(tenantId)
+      const requiresApproval = resolveRequiresApproval(
+        settings.approval_required,
+        post.requires_approval ?? false,
+      )
+
+      const { data: created, error } = await supabase
+        .from("social_posts")
+        .insert({
+          tenant_id: tenantId,
+          company_id: post.company_id,
+          content: post.content.trim(),
+          requires_approval: requiresApproval,
+          status: requiresApproval ? "draft" : "approved",
+          created_by: userId,
+        })
+        .select("id")
+        .single()
+      if (error || !created) {
+        return dbError("social_posts", error, t("operationFailed"))
+      }
+
+      const { error: targetsError } = await supabase
+        .from("social_post_targets")
+        .insert(
+          targetIds.map((accountId) => ({
+            tenant_id: tenantId,
+            post_id: created.id,
+            account_id: accountId,
+          })),
+        )
+      if (targetsError) {
+        return dbError(
+          "social_post_targets",
+          targetsError,
+          t("operationFailed"),
+        )
+      }
+
+      await supabase.from("social_post_events").insert({
+        tenant_id: tenantId,
+        post_id: created.id,
+        event: "created",
+        actor_id: userId,
+        metadata: { source: "copilot" },
+      })
+
+      if (post.brand_asset_id) {
+        const { data: asset } = await supabase
+          .from("company_brand_assets")
+          .select("id, storage_path, file_name, mime_type, size_bytes")
+          .eq("id", post.brand_asset_id)
+          .eq("tenant_id", tenantId)
+          .eq("company_id", post.company_id)
+          .maybeSingle()
+
+        if (asset) {
+          const downloaded = await supabase.storage
+            .from("brand_assets")
+            .download(asset.storage_path)
+          if (!downloaded.error && downloaded.data) {
+            const destPath = `${socialMediaFolder(tenantId, created.id)}${crypto.randomUUID()}-${sanitizeFileName(asset.file_name)}`
+            const uploaded = await supabase.storage
+              .from("social_media")
+              .upload(destPath, downloaded.data, {
+                contentType: asset.mime_type ?? undefined,
+                upsert: false,
+              })
+            if (!uploaded.error) {
+              await supabase.from("social_media").insert({
+                tenant_id: tenantId,
+                post_id: created.id,
+                storage_path: destPath,
+                file_name: asset.file_name,
+                mime_type: asset.mime_type,
+                size_bytes: asset.size_bytes,
+                created_by: userId,
+              })
+            } else {
+              logger.warn("copilot.social_asset_copy_failed", {
+                asset_id: asset.id,
+              })
+            }
+          }
+        }
+      }
+
+      return { id: created.id, url: copilotUrl("social", created.id) }
+    },
+    (id) => ["/app/social", `/app/social/${id}`],
   )
 }
 

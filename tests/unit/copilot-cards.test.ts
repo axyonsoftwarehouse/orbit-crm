@@ -37,6 +37,9 @@ vi.mock("@/server/queries/user-prefs", () => ({
 vi.mock("@/server/tasks/insert-task", () => ({
   insertTask: vi.fn(async () => ({ id: "task-9" })),
 }))
+vi.mock("@/server/queries/social", () => ({
+  getSocialSettings: vi.fn(async () => ({ approval_required: false })),
+}))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -51,6 +54,7 @@ import {
   confirmLeadAction,
   confirmLeadActivityAction,
   confirmLeadStatusAction,
+  confirmSocialPostAction,
   confirmTaskAction,
   discardCardAction,
 } from "@/server/actions/copilot-cards"
@@ -629,10 +633,115 @@ describe("cartões do Copiloto", () => {
       expect(writes(mock, "leads", "insert")).toHaveLength(0)
     })
   })
+
+  describe("confirmSocialPostAction", () => {
+    it("cria post social com contas válidas e retorna link /app/social/<id>", async () => {
+      const ACCOUNT = "99999999-9999-4999-8999-999999999999"
+      const rows = new Map<string, { status: string; result: unknown }>()
+      let parts: Record<string, unknown>[] = [
+        {
+          type: "tool-proposeSocialPost",
+          toolCallId: "call-1",
+          state: "input-available",
+          input: {},
+        },
+      ]
+      const mock = createSupabaseMock({
+        assistant_messages: (calls) => {
+          const update = calls.find((c) => c.method === "update")
+          if (update) {
+            parts = (update.args[0] as { parts: typeof parts }).parts
+            return { data: null, error: null }
+          }
+          return { data: { id: "msg-1", parts }, error: null }
+        },
+        assistant_tool_calls: (calls) => {
+          if (calls.find((c) => c.method === "insert")) {
+            rows.set("call-1", { status: "pending", result: null })
+            return { data: null, error: null }
+          }
+          if (calls.find((c) => c.method === "update")) {
+            return { data: [{ tool_call_id: "call-1" }], error: null }
+          }
+          return { data: rows.get("call-1") ?? null, error: null }
+        },
+        companies: { data: { id: COMPANY }, error: null },
+        social_accounts: {
+          data: [{ id: ACCOUNT, company_id: COMPANY }],
+          error: null,
+        },
+        social_posts: { data: { id: "post-1" }, error: null },
+        social_post_targets: { data: null, error: null },
+        social_post_events: { data: null, error: null },
+        assistant_feedback: { data: null, error: null },
+      })
+      state.supabase = mock.client
+
+      const result = await confirmSocialPostAction({
+        ...ids,
+        fields: {
+          company_id: COMPANY,
+          content: "Lançamento da campanha de verão!",
+          target_ids: [ACCOUNT],
+          requires_approval: true,
+        },
+      })
+
+      expect(result).toEqual({
+        status: "done",
+        id: "post-1",
+        url: "/app/social/post-1",
+      })
+      expect(writes(mock, "social_posts", "insert")).toHaveLength(1)
+      expect(writes(mock, "social_post_targets", "insert")).toHaveLength(1)
+    })
+
+    it("rejeita conta social pertencente a outro cliente", async () => {
+      const ACCOUNT = "99999999-9999-4999-8999-999999999999"
+      const OTHER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      const { mock } = setup("proposeSocialPost")
+      const mockWithAccounts = createSupabaseMock({
+        assistant_messages: {
+          data: {
+            id: "msg-1",
+            parts: [
+              {
+                type: "tool-proposeSocialPost",
+                toolCallId: "call-1",
+                state: "input-available",
+                input: {},
+              },
+            ],
+          },
+          error: null,
+        },
+        assistant_tool_calls: { data: null, error: null },
+        companies: { data: { id: COMPANY }, error: null },
+        social_accounts: {
+          data: [{ id: ACCOUNT, company_id: OTHER }],
+          error: null,
+        },
+      })
+      state.supabase = mockWithAccounts.client
+      expect(mock).toBeDefined()
+
+      const result = await confirmSocialPostAction({
+        ...ids,
+        fields: {
+          company_id: COMPANY,
+          content: "Post teste",
+          target_ids: [ACCOUNT],
+        },
+      })
+
+      expect(result.status).toBe("error")
+      expect(writes(mockWithAccounts, "social_posts", "insert")).toHaveLength(0)
+    })
+  })
 })
 
 describe("ferramentas de cartão", () => {
-  it("cinco cartões sem execute, com saída validada", async () => {
+  it("seis cartões sem execute, com saída validada", async () => {
     const { buildCopilotCardTools } =
       await import("@/server/ai/assistant/copilot/tools-cards")
     const tools = buildCopilotCardTools()
@@ -642,6 +751,7 @@ describe("ferramentas de cartão", () => {
       "proposeLead",
       "proposeLeadActivity",
       "proposeLeadStatusChange",
+      "proposeSocialPost",
       "proposeTask",
     ])
     for (const tool of Object.values(tools)) {
@@ -665,6 +775,8 @@ describe("ferramentas de cartão", () => {
         "proposeLead",
         "proposeTask",
         "proposeCalendarEvent",
+        "proposeSocialPost",
+        "getClientBrandKit",
         "draftEmail",
         "listTasks",
       ]),

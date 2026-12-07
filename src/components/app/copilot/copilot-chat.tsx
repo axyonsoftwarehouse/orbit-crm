@@ -22,6 +22,7 @@ import type { CardBaseProps } from "./cards/card-frame"
 import { LeadActivityCard } from "./cards/lead-activity-card"
 import { LeadCard } from "./cards/lead-card"
 import { LeadStatusCard } from "./cards/lead-status-card"
+import { SocialPostCard } from "./cards/social-post-card"
 import { TaskCard } from "./cards/task-card"
 import { ListenButton } from "./listen-button"
 import { SafeText } from "./safe-text"
@@ -285,6 +286,15 @@ export function CopilotChat({
                     key={key}
                     input={part.input ?? {}}
                     {...cardProps("proposeCalendarEvent", message.id, part)}
+                  />
+                )
+              }
+              if (part.type === "tool-proposeSocialPost") {
+                return (
+                  <SocialPostCard
+                    key={key}
+                    input={part.input ?? {}}
+                    {...cardProps("proposeSocialPost", message.id, part)}
                   />
                 )
               }

@@ -56,3 +56,71 @@ export async function getCardLabelsAction(input: {
   ])
   return { leadName, statusName }
 }
+
+export type SocialPostCardLabels = {
+  companyName: string | null
+  accountNames: string[]
+  assetName: string | null
+}
+
+export async function getSocialPostCardLabelsAction(input: {
+  companyId?: string
+  targetIds?: string[]
+  brandAssetId?: string
+}): Promise<SocialPostCardLabels> {
+  const empty: SocialPostCardLabels = {
+    companyName: null,
+    accountNames: [],
+    assetName: null,
+  }
+  const companyId = idSchema.safeParse(input?.companyId)
+  const assetId = idSchema.safeParse(input?.brandAssetId)
+  const targetIds = (input?.targetIds ?? []).filter(
+    (id) => idSchema.safeParse(id).success,
+  )
+  if (!companyId.success && !assetId.success && targetIds.length === 0) {
+    return empty
+  }
+
+  const active = await getActiveMembership()
+  const user = active ? await getUser() : null
+  if (!active || !user) return empty
+
+  const supabase = await createClient()
+
+  const [companyRes, accountsRes, assetRes] = await Promise.all([
+    companyId.success
+      ? supabase
+          .from("companies")
+          .select("name")
+          .eq("id", companyId.data)
+          .eq("tenant_id", active.tenantId)
+          .is("deleted_at", null)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    targetIds.length > 0
+      ? supabase
+          .from("social_accounts")
+          .select("display_name, provider")
+          .eq("tenant_id", active.tenantId)
+          .is("deleted_at", null)
+          .in("id", targetIds)
+      : Promise.resolve({ data: [], error: null }),
+    assetId.success
+      ? supabase
+          .from("company_brand_assets")
+          .select("file_name")
+          .eq("id", assetId.data)
+          .eq("tenant_id", active.tenantId)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ])
+
+  return {
+    companyName: companyRes.data?.name ?? null,
+    accountNames: (accountsRes.data ?? []).map(
+      (a) => `${a.display_name} (${a.provider})`,
+    ),
+    assetName: assetRes.data?.file_name ?? null,
+  }
+}

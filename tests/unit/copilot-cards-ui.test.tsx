@@ -24,6 +24,7 @@ const actions = vi.hoisted(() => ({
   confirmLeadStatusAction: vi.fn(),
   confirmTaskAction: vi.fn(),
   confirmCalendarEventAction: vi.fn(),
+  confirmSocialPostAction: vi.fn(),
   discardCardAction: vi.fn(),
 }))
 
@@ -31,7 +32,14 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
 }))
 vi.mock("@/server/actions/copilot-cards", () => actions)
-const labels = vi.hoisted(() => ({ getCardLabelsAction: vi.fn() }))
+const labels = vi.hoisted(() => ({
+  getCardLabelsAction: vi.fn(),
+  getSocialPostCardLabelsAction: vi.fn(async () => ({
+    companyName: "Padaria Central",
+    accountNames: ["@padaria (instagram)"],
+    assetName: "banner.png",
+  })),
+}))
 vi.mock("@/server/actions/copilot-labels", () => labels)
 
 import { CopilotChat } from "@/components/app/copilot/copilot-chat"
@@ -333,6 +341,16 @@ describe("cartões do Copiloto", () => {
       { title: "Reunião", start_at: "2026-12-10T14:00" },
       "confirmCalendarEventAction",
       "Título",
+    ],
+    [
+      "tool-proposeSocialPost",
+      {
+        company_id: LEAD,
+        content: "Promoção da semana!",
+        target_ids: [PROJECT],
+      },
+      "confirmSocialPostAction",
+      "Legenda do post",
     ],
   ])("%s confirma pela action certa", async (type, input, action, label) => {
     ;(actions as Record<string, ReturnType<typeof vi.fn>>)[

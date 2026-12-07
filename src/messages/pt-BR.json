@@ -1091,6 +1091,17 @@
         "start": "Início",
         "end": "Fim",
         "description": "Descrição"
+      },
+      "socialPost": {
+        "title": "Novo post social",
+        "client": "Cliente",
+        "accounts": "Contas",
+        "caption": "Legenda do post",
+        "attachedAsset": "Anexar mídia da biblioteca: {name}",
+        "libraryMedia": "mídia da marca",
+        "requiresApproval": "Pedir aprovação do cliente antes de agendar",
+        "brandFollowed": "Seguindo o Kit de Marca do cliente.",
+        "brandFlexible": "Estilo livre (fora do padrão da marca, por escolha)."
       }
     }
   },
