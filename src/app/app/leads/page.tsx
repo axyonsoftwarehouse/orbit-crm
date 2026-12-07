@@ -91,7 +91,10 @@ export default async function LeadsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div
+        data-tour="leads-header"
+        className="flex flex-wrap items-center justify-between gap-3"
+      >
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">
@@ -99,7 +102,10 @@ export default async function LeadsPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="bg-muted inline-flex items-center gap-1 rounded-full p-1">
+          <div
+            data-tour="leads-view"
+            className="bg-muted inline-flex items-center gap-1 rounded-full p-1"
+          >
             <Link
               href="/app/leads"
               className={cn(

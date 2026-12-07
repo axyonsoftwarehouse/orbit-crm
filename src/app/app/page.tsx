@@ -320,7 +320,10 @@ export default async function DashboardPage() {
 
       <OnboardingCard tenantId={tenantId} steps={onboardingSteps} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div
+        data-tour="dashboard-stats"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <StatCard
           label={t("stats.clients")}
           value={String(companies.count ?? 0)}
@@ -532,7 +535,7 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-tour="dashboard-finance">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-base">{t("finance")}</CardTitle>
             <Link

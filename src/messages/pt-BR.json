@@ -2749,5 +2749,79 @@
         }
       }
     }
+  },
+  "tours": {
+    "button": "Guia",
+    "buttonAria": "Abrir guia passo a passo desta tela",
+    "next": "Próximo",
+    "prev": "Anterior",
+    "done": "Concluir",
+    "progress": "{current} de {total}",
+    "steps": {
+      "dashboardWelcome": {
+        "title": "Bem-vindo ao Orbit CRM",
+        "description": "Este é o painel principal da sua agência. Vamos fazer um tour rápido para você se sentir em casa — pode repetir sempre que quiser."
+      },
+      "dashboardStats": {
+        "title": "Resumo rápido da operação",
+        "description": "Aqui você vê de imediato quantos clientes, projetos, tarefas abertas e horas registradas existem."
+      },
+      "dashboardFinance": {
+        "title": "Resumo financeiro",
+        "description": "Acompanhe o que há a receber, o que já entrou no mês, suas despesas e as últimas faturas."
+      },
+      "sidebar": {
+        "title": "Menu principal",
+        "description": "Todas as áreas do sistema ficam aqui na lateral: Clientes, Leads, Projetos, Faturas, Contratos, Social Media e Assistente de IA."
+      },
+      "search": {
+        "title": "Busca rápida",
+        "description": "Clique aqui (ou aperte Ctrl+K) para encontrar qualquer cliente, lead, projeto ou tela em segundos."
+      },
+      "newMenu": {
+        "title": "Atalho para criar",
+        "description": "Use este botão + para criar rapidamente um novo cliente, lead, tarefa ou fatura de qualquer tela."
+      },
+      "notifications": {
+        "title": "Avisos e lembretes",
+        "description": "O sininho mostra aprovações de clientes, compromissos próximos e novidades importantes."
+      },
+      "tourButton": {
+        "title": "Sempre que precisar de ajuda",
+        "description": "Basta clicar neste botão Guia em qualquer tela para rever como ela funciona, sem medo de alterar nada."
+      },
+      "leadsIntro": {
+        "title": "Funil de Leads (prospecção)",
+        "description": "Cadastre aqui possíveis clientes e acompanhe cada negociação até o fechamento. Use o botão Novo lead para começar."
+      },
+      "leadsView": {
+        "title": "Lista ou Quadro Kanban",
+        "description": "Alterne entre tabela e quadro de colunas (Kanban), onde você arrasta os cartões de uma etapa para outra."
+      },
+      "clientsIntro": {
+        "title": "Carteira de Clientes",
+        "description": "Aqui ficam as empresas atendidas. Clicando em um cliente, você vê tudo dele em um só lugar: contatos, projetos, faturas e contratos."
+      },
+      "projectsIntro": {
+        "title": "Projetos e entregas",
+        "description": "Organize cada trabalho em projetos com prazos, tarefas, marcos e cronograma visual (Gantt)."
+      },
+      "invoicesIntro": {
+        "title": "Faturas e recebimentos",
+        "description": "Emita faturas em PDF, envie por e-mail ao cliente com link de visualização e registre pagamentos."
+      },
+      "socialIntro": {
+        "title": "Social Media",
+        "description": "Crie posts para Instagram, LinkedIn e outras redes, envie para aprovação do cliente e agende a publicação no calendário."
+      },
+      "assistantIntro": {
+        "title": "Assistente de IA (Copiloto)",
+        "description": "Converse por texto ou pelo microfone! Peça resumos, ideias, rascunhos de e-mail ou para criar leads, tarefas e compromissos."
+      },
+      "generalWelcome": {
+        "title": "Guia rápido de navegação",
+        "description": "Vamos relembrar os principais atalhos do Orbit CRM para você navegar com tranquilidade."
+      }
+    }
   }
 }
