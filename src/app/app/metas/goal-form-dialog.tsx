@@ -36,9 +36,11 @@ function monthDefaults() {
 export function GoalFormDialog({
   goal,
   label,
+  currency,
 }: {
   goal?: Goal
   label: string
+  currency: string
 }) {
   const t = useTranslations("analytics.goals")
   const tc = useTranslations("common")
@@ -97,7 +99,9 @@ export function GoalFormDialog({
               defaultValue={goal?.metric ?? "revenue"}
               className={fieldClass}
             >
-              <option value="revenue">{t("metrics.revenueOption")}</option>
+              <option value="revenue">
+                {t("metrics.revenueOption", { currency })}
+              </option>
               <option value="leads">{t("metrics.leads")}</option>
               <option value="hours">{t("metrics.hours")}</option>
             </select>

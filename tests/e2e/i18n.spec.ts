@@ -77,6 +77,8 @@ test.describe("Tradução (de-DE e en)", () => {
   }) => {
     test.setTimeout(60_000)
     const context = await browser.newContext({
+      // O locale do playwright.config (pt-BR) venceria o cabeçalho abaixo.
+      locale: "de-DE",
       extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
     })
     const page = await context.newPage()
@@ -121,7 +123,9 @@ test.describe("Tradução (de-DE e en)", () => {
     }
 
     // Troca de idioma para inglês em Configurações → Perfil
-    await page.goto("/app/configuracoes", { waitUntil: "networkidle" })
+    await page.goto("/app/configuracoes?tab=perfil", {
+      waitUntil: "networkidle",
+    })
     await page.getByLabel("Sprache").selectOption("en")
     await page.getByRole("button", { name: "Speichern" }).click()
 

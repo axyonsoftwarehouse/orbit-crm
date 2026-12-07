@@ -5,6 +5,7 @@ import { ArrowLeft, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { isCampaignSending, isSendableRecipient } from "@/lib/campaign-status"
 import { formatDateTime } from "@/lib/format"
 import type { Locale } from "@/lib/user-prefs"
 import { getActiveMembership } from "@/lib/tenant"
@@ -29,9 +30,12 @@ export default async function CampaignDetailPage({
 
   if (!campaign) notFound()
 
-  const pendingCount = campaign.recipients.filter(
-    (r) => r.status === "pending",
-  ).length
+  const sendableCount = campaign.recipients.filter(isSendableRecipient).length
+  // Rascunho, envio interrompido ou enviada com falhas a reenviar.
+  const canSend =
+    campaign.status === "draft" ||
+    (!isCampaignSending(campaign) &&
+      (campaign.status === "sending" || sendableCount > 0))
   const sentCount = campaign.recipients.filter(
     (r) => r.status === "sent",
   ).length
@@ -101,10 +105,11 @@ export default async function CampaignDetailPage({
         </p>
       </div>
 
-      {campaign.status === "draft" && (
+      {canSend && (
         <SendCampaignButton
           campaignId={campaign.id}
-          pendingCount={pendingCount}
+          pendingCount={sendableCount}
+          mode={campaign.status === "draft" ? "send" : "resume"}
         />
       )}
 

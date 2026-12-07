@@ -195,8 +195,8 @@ export async function checkPlanLimit(
 const BYTES_PER_MB = 1024 * 1024
 
 /**
- * Cota `storage_mb`: soma os bytes já guardados pelo tenant (anexos e mídias
- * do Social, via RPC `tenant_storage_bytes`) mais o arquivo novo. `remaining`
+ * Cota `storage_mb`: soma os bytes já guardados pelo tenant (anexos, mídias
+ * do Social e biblioteca de marca, via RPC `tenant_storage_bytes`) mais o arquivo novo. `remaining`
  * vem em bytes.
  */
 export async function checkStorageLimitWith(

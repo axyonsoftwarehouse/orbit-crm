@@ -1617,14 +1617,14 @@
         "start": "Beginn",
         "end": "Ende",
         "content": "Vertragsinhalt",
-        "contentPlaceholder": "Verwenden Sie {{cliente.nome}}, {{contrato.valor}}, {{contrato.inicio}}, {{contrato.fim}}, {{empresa.nome}} und {{data.hoje}}.",
+        "contentPlaceholder": "Verwenden Sie '{{cliente.nome}}', '{{contrato.valor}}', '{{contrato.inicio}}', '{{contrato.fim}}', '{{empresa.nome}}' und '{{data.hoje}}'.",
         "contentHint": "Die Platzhalter werden bei der Unterschrift ausgefüllt und eingefroren.",
         "description": "Beschreibung",
         "notes": "Notizen"
       },
       "detail": {
         "contentTitle": "Inhalt",
-        "emptyContent": "Noch kein Inhalt hinterlegt. Bearbeiten Sie den Vertrag, um Text und Platzhalter ({{cliente.nome}}, {{contrato.valor}}, {{data.hoje}}) hinzuzufügen.",
+        "emptyContent": "Noch kein Inhalt hinterlegt. Bearbeiten Sie den Vertrag, um Text und Platzhalter ('{{cliente.nome}}', '{{contrato.valor}}', '{{data.hoje}}') hinzuzufügen.",
         "signedAt": "Unterschrieben am {date}",
         "signatureSection": "Unterschrift",
         "signatureHelp": "Der Unterschriftslink wird per E-Mail gesendet. Die Zustimmung des Kunden wird mit Name, E-Mail, Datum, IP und Inhalts-Hash protokolliert.",
@@ -2159,6 +2159,7 @@
     "sentAt": "Gesendet am {date}",
     "createdAt": "Erstellt am {date}",
     "sendNow": "Kampagne jetzt senden ({count})",
+    "resumeSend": "Versand fortsetzen ({count})",
     "confirmSendPrompt": "Jetzt an {count} Empfänger senden?",
     "confirmSendButton": "Versand bestätigen",
     "sending": "Wird gesendet...",
@@ -2396,7 +2397,7 @@
       "confirmDelete": "Dieses Ziel löschen?",
       "metrics": {
         "revenue": "Umsatz",
-        "revenueOption": "Umsatz (R$)",
+        "revenueOption": "Umsatz ({currency})",
         "leads": "Neue Leads",
         "hours": "Abrechenbare Stunden"
       },
@@ -2743,6 +2744,8 @@
       "noValidRecipients": "Bitte wählen Sie mindestens einen Lead mit gültiger E-Mail-Adresse aus.",
       "notFound": "Kampagne nicht gefunden.",
       "alreadySent": "Diese Kampagne wurde bereits versendet.",
+      "emailNotConfigured": "Der E-Mail-Versand ist nicht eingerichtet. Es wurde nichts versendet und die Kampagne bleibt unverändert.",
+      "stillSending": "Diese Kampagne wird noch versendet. Bitte warten Sie einige Minuten und laden Sie die Seite neu.",
       "unsubscribeLink": "Keine weiteren E-Mails dieser Art erhalten"
     },
     "email": {

@@ -1617,14 +1617,14 @@
         "start": "Início",
         "end": "Término",
         "content": "Conteúdo do contrato",
-        "contentPlaceholder": "Use {{cliente.nome}}, {{contrato.valor}}, {{contrato.inicio}}, {{contrato.fim}}, {{empresa.nome}} e {{data.hoje}}.",
+        "contentPlaceholder": "Use '{{cliente.nome}}', '{{contrato.valor}}', '{{contrato.inicio}}', '{{contrato.fim}}', '{{empresa.nome}}' e '{{data.hoje}}'.",
         "contentHint": "Os placeholders são preenchidos e congelados no momento da assinatura.",
         "description": "Descrição",
         "notes": "Observações"
       },
       "detail": {
         "contentTitle": "Conteúdo",
-        "emptyContent": "Sem conteúdo cadastrado. Edite o contrato para incluir o texto e os placeholders ({{cliente.nome}}, {{contrato.valor}}, {{data.hoje}}).",
+        "emptyContent": "Sem conteúdo cadastrado. Edite o contrato para incluir o texto e os placeholders ('{{cliente.nome}}', '{{contrato.valor}}', '{{data.hoje}}').",
         "signedAt": "Assinado em {date}",
         "signatureSection": "Assinatura",
         "signatureHelp": "O link de assinatura é enviado por e-mail. A manifestação do cliente fica registrada com nome, e-mail, data, IP e hash do conteúdo.",
@@ -2159,6 +2159,7 @@
     "sentAt": "Enviada em {date}",
     "createdAt": "Criada em {date}",
     "sendNow": "Enviar campanha agora ({count})",
+    "resumeSend": "Continuar envio ({count})",
     "confirmSendPrompt": "Enviar agora para {count} destinatários?",
     "confirmSendButton": "Confirmar envio",
     "sending": "Enviando...",
@@ -2396,7 +2397,7 @@
       "confirmDelete": "Excluir esta meta?",
       "metrics": {
         "revenue": "Faturamento",
-        "revenueOption": "Faturamento (R$)",
+        "revenueOption": "Faturamento ({currency})",
         "leads": "Novos leads",
         "hours": "Horas faturáveis"
       },
@@ -2743,6 +2744,8 @@
       "noValidRecipients": "Selecione ao menos um lead com e-mail válido.",
       "notFound": "Campanha não encontrada.",
       "alreadySent": "Esta campanha já foi enviada.",
+      "emailNotConfigured": "O envio de e-mails não está configurado. Nada foi enviado e a campanha não mudou.",
+      "stillSending": "Esta campanha ainda está sendo enviada. Aguarde alguns minutos e atualize a página.",
       "unsubscribeLink": "Não quero mais receber estes e-mails"
     },
     "email": {

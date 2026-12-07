@@ -40,7 +40,7 @@ export default async function MetasPage() {
             {t("subtitle", { total: goals.length })}
           </p>
         </div>
-        <GoalFormDialog label={t("new")} />
+        <GoalFormDialog label={t("new")} currency={active.tenant.currency} />
       </div>
 
       {goals.length === 0 ? (
@@ -65,7 +65,11 @@ export default async function MetasPage() {
                     {goal.title || metricLabel}
                   </CardTitle>
                   <div className="flex items-center gap-1">
-                    <GoalFormDialog goal={goal} label={tc("edit")} />
+                    <GoalFormDialog
+                      goal={goal}
+                      label={tc("edit")}
+                      currency={active.tenant.currency}
+                    />
                     <DeleteGoalButton id={goal.id} />
                   </div>
                 </CardHeader>

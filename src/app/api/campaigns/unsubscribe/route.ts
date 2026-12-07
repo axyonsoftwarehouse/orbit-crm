@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { logger } from "@/lib/logger"
 import { verifyUnsubscribeToken } from "@/lib/campaigns"
 import { createAdminClient } from "@/lib/supabase/admin"
 
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
   }
 
   const admin = createAdminClient()
-  await admin.from("email_unsubscribes").upsert(
+  const { error } = await admin.from("email_unsubscribes").upsert(
     {
       tenant_id: verified.tenantId,
       email: verified.email,
@@ -51,6 +52,15 @@ export async function GET(request: Request) {
     },
     { onConflict: "tenant_id,email" },
   )
+
+  if (error) {
+    logger.error("campaigns.unsubscribe_failed", { error: error.message })
+    return htmlResponse(
+      "Não foi possível concluir",
+      "Seu descadastro ainda não foi registrado. Abra o link novamente em alguns minutos.",
+      500,
+    )
+  }
 
   return htmlResponse(
     "Descadastro confirmado",
