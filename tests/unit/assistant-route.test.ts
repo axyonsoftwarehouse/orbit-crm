@@ -27,6 +27,7 @@ const { loggerError, getCompanyMock, buildToolsMock, recordUsageMock } =
     buildToolsMock: vi.fn(() => ({})),
   }))
 
+vi.mock("next-intl/server", () => ({ getLocale: async () => "pt-BR" }))
 vi.mock("@/lib/auth", () => ({
   getUser: async () => state.user,
   getProfile: async () => ({ full_name: "Ana" }),

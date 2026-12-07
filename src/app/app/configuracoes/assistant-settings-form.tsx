@@ -1,19 +1,13 @@
 "use client"
 
 import { useActionState, useEffect } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   updateAssistantEnabledAction,
   type AssistantSettingsState,
 } from "@/server/actions/assistant-settings"
-
-function usd(value: number) {
-  return `US$ ${value.toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`
-}
 
 export function AssistantSettingsForm({
   enabled,
@@ -30,6 +24,13 @@ export function AssistantSettingsForm({
   canManage: boolean
   globalEnabled: boolean
 }) {
+  const t = useTranslations("settings.assistantForm")
+  const locale = useLocale()
+  const amount = (value: number) =>
+    value.toLocaleString(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
   const [state, formAction, isPending] = useActionState<
     AssistantSettingsState,
     FormData
@@ -43,10 +44,8 @@ export function AssistantSettingsForm({
   if (!globalEnabled) {
     return (
       <div className="space-y-2 rounded-2xl border p-5">
-        <h2 className="font-heading text-sm font-semibold">Assistente</h2>
-        <p className="text-muted-foreground text-sm">
-          Assistente indisponível neste ambiente.
-        </p>
+        <h2 className="font-heading text-sm font-semibold">{t("title")}</h2>
+        <p className="text-muted-foreground text-sm">{t("unavailable")}</p>
       </div>
     )
   }
@@ -54,13 +53,11 @@ export function AssistantSettingsForm({
   if (!canManage) {
     return (
       <div className="space-y-2 rounded-2xl border p-5">
-        <h2 className="font-heading text-sm font-semibold">Assistente</h2>
+        <h2 className="font-heading text-sm font-semibold">{t("title")}</h2>
         <p className="text-sm">
-          Status: <strong>{enabled ? "Ativado" : "Desativado"}</strong>
+          {t("status")} <strong>{enabled ? t("on") : t("off")}</strong>
         </p>
-        <p className="text-muted-foreground text-xs">
-          Somente owner ou admin pode alterar esta configuração.
-        </p>
+        <p className="text-muted-foreground text-xs">{t("onlyManagers")}</p>
       </div>
     )
   }
@@ -68,11 +65,8 @@ export function AssistantSettingsForm({
   return (
     <form action={formAction} className="space-y-4 rounded-2xl border p-5">
       <div>
-        <h2 className="font-heading text-sm font-semibold">Assistente</h2>
-        <p className="text-muted-foreground text-xs">
-          O assistente resume tarefas, projetos, faturas, contratos, leads e
-          tickets do tenant.
-        </p>
+        <h2 className="font-heading text-sm font-semibold">{t("title")}</h2>
+        <p className="text-muted-foreground text-xs">{t("description")}</p>
       </div>
 
       <label className="flex items-center gap-2 text-sm">
@@ -82,7 +76,7 @@ export function AssistantSettingsForm({
           defaultChecked={enabled}
           className="accent-primary size-4"
         />
-        Ativar assistente
+        {t("enable")}
       </label>
 
       <label className="flex items-center gap-2 text-sm">
@@ -92,12 +86,12 @@ export function AssistantSettingsForm({
           defaultChecked={chatEnabled}
           className="accent-primary size-4"
         />
-        Chat do assistente
+        {t("chat")}
       </label>
 
       <div className="space-y-1">
         <label htmlFor="monthly_budget_usd" className="text-sm">
-          Teto mensal (US$)
+          {t("budget")}
         </label>
         <input
           id="monthly_budget_usd"
@@ -111,13 +105,16 @@ export function AssistantSettingsForm({
         />
         {spentUsd !== null ? (
           <p className="text-muted-foreground text-xs">
-            Gasto deste mês: {usd(spentUsd)} de {usd(monthlyBudgetUsd)}
+            {t("spent", {
+              spent: amount(spentUsd),
+              budget: amount(monthlyBudgetUsd),
+            })}
           </p>
         ) : null}
       </div>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Salvando..." : "Salvar"}
+        {isPending ? t("saving") : t("save")}
       </Button>
     </form>
   )

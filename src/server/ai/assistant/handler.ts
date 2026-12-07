@@ -5,6 +5,7 @@ import {
   type ToolSet,
   type UIMessage,
 } from "ai"
+import { getLocale } from "next-intl/server"
 import { z } from "zod"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database } from "@/lib/database.types"
@@ -25,7 +26,9 @@ import {
   sumStepsCost,
 } from "@/server/ai/usage"
 import { fail, rateLimitResponse, readJsonBody } from "./http"
+import { withLanguage } from "./prompt"
 import { todayIso } from "@/lib/format"
+import type { Locale } from "@/lib/user-prefs"
 
 const MAX_HISTORY = 20
 const MAX_STEPS = 6
@@ -122,11 +125,12 @@ export async function handleAssistantRequest(
     return fail(400, "Requisição inválida.")
   }
 
+  const locale = (await getLocale()) as Locale
   const modelId =
     (parsed.data.model as string | undefined) ?? getAssistantModelId()
   const result = streamText({
     model: getChatModel("assistant", modelId),
-    system: setup.system,
+    system: withLanguage(setup.system, locale),
     messages: modelMessages,
     tools: setup.tools,
     stopWhen: stepCountIs(MAX_STEPS),

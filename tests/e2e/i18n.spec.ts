@@ -118,6 +118,10 @@ test.describe("Tradução (de-DE e en)", () => {
     }
 
     if (process.env.ASSISTANT_TENANT_ENABLED === "true") {
+      await page.goto("/app", { waitUntil: "networkidle" })
+      await expect(
+        page.getByText("Heute steht nichts Dringendes an."),
+      ).toBeVisible()
       await page.goto("/app/assistente", { waitUntil: "networkidle" })
       await expect(page.getByText("Neues Gespräch").first()).toBeVisible()
     }
@@ -126,12 +130,18 @@ test.describe("Tradução (de-DE e en)", () => {
     await page.goto("/app/configuracoes?tab=perfil", {
       waitUntil: "networkidle",
     })
-    await page.getByLabel("Sprache").selectOption("en")
+    await page.getByRole("combobox", { name: "Sprache" }).selectOption("en")
     await page.getByRole("button", { name: "Speichern" }).click()
 
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible({
       timeout: 15_000,
     })
     await expect(page.getByText("Clients").first()).toBeVisible()
+
+    // Seletor do cabeçalho, visível em qualquer tela
+    await page.getByRole("button", { name: "DE", exact: true }).click()
+    await expect(page.getByText("Kunden").first()).toBeVisible({
+      timeout: 15_000,
+    })
   })
 })

@@ -1,12 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Check, Copy, CornerDownLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { DraftReplyInput } from "@/lib/ai/assistant-schemas"
 import { TICKET_REPLY_FIELD_ID } from "./constants"
 
 export function ReplyDraftCard({ input }: { input: DraftReplyInput }) {
+  const t = useTranslations("copilot.entity")
   const [copied, setCopied] = useState(false)
   const [used, setUsed] = useState(false)
 
@@ -32,17 +34,17 @@ export function ReplyDraftCard({ input }: { input: DraftReplyInput }) {
   return (
     <div className="bg-background space-y-2 rounded-lg border p-3 text-sm">
       <p className="text-muted-foreground text-xs font-medium">
-        Rascunho de resposta
+        {t("replyDraft")}
       </p>
       <p className="whitespace-pre-wrap">{input.body}</p>
       <div className="flex flex-wrap gap-2 pt-1">
         <Button type="button" size="sm" variant="outline" onClick={useInReply}>
           {used ? <Check /> : <CornerDownLeft />}
-          Usar na resposta
+          {t("useInReply")}
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={copy}>
           {copied ? <Check /> : <Copy />}
-          Copiar
+          {t("copy")}
         </Button>
       </div>
     </div>

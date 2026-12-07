@@ -7,6 +7,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { TASK_STATUSES } from "@/lib/constants"
 import { addDays } from "@/lib/gantt"
@@ -38,20 +39,6 @@ type GanttDependency = {
 
 const DAY = 24 * 60 * 60 * 1000
 const ROW_H = 36
-const MONTHS = [
-  "jan",
-  "fev",
-  "mar",
-  "abr",
-  "mai",
-  "jun",
-  "jul",
-  "ago",
-  "set",
-  "out",
-  "nov",
-  "dez",
-]
 
 function parseDate(value: string) {
   return new Date(`${value}T00:00:00`)
@@ -95,6 +82,8 @@ export function ProjectGantt({
   projectDeadline: string | null
   canEdit?: boolean
 }) {
+  const t = useTranslations("operations.gantt")
+  const locale = useLocale()
   const [draft, setDraft] = useState<
     Record<string, { start: string; end: string }>
   >({})
@@ -177,9 +166,11 @@ export function ProjectGantt({
       const end = Math.min(nextMonth.getTime(), max)
       months.push({
         key: `${monthStart}`,
-        label: `${MONTHS[new Date(monthStart).getMonth()]}/${String(
-          new Date(monthStart).getFullYear(),
-        ).slice(2)}`,
+        label: `${new Date(monthStart)
+          .toLocaleDateString(locale, { month: "short" })
+          .replace(".", "")}/${String(new Date(monthStart).getFullYear()).slice(
+          2,
+        )}`,
         left: ((start - min) / span) * 100,
         width: ((end - start) / span) * 100,
       })
@@ -288,11 +279,7 @@ export function ProjectGantt({
   }, [dragging, pxPerDay, projectId])
 
   if (items.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Defina datas nas tarefas ou marcos para visualizar o cronograma.
-      </p>
-    )
+    return <p className="text-muted-foreground text-sm">{t("empty")}</p>
   }
 
   const taskOptions = tasks.map((task) => ({ id: task.id, name: task.name }))
@@ -409,7 +396,7 @@ export function ProjectGantt({
                       }}
                       title={`${item.label} — ${parseDate(
                         item.end,
-                      ).toLocaleDateString("pt-BR")}`}
+                      ).toLocaleDateString(locale)}`}
                     />
                   ) : (
                     <div
@@ -425,7 +412,7 @@ export function ProjectGantt({
                             beginDrag(event, item, "start")
                           }
                           className="absolute top-1/2 -left-1 z-20 h-4 w-2 -translate-y-1/2 cursor-ew-resize"
-                          title="Ajustar início"
+                          title={t("adjustStart")}
                         />
                       ) : null}
                       {canEdit ? (
@@ -434,7 +421,7 @@ export function ProjectGantt({
                             beginDrag(event, item, "end")
                           }
                           className="absolute top-1/2 -right-1 z-20 h-4 w-2 -translate-y-1/2 cursor-ew-resize"
-                          title="Ajustar término"
+                          title={t("adjustEnd")}
                         />
                       ) : null}
                       <Link
@@ -457,7 +444,7 @@ export function ProjectGantt({
                         style={{ backgroundColor: item.color }}
                         title={`${item.label} — ${parseDate(
                           item.start,
-                        ).toLocaleDateString("pt-BR")}`}
+                        ).toLocaleDateString(locale)}`}
                       />
                     </div>
                   )}

@@ -9,6 +9,7 @@ import { ROLES, type Role } from "@/lib/constants"
 import type { Database, Json } from "@/lib/database.types"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
+import type { Locale } from "@/lib/user-prefs"
 
 export type BriefingFeedbackAction =
   "viewed" | "clicked" | "dismissed" | "regenerated" | "accepted" | "declined"
@@ -51,6 +52,14 @@ function toBriefingRow(
     source: row.source === "fallback" ? "fallback" : "ai",
     generatedAt: row.generated_at,
   }
+}
+
+/** Trocar de idioma invalida o resumo salvo; sem idioma gravado, é português. */
+export function isBriefingInLocale(
+  row: AssistantBriefingRow,
+  locale: Locale,
+): boolean {
+  return (row.payload.locale ?? "pt-BR") === locale
 }
 
 export async function getCachedBriefing(input: {

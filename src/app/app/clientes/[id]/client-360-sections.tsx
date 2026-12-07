@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LinkPending } from "@/components/app/link-pending"
 import type { ReactNode } from "react"
 import { useLocale, useTimeZone, useTranslations } from "next-intl"
 import { ArrowRightLeft, History, StickyNote } from "lucide-react"
@@ -101,6 +102,7 @@ export function ClientTabsNav({
                 {tab.count}
               </span>
             ) : null}
+            <LinkPending />
           </Link>
         )
       })}

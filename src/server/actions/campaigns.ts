@@ -3,12 +3,9 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { getUser } from "@/lib/auth"
-import {
-  buildCampaignEmailHtml,
-  renderCampaignText,
-  signUnsubscribeToken,
-} from "@/lib/campaigns"
+import { buildCampaignEmailHtml, signUnsubscribeToken } from "@/lib/campaigns"
 import { isCampaignSending, isSendableRecipient } from "@/lib/campaign-status"
+import { renderCampaignText } from "@/lib/campaign-text"
 import { dbError } from "@/lib/db-error"
 import { sendEmail } from "@/lib/email"
 import { env } from "@/lib/env"

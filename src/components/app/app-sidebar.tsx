@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ShieldCheck } from "lucide-react"
+import { LinkPending } from "@/components/app/link-pending"
 import {
   Sidebar,
   SidebarContent,
@@ -70,6 +71,7 @@ export function AppSidebar({
                   >
                     <item.icon />
                     <span>{item.title}</span>
+                    <LinkPending />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

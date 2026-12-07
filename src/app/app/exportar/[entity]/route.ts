@@ -34,7 +34,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ entity: string }> },
 ) {
-  const [rawLocale, timeZone, t, tc, ts, tSeoBadges, memberships] =
+  const [rawLocale, timeZone, t, tc, ts, tSeoBadges, tReports, memberships] =
     await Promise.all([
       getLocale(),
       getTimeZone(),
@@ -42,6 +42,7 @@ export async function GET(
       getTranslations("common"),
       getTranslations("status"),
       getTranslations("supportSeo.seo.badges"),
+      getTranslations("analytics.reports"),
       getMemberships(),
     ])
   const locale = rawLocale as Locale
@@ -316,7 +317,7 @@ export async function GET(
             t("columns.wonValue"),
           ]
           rows = data.conversionRows.map((row) => [
-            row.source,
+            row.source ?? tReports("noSource"),
             row.total,
             row.won,
             row.lost,
@@ -377,7 +378,7 @@ export async function GET(
           rows = [
             ...data.topCategories.map(([name, value]) => [
               t("scopes.category"),
-              name,
+              name ?? tReports("noCategory"),
               value,
             ]),
             ...data.topExpenseProjects.map(([name, value]) => [

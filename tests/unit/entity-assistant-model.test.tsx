@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { render as baseRender, screen } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
 import userEvent from "@testing-library/user-event"
+import ptBR from "@/messages/pt-BR.json"
 
 const state = vi.hoisted(() => ({
   transport: null as { body?: unknown } | null,
@@ -36,6 +38,18 @@ vi.mock("ai", async (importOriginal) => {
 })
 
 import { EntityAssistant } from "@/components/app/assistant/entity-assistant"
+
+function render(node: React.ReactNode) {
+  return baseRender(
+    <NextIntlClientProvider
+      locale="pt-BR"
+      messages={ptBR}
+      timeZone="America/Sao_Paulo"
+    >
+      {node}
+    </NextIntlClientProvider>,
+  )
+}
 
 describe("EntityAssistant model selector", () => {
   beforeEach(() => {

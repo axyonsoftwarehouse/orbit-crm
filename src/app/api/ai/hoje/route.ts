@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { getLocale, getTimeZone } from "next-intl/server"
 import { todayRouteBodySchema, type TodayBriefingSource } from "@/lib/ai/today"
-import { LOCALES, type Locale } from "@/lib/user-prefs"
+import type { Locale } from "@/lib/user-prefs"
 import { getProfile, getUser } from "@/lib/auth"
 import { todayIso } from "@/lib/format"
 import { logger } from "@/lib/logger"
@@ -19,6 +20,7 @@ import { isAiConfigured } from "@/server/ai/model"
 import {
   filterDismissed,
   getCachedBriefing,
+  isBriefingInLocale,
   listDismissedItemKeys,
   recordBriefingFeedback,
   toBriefingResponse,
@@ -84,7 +86,10 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return fail(400, "Requisição inválida.")
   const regenerate = parsed.data.regenerate === true
 
-  const today = todayIso()
+  // Mesmo idioma e fuso do cartão: os dois precisam achar o mesmo registro.
+  const [rawLocale, timeZone] = await Promise.all([getLocale(), getTimeZone()])
+  const locale = rawLocale as Locale
+  const today = todayIso(new Date(), timeZone)
   const cached = await getCachedBriefing({
     tenantId,
     userId,
@@ -101,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
     })
     const response = toBriefingResponse(row, dismissed)
     return response
-      ? NextResponse.json(limitBriefingForRole(response, role))
+      ? NextResponse.json(limitBriefingForRole(response, role, locale))
       : null
   }
 
@@ -111,8 +116,16 @@ export async function POST(request: Request): Promise<Response> {
     aiConfigured &&
     Date.now() - Date.parse(cached.generatedAt) > FALLBACK_STALE_MS
   const cacheMatchesRole = cached?.role === role
+  const cacheMatchesLocale =
+    cached !== null && isBriefingInLocale(cached, locale)
 
-  if (cached && cacheMatchesRole && !regenerate && !fallbackIsStale) {
+  if (
+    cached &&
+    cacheMatchesRole &&
+    cacheMatchesLocale &&
+    !regenerate &&
+    !fallbackIsStale
+  ) {
     const response = await cachedResponse(cached)
     if (response) return response
   }
@@ -130,7 +143,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // Sem chave, um briefing de IA já existente não deve ser sobrescrito pelo
   // fallback: o card de IA do dia continua sendo a melhor versão.
-  if (!aiConfigured && cached?.source === "ai") {
+  if (!aiConfigured && cached?.source === "ai" && cacheMatchesLocale) {
     const response = await cachedResponse(cached)
     if (response) return response
   }
@@ -145,6 +158,8 @@ export async function POST(request: Request): Promise<Response> {
       userId,
       role,
       today,
+      locale,
+      timeZone,
     })
   } catch (error) {
     logger.error("assistant.briefing_failed", {
@@ -154,7 +169,7 @@ export async function POST(request: Request): Promise<Response> {
     })
   }
 
-  let briefing = buildFallbackBriefing(signals)
+  let briefing = buildFallbackBriefing(signals, locale)
   let source: TodayBriefingSource = "fallback"
   let model: string | null = null
   let inputTokens = 0
@@ -167,12 +182,6 @@ export async function POST(request: Request): Promise<Response> {
       if (budget.state === "blocked") {
         throw new Error(BUDGET_BLOCKED_MESSAGE)
       }
-      const profileLocale = (profile as { locale?: string | null } | null)
-        ?.locale
-      const locale: Locale =
-        profileLocale && LOCALES.includes(profileLocale as Locale)
-          ? (profileLocale as Locale)
-          : "pt-BR"
       const generated = await generateAiBriefing({
         signals,
         userName: profile?.full_name ?? null,
@@ -201,18 +210,18 @@ export async function POST(request: Request): Promise<Response> {
         error: errorMessage(error),
       })
       // Uma regeneração que falha não derruba o card de IA já exibido.
-      if (cached?.source === "ai") {
+      if (cached?.source === "ai" && cacheMatchesLocale) {
         const response = await cachedResponse(cached)
         if (response) return response
       }
-      briefing = buildFallbackBriefing(signals)
+      briefing = buildFallbackBriefing(signals, locale)
       source = "fallback"
     }
   }
 
   // Os sinais já vêm recortados por papel, mas a resposta e o cache passam
   // pelo mesmo filtro: um member nunca vê finanças, nem por engano de geração.
-  briefing = limitBriefingForRole(briefing, role)
+  briefing = limitBriefingForRole(briefing, role, locale)
 
   let row: AssistantBriefingRow | null = null
   try {
@@ -220,7 +229,7 @@ export async function POST(request: Request): Promise<Response> {
       tenantId,
       userId,
       date: today,
-      payload: briefing,
+      payload: { ...briefing, locale },
       role,
       source,
       model,
@@ -272,7 +281,7 @@ export async function POST(request: Request): Promise<Response> {
 
   return NextResponse.json({
     briefingId,
-    ...limitBriefingForRole(filterDismissed(briefing, dismissed), role),
+    ...limitBriefingForRole(filterDismissed(briefing, dismissed), role, locale),
     source,
     generatedAt,
   })

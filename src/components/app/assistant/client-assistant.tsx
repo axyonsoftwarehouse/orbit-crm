@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { EntityAssistant } from "./entity-assistant"
 import type { AssistantModelId } from "@/lib/ai/models"
 import type { AssistantMember, AssistantProject } from "./task-proposal-card"
@@ -19,13 +20,14 @@ export function ClientAssistant({
   currentUserId: string
   defaultModel: AssistantModelId
 }) {
+  const t = useTranslations("copilot.entity")
   return (
     <EntityAssistant
       api="/api/ai/cliente"
       body={{ companyId }}
       enabled={enabled}
-      intro="Pergunte sobre este cliente, peça uma tarefa ou um rascunho de e-mail."
-      placeholder="Ex.: quais faturas estão em aberto?"
+      intro={t("clientIntro")}
+      placeholder={t("clientPlaceholder")}
       tasks={{ companyId, projects, members, currentUserId }}
       defaultModel={defaultModel}
     />
