@@ -82,6 +82,7 @@
       "leads": "Leads",
       "seo": "SEO",
       "social": "Social",
+      "campaigns": "Kampagnen",
       "projects": "Projekte",
       "tasks": "Aufgaben",
       "timesheet": "Timesheet",
@@ -2111,6 +2112,72 @@
       }
     }
   },
+  "campaigns": {
+    "title": "E-Mail-Kampagnen",
+    "subtitle": "Versenden Sie personalisierte Cold-Mail-Kampagnen an Ihre Leads – mit automatischer Abmeldung.",
+    "newCampaign": "Neue Kampagne",
+    "emptyTitle": "Noch keine Kampagnen vorhanden",
+    "emptyDescription": "Erstellen Sie Ihre erste Kampagne, um Leads persönlich mit Namen und Firma anzusprechen und den Kontakt automatisch zu protokollieren.",
+    "status": {
+      "draft": "Entwurf",
+      "sending": "Wird gesendet",
+      "sent": "Gesendet"
+    },
+    "stats": "{sent} von {total} gesendet",
+    "back": "Zurück zu den Kampagnen",
+    "newTitle": "Neue E-Mail-Kampagne",
+    "newSubtitle": "Verfassen Sie die Nachricht, wählen Sie Leads aus und prüfen Sie die Vorschau vor dem Speichern.",
+    "stepMessage": "1. Nachricht",
+    "stepRecipients": "2. Ausgewählte Leads ({count} von {max})",
+    "fields": {
+      "name": "Interner Kampagnenname",
+      "subject": "E-Mail-Betreff",
+      "body": "Nachricht"
+    },
+    "placeholders": {
+      "name": "z. B. Agenturvorstellung – lokale Praxen",
+      "subject": "Kurze Idee für mehr Reichweite",
+      "body": "Guten Tag! Ich habe mir Ihr Unternehmen angesehen und eine kurze Idee vorbereitet, wie Sie in den sozialen Medien mehr Kunden erreichen können. Hätten Sie diese Woche 10 Minuten Zeit?"
+    },
+    "insertVar": "Platzhalter einfügen",
+    "lgpdNote": "Jede E-Mail enthält automatisch einen 1-Klick-Abmeldelink und protokolliert die Aktivität beim Lead.",
+    "filterStage": "Nach Phase filtern",
+    "allStages": "Alle Phasen",
+    "selectAll": "Phase auswählen",
+    "clearSelection": "Leeren",
+    "noLeadsWithEmail": "Keine Leads mit E-Mail-Adresse in dieser Phase.",
+    "unsubscribedBadge": "Abgemeldet",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "saveDraft": "Entwurf speichern und prüfen",
+    "livePreview": "E-Mail-Vorschau",
+    "previewSubjectLabel": "Betreff",
+    "previewSubjectFallback": "Betreff Ihrer Kampagne",
+    "previewBodyFallback": "Hier erscheint Ihr Nachrichtentext bereits personalisiert für den ersten ausgewählten Lead.",
+    "previewUnsubscribe": "Keine weiteren E-Mails dieser Art erhalten",
+    "delete": "Entwurf löschen",
+    "sentAt": "Gesendet am {date}",
+    "createdAt": "Erstellt am {date}",
+    "sendNow": "Kampagne jetzt senden ({count})",
+    "confirmSendPrompt": "Jetzt an {count} Empfänger senden?",
+    "confirmSendButton": "Versand bestätigen",
+    "sending": "Wird gesendet...",
+    "sentSummary": "Fertig: {sent} gesendet, {skipped} übersprungen, {failed} fehlgeschlagen.",
+    "counters": {
+      "total": "Gesamt",
+      "sent": "Gesendet",
+      "skipped": "Übersprungen",
+      "failed": "Fehler"
+    },
+    "messagePreview": "Kampagnennachricht",
+    "recipientsTitle": "Empfänger",
+    "recipientStatus": {
+      "pending": "Ausstehend",
+      "sent": "Gesendet",
+      "skipped": "Übersprungen",
+      "failed": "Fehlgeschlagen"
+    }
+  },
   "social": {
     "title": "Social",
     "subtitle": "{posts, plural, one {# Beitrag} other {# Beiträge}} und {accounts, plural, one {# verbundenes Konto} other {# verbundene Konten}}.",
@@ -2672,6 +2739,12 @@
     "brandKit": {
       "saved": "Marken-Kit gespeichert."
     },
+    "campaigns": {
+      "noValidRecipients": "Bitte wählen Sie mindestens einen Lead mit gültiger E-Mail-Adresse aus.",
+      "notFound": "Kampagne nicht gefunden.",
+      "alreadySent": "Diese Kampagne wurde bereits versendet.",
+      "unsubscribeLink": "Keine weiteren E-Mails dieser Art erhalten"
+    },
     "email": {
       "noPermission": "Sie haben keine Berechtigung, Vorlagen zu bearbeiten.",
       "invalidTemplate": "Ungültige Vorlage.",
@@ -2866,6 +2939,10 @@
       "socialIntro": {
         "title": "Social Media",
         "description": "Erstellen Sie Beiträge für Instagram, LinkedIn und weitere Kanäle, holen Sie Kundenfreigaben ein und planen Sie die Veröffentlichung."
+      },
+      "campaignsIntro": {
+        "title": "E-Mail-Kampagnen (Cold Mail)",
+        "description": "Versenden Sie personalisierte Akquise-E-Mails an Ihre Leads – mit Vorschau vor dem Versand und automatischem Abmeldelink."
       },
       "assistantIntro": {
         "title": "KI-Assistent (Copilot)",
