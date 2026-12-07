@@ -83,7 +83,7 @@ export async function TimeEntriesTable({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-x-4">
         <CardTitle className="text-base">{heading}</CardTitle>
         <div className="text-muted-foreground flex items-center gap-4 text-xs">
           <span>
