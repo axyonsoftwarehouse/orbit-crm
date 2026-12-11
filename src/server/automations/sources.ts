@@ -35,6 +35,18 @@ function money(value: number, currency: string): string {
 
 type Row = Record<string, unknown> & { id: string }
 
+type QueryChain = {
+  eq: (column: string, value: unknown) => QueryChain
+  neq: (column: string, value: unknown) => QueryChain
+  in: (column: string, values: unknown[]) => QueryChain
+  gte: (column: string, value: string) => QueryChain
+  lte: (column: string, value: string) => QueryChain
+  lt: (column: string, value: string) => QueryChain
+  is: (column: string, value: null) => QueryChain
+  not: (column: string, operator: string, value: unknown) => QueryChain
+  limit: (count: number) => QueryChain
+}
+
 async function query(
   ctx: AutomationContext,
   table:
@@ -50,7 +62,7 @@ async function query(
 ): Promise<Row[]> {
   const builder = ctx.client.from(table).select("*")
   build(builder as unknown as ReturnType<Db["from"]>)
-  const { data, error } = await (builder as never as PromiseLike<{
+  const { data, error } = await (builder as unknown as PromiseLike<{
     data: Row[] | null
     error: unknown
   }>)
@@ -73,15 +85,7 @@ export async function collectCandidates(input: {
   switch (input.trigger) {
     case "invoice.overdue": {
       const rows = await query(ctx, "invoices", (q) =>
-        (
-          q as never as {
-            eq: Function
-            in: Function
-            is: Function
-            lt: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .in("status", [1, 3])
           .is("deleted_at", null)
@@ -107,16 +111,7 @@ export async function collectCandidates(input: {
 
     case "invoice.due_soon": {
       const rows = await query(ctx, "invoices", (q) =>
-        (
-          q as never as {
-            eq: Function
-            in: Function
-            is: Function
-            gte: Function
-            lte: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .in("status", [1, 3])
           .is("deleted_at", null)
@@ -143,15 +138,7 @@ export async function collectCandidates(input: {
 
     case "task.overdue": {
       const rows = await query(ctx, "tasks", (q) =>
-        (
-          q as never as {
-            eq: Function
-            neq: Function
-            is: Function
-            lt: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .neq("status", 5)
           .is("deleted_at", null)
@@ -177,14 +164,7 @@ export async function collectCandidates(input: {
 
     case "task.created": {
       const rows = await query(ctx, "tasks", (q) =>
-        (
-          q as never as {
-            eq: Function
-            is: Function
-            gte: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .is("deleted_at", null)
           .gte("created_at", `${today}T00:00:00.000Z`)
@@ -206,15 +186,7 @@ export async function collectCandidates(input: {
 
     case "project.deadline_near": {
       const rows = await query(ctx, "projects", (q) =>
-        (
-          q as never as {
-            eq: Function
-            not: Function
-            is: Function
-            lte: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .not("deadline", "is", null)
           .is("deleted_at", null)
@@ -238,14 +210,7 @@ export async function collectCandidates(input: {
 
     case "contract.expiring": {
       const rows = await query(ctx, "contracts", (q) =>
-        (
-          q as never as {
-            eq: Function
-            is: Function
-            lte: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .eq("status", 1)
           .is("deleted_at", null)
@@ -272,14 +237,7 @@ export async function collectCandidates(input: {
         ctx.now.getTime() - days * 86_400_000,
       ).toISOString()
       const rows = await query(ctx, "lead_activities", (q) =>
-        (
-          q as never as {
-            eq: Function
-            is: Function
-            lt: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .is("next_step_done_at", null)
           .lt("next_step_at", cutoff)
@@ -295,12 +253,10 @@ export async function collectCandidates(input: {
       }
       if (pending.length === 0) return []
       const leadRows = await query(ctx, "leads", (q) =>
-        (q as never as { eq: Function; in: Function })
-          .eq("tenant_id", ctx.tenantId)
-          .in(
-            "id",
-            pending.map((p) => p.leadId),
-          ),
+        (q as unknown as QueryChain).eq("tenant_id", ctx.tenantId).in(
+          "id",
+          pending.map((p) => p.leadId),
+        ),
       )
       const leadsById = new Map(leadRows.map((lead) => [lead.id, lead]))
       return pending.map(({ leadId, nextStepAt }) => {
@@ -329,15 +285,7 @@ export async function collectCandidates(input: {
         ctx.now.getTime() - days * 86_400_000,
       ).toISOString()
       const rows = await query(ctx, "tickets", (q) =>
-        (
-          q as never as {
-            eq: Function
-            not: Function
-            is: Function
-            lt: Function
-            limit: Function
-          }
-        )
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .not("status", "in", "(4,5,6)")
           .is("deleted_at", null)
@@ -366,7 +314,7 @@ export async function collectCandidates(input: {
 
     case "time.unbilled": {
       const rows = await query(ctx, "time_entries", (q) =>
-        (q as never as { eq: Function; not: Function; limit: Function })
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .eq("is_billable", true)
           .eq("billed", false)
@@ -397,7 +345,7 @@ export async function collectCandidates(input: {
 
     case "daily.scan": {
       const rows = await query(ctx, "time_entries", (q) =>
-        (q as never as { eq: Function; not: Function; limit: Function })
+        (q as unknown as QueryChain)
           .eq("tenant_id", ctx.tenantId)
           .eq("is_billable", true)
           .eq("billed", false)

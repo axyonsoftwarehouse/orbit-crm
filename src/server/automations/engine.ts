@@ -113,8 +113,11 @@ export function matchDefinition(
 /** Ações na ordem da regra, com cópia dos parâmetros (o banco não é tocado). */
 export function planActions(
   definition: AutomationDefinition,
-  _record: AutomationRecord,
+  record: AutomationRecord,
 ): PlannedAction[] {
+  // O registro entra na assinatura porque ações futuras leem fatos dele
+  // (título padrão, destinatário). Hoje a regra já traz tudo nos parâmetros.
+  void record
   return definition.actions.map((spec) => ({
     action: spec.action,
     params: { ...spec.params },
