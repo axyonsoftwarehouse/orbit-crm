@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
   user: { id: "u1" } as { id: string } | null,
+  enabled: true,
   membership: { tenantId: "t1", role: "owner" } as {
     tenantId: string
     role: "owner" | "admin" | "member"
@@ -53,7 +54,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/server/queries/automations", () => ({
-  isAutomationsEnabled: async () => true,
+  isAutomationsEnabled: async () => state.enabled,
   countActiveRules: countsMock,
   getRule: getRuleMock,
   getSuggestion: getSuggestionMock,
@@ -86,10 +87,16 @@ const baseInput = {
 describe("actions de automação", () => {
   beforeEach(() => {
     state.user = { id: "u1" }
+    state.enabled = true
     state.membership = { tenantId: "t1", role: "owner" }
     countsMock.mockReset()
     countsMock.mockResolvedValue({ tenant: 0, user: 0 })
     getRuleMock.mockReset()
+    getRuleMock.mockResolvedValue({
+      id: "rule-1",
+      status: "active",
+      definition,
+    })
     getSuggestionMock.mockReset()
     resolveMock.mockReset()
     execMock.mockReset()
@@ -139,6 +146,7 @@ describe("actions de automação", () => {
   it("aceitar sugestão executa a ação e fecha a pendência", async () => {
     getSuggestionMock.mockResolvedValue({
       id: "s1",
+      ruleId: "rule-1",
       action: "notify_user",
       params: {
         rule: "Fatura vencida",
@@ -169,6 +177,7 @@ describe("actions de automação", () => {
   it("aceitar sem retrato do registro recusa", async () => {
     getSuggestionMock.mockResolvedValue({
       id: "s1",
+      ruleId: "rule-1",
       action: "notify_user",
       params: {},
     })

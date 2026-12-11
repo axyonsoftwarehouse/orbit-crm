@@ -271,6 +271,27 @@ export async function resolveAutomationSuggestion(input: {
       EXECUTORS[suggestion.action as keyof typeof EXECUTORS] ?? null
     if (!record || !executor) return fail("acao_indisponivel")
 
+    const enabled = await isAutomationsEnabled(active.tenantId, supabase)
+    if (!enabled) return fail("desligado")
+
+    const rule = await getRule({
+      id: suggestion.ruleId,
+      tenantId: active.tenantId,
+      userId: user.id,
+      role: active.role,
+      client: supabase,
+    })
+    if (!rule || rule.status !== "active") return fail("regra_pausada")
+
+    // Reserva a pendência antes de executar: duas abas não executam duas vezes.
+    const claimed = await resolveSuggestion({
+      id: input.id,
+      tenantId: active.tenantId,
+      decision: "accepted",
+      client: supabase,
+    })
+    if (!claimed) return fail("ja_resolvida")
+
     const params = { ...(suggestion.params as Record<string, unknown>) }
     delete params._record
     try {
@@ -287,6 +308,9 @@ export async function resolveAutomationSuggestion(input: {
       })
       return fail("execucao_falhou")
     }
+
+    revalidatePath("/app/automacoes")
+    return { ok: true, id: input.id }
   }
 
   const resolved = await resolveSuggestion({

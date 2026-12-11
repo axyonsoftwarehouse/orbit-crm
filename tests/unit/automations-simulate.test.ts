@@ -46,15 +46,15 @@ describe("simulateRule", () => {
     expect(result.items.map((i) => i.entityId)).toEqual(["b", "c"])
   })
 
-  it("limita a janela a 30 dias mesmo pedindo 90", async () => {
+  it("limita a janela a 30 dias sem trocar o limiar do gatilho", async () => {
     collectMock.mockResolvedValue([])
     const result = await simulateRule({ definition, ctx, days: 90 })
     expect(result.days).toBe(30)
-    expect(collectMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        definition: expect.objectContaining({ days: 30 }),
-      }),
-    )
+    // O limiar da regra (definition.days) não é sobrescrito pela janela.
+    const call = collectMock.mock.calls[0][0] as {
+      definition: { days?: number }
+    }
+    expect(call.definition.days).toBeUndefined()
   })
 
   it("marca truncated acima de 5000 e mostra no máximo 5 exemplos", async () => {

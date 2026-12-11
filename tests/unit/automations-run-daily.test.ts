@@ -135,4 +135,20 @@ describe("runAutomations", () => {
     )
     expect(result.runs).toBe(0)
   })
+
+  it("registro que não casou não consome o teto", async () => {
+    executeMock.mockResolvedValue({
+      kind: "skipped",
+      runId: null,
+      reason: "no_match",
+    })
+    const result = await runAutomations(
+      makeClient({
+        settings: [{ tenant_id: "t1" }, { tenant_id: "t2" }],
+        rules: [ruleRow],
+      }),
+    )
+    expect(result.runs).toBe(0)
+    expect(collectMock).toHaveBeenCalledTimes(2)
+  })
 })

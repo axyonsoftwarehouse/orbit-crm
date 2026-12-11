@@ -203,6 +203,30 @@ describe.runIf(canRun)("RLS: Automações", () => {
     expect(insert.error).not.toBeNull()
   })
 
+  it("membro não cria regra pessoal já em act", async () => {
+    const insert = await a2.from("automation_rules").insert({
+      tenant_id: tenantA,
+      created_by: a2Id,
+      scope: "user",
+      user_id: a2Id,
+      mode: "act",
+      name: "Ação sozinha",
+      description: "Regra pessoal tentando nascer em modo act",
+      definition,
+    })
+    expect(insert.error).not.toBeNull()
+  })
+
+  it("membro não promove a própria regra a escopo tenant nem a act", async () => {
+    const promoted = await a2
+      .from("automation_rules")
+      .update({ scope: "tenant", user_id: null, mode: "act" })
+      .eq("id", ruleTenant)
+      .select("id")
+    expect(promoted.error).toBeNull()
+    expect(promoted.data).toEqual([])
+  })
+
   it("membro não altera automation_settings", async () => {
     const update = await a2
       .from("automation_settings")

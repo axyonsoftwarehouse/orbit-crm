@@ -125,6 +125,20 @@ describe("executores de automação", () => {
     ).rejects.toThrow("rascunho_indisponivel")
   })
 
+  it("change_lead_stage sem etapa recusa em vez de tirar do funil", async () => {
+    const lead = { ...invoice, entityType: "lead" as const }
+    await expect(
+      EXECUTORS.change_lead_stage!({ ...base, record: lead, params: {} }),
+    ).rejects.toThrow("etapa_obrigatoria")
+    expect(setStatusMock).not.toHaveBeenCalled()
+  })
+
+  it("assign_ticket sem responsável recusa em vez de desatribuir", async () => {
+    await expect(
+      EXECUTORS.assign_ticket!({ ...base, record: ticket, params: {} }),
+    ).rejects.toThrow("responsavel_obrigatorio")
+  })
+
   it("notify_user usa a chave de aviso e a url do registro", async () => {
     notifyMock.mockResolvedValue(true)
     await EXECUTORS.notify_user!({

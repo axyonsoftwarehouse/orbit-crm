@@ -50,14 +50,16 @@ export const EXECUTORS: Partial<Record<AutomationAction, Executor>> = {
       text(input.params.name) ??
       `Automação: ${input.record.facts[0] ?? "sem descrição"}`
     const dueIn = number(input.params.due_in_days)
+    const dueDate =
+      dueIn !== null
+        ? addDaysIso(todayIso(new Date(), "America/Sao_Paulo"), dueIn)
+        : undefined
     const taskInput = taskSchema.parse({
       project_id: projectId,
       name,
       status: 1,
       priority: 2,
-      due_date: dueIn
-        ? addDaysIso(todayIso(new Date(), "America/Sao_Paulo"), dueIn)
-        : undefined,
+      due_date: dueDate,
       assignee_id: text(input.params.assignee_id) ?? undefined,
     })
     const created = await insertTask(
@@ -136,6 +138,7 @@ export const EXECUTORS: Partial<Record<AutomationAction, Executor>> = {
       throw new Error("ticket_obrigatorio")
     }
     const assigneeId = text(input.params.assignee_id)
+    if (!assigneeId) throw new Error("responsavel_obrigatorio")
     const { error } = await input.client
       .from("tickets")
       .update({ assignee_id: assigneeId })
@@ -153,6 +156,9 @@ export const EXECUTORS: Partial<Record<AutomationAction, Executor>> = {
       throw new Error("lead_obrigatorio")
     }
     const statusId = text(input.params.status_id)
+    // Sem etapa explícita o setLeadStatus gravaria null e tiraria o lead do
+    // funil; melhor recusar do que perder o dado.
+    if (!statusId) throw new Error("etapa_obrigatoria")
     const changed = await setLeadStatus(
       input.client,
       input.tenantId,

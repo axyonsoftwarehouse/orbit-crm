@@ -41,11 +41,12 @@ export async function simulateRule(input: {
   days: number
 }): Promise<SimulationResult> {
   const days = Math.min(input.days, AUTOMATION_LIMITS.simulateDays)
-  const definition: AutomationDefinition = { ...input.definition, days }
-
+  // `definition.days` é o limiar do gatilho (lead parado há N dias, contrato
+  // vencendo em N dias). A janela retroativa não pode sobrescrever isso, senão
+  // a simulação mostra um cenário e a produção dispara outro.
   const records = await collectCandidates({
-    trigger: definition.trigger,
-    definition,
+    trigger: input.definition.trigger,
+    definition: input.definition,
     ctx: input.ctx,
   })
 
@@ -57,7 +58,7 @@ export async function simulateRule(input: {
   const items: SimulationItem[] = []
   let matched = 0
   for (const record of capped) {
-    if (!matchDefinition(definition, record).matched) continue
+    if (!matchDefinition(input.definition, record).matched) continue
     matched += 1
     if (items.length < MAX_EXAMPLES) {
       items.push({
@@ -65,7 +66,7 @@ export async function simulateRule(input: {
         entityId: record.entityId,
         title: record.facts[0] ?? "",
         url: record.url,
-        actions: planActions(definition, record),
+        actions: planActions(input.definition, record),
       })
     }
   }

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import type {
-  AutomationDefinition,
-  AutomationTrigger,
+import {
+  AUTOMATION_LIMITS,
+  type AutomationDefinition,
+  type AutomationTrigger,
 } from "@/lib/ai/automations"
 import type { Role } from "@/lib/constants"
 import type { Database } from "@/lib/database.types"
@@ -20,7 +21,7 @@ export type AutomationContext = {
   timeZone: string
 }
 
-const MAX_ROWS = 500
+const MAX_ROWS = AUTOMATION_LIMITS.simulateMaxRecords
 const DEFAULT_DAYS = 7
 
 function daysBetween(dateIso: string, today: string): number {

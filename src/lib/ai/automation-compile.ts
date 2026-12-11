@@ -42,6 +42,9 @@ function buildSystemPrompt(locale: Locale): string {
     "",
     "Condições usam { field, op, value } com op em eq, neq, gt, lt, gte, lte, in, is_null, not_null, contains, not_contains.",
     "Ações usam { action, params }. Para create_task inclua name e, se fizer sentido, due_in_days.",
+    "create_task exige project_id no params quando a entidade da regra não for tarefa nem projeto (fatura, lead, ticket e contrato não têm projeto).",
+    "change_lead_stage exige status_id (o id da etapa do funil), nunca o nome da etapa.",
+    "assign_ticket exige assignee_id (o id da pessoa).",
   ].join("\n")
 }
 

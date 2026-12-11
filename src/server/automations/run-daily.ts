@@ -77,6 +77,9 @@ export async function runAutomations(
     for (const row of rows ?? []) {
       const rule = parseRuleRow(row)
       if (!rule) continue
+      // `task.created` é evento, não varredura: rodar uma vez por dia perderia
+      // tudo que nasceu depois do cron. Fica fora até existir hook de evento.
+      if (rule.definition.trigger === "task.created") continue
       rules += 1
 
       try {
@@ -112,10 +115,10 @@ export async function runAutomations(
             },
           })
           if (outcome.kind === "failed") errors += 1
-          if (outcome.reason !== "duplicate") {
-            runs += 1
-            totalRuns += 1
-          }
+          // `no_match`/`inactive` não reservam run: não podem consumir o teto.
+          if (outcome.runId === null) continue
+          runs += 1
+          totalRuns += 1
         }
       } catch (error) {
         errors += 1
