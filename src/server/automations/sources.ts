@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import type { AutomationDefinition, AutomationTrigger } from "@/lib/ai/automations"
+import type {
+  AutomationDefinition,
+  AutomationTrigger,
+} from "@/lib/ai/automations"
 import type { Role } from "@/lib/constants"
 import type { Database } from "@/lib/database.types"
 import { dbError } from "@/lib/db-error"
@@ -70,7 +73,15 @@ export async function collectCandidates(input: {
   switch (input.trigger) {
     case "invoice.overdue": {
       const rows = await query(ctx, "invoices", (q) =>
-        (q as never as { eq: Function; in: Function; is: Function; lt: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            in: Function
+            is: Function
+            lt: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .in("status", [1, 3])
           .is("deleted_at", null)
@@ -96,7 +107,16 @@ export async function collectCandidates(input: {
 
     case "invoice.due_soon": {
       const rows = await query(ctx, "invoices", (q) =>
-        (q as never as { eq: Function; in: Function; is: Function; gte: Function; lte: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            in: Function
+            is: Function
+            gte: Function
+            lte: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .in("status", [1, 3])
           .is("deleted_at", null)
@@ -123,7 +143,15 @@ export async function collectCandidates(input: {
 
     case "task.overdue": {
       const rows = await query(ctx, "tasks", (q) =>
-        (q as never as { eq: Function; neq: Function; is: Function; lt: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            neq: Function
+            is: Function
+            lt: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .neq("status", 5)
           .is("deleted_at", null)
@@ -140,14 +168,23 @@ export async function collectCandidates(input: {
           assignee_id: (row.assignee_id as string | null) ?? null,
           project_id: (row.project_id as string | null) ?? null,
         },
-        facts: [`Tarefa "${String(row.title)}" venceu em ${String(row.due_date)}`],
+        facts: [
+          `Tarefa "${String(row.title)}" venceu em ${String(row.due_date)}`,
+        ],
         url: `/app/tarefas/${row.id}`,
       }))
     }
 
     case "task.created": {
       const rows = await query(ctx, "tasks", (q) =>
-        (q as never as { eq: Function; is: Function; gte: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            is: Function
+            gte: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .is("deleted_at", null)
           .gte("created_at", `${today}T00:00:00.000Z`)
@@ -169,7 +206,15 @@ export async function collectCandidates(input: {
 
     case "project.deadline_near": {
       const rows = await query(ctx, "projects", (q) =>
-        (q as never as { eq: Function; not: Function; is: Function; lte: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            not: Function
+            is: Function
+            lte: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .not("deadline", "is", null)
           .is("deleted_at", null)
@@ -184,14 +229,23 @@ export async function collectCandidates(input: {
           deadline_in_days: daysBetween(String(row.deadline), today),
           company_id: (row.company_id as string | null) ?? null,
         },
-        facts: [`Projeto "${String(row.name)}" com prazo em ${String(row.deadline)}`],
+        facts: [
+          `Projeto "${String(row.name)}" com prazo em ${String(row.deadline)}`,
+        ],
         url: `/app/projetos/${row.id}`,
       }))
     }
 
     case "contract.expiring": {
       const rows = await query(ctx, "contracts", (q) =>
-        (q as never as { eq: Function; is: Function; lte: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            is: Function
+            lte: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .eq("status", 1)
           .is("deleted_at", null)
@@ -206,15 +260,26 @@ export async function collectCandidates(input: {
           expires_in_days: daysBetween(String(row.end_date), today),
           company_id: (row.company_id as string | null) ?? null,
         },
-        facts: [`Contrato "${String(row.title)}" termina em ${String(row.end_date)}`],
+        facts: [
+          `Contrato "${String(row.title)}" termina em ${String(row.end_date)}`,
+        ],
         url: `/app/contratos/${row.id}`,
       }))
     }
 
     case "lead.stalled": {
-      const cutoff = new Date(ctx.now.getTime() - days * 86_400_000).toISOString()
+      const cutoff = new Date(
+        ctx.now.getTime() - days * 86_400_000,
+      ).toISOString()
       const rows = await query(ctx, "lead_activities", (q) =>
-        (q as never as { eq: Function; is: Function; lt: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            is: Function
+            lt: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .is("next_step_done_at", null)
           .lt("next_step_at", cutoff)
@@ -260,9 +325,19 @@ export async function collectCandidates(input: {
     }
 
     case "ticket.idle": {
-      const cutoff = new Date(ctx.now.getTime() - days * 86_400_000).toISOString()
+      const cutoff = new Date(
+        ctx.now.getTime() - days * 86_400_000,
+      ).toISOString()
       const rows = await query(ctx, "tickets", (q) =>
-        (q as never as { eq: Function; not: Function; is: Function; lt: Function; limit: Function })
+        (
+          q as never as {
+            eq: Function
+            not: Function
+            is: Function
+            lt: Function
+            limit: Function
+          }
+        )
           .eq("tenant_id", ctx.tenantId)
           .not("status", "in", "(4,5,6)")
           .is("deleted_at", null)
@@ -276,12 +351,15 @@ export async function collectCandidates(input: {
           status: Number(row.status),
           priority: Number(row.priority ?? 2),
           days_without_update: Math.floor(
-            (ctx.now.getTime() - Date.parse(String(row.updated_at))) / 86_400_000,
+            (ctx.now.getTime() - Date.parse(String(row.updated_at))) /
+              86_400_000,
           ),
           assignee_id: (row.assignee_id as string | null) ?? null,
           company_id: (row.company_id as string | null) ?? null,
         },
-        facts: [`Ticket "${String(row.subject)}" sem atualização desde ${String(row.updated_at)}`],
+        facts: [
+          `Ticket "${String(row.subject)}" sem atualização desde ${String(row.updated_at)}`,
+        ],
         url: `/app/tickets/${row.id}`,
       }))
     }
@@ -310,7 +388,9 @@ export async function collectCandidates(input: {
           user_id: null,
           project_id: projectId,
         },
-        facts: [`${Math.round((seconds / 3600) * 100) / 100} horas faturáveis não faturadas no projeto`],
+        facts: [
+          `${Math.round((seconds / 3600) * 100) / 100} horas faturáveis não faturadas no projeto`,
+        ],
         url: `/app/timesheet?project=${projectId}`,
       }))
     }
@@ -334,7 +414,9 @@ export async function collectCandidates(input: {
           entityType: "time",
           entityId: ctx.tenantId,
           values: { count: rows.length, sum_hours: rounded },
-          facts: [`${rows.length} apontamentos e ${rounded} horas não faturadas`],
+          facts: [
+            `${rows.length} apontamentos e ${rounded} horas não faturadas`,
+          ],
           url: "/app/timesheet",
         },
       ]

@@ -5,13 +5,7 @@ import type {
 } from "@/lib/ai/automations"
 
 export type AutomationEntity =
-  | "task"
-  | "project"
-  | "invoice"
-  | "contract"
-  | "lead"
-  | "ticket"
-  | "time"
+  "task" | "project" | "invoice" | "contract" | "lead" | "ticket" | "time"
 
 const AUTOMATION_ENTITIES: readonly AutomationEntity[] = [
   "task",
@@ -107,7 +101,9 @@ export function matchDefinition(
     if (!Object.prototype.hasOwnProperty.call(record.values, condition.field)) {
       return { matched: false, failedField: condition.field }
     }
-    if (!compare(condition.op, record.values[condition.field], condition.value)) {
+    if (
+      !compare(condition.op, record.values[condition.field], condition.value)
+    ) {
       return { matched: false, failedField: condition.field }
     }
   }

@@ -55,15 +55,30 @@ export const CONDITION_OPERATORS = [
 export type ConditionOperator = (typeof CONDITION_OPERATORS)[number]
 
 /** Campos consultáveis por gatilho. Condição com campo de outro gatilho é recusada. */
-export const AUTOMATION_FIELDS: Record<
-  AutomationTrigger,
-  readonly string[]
-> = {
-  "task.overdue": ["status", "priority", "due_date", "assignee_id", "project_id"],
+export const AUTOMATION_FIELDS: Record<AutomationTrigger, readonly string[]> = {
+  "task.overdue": [
+    "status",
+    "priority",
+    "due_date",
+    "assignee_id",
+    "project_id",
+  ],
   "task.created": ["status", "priority", "project_id", "assignee_id"],
   "project.deadline_near": ["status", "deadline_in_days", "company_id"],
-  "invoice.overdue": ["status", "total", "currency", "days_overdue", "company_id"],
-  "invoice.due_soon": ["status", "total", "currency", "days_to_due", "company_id"],
+  "invoice.overdue": [
+    "status",
+    "total",
+    "currency",
+    "days_overdue",
+    "company_id",
+  ],
+  "invoice.due_soon": [
+    "status",
+    "total",
+    "currency",
+    "days_to_due",
+    "company_id",
+  ],
   "contract.expiring": ["status", "expires_in_days", "company_id"],
   "lead.stalled": [
     "status_id",
@@ -211,11 +226,8 @@ function describeCondition(condition: AutomationCondition): string {
  * Frase canônica da regra. Vem do servidor, nunca do modelo: é o texto que a
  * pessoa revisa antes de salvar e o que aparece na lista.
  */
-export function describeDefinition(
-  definition: AutomationDefinition,
-): string {
-  const days =
-    definition.days != null ? ` há ${definition.days} dias` : ""
+export function describeDefinition(definition: AutomationDefinition): string {
+  const days = definition.days != null ? ` há ${definition.days} dias` : ""
   const conditions = definition.conditions.length
     ? ` quando ${definition.conditions.map(describeCondition).join(" e ")}`
     : ""

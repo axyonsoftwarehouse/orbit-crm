@@ -121,7 +121,9 @@ describe("queries de automação", () => {
   })
 
   it("isAutomationsEnabled é true com a linha ligada", async () => {
-    const client = makeClient({ automation_settings: { data: { enabled: true } } })
+    const client = makeClient({
+      automation_settings: { data: { enabled: true } },
+    })
     await expect(isAutomationsEnabled("t1", client)).resolves.toBe(true)
   })
 
@@ -151,15 +153,16 @@ describe("queries de automação", () => {
       role: "owner",
       client,
     })
-    expect(rule).toMatchObject({ id: "rule-1", dailyLimit: 20, mode: "suggest" })
+    expect(rule).toMatchObject({
+      id: "rule-1",
+      dailyLimit: 20,
+      mode: "suggest",
+    })
   })
 
   it("countRunsToday filtra pelo início do dia informado", async () => {
     const calls: Call[] = []
-    const client = makeClient(
-      { automation_runs: { count: 3 } },
-      calls,
-    )
+    const client = makeClient({ automation_runs: { count: 3 } }, calls)
     await expect(
       countRunsToday({
         tenantId: "t1",
