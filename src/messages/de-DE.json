@@ -106,7 +106,8 @@
       "tickets": "Tickets",
       "knowledge": "Wissensdatenbank",
       "settings": "Einstellungen",
-      "platform": "Plattform"
+      "platform": "Plattform",
+      "automations": "Automatisierungen"
     },
     "new": {
       "button": "Neu",
@@ -3055,5 +3056,28 @@
         "description": "Schauen wir uns kurz die wichtigsten Navigationselemente in Orbit CRM an."
       }
     }
+  },
+  "automacoes": {
+    "title": "Automatisierungen",
+    "subtitle": "Beschreiben Sie auf Deutsch, was passieren soll. Orbit zeigt die Regel, simuliert vor dem Aktivieren und protokolliert jede Ausführung.",
+    "rulesTitle": "Regeln",
+    "newRule": "Neue Regel",
+    "describe": "Was soll passieren?",
+    "describePlaceholder": "Z. B.: Wenn eine Rechnung ohne Zahlung überfällig wird, benachrichtigen Sie mich und erstellen Sie eine Mahnaufgabe.",
+    "compile": "Regel erzeugen",
+    "save": "Regel speichern",
+    "empty": "Noch keine Regel.",
+    "dailyLimit": "bis zu {limit} pro Tag",
+    "paused": "pausiert",
+    "modeSuggesting": "schlägt vor",
+    "modeActing": "handelt",
+    "pendingTitle": "Vorschläge warten auf Sie",
+    "accept": "Annehmen",
+    "dismiss": "Verwerfen",
+    "suggestionTitle": "{action} bei {entity}",
+    "suggestNote": "Die Regel beginnt als Vorschlag. Selbst handeln ist ein eigener Schritt und nur für umkehrbare Aktionen.",
+    "compileFailed": "Daraus konnte ich keine Regel machen.",
+    "saveFailed": "Die Regel konnte nicht gespeichert werden.",
+    "resolveFailed": "Der Vorschlag konnte nicht bearbeitet werden."
   }
 }

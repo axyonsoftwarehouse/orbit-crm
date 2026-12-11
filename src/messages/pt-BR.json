@@ -106,7 +106,8 @@
       "tickets": "Tickets",
       "knowledge": "Base de conhecimento",
       "settings": "Configurações",
-      "platform": "Plataforma"
+      "platform": "Plataforma",
+      "automations": "Automações"
     },
     "new": {
       "button": "Novo",
@@ -3055,5 +3056,28 @@
         "description": "Vamos relembrar os principais atalhos do Orbit CRM para você navegar com tranquilidade."
       }
     }
+  },
+  "automacoes": {
+    "title": "Automações",
+    "subtitle": "Descreva em português o que deve acontecer. O Orbit mostra a regra, simula antes de ligar e registra cada execução.",
+    "rulesTitle": "Regras",
+    "newRule": "Nova regra",
+    "describe": "O que deve acontecer?",
+    "describePlaceholder": "Ex.: quando uma fatura vencer sem pagamento, me avise e crie uma tarefa de cobrança para o responsável.",
+    "compile": "Gerar regra",
+    "save": "Salvar regra",
+    "empty": "Nenhuma regra ainda.",
+    "dailyLimit": "até {limit} por dia",
+    "paused": "pausada",
+    "modeSuggesting": "sugerindo",
+    "modeActing": "agindo",
+    "pendingTitle": "Sugestões esperando você",
+    "accept": "Aceitar",
+    "dismiss": "Dispensar",
+    "suggestionTitle": "{action} em {entity}",
+    "suggestNote": "A regra nasce sugerindo. Ligar para agir sozinha é um passo separado, só para ações reversíveis.",
+    "compileFailed": "Não consegui transformar isso em regra.",
+    "saveFailed": "Não consegui salvar a regra.",
+    "resolveFailed": "Não consegui resolver a sugestão."
   }
 }
