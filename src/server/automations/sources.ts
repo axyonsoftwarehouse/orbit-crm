@@ -22,6 +22,10 @@ export type AutomationContext = {
 }
 
 const MAX_ROWS = AUTOMATION_LIMITS.simulateMaxRecords
+
+/** Registro aberto há mais que isso deixa de virar sugestão: evita que o
+ * mesmo item antigo ocupe o teto diário para sempre. */
+const STALE_AFTER_DAYS = 90
 const DEFAULT_DAYS = 7
 
 function daysBetween(dateIso: string, today: string): number {
@@ -45,6 +49,7 @@ type QueryChain = {
   lt: (column: string, value: string) => QueryChain
   is: (column: string, value: null) => QueryChain
   not: (column: string, operator: string, value: unknown) => QueryChain
+  order: (column: string, options?: { ascending?: boolean }) => QueryChain
   limit: (count: number) => QueryChain
 }
 
@@ -91,6 +96,8 @@ export async function collectCandidates(input: {
           .in("status", [1, 3])
           .is("deleted_at", null)
           .lt("due_date", today)
+          .gte("due_date", addDaysIso(today, -STALE_AFTER_DAYS))
+          .order("due_date", { ascending: false })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({
@@ -118,6 +125,7 @@ export async function collectCandidates(input: {
           .is("deleted_at", null)
           .gte("due_date", today)
           .lte("due_date", addDaysIso(today, days))
+          .order("due_date", { ascending: true })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({
@@ -144,6 +152,8 @@ export async function collectCandidates(input: {
           .neq("status", 5)
           .is("deleted_at", null)
           .lt("due_date", today)
+          .gte("due_date", addDaysIso(today, -STALE_AFTER_DAYS))
+          .order("due_date", { ascending: false })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({
@@ -191,7 +201,10 @@ export async function collectCandidates(input: {
           .eq("tenant_id", ctx.tenantId)
           .not("deadline", "is", null)
           .is("deleted_at", null)
+          .not("status", "in", "(4,5)")
+          .gte("deadline", addDaysIso(today, -STALE_AFTER_DAYS))
           .lte("deadline", addDaysIso(today, days))
+          .order("deadline", { ascending: true })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({
@@ -215,7 +228,9 @@ export async function collectCandidates(input: {
           .eq("tenant_id", ctx.tenantId)
           .eq("status", 1)
           .is("deleted_at", null)
+          .gte("end_date", addDaysIso(today, -STALE_AFTER_DAYS))
           .lte("end_date", addDaysIso(today, days))
+          .order("end_date", { ascending: true })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({
@@ -242,6 +257,7 @@ export async function collectCandidates(input: {
           .eq("tenant_id", ctx.tenantId)
           .is("next_step_done_at", null)
           .lt("next_step_at", cutoff)
+          .order("next_step_at", { ascending: false })
           .limit(MAX_ROWS),
       )
       const leadsSeen = new Set<string>()
@@ -291,6 +307,7 @@ export async function collectCandidates(input: {
           .not("status", "in", "(4,5,6)")
           .is("deleted_at", null)
           .lt("updated_at", cutoff)
+          .order("updated_at", { ascending: false })
           .limit(MAX_ROWS),
       )
       return rows.map((row) => ({

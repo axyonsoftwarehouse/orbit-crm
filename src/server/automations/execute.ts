@@ -1,4 +1,4 @@
-import { REVERSIBLE_ACTIONS } from "@/lib/ai/automations"
+import { AUTOMATION_LIMITS, REVERSIBLE_ACTIONS } from "@/lib/ai/automations"
 import type { Json } from "@/lib/database.types"
 import { logger } from "@/lib/logger"
 import { startOfDayUtc } from "@/lib/timezone"
@@ -12,6 +12,7 @@ import type { AutomationContext } from "@/server/automations/sources"
 import {
   claimRun,
   countRunsToday,
+  countTenantRunsToday,
   finishRun,
   insertSuggestion,
   type AutomationRuleRow,
@@ -87,6 +88,23 @@ export async function executeRule(input: {
       action: null,
       result: null,
       error: "limite_diario",
+      durationMs: duration(),
+      client: ctx.client,
+    })
+    return { kind: "skipped", runId, reason: "limit" }
+  }
+
+  const tenantUsed = await countTenantRunsToday({
+    tenantId: ctx.tenantId,
+    dayStartUtc: dayStart,
+    client: ctx.client,
+  })
+  if (tenantUsed > AUTOMATION_LIMITS.runsPerTenantPerDay) {
+    await finishRun({
+      runId,
+      action: null,
+      result: null,
+      error: "limite_do_tenant",
       durationMs: duration(),
       client: ctx.client,
     })

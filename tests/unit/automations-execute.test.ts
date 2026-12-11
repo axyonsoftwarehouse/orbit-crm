@@ -5,19 +5,26 @@ import type { AutomationRecord } from "@/server/automations/engine"
 import type { AutomationContext } from "@/server/automations/sources"
 import type { AutomationRuleRow } from "@/server/queries/automations"
 
-const { claimMock, countMock, finishMock, suggestMock, execMock } = vi.hoisted(
-  () => ({
-    claimMock: vi.fn(),
-    countMock: vi.fn(),
-    finishMock: vi.fn(),
-    suggestMock: vi.fn(),
-    execMock: vi.fn(),
-  }),
-)
+const {
+  claimMock,
+  countMock,
+  tenantCountMock,
+  finishMock,
+  suggestMock,
+  execMock,
+} = vi.hoisted(() => ({
+  claimMock: vi.fn(),
+  countMock: vi.fn(),
+  tenantCountMock: vi.fn(),
+  finishMock: vi.fn(),
+  suggestMock: vi.fn(),
+  execMock: vi.fn(),
+}))
 
 vi.mock("@/server/queries/automations", () => ({
   claimRun: claimMock,
   countRunsToday: countMock,
+  countTenantRunsToday: tenantCountMock,
   finishRun: finishMock,
   insertSuggestion: suggestMock,
 }))
@@ -77,6 +84,8 @@ describe("executeRule", () => {
   beforeEach(() => {
     claimMock.mockReset()
     countMock.mockReset()
+    tenantCountMock.mockReset()
+    tenantCountMock.mockResolvedValue(1)
     finishMock.mockReset()
     suggestMock.mockReset()
     execMock.mockReset()
@@ -123,6 +132,15 @@ describe("executeRule", () => {
     const out = await executeRule({ rule, record: invoice, eventId: "e1", ctx })
     expect(out).toEqual({ kind: "skipped", runId: null, reason: "duplicate" })
     expect(suggestMock).not.toHaveBeenCalled()
+  })
+
+  it("teto do tenant bloqueia e registra o motivo", async () => {
+    tenantCountMock.mockResolvedValue(201)
+    const out = await executeRule({ rule, record: invoice, eventId: "e1", ctx })
+    expect(out.reason).toBe("limit")
+    expect(finishMock).toHaveBeenCalledWith(
+      expect.objectContaining({ error: "limite_do_tenant" }),
+    )
   })
 
   it("teto diário bloqueia e registra o motivo", async () => {

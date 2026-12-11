@@ -189,4 +189,23 @@ describe("fontes de candidatos", () => {
     expect(lt?.args[0]).toBe("updated_at")
     expect(records[0].values.days_without_update).toBe(10)
   })
+
+  it("invoice.overdue ignora registros antigos e ordena pelos mais recentes", async () => {
+    const calls: Call[] = []
+    const client = makeClient({ invoices: [] }, calls)
+    await collectCandidates({
+      trigger: "invoice.overdue",
+      definition: emptyDefinition,
+      ctx: ctxWith(client),
+    })
+    const floor = calls.find(
+      (c) => c.method === "gte" && c.args[0] === "due_date",
+    )
+    expect(floor).toBeDefined()
+    expect(calls).toContainEqual({
+      table: "invoices",
+      method: "order",
+      args: ["due_date", { ascending: false }],
+    })
+  })
 })

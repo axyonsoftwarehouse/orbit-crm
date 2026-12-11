@@ -178,6 +178,24 @@ export async function countRunsToday(input: {
   return count ?? 0
 }
 
+/** Execuções do tenant no dia: é o teto de 200/dia que a spec pede. */
+export async function countTenantRunsToday(input: {
+  tenantId: string
+  dayStartUtc: string
+  client: Db
+}): Promise<number> {
+  const { count, error } = await input.client
+    .from("automation_runs")
+    .select("id", { count: "exact", head: true })
+    .eq("tenant_id", input.tenantId)
+    .gte("created_at", input.dayStartUtc)
+  if (error) {
+    dbError("automation.runs.count_tenant", error)
+    return 0
+  }
+  return count ?? 0
+}
+
 /**
  * Reserva a execução de um evento. A PK (rule_id, event_id) serializa
  * chamadas concorrentes: só quem insere executa.
