@@ -47,6 +47,7 @@ describe.runIf(canRun)("RLS: Automações", () => {
 
   let tenantA = ""
   let tenantB = ""
+  let tenantC = ""
   let a1Id = ""
   let a2Id = ""
   let b1Id = ""
@@ -69,8 +70,15 @@ describe.runIf(canRun)("RLS: Automações", () => {
       .select("id")
       .single()
     if (tA.error || tB.error) throw tA.error ?? tB.error
+    const tC = await admin
+      .from("tenants")
+      .insert({ name: `Auto C ${suffix}`, slug: `auto-c-${suffix}` })
+      .select("id")
+      .single()
+    if (tC.error) throw tC.error
     tenantA = tA.data!.id
     tenantB = tB.data!.id
+    tenantC = tC.data!.id
 
     const uA1 = await admin.auth.admin.createUser({
       email: emailA1,
@@ -98,6 +106,7 @@ describe.runIf(canRun)("RLS: Automações", () => {
       { tenant_id: tenantA, user_id: a1Id, role: "owner", status: "active" },
       { tenant_id: tenantA, user_id: a2Id, role: "member", status: "active" },
       { tenant_id: tenantB, user_id: b1Id, role: "owner", status: "active" },
+      { tenant_id: tenantC, user_id: a2Id, role: "member", status: "active" },
     ])
     if (members.error) throw members.error
 
@@ -170,7 +179,7 @@ describe.runIf(canRun)("RLS: Automações", () => {
 
   afterAll(async () => {
     if (tenantA && tenantB) {
-      await admin.from("tenants").delete().in("id", [tenantA, tenantB])
+      await admin.from("tenants").delete().in("id", [tenantA, tenantB, tenantC])
     }
     if (a1Id) await admin.auth.admin.deleteUser(a1Id)
     if (a2Id) await admin.auth.admin.deleteUser(a2Id)
@@ -235,6 +244,13 @@ describe.runIf(canRun)("RLS: Automações", () => {
       .select("tenant_id")
     expect(update.error).toBeNull()
     expect(update.data).toEqual([])
+  })
+
+  it("membro não cria a linha de settings", async () => {
+    const insert = await a2
+      .from("automation_settings")
+      .insert({ tenant_id: tenantC, enabled: true })
+    expect(insert.error).not.toBeNull()
   })
 
   it("dono altera automation_settings", async () => {

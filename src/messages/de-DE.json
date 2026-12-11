@@ -3078,6 +3078,25 @@
     "suggestNote": "Die Regel beginnt als Vorschlag. Selbst handeln ist ein eigener Schritt und nur für umkehrbare Aktionen.",
     "compileFailed": "Daraus konnte ich keine Regel machen.",
     "saveFailed": "Die Regel konnte nicht gespeichert werden.",
-    "resolveFailed": "Der Vorschlag konnte nicht bearbeitet werden."
+    "resolveFailed": "Der Vorschlag konnte nicht bearbeitet werden.",
+    "simulate": "30 Tage simulieren",
+    "simulateFailed": "Die Simulation ist gerade nicht möglich.",
+    "pause": "Pausieren",
+    "resume": "Wieder aktivieren",
+    "modeAct": "Selbst handeln lassen",
+    "modeSuggest": "Nur vorschlagen",
+    "actionFailed": "Die Änderung konnte nicht angewendet werden.",
+    "enabledNote": "Die Automatisierungen dieses Bereichs sind aktiv.",
+    "disabledNote": "Die Automatisierungen sind ausgeschaltet. Es wird nichts bewertet oder vorgeschlagen.",
+    "enable": "Automatisierungen einschalten",
+    "disable": "Automatisierungen ausschalten",
+    "scopeLabel": "Gilt für",
+    "scopeUser": "Nur für mich",
+    "scopeTenant": "Das ganze Unternehmen",
+    "simScanned": "{count} geprüft",
+    "simMatched": "{count} passen",
+    "simTruncated": "Der Ausschnitt ist auf 5000 Datensätze begrenzt.",
+    "simDays": "Zeitraum von {days} Tagen",
+    "simEmpty": "In diesem Zeitraum würde nichts passen."
   }
 }

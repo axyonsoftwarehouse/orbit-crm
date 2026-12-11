@@ -3078,6 +3078,25 @@
     "suggestNote": "A rule starts by suggesting. Acting on its own is a separate step and only for reversible actions.",
     "compileFailed": "I could not turn that into a rule.",
     "saveFailed": "I could not save the rule.",
-    "resolveFailed": "I could not resolve the suggestion."
+    "resolveFailed": "I could not resolve the suggestion.",
+    "simulate": "Simulate 30 days",
+    "simulateFailed": "I could not simulate right now.",
+    "pause": "Pause",
+    "resume": "Reactivate",
+    "modeAct": "Let it act on its own",
+    "modeSuggest": "Back to suggesting only",
+    "actionFailed": "I could not apply the change.",
+    "enabledNote": "Automations for this workspace are on.",
+    "disabledNote": "Automations are off. Nothing is evaluated or suggested while this is off.",
+    "enable": "Turn automations on",
+    "disable": "Turn automations off",
+    "scopeLabel": "Applies to",
+    "scopeUser": "Only me",
+    "scopeTenant": "The whole company",
+    "simScanned": "{count} scanned",
+    "simMatched": "{count} matched",
+    "simTruncated": "The window was capped at 5000 records.",
+    "simDays": "{days}-day window",
+    "simEmpty": "Nothing would match in this window."
   }
 }

@@ -3078,6 +3078,25 @@
     "suggestNote": "A regra nasce sugerindo. Ligar para agir sozinha é um passo separado, só para ações reversíveis.",
     "compileFailed": "Não consegui transformar isso em regra.",
     "saveFailed": "Não consegui salvar a regra.",
-    "resolveFailed": "Não consegui resolver a sugestão."
+    "resolveFailed": "Não consegui resolver a sugestão.",
+    "simulate": "Simular 30 dias",
+    "simulateFailed": "Não consegui simular agora.",
+    "pause": "Pausar",
+    "resume": "Reativar",
+    "modeAct": "Deixar agir sozinha",
+    "modeSuggest": "Voltar a só sugerir",
+    "actionFailed": "Não consegui aplicar a mudança.",
+    "enabledNote": "As automações deste espaço estão ligadas.",
+    "disabledNote": "As automações estão desligadas. Nada é avaliado nem sugerido enquanto estiver assim.",
+    "enable": "Ligar automações",
+    "disable": "Desligar automações",
+    "scopeLabel": "Vale para",
+    "scopeUser": "Só para mim",
+    "scopeTenant": "Toda a empresa",
+    "simScanned": "{count} analisados",
+    "simMatched": "{count} casaram",
+    "simTruncated": "O recorte foi limitado a 5000 registros.",
+    "simDays": "Janela de {days} dias",
+    "simEmpty": "Nenhum registro casaria nessa janela."
   }
 }

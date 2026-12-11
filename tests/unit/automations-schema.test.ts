@@ -79,6 +79,22 @@ describe("automationDefinitionSchema", () => {
     expect(text).toContain("follow-up")
   })
 
+  it("mostra os parâmetros da ação na frase canônica", () => {
+    const text = describeDefinition({
+      version: 1,
+      trigger: "invoice.overdue",
+      conditions: [],
+      actions: [
+        {
+          action: "create_task",
+          params: { name: "Cobrar fatura", due_in_days: 2 },
+        },
+      ],
+    })
+    expect(text).toContain("name: Cobrar fatura")
+    expect(text).toContain("due_in_days: 2")
+  })
+
   it("todo gatilho declara ao menos um campo", () => {
     for (const fields of Object.values(AUTOMATION_FIELDS)) {
       expect(fields.length).toBeGreaterThan(0)

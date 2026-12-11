@@ -10,7 +10,9 @@ import {
   listPendingSuggestions,
   listRules,
 } from "@/server/queries/automations"
+import { AutomationStatus } from "@/components/app/automations/automation-status"
 import { PendingSuggestions } from "@/components/app/automations/pending-suggestions"
+import { RuleActions } from "@/components/app/automations/rule-actions"
 import { RuleEditor } from "@/components/app/automations/rule-editor"
 import { RuleList } from "@/components/app/automations/rule-list"
 
@@ -32,9 +34,27 @@ export default async function AutomacoesPage() {
   if (!user || !active) notFound()
 
   const supabase = await createClient()
-  if (!(await isAutomationsEnabled(active.tenantId, supabase))) notFound()
+  const t = await getTranslations("automacoes")
+  const canManage = active.role === "owner" || active.role === "admin"
+  const enabled = await isAutomationsEnabled(active.tenantId, supabase)
 
-  const [rules, pending, t] = await Promise.all([
+  const header = (
+    <header className="space-y-1">
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
+    </header>
+  )
+
+  if (!enabled) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <AutomationStatus enabled={false} canManage={canManage} />
+      </div>
+    )
+  }
+
+  const [rules, pending] = await Promise.all([
     listRules({
       tenantId: active.tenantId,
       userId: user.id,
@@ -46,7 +66,6 @@ export default async function AutomacoesPage() {
       client: supabase,
       limit: 10,
     }),
-    getTranslations("automacoes"),
   ])
 
   const ruleViews = rules.map((rule) => ({
@@ -65,23 +84,30 @@ export default async function AutomacoesPage() {
       action: suggestion.action,
       entity: suggestion.entityType,
     }),
-    url: `${ENTITY_URLS[suggestion.entityType]}/${suggestion.entityId}`,
+    url:
+      suggestion.entityType === "time"
+        ? ENTITY_URLS.time
+        : `${ENTITY_URLS[suggestion.entityType]}/${suggestion.entityId}`,
   }))
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
-      </header>
+      {header}
 
-      <RuleEditor />
+      <AutomationStatus enabled canManage={canManage} />
+      <RuleEditor canUseTenantScope={canManage} />
       <PendingSuggestions suggestions={suggestionViews} />
 
       <section className="space-y-3">
         <h2 className="text-base font-medium">{t("rulesTitle")}</h2>
         <RuleList
           rules={ruleViews}
+          actions={(rule) => (
+            <RuleActions
+              rule={{ id: rule.id, status: rule.status, mode: rule.mode }}
+              canManage={canManage}
+            />
+          )}
           texts={{
             empty: t("empty"),
             daily: t("dailyLimit"),

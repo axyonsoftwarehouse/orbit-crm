@@ -222,17 +222,30 @@ function describeCondition(condition: AutomationCondition): string {
   return `${condition.field} ${label} ${value}`
 }
 
+function describeParam(key: string, value: unknown): string {
+  const text = String(value)
+  const shown = text.length > 40 ? `${text.slice(0, 37)}...` : text
+  return `${key}: ${shown}`
+}
+
+function describeAction(spec: AutomationActionSpec): string {
+  const label = ACTION_LABELS[spec.action]
+  const params = Object.entries(spec.params ?? {})
+    .slice(0, 3)
+    .map(([key, value]) => describeParam(key, value))
+  return params.length > 0 ? `${label} (${params.join(", ")})` : label
+}
+
 /**
  * Frase canônica da regra. Vem do servidor, nunca do modelo: é o texto que a
- * pessoa revisa antes de salvar e o que aparece na lista.
+ * pessoa revisa antes de salvar e o que aparece na lista. Os parâmetros das
+ * ações aparecem junto, senão a revisão é cega sobre o que a ação faz.
  */
 export function describeDefinition(definition: AutomationDefinition): string {
   const days = definition.days != null ? ` há ${definition.days} dias` : ""
   const conditions = definition.conditions.length
     ? ` quando ${definition.conditions.map(describeCondition).join(" e ")}`
     : ""
-  const actions = definition.actions
-    .map((spec) => ACTION_LABELS[spec.action])
-    .join("; ")
+  const actions = definition.actions.map(describeAction).join("; ")
   return `${TRIGGER_LABELS[definition.trigger]}${days}${conditions} → ${actions}.`
 }

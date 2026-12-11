@@ -15,9 +15,14 @@ type Compiled = {
  * Duas etapas: descrever em português e revisar a regra estruturada. A
  * regra nasce sempre em `suggest`; ligar em `act` é outro passo.
  */
-export function RuleEditor() {
+export function RuleEditor({
+  canUseTenantScope = false,
+}: {
+  canUseTenantScope?: boolean
+}) {
   const t = useTranslations("automacoes")
   const [text, setText] = useState("")
+  const [scope, setScope] = useState<"user" | "tenant">("user")
   const [compiled, setCompiled] = useState<Compiled | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -27,7 +32,7 @@ export function RuleEditor() {
     const response = await fetch("/api/ai/automacoes/compilar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, scope: "user" }),
+      body: JSON.stringify({ text, scope }),
     })
     if (!response.ok) {
       setError(t("compileFailed"))
@@ -42,7 +47,7 @@ export function RuleEditor() {
       const result = await saveAutomationRule({
         name: compiled.name,
         description: text,
-        scope: "user",
+        scope,
         dailyLimit: 20,
         definition: compiled.definition,
       })
@@ -57,6 +62,22 @@ export function RuleEditor() {
   return (
     <section className="bg-card space-y-3 rounded-lg border p-4">
       <h2 className="text-base font-medium">{t("newRule")}</h2>
+      {canUseTenantScope ? (
+        <label className="block text-sm" htmlFor="automation-scope">
+          {t("scopeLabel")}
+          <select
+            id="automation-scope"
+            className="bg-background mt-1 block w-full rounded-md border p-2 text-sm"
+            value={scope}
+            onChange={(event) =>
+              setScope(event.target.value === "tenant" ? "tenant" : "user")
+            }
+          >
+            <option value="user">{t("scopeUser")}</option>
+            <option value="tenant">{t("scopeTenant")}</option>
+          </select>
+        </label>
+      ) : null}
       <label className="block text-sm" htmlFor="automation-text">
         {t("describe")}
       </label>

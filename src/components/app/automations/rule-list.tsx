@@ -18,9 +18,11 @@ export type RuleListTexts = {
 export function RuleList({
   rules,
   texts,
+  actions,
 }: {
   rules: RuleView[]
   texts: RuleListTexts
+  actions?: (rule: RuleView) => React.ReactNode
 }) {
   if (rules.length === 0) {
     return <p className="text-muted-foreground text-sm">{texts.empty}</p>
@@ -43,6 +45,7 @@ export function RuleList({
             </span>
           </div>
           <p className="text-muted-foreground mt-1 text-sm">{rule.canonical}</p>
+          {actions ? actions(rule) : null}
         </li>
       ))}
     </ul>

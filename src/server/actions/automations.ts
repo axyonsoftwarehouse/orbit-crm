@@ -142,6 +142,35 @@ export async function saveAutomationRule(
   return { ok: true, id: result.data.id }
 }
 
+export async function setAutomationsEnabled(input: {
+  enabled: boolean
+}): Promise<AutomationActionResult> {
+  const user = await getUser()
+  if (!user) return fail("sem_sessao")
+  const active = await getActiveMembership()
+  if (!active) return fail("sem_empresa")
+  if (active.role === "member") return fail("sem_permissao")
+
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("automation_settings")
+    .upsert(
+      { tenant_id: active.tenantId, enabled: input.enabled },
+      { onConflict: "tenant_id" },
+    )
+    .select("tenant_id")
+    .maybeSingle()
+
+  if (error) {
+    dbError("automation.actions.settings", error)
+    return fail("falhou")
+  }
+  if (!data) return fail("sem_permissao")
+
+  revalidatePath("/app/automacoes")
+  return { ok: true, id: data.tenant_id }
+}
+
 export async function setAutomationStatus(input: {
   id: string
   status: "active" | "paused"
