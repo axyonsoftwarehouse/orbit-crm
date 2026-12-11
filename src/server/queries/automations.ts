@@ -39,7 +39,7 @@ export type AutomationSuggestionRow = {
 }
 
 /** Regra salva é validada na leitura: uma regra antiga não derruba a varredura. */
-function toRule(row: {
+export function parseRuleRow(row: {
   id: string
   tenant_id: string
   created_by: string
@@ -74,7 +74,7 @@ function toRule(row: {
   }
 }
 
-const RULE_COLUMNS =
+export const RULE_COLUMNS =
   "id, tenant_id, created_by, scope, user_id, name, description, definition, mode, status, daily_limit, last_run_at"
 
 export async function isAutomationsEnabled(
@@ -110,7 +110,7 @@ export async function listRules(input: {
     return []
   }
   return (data ?? [])
-    .map((row) => toRule(row))
+    .map((row) => parseRuleRow(row))
     .filter((row): row is AutomationRuleRow => row !== null)
 }
 
@@ -131,7 +131,7 @@ export async function getRule(input: {
     dbError("automation.rules.get", error)
     return null
   }
-  return data ? toRule(data) : null
+  return data ? parseRuleRow(data) : null
 }
 
 export async function countActiveRules(input: {

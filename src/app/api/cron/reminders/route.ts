@@ -4,6 +4,7 @@ import { runReminders } from "@/server/reminders"
 import { runSocialPublishReminders } from "@/server/social/reminders"
 import { runRecurringInvoices } from "@/server/recurring-invoices"
 import { runLeadNextStepReminders } from "@/server/lead-next-step-reminders"
+import { runAutomations } from "@/server/automations/run-daily"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { logger } from "@/lib/logger"
 
@@ -25,18 +26,26 @@ export async function GET(request: Request) {
   try {
     // Gera as recorrentes antes dos lembretes de vencidas.
     const recurring = await runRecurringInvoices(createAdminClient())
-    const [result, social, nextSteps] = await Promise.all([
+    const [result, social, nextSteps, automations] = await Promise.all([
       runReminders(),
       runSocialPublishReminders(),
       runLeadNextStepReminders(createAdminClient()),
+      runAutomations(createAdminClient()),
     ])
-    logger.info("cron.reminders", { result, social, recurring, nextSteps })
+    logger.info("cron.reminders", {
+      result,
+      social,
+      recurring,
+      nextSteps,
+      automations,
+    })
     return NextResponse.json({
       ok: true,
       ...result,
       social,
       recurring,
       nextSteps,
+      automations,
     })
   } catch (error) {
     logger.error("cron.reminders.failed", {
