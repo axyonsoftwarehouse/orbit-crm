@@ -43,13 +43,13 @@ function toRule(row: {
   id: string
   tenant_id: string
   created_by: string
-  scope: "tenant" | "user"
+  scope: string
   user_id: string | null
   name: string
   description: string
   definition: Json
-  mode: AutomationMode
-  status: "active" | "paused"
+  mode: string
+  status: string
   daily_limit: number
   last_run_at: string | null
 }): AutomationRuleRow | null {
@@ -62,13 +62,13 @@ function toRule(row: {
     id: row.id,
     tenantId: row.tenant_id,
     createdBy: row.created_by,
-    scope: row.scope,
+    scope: row.scope === "user" ? "user" : "tenant",
     userId: row.user_id,
     name: row.name,
     description: row.description,
     definition: definition.data,
-    mode: row.mode,
-    status: row.status,
+    mode: row.mode === "act" ? "act" : "suggest",
+    status: row.status === "paused" ? "paused" : "active",
     dailyLimit: row.daily_limit,
     lastRunAt: row.last_run_at,
   }
