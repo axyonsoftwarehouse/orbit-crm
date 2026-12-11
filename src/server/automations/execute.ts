@@ -104,7 +104,10 @@ export async function executeRule(input: {
         entityType: record.entityType,
         entityId: record.entityId,
         action: action.action,
-        params: action.params as Json,
+        params: {
+          ...action.params,
+          _record: record,
+        } as Json,
         client: ctx.client,
       })
     }

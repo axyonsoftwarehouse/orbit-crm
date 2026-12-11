@@ -302,3 +302,36 @@ export async function resolveSuggestion(input: {
   }
   return (data ?? []).length === 1
 }
+
+export type AutomationSuggestionDetail = AutomationSuggestionRow & {
+  ruleId: string
+}
+
+/** Sugestão pendente com o retrato do registro, para o aceite poder agir. */
+export async function getSuggestion(input: {
+  id: string
+  tenantId: string
+  client: Db
+}): Promise<AutomationSuggestionDetail | null> {
+  const { data, error } = await input.client
+    .from("automation_suggestions")
+    .select("id, rule_id, entity_type, entity_id, action, params, created_at")
+    .eq("id", input.id)
+    .eq("tenant_id", input.tenantId)
+    .eq("status", "pending")
+    .maybeSingle()
+  if (error) {
+    dbError("automation.suggestions.get", error)
+    return null
+  }
+  if (!data) return null
+  return {
+    id: data.id,
+    ruleId: data.rule_id,
+    entityType: data.entity_type as AutomationEntity,
+    entityId: data.entity_id,
+    action: data.action,
+    params: (data.params ?? {}) as Record<string, unknown>,
+    createdAt: data.created_at,
+  }
+}
