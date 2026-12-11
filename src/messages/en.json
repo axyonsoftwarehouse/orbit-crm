@@ -1249,6 +1249,10 @@
     "invoiceRecurringDraft": {
       "title": "Recurring invoice created: {number}",
       "body": "From template {template}. Saved as draft: review and send to client."
+    },
+    "automationTriggered": {
+      "title": "Automation: {rule}",
+      "body": "{facts}"
     }
   },
   "publicDocs": {

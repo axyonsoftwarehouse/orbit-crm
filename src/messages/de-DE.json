@@ -1249,6 +1249,10 @@
     "invoiceRecurringDraft": {
       "title": "Wiederkehrende Rechnung erstellt: {number}",
       "body": "Aus Vorlage {template}. Als Entwurf gespeichert: bitte prüfen und senden."
+    },
+    "automationTriggered": {
+      "title": "Automatisierung: {rule}",
+      "body": "{facts}"
     }
   },
   "publicDocs": {

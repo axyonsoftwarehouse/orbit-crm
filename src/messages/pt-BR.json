@@ -1249,6 +1249,10 @@
     "invoiceRecurringDraft": {
       "title": "Fatura recorrente gerada: {number}",
       "body": "Mensalidade de {template}. Ficou em rascunho: revise e envie ao cliente."
+    },
+    "automationTriggered": {
+      "title": "Automação: {rule}",
+      "body": "{facts}"
     }
   },
   "publicDocs": {
