@@ -14,6 +14,7 @@ npm run format:check   # Prettier
 npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
 npm test               # Vitest (unitários)
+npm run docs:check     # caminhos citados em AGENTS.md e docs/adr/
 npm run build          # next build
 ```
 
@@ -143,14 +144,16 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - Dados criados pelo usuário (etapas do funil, origens, categorias, tags) não são
   traduzidos automaticamente.
 - E2E (`tests/e2e/i18n.spec.ts`): só roda contra o Supabase **local** (mesmo guard do
-  `copilot.spec.ts`).
+  `tests/e2e/copilot.spec.ts`).
 
 ## Arquitetura e regras
+
+Decisões de arquitetura ficam em `docs/adr/` — uma por arquivo, com o teste que a mantém verdadeira. Leia as que tocam a área antes de mudá-la.
 
 - **Server actions** em `src/server/actions/` — revalidam autorização e o tenant a cada chamada; nunca confie em IDs vindos do cliente.
 - **Queries** em `src/server/queries/` e helpers em `src/server/` (`email`, `notifications`, `reminders`, `plan-limits`).
 - **Auth/tenant**: `src/lib/auth.ts` (`getUser`, `getMemberships`, `requireSuperAdmin`), `src/lib/tenant.ts` (`getActiveMembership`). Papéis: `owner` > `admin` > `member`.
-- **Supabase**: `src/lib/supabase/server.ts` (SSR), `admin.ts` (service role, só em fluxos controlados), `middleware.ts` (sessão).
+- **Supabase**: `src/lib/supabase/server.ts` (SSR), `src/lib/supabase/admin.ts` (service role, só em fluxos controlados), `src/middleware.ts` (sessão).
 - **Portal do cliente** usa um `contacts.user_id` e políticas RLS específicas (`is_client_of_company`, `client_can_view_*`).
 - Erros de banco: use `dbError(contexto, error, mensagem?)` de `src/lib/db-error.ts` (loga no servidor e devolve mensagem genérica).
 
@@ -176,8 +179,8 @@ Definidas em `.env.local` (não versionado) e na Vercel:
   `http://localhost`); com o `.env.local` (produção) ele se pula com o motivo.
   Para rodar de propósito contra o remoto, exporte `RLS_ALLOW_REMOTE=1`.
 
-- O CI (`ci.yml`) roda format/lint/typecheck/unit/build; o `rls.yml` roda o
-  `test:rls` contra um Supabase local no runner.
+- O CI (`.github/workflows/ci.yml`) roda format/lint/typecheck/unit/build, mais o `docs:check`; o
+  `.github/workflows/rls.yml` roda o `test:rls` contra um Supabase local no runner.
 
 ## CI/CD
 

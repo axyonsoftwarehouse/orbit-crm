@@ -10,6 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  docs:
+    name: Documentação (caminhos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm run docs:check
+
   quality:
     name: Format, lint, types, testes e build
     runs-on: ubuntu-latest
