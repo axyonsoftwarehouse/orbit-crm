@@ -163,7 +163,7 @@ describe("buildLeadConversionBySource", () => {
     expect(site.wonValue).toBe(100)
 
     const none = rows.find((row) => row.sourceId === null)!
-    expect(none.source).toBe("Sem origem")
+    expect(none.source).toBeNull()
     expect(none.rate).toBe(100)
   })
 

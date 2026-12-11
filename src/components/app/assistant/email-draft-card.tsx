@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Check, Copy, Mail } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { DraftEmailInput } from "@/lib/ai/assistant-schemas"
@@ -13,6 +14,7 @@ export function mailtoHref(input: DraftEmailInput): string | null {
 }
 
 export function EmailDraftCard({ input }: { input: DraftEmailInput }) {
+  const t = useTranslations("copilot.entity")
   const [copied, setCopied] = useState(false)
   const href = mailtoHref(input)
   const recipient = [input.to_name, input.to_email && `<${input.to_email}>`]
@@ -32,16 +34,16 @@ export function EmailDraftCard({ input }: { input: DraftEmailInput }) {
   return (
     <div className="bg-background space-y-2 rounded-lg border p-3 text-sm">
       <p className="text-muted-foreground text-xs font-medium">
-        Rascunho de e-mail
+        {t("emailDraft")}
       </p>
       {recipient && (
         <p>
-          <span className="text-muted-foreground">Para: </span>
+          <span className="text-muted-foreground">{t("to")} </span>
           {recipient}
         </p>
       )}
       <p>
-        <span className="text-muted-foreground">Assunto: </span>
+        <span className="text-muted-foreground">{t("subject")} </span>
         {input.subject}
       </p>
       <p className="whitespace-pre-wrap">{input.body}</p>
@@ -54,7 +56,7 @@ export function EmailDraftCard({ input }: { input: DraftEmailInput }) {
           className="h-auto min-h-8 py-1 text-[0.9em]"
         >
           {copied ? <Check /> : <Copy />}
-          Copiar
+          {t("copy")}
         </Button>
         {href && (
           <a
@@ -62,7 +64,7 @@ export function EmailDraftCard({ input }: { input: DraftEmailInput }) {
             className={buttonVariants({ size: "sm", variant: "outline" })}
           >
             <Mail />
-            Abrir no e-mail
+            {t("openInEmail")}
           </a>
         )}
       </div>

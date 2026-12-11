@@ -66,6 +66,14 @@
       "tomorrow": "Amanhã às {time}",
       "yesterday": "Ontem às {time}",
       "dateAt": "{date} às {time}"
+    },
+    "errorPage": {
+      "title": "Algo deu errado",
+      "description": "Não foi possível carregar esta página. Tente novamente em instantes.",
+      "code": "Código do erro: {code}",
+      "retry": "Tentar novamente",
+      "notFound": "Página não encontrada",
+      "goToApp": "Ir para o app"
     }
   },
   "nav": {
@@ -211,7 +219,34 @@
       "loading": "Carregando o Hoje...",
       "fallbackNote": "Resumo automático indisponível; mostrando os itens prioritários.",
       "open": "Abrir",
-      "dismiss": "Dispensar"
+      "dismiss": "Dispensar",
+      "briefing": {
+        "emptySummary": "Nada urgente por aqui hoje.",
+        "genericSummary": "Há itens que pedem atenção hoje.",
+        "countSummary": "{count, plural, one {# item pede atenção hoje.} other {# itens pedem atenção hoje.}}",
+        "why": "Este item pede sua atenção hoje.",
+        "nextStep": "Abra o item para revisar os detalhes.",
+        "task": "Tarefa: {name}",
+        "project": "Projeto: {name}",
+        "invoice": "Fatura {number}",
+        "contract": "Contrato: {name}",
+        "lead": "Próximo passo: {name}",
+        "ticket": "Ticket {number}: {name}",
+        "due": "Vence em {date}",
+        "deadline": "Prazo: {date}",
+        "progress": "Progresso: {value}%",
+        "client": "Cliente: {name}",
+        "status": "Status: {label}",
+        "priority": "Prioridade: {label}",
+        "total": "Total: {value}",
+        "value": "Valor: {value}",
+        "expired": "Venceu em {date}",
+        "ends": "Termina em {date}",
+        "at": "Para {when}",
+        "note": "Nota: {note}",
+        "noNote": "sem nota",
+        "stale": "Sem atualização desde {date}"
+      }
     }
   },
   "validation": {
@@ -393,6 +428,21 @@
       "sourceLabel": "Origem dos leads captados",
       "noSource": "— Nenhuma —",
       "linkLabel": "Link do formulário"
+    },
+    "assistantForm": {
+      "title": "Assistente",
+      "unavailable": "Assistente indisponível neste ambiente.",
+      "status": "Status:",
+      "on": "Ativado",
+      "off": "Desativado",
+      "onlyManagers": "Somente owner ou admin pode alterar esta configuração.",
+      "description": "O assistente resume tarefas, projetos, faturas, contratos, leads e tickets do tenant.",
+      "enable": "Ativar assistente",
+      "chat": "Chat do assistente",
+      "budget": "Teto mensal (US$)",
+      "spent": "Gasto deste mês: US$ {spent} de US$ {budget}",
+      "save": "Salvar",
+      "saving": "Salvando..."
     }
   },
   "auth": {
@@ -1104,6 +1154,37 @@
         "brandFollowed": "Seguindo o Kit de Marca do cliente.",
         "brandFlexible": "Estilo livre (fora do padrão da marca, por escolha)."
       }
+    },
+    "entity": {
+      "title": "Assistente",
+      "model": "Modelo",
+      "unavailable": "Assistente indisponível.",
+      "thinking": "Pensando…",
+      "retry": "Tentar novamente",
+      "messageLabel": "Mensagem para o assistente",
+      "send": "Enviar",
+      "clientIntro": "Pergunte sobre este cliente, peça uma tarefa ou um rascunho de e-mail.",
+      "clientPlaceholder": "Ex.: quais faturas estão em aberto?",
+      "taskCreated": "Tarefa criada.",
+      "taskDiscarded": "Proposta de tarefa descartada.",
+      "taskFailed": "Não foi possível criar a tarefa: {message}",
+      "taskFailedRetry": "Não foi possível criar a tarefa. Tente novamente.",
+      "taskProposal": "Proposta de tarefa",
+      "taskName": "Título",
+      "project": "Projeto",
+      "select": "Selecione",
+      "dueDate": "Prazo",
+      "assignee": "Responsável",
+      "me": "Eu",
+      "createTask": "Criar tarefa",
+      "discard": "Descartar",
+      "emailDraft": "Rascunho de e-mail",
+      "to": "Para:",
+      "subject": "Assunto:",
+      "copy": "Copiar",
+      "openInEmail": "Abrir no e-mail",
+      "replyDraft": "Rascunho de resposta",
+      "useInReply": "Usar na resposta"
     }
   },
   "notifications": {
@@ -1894,6 +1975,18 @@
         "moveAndDelete": "Mover e excluir",
         "deleteGroup": "Excluir grupo"
       }
+    },
+    "gantt": {
+      "empty": "Defina datas nas tarefas ou marcos para visualizar o cronograma.",
+      "adjustStart": "Ajustar início",
+      "adjustEnd": "Ajustar término",
+      "dependencies": "Dependências",
+      "predecessors": "Predecessoras",
+      "noDependencies": "Nenhuma dependência ainda.",
+      "addPredecessor": "Adicionar predecessora",
+      "select": "Selecione...",
+      "add": "Adicionar",
+      "remove": "Remover dependência"
     }
   },
   "supportSeo": {
@@ -2474,7 +2567,9 @@
         "statBillableValue": "Valor faturável",
         "byProject": "Por projeto",
         "byPerson": "Por pessoa"
-      }
+      },
+      "noSource": "Sem origem",
+      "noCategory": "Sem categoria"
     },
     "activities": {
       "title": "Atividades",

@@ -58,7 +58,7 @@ export function GuidedTourButton() {
       className="text-muted-foreground hover:text-foreground gap-1.5"
     >
       <HelpCircle className="size-4" />
-      <span className="hidden sm:inline">{t("button")}</span>
+      <span className="hidden lg:inline">{t("button")}</span>
     </Button>
   )
 }

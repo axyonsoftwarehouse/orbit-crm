@@ -11,39 +11,37 @@ import { getBriefingModelId, getChatModel } from "@/server/ai/model"
 import { hasNewNumbers } from "./numbers"
 import { buildTodaySystemPrompt, buildTodayUserPrompt } from "./prompt"
 import type { TodaySignal } from "./signals"
-
-export const GENERIC_WHY = "Este item pede sua atenção hoje."
-export const GENERIC_NEXT_STEP = "Abra o item para revisar os detalhes."
-
-const GENERIC_SUMMARY = "Há itens que pedem atenção hoje."
-const EMPTY_SUMMARY = "Nada urgente por aqui hoje."
+import { todayTexts } from "./texts"
 
 function canonicalTexts(signal: TodaySignal): string[] {
   return [signal.title, ...signal.facts]
 }
 
-function summaryForItemCount(count: number): string {
-  if (count === 0) return EMPTY_SUMMARY
-  if (count === 1) return "1 item pede atenção hoje."
-  return `${count} itens pedem atenção hoje.`
+function summaryForItemCount(count: number, locale?: Locale): string {
+  const t = todayTexts(locale)
+  return count === 0 ? t("emptySummary") : t("countSummary", { count })
 }
 
 /**
  * Fallback determinístico: os sinais já vêm ordenados por severidade, então
  * basta cortar os 5 primeiros e usar textos genéricos.
  */
-export function buildFallbackBriefing(signals: TodaySignal[]): TodayBriefing {
+export function buildFallbackBriefing(
+  signals: TodaySignal[],
+  locale?: Locale,
+): TodayBriefing {
+  const t = todayTexts(locale)
   const items = signals.slice(0, TODAY_BRIEFING_ITEM_LIMIT).map((signal) => ({
     signalId: signal.id,
     kind: signal.kind,
     title: signal.title,
     facts: signal.facts,
-    why: GENERIC_WHY,
-    nextStep: GENERIC_NEXT_STEP,
+    why: t("why"),
+    nextStep: t("nextStep"),
     url: signal.url,
   }))
 
-  return { summary: summaryForItemCount(items.length), items }
+  return { summary: summaryForItemCount(items.length, locale), items }
 }
 
 /**
@@ -54,6 +52,7 @@ export function buildFallbackBriefing(signals: TodaySignal[]): TodayBriefing {
 export function limitBriefingForRole<T extends TodayBriefing>(
   briefing: T,
   role: Role,
+  locale?: Locale,
 ): T {
   if (role !== "member") return briefing
 
@@ -62,7 +61,7 @@ export function limitBriefingForRole<T extends TodayBriefing>(
   )
   return {
     ...briefing,
-    summary: summaryForItemCount(items.length),
+    summary: summaryForItemCount(items.length, locale),
     items,
   } as T
 }
@@ -74,7 +73,9 @@ export function limitBriefingForRole<T extends TodayBriefing>(
 export function sanitizeModelBriefing(
   model: TodayModel,
   signals: TodaySignal[],
+  locale?: Locale,
 ): TodayBriefing {
+  const t = todayTexts(locale)
   const signalsById = new Map(signals.map((signal) => [signal.id, signal]))
   const items: TodayBriefing["items"] = []
   const used = new Set<string>()
@@ -90,9 +91,9 @@ export function sanitizeModelBriefing(
       kind: signal.kind,
       title: signal.title,
       facts: signal.facts,
-      why: hasNewNumbers(item.why, allowed) ? GENERIC_WHY : item.why,
+      why: hasNewNumbers(item.why, allowed) ? t("why") : item.why,
       nextStep: hasNewNumbers(item.nextStep, allowed)
-        ? GENERIC_NEXT_STEP
+        ? t("nextStep")
         : item.nextStep,
       url: signal.url,
     })
@@ -101,12 +102,12 @@ export function sanitizeModelBriefing(
   }
 
   if (items.length === 0 && signals.length > 0) {
-    return buildFallbackBriefing(signals)
+    return buildFallbackBriefing(signals, locale)
   }
 
   let summary = model.summary
   if (hasNewNumbers(summary, signals.flatMap(canonicalTexts))) {
-    summary = items.length > 0 ? GENERIC_SUMMARY : EMPTY_SUMMARY
+    summary = items.length > 0 ? t("genericSummary") : t("emptySummary")
   }
 
   return { summary, items }
@@ -146,7 +147,7 @@ export async function generateAiBriefing(input: {
   }
 
   return {
-    briefing: sanitizeModelBriefing(result.output, input.signals),
+    briefing: sanitizeModelBriefing(result.output, input.signals, input.locale),
     model: getBriefingModelId(),
     inputTokens: result.usage.inputTokens ?? 0,
     outputTokens: result.usage.outputTokens ?? 0,

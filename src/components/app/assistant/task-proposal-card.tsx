@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,6 +32,7 @@ export function TaskProposalCard({
   currentUserId: string
   onResolved: (output: ProposeTaskOutput) => void
 }) {
+  const t = useTranslations("copilot.entity")
   const [name, setName] = useState(input.name ?? "")
   const [dueDate, setDueDate] = useState(input.due_date ?? "")
   const [projectId, setProjectId] = useState(input.project_id ?? "")
@@ -53,7 +55,7 @@ export function TaskProposalCard({
         assignee_id: assigneeId,
       })
     } catch {
-      setError("Não foi possível criar a tarefa. Tente novamente.")
+      setError(t("taskFailedRetry"))
       return
     } finally {
       setPending(false)
@@ -69,10 +71,10 @@ export function TaskProposalCard({
   return (
     <div className="bg-background space-y-3 rounded-lg border p-3 text-sm">
       <p className="text-muted-foreground text-xs font-medium">
-        Proposta de tarefa
+        {t("taskProposal")}
       </p>
       <div className="space-y-1">
-        <Label htmlFor="assistant-task-name">Título</Label>
+        <Label htmlFor="assistant-task-name">{t("taskName")}</Label>
         <Input
           id="assistant-task-name"
           value={name}
@@ -81,7 +83,7 @@ export function TaskProposalCard({
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="assistant-task-project">Projeto</Label>
+          <Label htmlFor="assistant-task-project">{t("project")}</Label>
           <select
             id="assistant-task-project"
             className={selectClass}
@@ -89,7 +91,7 @@ export function TaskProposalCard({
             onChange={(e) => setProjectId(e.target.value)}
           >
             {!projects.some((p) => p.id === projectId) && (
-              <option value="">Selecione</option>
+              <option value="">{t("select")}</option>
             )}
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
@@ -99,7 +101,7 @@ export function TaskProposalCard({
           </select>
         </div>
         <div className="space-y-1">
-          <Label htmlFor="assistant-task-due">Prazo</Label>
+          <Label htmlFor="assistant-task-due">{t("dueDate")}</Label>
           <Input
             id="assistant-task-due"
             type="date"
@@ -109,7 +111,7 @@ export function TaskProposalCard({
         </div>
       </div>
       <div className="space-y-1">
-        <Label htmlFor="assistant-task-assignee">Responsável</Label>
+        <Label htmlFor="assistant-task-assignee">{t("assignee")}</Label>
         <select
           id="assistant-task-assignee"
           className={selectClass}
@@ -117,7 +119,7 @@ export function TaskProposalCard({
           onChange={(e) => setAssigneeId(e.target.value)}
         >
           {!members.some((m) => m.user_id === currentUserId) && (
-            <option value={currentUserId}>Eu</option>
+            <option value={currentUserId}>{t("me")}</option>
           )}
           {members.map((member) => (
             <option key={member.user_id} value={member.user_id}>
@@ -139,7 +141,7 @@ export function TaskProposalCard({
           disabled={pending || !name.trim() || !projectId}
           onClick={confirm}
         >
-          Criar tarefa
+          {t("createTask")}
         </Button>
         <Button
           type="button"
@@ -148,7 +150,7 @@ export function TaskProposalCard({
           disabled={pending}
           onClick={() => onResolved({ status: "discarded" })}
         >
-          Descartar
+          {t("discard")}
         </Button>
       </div>
     </div>

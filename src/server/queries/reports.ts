@@ -53,7 +53,7 @@ export type ReportData = {
   expenseTotal: number
   expenseBillable: number
   expenseCount: number
-  topCategories: [string, number][]
+  topCategories: [string | null, number][]
   maxCategory: number
   topExpenseProjects: [string, number][]
   totalSeconds: number
@@ -378,9 +378,9 @@ export async function getReportData(
     expenseByCompany,
   ).slice(0, 8)
 
-  const byCategory = new Map<string, number>()
+  const byCategory = new Map<string | null, number>()
   for (const row of expenseRows) {
-    const key = row.category || "Sem categoria"
+    const key = row.category || null
     byCategory.set(key, (byCategory.get(key) ?? 0) + Number(row.amount))
   }
   const topCategories = [...byCategory.entries()]

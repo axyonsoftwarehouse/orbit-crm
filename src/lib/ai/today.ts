@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { LOCALES } from "@/lib/user-prefs"
 
 export const TODAY_SIGNAL_KINDS = [
   "task",
@@ -35,6 +36,8 @@ export const todayBriefingItemSchema = z.object({
 export const todayBriefingSchema = z.object({
   summary: z.string(),
   items: z.array(todayBriefingItemSchema),
+  /** Idioma em que foi gerado; ausente em registros antigos (português). */
+  locale: z.enum(LOCALES).optional(),
 })
 
 export const todayRouteBodySchema = z.object({

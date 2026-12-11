@@ -178,14 +178,14 @@ export async function POST(request: Request): Promise<Response> {
   const budget = await checkAiBudget(tenantId, supabase)
   if (budget.state === "blocked") return fail(402, BUDGET_BLOCKED_MESSAGE)
 
-  const [prefs, profile, briefing] = await Promise.all([
-    getUserPrefs(userId, supabase),
+  const prefs = await getUserPrefs(userId, supabase)
+  const [profile, briefing] = await Promise.all([
     getProfile(),
-    // Resumo do Hoje só do cache (o cartão Hoje usa APP_TIME_ZONE); nunca gera.
+    // Resumo do Hoje só do cache (mesmo fuso do cartão Hoje); nunca gera.
     getCachedBriefing({
       tenantId,
       userId,
-      date: todayIso(),
+      date: todayIso(new Date(), prefs.timeZone),
       client: supabase,
     }).catch(() => null),
   ])

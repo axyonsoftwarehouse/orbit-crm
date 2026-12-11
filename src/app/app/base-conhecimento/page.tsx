@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LinkPending } from "@/components/app/link-pending"
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server"
 import { Eye } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -85,6 +86,7 @@ export default async function KnowledgeBasePage({
             )}
           >
             {t(`tabs.${item.labelKey}`)}
+            <LinkPending />
           </Link>
         ))}
       </div>

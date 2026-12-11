@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { Link2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -40,6 +41,7 @@ export function GanttDependencyDialog({
   tasks: Option[]
   dependencies: Dependency[]
 }) {
+  const t = useTranslations("operations.gantt")
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<GanttState, FormData>(
     addTaskDependencyAction,
@@ -63,23 +65,25 @@ export function GanttDependencyDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon-sm" title="Dependências" />}
+        render={
+          <Button variant="ghost" size="icon-sm" title={t("dependencies")} />
+        }
       >
         <Link2 className="size-3.5" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Dependências</DialogTitle>
+          <DialogTitle>{t("dependencies")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <p className="text-muted-foreground text-sm">{task.name}</p>
 
           <div className="space-y-2">
-            <Label>Predecessoras</Label>
+            <Label>{t("predecessors")}</Label>
             {predecessors.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Nenhuma dependência ainda.
+                {t("noDependencies")}
               </p>
             ) : (
               <ul className="divide-y rounded-lg border">
@@ -101,7 +105,7 @@ export function GanttDependencyDialog({
           <form action={formAction} className="space-y-2">
             <input type="hidden" name="project_id" value={projectId} />
             <input type="hidden" name="task_id" value={task.id} />
-            <Label htmlFor={`dep-${task.id}`}>Adicionar predecessora</Label>
+            <Label htmlFor={`dep-${task.id}`}>{t("addPredecessor")}</Label>
             <div className="flex gap-2">
               <select
                 id={`dep-${task.id}`}
@@ -111,7 +115,7 @@ export function GanttDependencyDialog({
                 className={fieldClass}
               >
                 <option value="" disabled>
-                  Selecione...
+                  {t("select")}
                 </option>
                 {candidates.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -123,7 +127,7 @@ export function GanttDependencyDialog({
                 type="submit"
                 disabled={isPending || candidates.length === 0}
               >
-                Adicionar
+                {t("add")}
               </Button>
             </div>
           </form>
@@ -140,6 +144,7 @@ function RemoveDependencyButton({
   id: string
   projectId: string
 }) {
+  const t = useTranslations("operations.gantt")
   return (
     <form
       action={async (formData) => {
@@ -150,12 +155,7 @@ function RemoveDependencyButton({
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="project_id" value={projectId} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon-sm"
-        title="Remover dependência"
-      >
+      <Button type="submit" variant="ghost" size="icon-sm" title={t("remove")}>
         <X className="size-3.5" />
       </Button>
     </form>

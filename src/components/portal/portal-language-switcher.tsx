@@ -12,7 +12,7 @@ const SHORT_LABELS: Record<Locale, string> = {
   en: "EN",
 }
 
-/** Seletor compacto de idioma no cabeçalho do portal (grava em `profiles.locale`). */
+/** Seletor compacto de idioma no cabeçalho do app e do portal (grava em `profiles.locale`). */
 export function PortalLanguageSwitcher() {
   const current = useLocale() as Locale
   const t = useTranslations("auth.language")

@@ -33,8 +33,6 @@ vi.mock("@/server/ai/model", () => {
 })
 
 import {
-  GENERIC_NEXT_STEP,
-  GENERIC_WHY,
   buildFallbackBriefing,
   generateAiBriefing,
   sanitizeModelBriefing,
@@ -92,7 +90,9 @@ describe("briefing do dia", () => {
 
     expect(briefing.items).toHaveLength(5)
     expect(briefing.items[0]?.why).toBeTruthy()
-    expect(briefing.items[0]?.nextStep).toBe(GENERIC_NEXT_STEP)
+    expect(briefing.items[0]?.nextStep).toBe(
+      "Abra o item para revisar os detalhes.",
+    )
     expect(briefing.summary).toBe("5 itens pedem atenção hoje.")
     expect(modelState.calls).toBe(0)
   })
@@ -129,7 +129,7 @@ describe("briefing do dia", () => {
     ])
 
     expect(briefing.items).toHaveLength(1)
-    expect(briefing.items[0]?.why).toBe(GENERIC_WHY)
+    expect(briefing.items[0]?.why).toBe("Este item pede sua atenção hoje.")
     expect(briefing.items[0]?.nextStep).toBe("Cobrar o cliente")
     expect(briefing.items[0]?.title).toBe("Tarefa: Revisar")
     expect(briefing.items[0]?.url).toBe("/app/tarefas/task-1")
