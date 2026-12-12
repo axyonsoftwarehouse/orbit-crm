@@ -106,7 +106,8 @@
       "tickets": "Tickets",
       "knowledge": "Knowledge base",
       "settings": "Settings",
-      "platform": "Platform"
+      "platform": "Platform",
+      "automations": "Automations"
     },
     "new": {
       "button": "New",
@@ -1249,6 +1250,10 @@
     "invoiceRecurringDraft": {
       "title": "Recurring invoice created: {number}",
       "body": "From template {template}. Saved as draft: review and send to client."
+    },
+    "automationTriggered": {
+      "title": "Automation: {rule}",
+      "body": "{facts}"
     }
   },
   "publicDocs": {
@@ -3051,5 +3056,47 @@
         "description": "Let's review the main Orbit CRM shortcuts so you can navigate comfortably."
       }
     }
+  },
+  "automacoes": {
+    "title": "Automations",
+    "subtitle": "Describe in plain language what should happen. Orbit shows the rule, simulates before turning it on and logs every run.",
+    "rulesTitle": "Rules",
+    "newRule": "New rule",
+    "describe": "What should happen?",
+    "describePlaceholder": "E.g. when an invoice becomes overdue, notify me and create a collection task for the owner.",
+    "compile": "Build rule",
+    "save": "Save rule",
+    "empty": "No rules yet.",
+    "dailyLimit": "up to {limit} per day",
+    "paused": "paused",
+    "modeSuggesting": "suggesting",
+    "modeActing": "acting",
+    "pendingTitle": "Suggestions waiting for you",
+    "accept": "Accept",
+    "dismiss": "Dismiss",
+    "suggestionTitle": "{action} on {entity}",
+    "suggestNote": "A rule starts by suggesting. Acting on its own is a separate step and only for reversible actions.",
+    "compileFailed": "I could not turn that into a rule.",
+    "saveFailed": "I could not save the rule.",
+    "resolveFailed": "I could not resolve the suggestion.",
+    "simulate": "Simulate 30 days",
+    "simulateFailed": "I could not simulate right now.",
+    "pause": "Pause",
+    "resume": "Reactivate",
+    "modeAct": "Let it act on its own",
+    "modeSuggest": "Back to suggesting only",
+    "actionFailed": "I could not apply the change.",
+    "enabledNote": "Automations for this workspace are on.",
+    "disabledNote": "Automations are off. Nothing is evaluated or suggested while this is off.",
+    "enable": "Turn automations on",
+    "disable": "Turn automations off",
+    "scopeLabel": "Applies to",
+    "scopeUser": "Only me",
+    "scopeTenant": "The whole company",
+    "simScanned": "{count} scanned",
+    "simMatched": "{count} matched",
+    "simTruncated": "The window was capped at 5000 records.",
+    "simDays": "{days}-day window",
+    "simEmpty": "Nothing would match in this window."
   }
 }

@@ -5,7 +5,8 @@ import { dbError } from "@/lib/db-error"
 import { logger } from "@/lib/logger"
 import { createClient } from "@/lib/supabase/server"
 
-export type AiPurpose = "copilot" | "entity_assistant" | "briefing" | "seo"
+export type AiPurpose =
+  "copilot" | "entity_assistant" | "briefing" | "seo" | "automation"
 
 export const BUDGET_BLOCKED_MESSAGE =
   "O limite mensal do assistente foi atingido."
