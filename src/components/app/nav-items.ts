@@ -34,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "seo", href: "/app/seo", icon: Search },
   { key: "social", href: "/app/social", icon: MessageSquare },
   { key: "campaigns", href: "/app/campanhas", icon: Mail },
+  { key: "automations", href: "/app/automacoes", icon: Sparkles },
   { key: "projects", href: "/app/projetos", icon: FolderKanban },
   { key: "tasks", href: "/app/tarefas", icon: ListChecks },
   { key: "timesheet", href: "/app/timesheet", icon: Clock },

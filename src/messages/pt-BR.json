@@ -106,7 +106,8 @@
       "tickets": "Tickets",
       "knowledge": "Base de conhecimento",
       "settings": "Configurações",
-      "platform": "Plataforma"
+      "platform": "Plataforma",
+      "automations": "Automações"
     },
     "new": {
       "button": "Novo",
@@ -1249,6 +1250,10 @@
     "invoiceRecurringDraft": {
       "title": "Fatura recorrente gerada: {number}",
       "body": "Mensalidade de {template}. Ficou em rascunho: revise e envie ao cliente."
+    },
+    "automationTriggered": {
+      "title": "Automação: {rule}",
+      "body": "{facts}"
     }
   },
   "publicDocs": {
@@ -3051,5 +3056,47 @@
         "description": "Vamos relembrar os principais atalhos do Orbit CRM para você navegar com tranquilidade."
       }
     }
+  },
+  "automacoes": {
+    "title": "Automações",
+    "subtitle": "Descreva em português o que deve acontecer. O Orbit mostra a regra, simula antes de ligar e registra cada execução.",
+    "rulesTitle": "Regras",
+    "newRule": "Nova regra",
+    "describe": "O que deve acontecer?",
+    "describePlaceholder": "Ex.: quando uma fatura vencer sem pagamento, me avise e crie uma tarefa de cobrança para o responsável.",
+    "compile": "Gerar regra",
+    "save": "Salvar regra",
+    "empty": "Nenhuma regra ainda.",
+    "dailyLimit": "até {limit} por dia",
+    "paused": "pausada",
+    "modeSuggesting": "sugerindo",
+    "modeActing": "agindo",
+    "pendingTitle": "Sugestões esperando você",
+    "accept": "Aceitar",
+    "dismiss": "Dispensar",
+    "suggestionTitle": "{action} em {entity}",
+    "suggestNote": "A regra nasce sugerindo. Ligar para agir sozinha é um passo separado, só para ações reversíveis.",
+    "compileFailed": "Não consegui transformar isso em regra.",
+    "saveFailed": "Não consegui salvar a regra.",
+    "resolveFailed": "Não consegui resolver a sugestão.",
+    "simulate": "Simular 30 dias",
+    "simulateFailed": "Não consegui simular agora.",
+    "pause": "Pausar",
+    "resume": "Reativar",
+    "modeAct": "Deixar agir sozinha",
+    "modeSuggest": "Voltar a só sugerir",
+    "actionFailed": "Não consegui aplicar a mudança.",
+    "enabledNote": "As automações deste espaço estão ligadas.",
+    "disabledNote": "As automações estão desligadas. Nada é avaliado nem sugerido enquanto estiver assim.",
+    "enable": "Ligar automações",
+    "disable": "Desligar automações",
+    "scopeLabel": "Vale para",
+    "scopeUser": "Só para mim",
+    "scopeTenant": "Toda a empresa",
+    "simScanned": "{count} analisados",
+    "simMatched": "{count} casaram",
+    "simTruncated": "O recorte foi limitado a 5000 registros.",
+    "simDays": "Janela de {days} dias",
+    "simEmpty": "Nenhum registro casaria nessa janela."
   }
 }
