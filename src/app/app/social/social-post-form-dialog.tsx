@@ -76,11 +76,18 @@ export function SocialPostFormDialog({
   useEffect(() => {
     if (state?.success) {
       setOpen(false)
+      // O diálogo de novo post continua montado depois de criar: sem limpar,
+      // o próximo post herdaria o texto e as contas marcadas do anterior.
+      if (!isEdit) {
+        setCompanyId("")
+        setContent("")
+        setSelectedIds([])
+      }
       toast.success(state.success)
     } else if (state?.error) {
       toast.error(state.error)
     }
-  }, [state])
+  }, [state, isEdit])
 
   const visibleAccounts = companyId
     ? accounts.filter((account) =>
