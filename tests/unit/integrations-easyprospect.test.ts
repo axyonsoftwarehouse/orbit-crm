@@ -22,6 +22,7 @@ import { easyProspectEventSchema } from "@/lib/integrations/easyprospect-events"
 import {
   checkoutAbandonedNote,
   escapeLike,
+  signupNote,
 } from "@/server/integrations/easyprospect"
 import { searchPattern } from "@/server/integrations/api-resources"
 import { authenticateIntegration } from "@/server/integrations/api-auth"
@@ -367,6 +368,43 @@ describe("contrato dos eventos", () => {
         },
       }).success,
     ).toBe(false)
+  })
+})
+
+describe("origem do cadastro", () => {
+  it("anota como conheceu e o link de campanha na nota do lead", () => {
+    const evento = easyProspectEventSchema.parse({
+      ...signupEvent(),
+      data: {
+        ...signupEvent().data,
+        origin: "camara",
+        utm: { source: "parceria", medium: null, campaign: "ahk-jan27" },
+      },
+    })
+    if (evento.type !== "signup") throw new Error("tipo")
+    expect(signupNote(evento.occurredAt, evento.data)).toBe(
+      "Cadastro na Easy Prospect em 2026-12-03 (idioma de). " +
+        "Como conheceu: câmara de comércio ou associação. " +
+        "Link de campanha: parceria / - / ahk-jan27 (source / medium / campaign).",
+    )
+  })
+
+  it("sem origem, a nota continua a de antes", () => {
+    const evento = easyProspectEventSchema.parse(signupEvent())
+    if (evento.type !== "signup") throw new Error("tipo")
+    expect(signupNote(evento.occurredAt, evento.data)).toBe(
+      "Cadastro na Easy Prospect em 2026-12-03 (idioma de).",
+    )
+  })
+
+  it("origem desconhecida não recusa o cadastro, só some", () => {
+    const evento = easyProspectEventSchema.parse({
+      ...signupEvent(),
+      data: { ...signupEvent().data, origin: "tiktok", utm: "x" },
+    })
+    if (evento.type !== "signup") throw new Error("tipo")
+    expect(evento.data.origin).toBeNull()
+    expect(evento.data.utm).toBeNull()
   })
 })
 

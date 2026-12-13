@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import type { EasyProspectEvent } from "@/lib/integrations/easyprospect-events"
+import {
+  SIGNUP_ORIGINS,
+  type EasyProspectEvent,
+} from "@/lib/integrations/easyprospect-events"
 import { checkPlanLimitWith } from "@/server/plan-limits"
 import {
   formatDocumentNumber,
@@ -399,7 +402,7 @@ export async function processEasyProspectEvent(
       return leadOrNote(admin, tenantId, {
         email: event.data.email,
         name: event.data.name,
-        note: `Cadastro na Easy Prospect em ${day(event.occurredAt)}${event.data.locale ? ` (idioma ${event.data.locale})` : ""}.`,
+        note: signupNote(event.occurredAt, event.data),
       })
     case "sample_download":
       return leadOrNote(admin, tenantId, {
@@ -418,6 +421,31 @@ export async function processEasyProspectEvent(
         note: checkoutAbandonedNote(event.data),
       })
   }
+}
+
+const SIGNUP_ORIGIN_LABEL: Record<(typeof SIGNUP_ORIGINS)[number], string> = {
+  linkedin: "LinkedIn",
+  grupo: "grupo ou comunidade online",
+  google: "busca no Google ou outro buscador",
+  indicacao: "indicação",
+  camara: "câmara de comércio ou associação",
+  outro: "outro",
+}
+
+/** Nota do cadastro: quando, em que idioma e, se veio, por qual canal. */
+export function signupNote(
+  occurredAt: string,
+  data: Extract<EasyProspectEvent, { type: "signup" }>["data"],
+): string {
+  let note = `Cadastro na Easy Prospect em ${day(occurredAt)}${data.locale ? ` (idioma ${data.locale})` : ""}.`
+  if (data.origin) {
+    note += ` Como conheceu: ${SIGNUP_ORIGIN_LABEL[data.origin]}.`
+  }
+  const utm = [data.utm?.source, data.utm?.medium, data.utm?.campaign]
+  if (utm.some(Boolean)) {
+    note += ` Link de campanha: ${utm.map((v) => v ?? "-").join(" / ")} (source / medium / campaign).`
+  }
+  return note
 }
 
 /** Nota da compra não concluída: o que, quanto, por onde e por que parou. */
