@@ -21,11 +21,34 @@ const optionalText = (max: number) =>
     .transform((value) => value || null)
 const money = z.number().finite().min(0).max(10_000_000)
 
+/**
+ * Como a pessoa chegou ao cadastro: a resposta opcional "como nos conheceu?"
+ * e a utm do link que levou direto à página de cadastro. Opcionais: versões
+ * antigas da Easy Prospect não mandam, e o cadastro vale do mesmo jeito.
+ */
+export const SIGNUP_ORIGINS = [
+  "linkedin",
+  "grupo",
+  "google",
+  "indicacao",
+  "camara",
+  "outro",
+] as const
+
 const signupData = z.object({
   userId: shortText(100),
   email,
   name: optionalText(200),
   locale: optionalText(10),
+  origin: z.enum(SIGNUP_ORIGINS).nullish().catch(null),
+  utm: z
+    .object({
+      source: optionalText(60),
+      medium: optionalText(60),
+      campaign: optionalText(60),
+    })
+    .nullish()
+    .catch(null),
 })
 
 const sampleDownloadData = z.object({
