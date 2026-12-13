@@ -14,6 +14,23 @@ type SendEmailInput = {
   attachments?: EmailAttachment[]
   /** Evita entrega duplicada se o mesmo envio for repetido em até 24 h. */
   idempotencyKey?: string
+  /** Remetente do tenant ("Nome <endereço>"); sem ele, vale o EMAIL_FROM. */
+  from?: string
+}
+
+/**
+ * Cabeçalho de remetente a partir do que a plataforma cadastrou no tenant, ou
+ * `undefined` sem endereço. O banco já barra < > " e quebra de linha no nome;
+ * a limpeza aqui é a segunda trava, para nunca montar um cabeçalho quebrado.
+ */
+export function formatSender(
+  name: string | null | undefined,
+  address: string | null | undefined,
+): string | undefined {
+  const email = address?.trim()
+  if (!email) return undefined
+  const display = name?.replace(/[<>"\r\n]/g, "").trim()
+  return display ? `${display} <${email}>` : email
 }
 
 /** Rodapé com o link da Política de privacidade, em todo e-mail enviado. */
@@ -33,13 +50,15 @@ export async function sendEmail({
   html,
   attachments,
   idempotencyKey,
+  from: tenantFrom,
 }: SendEmailInput): Promise<{
   sent: boolean
   skipped?: boolean
   error?: string
 }> {
   const { RESEND_API_KEY: key, EMAIL_FROM, NEXT_PUBLIC_SITE_URL } = env()
-  const from = EMAIL_FROM ?? "Orbit CRM <nao-responda@orbitcrm.app>"
+  const from =
+    tenantFrom ?? EMAIL_FROM ?? "Orbit CRM <nao-responda@orbitcrm.app>"
 
   if (!key) {
     console.log("[email] RESEND_API_KEY ausente; envio ignorado")

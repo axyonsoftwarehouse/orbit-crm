@@ -4135,6 +4135,8 @@ export type Database = {
           created_at: string
           currency: string
           e_sign_legal_text: string | null
+          email_from_address: string | null
+          email_from_name: string | null
           estimate_prefix: string
           id: string
           invoice_prefix: string
@@ -4160,6 +4162,8 @@ export type Database = {
           created_at?: string
           currency?: string
           e_sign_legal_text?: string | null
+          email_from_address?: string | null
+          email_from_name?: string | null
           estimate_prefix?: string
           id?: string
           invoice_prefix?: string
@@ -4185,6 +4189,8 @@ export type Database = {
           created_at?: string
           currency?: string
           e_sign_legal_text?: string | null
+          email_from_address?: string | null
+          email_from_name?: string | null
           estimate_prefix?: string
           id?: string
           invoice_prefix?: string

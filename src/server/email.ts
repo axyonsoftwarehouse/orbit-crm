@@ -6,6 +6,7 @@ import {
   escapeHtml,
   renderTemplate,
 } from "@/lib/email-templates"
+import { getTenantSender } from "@/server/tenant-sender"
 
 export async function sendTenantEmail(
   supabase: SupabaseClient,
@@ -41,7 +42,8 @@ export async function sendTenantEmail(
   )
   const html = renderTemplate(custom?.body ?? fallback?.body ?? "", htmlVars)
 
-  const result = await sendEmail({ to, subject, html, attachments })
+  const from = await getTenantSender(supabase, tenantId)
+  const result = await sendEmail({ to, subject, html, attachments, from })
   const status = result.sent ? "sent" : result.skipped ? "skipped" : "error"
 
   await supabase.from("email_log").insert({
