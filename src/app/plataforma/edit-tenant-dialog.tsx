@@ -22,7 +22,13 @@ import {
 export function EditTenantDialog({
   tenant,
 }: {
-  tenant: { id: string; name: string; slug: string }
+  tenant: {
+    id: string
+    name: string
+    slug: string
+    email_from_name: string | null
+    email_from_address: string | null
+  }
 }) {
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState<
@@ -71,6 +77,33 @@ export function EditTenantDialog({
             <p className="text-muted-foreground text-xs">
               Apenas minúsculas, números e hífen. Alterar o slug libera o
               anterior para outra empresa.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`tenant-from-name-${tenant.id}`}>
+              Nome do remetente
+            </Label>
+            <Input
+              id={`tenant-from-name-${tenant.id}`}
+              name="email_from_name"
+              defaultValue={tenant.email_from_name ?? ""}
+              maxLength={80}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`tenant-from-address-${tenant.id}`}>
+              E-mail do remetente
+            </Label>
+            <Input
+              id={`tenant-from-address-${tenant.id}`}
+              name="email_from_address"
+              type="email"
+              defaultValue={tenant.email_from_address ?? ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Campanhas e e-mails desta empresa saem com este remetente. O
+              domínio precisa estar verificado no Resend da plataforma. Em
+              branco, vale o remetente padrão.
             </p>
           </div>
           <DialogFooter>

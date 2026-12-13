@@ -27,6 +27,8 @@ type Tenant = {
   status: string
   plan_id: string | null
   created_at: string
+  email_from_name: string | null
+  email_from_address: string | null
 }
 
 function limitsSummary(limits: Record<string, number | null> | null) {
@@ -43,7 +45,9 @@ export default async function PlatformPage() {
     await Promise.all([
       supabase
         .from("tenants")
-        .select("id, name, slug, status, plan_id, created_at")
+        .select(
+          "id, name, slug, status, plan_id, created_at, email_from_name, email_from_address",
+        )
         .order("created_at", { ascending: false }),
       supabase.from("plans").select("*").order("price", { ascending: true }),
       getTranslations("platform.health"),

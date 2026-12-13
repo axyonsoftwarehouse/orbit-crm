@@ -16,6 +16,7 @@ import { getActiveMembership } from "@/lib/tenant"
 import { createCampaignSchema } from "@/lib/validations/campaigns"
 import { insertLeadActivity } from "@/server/leads/insert-activity"
 import { isManager } from "@/server/permissions"
+import { getTenantSender } from "@/server/tenant-sender"
 
 /** Intervalo entre envios, para respeitar o limite por segundo do Resend. */
 const SEND_INTERVAL_MS = 500
@@ -243,6 +244,7 @@ export async function sendCampaignAction(campaignId: string): Promise<{
     )
   }
   const siteUrl = env().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
+  const from = await getTenantSender(supabase, active.tenantId)
 
   let sent = 0
   let failed = 0
@@ -278,6 +280,7 @@ export async function sendCampaignAction(campaignId: string): Promise<{
       to: email,
       subject: renderedSubject,
       html,
+      from,
       // Ao retomar um envio interrompido, o Resend não entrega de novo.
       idempotencyKey: `campaign-${r.id}`,
     })

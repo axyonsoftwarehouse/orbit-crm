@@ -13,7 +13,7 @@ import {
 import type { Locale } from "@/i18n/config"
 import { getActionI18n } from "@/lib/i18n/server-action"
 import { zodErrorMap } from "@/lib/i18n/zod-errors"
-import { createTenantSchema } from "@/lib/validations/auth"
+import { createTenantSchema, tenantSenderSchema } from "@/lib/validations/auth"
 import { planSchema } from "@/lib/validations/plan"
 import { PLAN_LIMIT_FIELDS } from "@/lib/constants"
 
@@ -44,11 +44,27 @@ export async function updateTenantAction(
     return { error: parsed.error.issues[0]?.message ?? t("invalidData") }
   }
 
+  const sender = tenantSenderSchema.safeParse(
+    {
+      emailFromName: formData.get("email_from_name") ?? "",
+      emailFromAddress: formData.get("email_from_address") ?? "",
+    },
+    { error: zodErrorMap(locale) },
+  )
+  if (!sender.success) {
+    return { error: sender.error.issues[0]?.message ?? t("invalidData") }
+  }
+
   const slug = parsed.data.slug ?? slugify(parsed.data.name)
   const supabase = await createClient()
   const { error } = await supabase
     .from("tenants")
-    .update({ name: parsed.data.name, slug })
+    .update({
+      name: parsed.data.name,
+      slug,
+      email_from_name: sender.data.emailFromName,
+      email_from_address: sender.data.emailFromAddress?.toLowerCase() ?? null,
+    })
     .eq("id", id)
 
   if (error) {

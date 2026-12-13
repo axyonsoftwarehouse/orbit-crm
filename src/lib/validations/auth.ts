@@ -40,3 +40,42 @@ export const createTenantSchema = z.object({
 })
 
 export type CreateTenantInput = z.infer<typeof createTenantSchema>
+
+/** Campo vazio do formulário vira `null` (volta ao remetente da plataforma). */
+const vazioParaNull = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? null : value
+
+/**
+ * Remetente dos e-mails do tenant. Mesmas regras das checagens do banco
+ * (0084_tenant_email_sender.sql), para o erro aparecer no formulário.
+ */
+export const tenantSenderSchema = z
+  .object({
+    emailFromName: z.preprocess(
+      vazioParaNull,
+      z
+        .string()
+        .trim()
+        .max(80, "Nome do remetente: até 80 caracteres")
+        .regex(
+          /^[^<>"\r\n]+$/,
+          'Nome do remetente sem < > " ou quebra de linha',
+        )
+        .nullable(),
+    ),
+    emailFromAddress: z.preprocess(
+      vazioParaNull,
+      z
+        .string()
+        .trim()
+        .regex(
+          /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i,
+          "E-mail do remetente inválido",
+        )
+        .nullable(),
+    ),
+  })
+  .refine((v) => !v.emailFromName || v.emailFromAddress, {
+    message: "Informe o e-mail do remetente junto com o nome",
+    path: ["emailFromAddress"],
+  })
