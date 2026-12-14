@@ -7,6 +7,15 @@
 
 O módulo de SEO deixa a equipe **cadastrar o site de um cliente** (`seo_sites`), **rodar uma auditoria técnica e de conteúdo** da página informada e **guardar o histórico** (`seo_audits`). A auditoria baixa o HTML com um guarda contra SSRF (`src/server/seo/fetch-page.ts`), aplica **26 verificações** em cinco categorias (Conteúdo, Técnico, Performance, Segurança e Social) e calcula um **score 0–100** ponderado pela severidade (`src/server/seo/audit.ts:43`, `:561`). Cada site pode ter **monitoramento agendado** (manual, diário, semanal ou mensal), executado por um cron da Vercel às 09:30 (`vercel.json`, rota `/api/cron/seo`). Sobre uma auditoria concluída, a equipe pode **gerar um resumo com IA** (OpenAI, `src/server/seo/ai-summary.ts`) e **baixar um relatório em PDF** (`pdf-lib`). O **cliente do portal** vê os sites vinculados à empresa dele e a última auditoria concluída por duas RPCs `security definer` (`0046`, recriada em `0048`).
 
+> **Atualização de 14/12/2026 (análise do site inteiro, etapa 1):** a auditoria passou a gravar o **resultado v2**. Ele mantém todos os campos da v1 no nível de cima, porque `portal_get_seo_audit` devolve o `result` cru ao portal, e acrescenta `site` e `pageSpeed`. O fluxo é este:
+>
+> 1. A página inicial é verificada como antes.
+> 2. `src/server/seo/site/crawl.ts` rastreia até 50 páginas do mesmo site, 4 de cada vez, respeitando o robots.txt (agente `OrbitCRM-SEO`). Usa o sitemap (até 1000 URLs) e tem prazo de 150 s (`CRAWL_BUDGET_MS`).
+> 3. `src/server/seo/site/issues.ts` aponta problemas por página e entre páginas: títulos e descrições duplicados, links quebrados, cadeias de redirecionamento e páginas órfãs. As órfãs só aparecem quando o rastreamento terminou por completo (`complete`).
+> 4. `src/server/seo/pagespeed.ts` mede até 3 páginas no PageSpeed Insights. A variável `PAGESPEED_API_KEY` é opcional; sem ela vale a cota anônima.
+>
+> O resumo por IA (`src/server/seo/ai-summary.ts`) segue regras de escrita e responde no idioma de quem pede. O texto que vem do site entra no prompt isolado em `<dados_do_site>` e sem `<`/`>`. A página `src/app/app/seo/[id]/page.tsx` ganhou as abas Visão geral, Páginas e Desempenho (`?tab=`), com os componentes `site-tabs.tsx`, `site-issues-list.tsx`, `site-pages-table.tsx` e `pagespeed-panel.tsx`. A página, a lista e o cron usam `maxDuration = 300`. O portal e o PDF não mudaram. Desenho em `docs/superpowers/specs/2026-12-14-seo-analise-design.md`.
+
 Permissões: qualquer membro do tenant cria site, audita, muda o intervalo e gera o resumo; **só `owner`/`admin` excluem** (action `src/server/actions/seo.ts:217` e policy de DELETE em `0045_seo_audits.sql:76`). A exclusão pela action é soft delete (`deleted_at`), então as auditorias continuam no banco.
 
 ## Diagrama de dependências do módulo
