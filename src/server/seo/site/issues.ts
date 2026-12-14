@@ -207,8 +207,8 @@ export function crossPageIssues(crawl: CrawlResult): SiteIssue[] {
       if (!target || !isSameSite(target, crawl.siteHost)) continue
       if (wk(target) === wk(page.url)) continue
       linked.add(wk(target))
-      if (seenTargets.has(target)) continue
-      seenTargets.add(target)
+      if (seenTargets.has(wk(target))) continue
+      seenTargets.add(wk(target))
       const dest = byUrl.get(target) ?? byKey.get(wk(target))
       if (dest && dest.status !== null && dest.status >= 400) {
         issues.push({

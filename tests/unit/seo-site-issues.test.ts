@@ -281,23 +281,48 @@ describe("crossPageIssues", () => {
     expect(orphans).toEqual([])
   })
 
-  it("links não-página, âncoras, utm e www não geram link quebrado", () => {
+  it("utm e âncora apontam para a mesma página quebrada: um só problema", () => {
     const a = page({
       url: "https://ex.com/a",
-      links: [
-        "mailto:oi@ex.com",
-        "tel:+5511999999999",
-        "#topo",
-        "/ok?utm_source=x",
-        "/ok#a",
-        "/ok#b",
-        "https://www.ex.com/ok",
-        "https://outro.com/x",
-      ],
+      links: ["/ok?utm_source=x", "/ok#a", "/ok", "https://www.ex.com/ok"],
     })
-    const ok = page({ url: "https://ex.com/ok" })
-    const issues = crossPageIssues(crawl([a, ok]))
-    expect(issues.filter((i) => i.type === "broken-internal-link")).toEqual([])
+    const broken = crossPageIssues(
+      crawl([a, page({ url: "https://ex.com/ok", status: 404 })]),
+    ).filter((i) => i.type === "broken-internal-link")
+    expect(broken).toEqual([
+      {
+        type: "broken-internal-link",
+        url: "https://ex.com/a",
+        details: { target: "https://ex.com/ok" },
+      },
+    ])
+  })
+
+  it("mailto, tel, âncora e externos não viram link quebrado", () => {
+    const a = page({
+      url: "https://ex.com/a",
+      links: ["mailto:x@ex.com", "tel:123", "#topo", "https://outro.com/ok"],
+    })
+    const traps = [
+      "https://ex.com/mailto:x@ex.com",
+      "https://ex.com/tel:123",
+      "https://ex.com/ok",
+    ].map((url) => page({ url, status: 404 }))
+    const broken = crossPageIssues(crawl([a, ...traps])).filter(
+      (i) => i.type === "broken-internal-link",
+    )
+    expect(broken).toEqual([])
+  })
+
+  it("www e sem www para a mesma página quebrada contam uma vez", () => {
+    const a = page({
+      url: "https://ex.com/a",
+      links: ["https://www.ex.com/x", "https://ex.com/x"],
+    })
+    const broken = crossPageIssues(
+      crawl([a, page({ url: "https://ex.com/x", status: 404 })]),
+    ).filter((i) => i.type === "broken-internal-link")
+    expect(broken).toHaveLength(1)
   })
 
   it("dois links que só diferem por âncora contam uma vez", () => {
