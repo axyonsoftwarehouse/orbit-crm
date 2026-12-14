@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockLanguageModelV4 } from "ai/test"
-import type { SeoAuditResult } from "@/server/seo/audit"
+import type { SeoAuditResult, SeoAuditResultV2 } from "@/server/seo/audit"
 import { textResult } from "./ai-test-utils"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { Database } from "@/lib/database.types"
@@ -72,8 +72,65 @@ function result(): SeoAuditResult {
   }
 }
 
+function promptOf(model: MockLanguageModelV4) {
+  return JSON.stringify(model.doGenerateCalls[0]?.prompt)
+}
+
+function resultV2(partial = false): SeoAuditResultV2 {
+  const { version: _v, ...base } = result()
+  void _v
+  const page = {
+    url: "https://example.com/a",
+    depth: 1,
+    status: 200,
+    title: "A",
+    wordCount: 100,
+    responseTimeMs: 300,
+    redirectUrl: null,
+    isIndexable: true,
+    fetchError: null,
+  }
+  return {
+    ...base,
+    version: 2,
+    site: {
+      siteHost: "example.com",
+      partial,
+      pagesAnalyzed: 42,
+      siteScore: 63,
+      issueCounts: { major: 2, moderate: 1, minor: 0 },
+      pages: [page],
+      issues: [
+        { type: "broken-internal-link", url: "https://example.com/x" },
+        { type: "broken-internal-link", url: "https://example.com/y" },
+        { type: "missing-title", url: "https://example.com/z" },
+      ],
+    },
+    pageSpeed: [
+      {
+        url: "https://example.com/",
+        performanceScore: 54,
+        lab: { lcpMs: 3000, cls: 0.1, ttfbMs: 500 },
+        field: {
+          lcpMs: 3777,
+          cls: null,
+          inpMs: null,
+          ttfbMs: null,
+          category: "AVERAGE",
+        },
+        error: null,
+      },
+    ],
+  }
+}
+
 const supabase = { tag: "ssr" } as unknown as SupabaseClient<Database>
-const context = { supabase, tenantId: "t1", userId: "u1" }
+const context = {
+  supabase,
+  tenantId: "t1",
+  userId: "u1",
+  locale: "pt-BR" as const,
+}
 
 describe("SEO AI summary", () => {
   beforeEach(() => {
@@ -154,5 +211,55 @@ describe("SEO AI summary", () => {
     await expect(generateSeoAiSummary(result(), context)).rejects.toThrow(
       new SeoAiError("O provedor de IA retornou um resumo vazio."),
     )
+  })
+
+  it("o system traz as regras de escrita", async () => {
+    const model = modelState.model as MockLanguageModelV4
+    await generateSeoAiSummary(result(), context)
+    const system = promptOf(model)
+    expect(system).toContain("linguagem simples")
+    expect(system).toContain("observação não é causa")
+    expect(system).toContain("Não prometa")
+    expect(system).toContain("estimativa")
+    expect(system).toContain("traz o problema, por que importa e o que fazer")
+  })
+
+  it.each([
+    ["de-DE", "Deutsch"],
+    ["en", "English"],
+    ["pt-BR", "português do Brasil"],
+  ] as const)("pede o idioma de quem pediu (%s)", async (locale, name) => {
+    const model = modelState.model as MockLanguageModelV4
+    await generateSeoAiSummary(result(), { ...context, locale })
+    expect(promptOf(model)).toContain(name)
+  })
+
+  it("v2 inclui o site, os tipos de problema e o desempenho", async () => {
+    const model = modelState.model as MockLanguageModelV4
+    await generateSeoAiSummary(resultV2(), context)
+    const prompt = promptOf(model)
+    expect(prompt).toContain("pagesAnalyzed")
+    expect(prompt).toContain("63")
+    expect(prompt).toContain("broken-internal-link")
+    expect(prompt).toContain("major")
+    expect(prompt).toContain("https://example.com/x")
+    expect(prompt).toContain("missing-title")
+    expect(prompt).toContain("54")
+    expect(prompt).toContain("3777")
+    expect(prompt).not.toContain("parcial")
+  })
+
+  it("v2 parcial avisa que a análise foi parcial", async () => {
+    const model = modelState.model as MockLanguageModelV4
+    await generateSeoAiSummary(resultV2(true), context)
+    expect(promptOf(model)).toContain("partial: true")
+  })
+
+  it("v1 continua funcionando só com a página", async () => {
+    const model = modelState.model as MockLanguageModelV4
+    await generateSeoAiSummary(result(), context)
+    const prompt = promptOf(model)
+    expect(prompt).not.toContain("pagesAnalyzed")
+    expect(prompt).toContain("Score: 75/100")
   })
 })

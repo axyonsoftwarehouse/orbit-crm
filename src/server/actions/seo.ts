@@ -178,7 +178,7 @@ export async function generateSeoAiSummaryAction(
   _prevState: SeoAiSummaryState,
   formData: FormData,
 ): Promise<SeoAiSummaryState> {
-  const { t } = await getActionI18n()
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
   if (!active) return { error: t("noActiveTenant") }
 
@@ -205,7 +205,7 @@ export async function generateSeoAiSummaryAction(
     if (!user) return { error: t("notAuthenticated") }
     const summary = await generateSeoAiSummary(
       audit.result as unknown as SeoAuditResult,
-      { supabase, tenantId: active.tenantId, userId: user.id },
+      { supabase, tenantId: active.tenantId, userId: user.id, locale },
     )
     const { error } = await supabase
       .from("seo_audits")
