@@ -48,6 +48,8 @@ const CATEGORIES = [
   "Social",
 ] as const
 
+export const maxDuration = 300
+
 export default async function SeoDetailPage({
   params,
 }: {

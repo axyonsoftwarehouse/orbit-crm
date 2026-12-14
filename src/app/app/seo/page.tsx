@@ -22,6 +22,8 @@ import { listSeoSitesPage } from "@/server/queries/seo"
 import { RunAuditButton } from "./run-audit-button"
 import { SeoSiteFormDialog } from "./seo-site-form-dialog"
 
+export const maxDuration = 300
+
 export default async function SeoPage({
   searchParams,
 }: {
