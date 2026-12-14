@@ -22,6 +22,44 @@ const MAX_OTHER_URLS = 5
 const clip = (text: string) =>
   text.length > DETAIL_TEXT_MAX ? text.slice(0, DETAIL_TEXT_MAX) : text
 
+const STORED_TEXT_MAX = 200
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g
+const LONE_SURROGATE =
+  /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g
+
+/**
+ * Texto vindo do site, pronto para o jsonb: sem caracteres de controle (o
+ * Postgres recusa `\u0000`), sem surrogate solto e com no máximo 200
+ * caracteres (sem partir um emoji no corte).
+ */
+export function storedText(text: string): string {
+  let out = text.replace(CONTROL_CHARS, "").replace(LONE_SURROGATE, "")
+  if (out.length > STORED_TEXT_MAX) {
+    const cut = /[\ud800-\udbff]/.test(out[STORED_TEXT_MAX - 1])
+      ? STORED_TEXT_MAX - 1
+      : STORED_TEXT_MAX
+    out = out.slice(0, cut)
+  }
+  return out
+}
+
+const storedOrNull = (text: string | null) =>
+  text === null ? null : storedText(text)
+
+function storedDetails(details: SiteIssue["details"]): SiteIssue["details"] {
+  if (!details) return details
+  const out: NonNullable<SiteIssue["details"]> = {}
+  for (const [key, value] of Object.entries(details)) {
+    out[key] =
+      typeof value === "string"
+        ? storedText(value)
+        : Array.isArray(value)
+          ? value.map(storedText)
+          : value
+  }
+  return out
+}
+
 const is2xx = (page: CrawledPage) =>
   page.status !== null && page.status >= 200 && page.status < 300
 const is3xx = (page: CrawledPage) =>
@@ -292,6 +330,7 @@ export function buildSiteAudit(crawl: CrawlResult): SiteAuditResult {
   return {
     siteHost: crawl.siteHost,
     partial: crawl.partial,
+    complete: crawl.complete,
     pagesAnalyzed: analyzed.length,
     siteScore: analyzed.length
       ? Math.round((clean / analyzed.length) * 100)
@@ -301,13 +340,17 @@ export function buildSiteAudit(crawl: CrawlResult): SiteAuditResult {
       url: p.url,
       depth: p.depth,
       status: p.status,
-      title: p.title,
+      title: storedOrNull(p.title),
       wordCount: p.wordCount,
       responseTimeMs: p.responseTimeMs,
-      redirectUrl: p.redirectUrl,
+      redirectUrl: storedOrNull(p.redirectUrl),
       isIndexable: p.isIndexable,
-      fetchError: p.fetchError,
+      fetchError: storedOrNull(p.fetchError),
     })),
-    issues,
+    issues: issues.map((issue) =>
+      issue.details
+        ? { ...issue, details: storedDetails(issue.details) }
+        : issue,
+    ),
   }
 }

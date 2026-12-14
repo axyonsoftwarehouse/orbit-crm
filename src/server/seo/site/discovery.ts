@@ -18,6 +18,7 @@ const FILE_EXTENSIONS = new Set([
 ])
 
 const TRACKING_PARAMS = new Set(["fbclid", "gclid", "msclkid"])
+const MAX_URL_LENGTH = 2048
 
 /** Host em minúsculo e sem "www." — chave de comparação do site. */
 export function siteKey(host: string): string {
@@ -36,8 +37,21 @@ export function isSameSite(url: string, siteHost: string): boolean {
 }
 
 /**
+ * Porta efetiva de comparação: "" quando é a padrão do esquema (80/443),
+ * senão a porta explícita. http e https sem porta contam como a mesma.
+ */
+export function portKey(url: string): string | null {
+  try {
+    return new URL(url).port
+  } catch {
+    return null
+  }
+}
+
+/**
  * Resolve `href` contra `base`, tira fragmento e parâmetros de rastreamento e
- * descarta o que não é página http(s) (mailto, arquivos etc.).
+ * descarta o que não é página http(s) (mailto, arquivos etc.) e URLs com
+ * mais de 2048 caracteres.
  */
 export function normalizeUrl(href: string, base: string): string | null {
   let url: URL
@@ -58,7 +72,8 @@ export function normalizeUrl(href: string, base: string): string | null {
       url.searchParams.delete(key)
     }
   }
-  return url.toString()
+  const out = url.toString()
+  return out.length > MAX_URL_LENGTH ? null : out
 }
 
 function decodeXml(s: string): string {

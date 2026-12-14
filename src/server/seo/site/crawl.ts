@@ -9,6 +9,7 @@ import { analyzePage, failedPage } from "./analyze-page"
 import {
   isSameSite,
   normalizeUrl,
+  portKey,
   parseRobots,
   parseSitemap,
 } from "./discovery"
@@ -105,6 +106,10 @@ export async function crawlSite(
   //    redirecionamentos dentro do mesmo site; o último host define o site.
   const first = normalizeUrl(startUrl, startUrl) ?? startUrl
   let siteHost = new URL(first).hostname
+  // Só a porta efetiva da URL inicial (padrão do esquema ou a explícita).
+  const startPort = portKey(first)
+  const inSite = (url: string) =>
+    isSameSite(url, siteHost) && portKey(url) === startPort
   let current: string | null = first
   let startPage: CrawledPage | null = null
   for (
@@ -119,8 +124,7 @@ export async function crawlSite(
     const next = page.redirectUrl
       ? normalizeUrl(page.redirectUrl, page.url)
       : null
-    current =
-      next && isSameSite(next, siteHost) && !seen.has(next) ? next : null
+    current = next && inSite(next) && !seen.has(next) ? next : null
   }
   const origin = new URL(startPage?.url ?? first).origin
 
@@ -139,7 +143,7 @@ export async function crawlSite(
     for (const raw of urls) {
       if (sitemapUrls.length >= MAX_SITEMAP_URLS) return
       const url = normalizeUrl(raw, origin)
-      if (!url || !isSameSite(url, siteHost) || sitemapSeen.has(url)) continue
+      if (!url || !inSite(url) || sitemapSeen.has(url)) continue
       sitemapSeen.add(url)
       sitemapUrls.push(url)
     }
@@ -151,7 +155,7 @@ export async function crawlSite(
       addSitemapUrls(root.urls)
       const children = root.sitemaps
         .map((s) => normalizeUrl(s, origin))
-        .filter((s): s is string => !!s && isSameSite(s, siteHost))
+        .filter((s): s is string => !!s && inSite(s))
         .slice(0, MAX_CHILD_SITEMAPS)
       for (const child of children) {
         try {
@@ -173,7 +177,7 @@ export async function crawlSite(
 
   const discover = (href: string, base: string, depth: number) => {
     const url = normalizeUrl(href, base)
-    if (!url || !isSameSite(url, siteHost)) return
+    if (!url || !inSite(url)) return
     if (depth >= 0) {
       const best = linkDepth.get(url)
       if (best === undefined || depth < best) linkDepth.set(url, depth)

@@ -367,3 +367,64 @@ describe("buildSiteAudit", () => {
     expect(audit.pages[0]).not.toHaveProperty("links")
   })
 })
+
+describe("buildSiteAudit: texto do site seguro para jsonb", () => {
+  it("tira caracteres de controle (NUL) do título e dos detalhes", () => {
+    const audit = buildSiteAudit(
+      crawl([page({ title: "Ti\u0000tu\u0007lo\u001f" })]),
+    )
+    expect(audit.pages[0]?.title).toBe("Titulo")
+    const issue = audit.issues.find((i) => i.type === "title-too-short")
+    expect(issue?.details?.title).toBe("Titulo")
+  })
+
+  it("corta título enorme em 200 caracteres", () => {
+    const audit = buildSiteAudit(crawl([page({ title: "a".repeat(10_000) })]))
+    expect(audit.pages[0]?.title).toHaveLength(200)
+  })
+
+  it("corta canônica, erro e destino de redirecionamento", () => {
+    const long = "https://ex.com/" + "c".repeat(1000)
+    const audit = buildSiteAudit(
+      crawl([
+        page({ canonicalUrl: long }),
+        page({
+          url: "https://ex.com/f",
+          status: null,
+          fetchError: "x\u0000" + "e".repeat(500),
+        }),
+        page({
+          url: "https://ex.com/r",
+          status: 301,
+          isHtml: false,
+          redirectUrl: long,
+        }),
+      ]),
+    )
+    const canon = audit.issues.find((i) => i.type === "canonicalized-page")
+    expect(String(canon?.details?.canonical)).toHaveLength(200)
+    const failed = audit.pages.find((p) => p.url === "https://ex.com/f")
+    expect(failed?.fetchError).toHaveLength(200)
+    expect(failed?.fetchError).not.toContain("\u0000")
+    const fetchIssue = audit.issues.find((i) => i.type === "fetch-failed")
+    expect(String(fetchIssue?.details?.error)).toHaveLength(200)
+    const redirect = audit.pages.find((p) => p.url === "https://ex.com/r")
+    expect(redirect?.redirectUrl).toHaveLength(200)
+  })
+
+  it("não deixa surrogate solto no corte", () => {
+    const audit = buildSiteAudit(
+      crawl([page({ title: "a".repeat(199) + "😀" + "b".repeat(50) })]),
+    )
+    const title = audit.pages[0]?.title ?? ""
+    expect(title).toBe("a".repeat(199))
+    expect(JSON.stringify(title)).not.toMatch(/\\ud[89ab]/i)
+  })
+
+  it("guarda se o rastreamento esgotou as filas (complete)", () => {
+    expect(buildSiteAudit(crawl([page()])).complete).toBe(true)
+    expect(buildSiteAudit(crawl([page()], { complete: false })).complete).toBe(
+      false,
+    )
+  })
+})

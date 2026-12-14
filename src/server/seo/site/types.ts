@@ -76,7 +76,12 @@ export type SitePageSummary = Pick<
 
 export type SiteAuditResult = {
   siteHost: string
-  partial: boolean
+  partial: boolean // o prazo acabou com páginas na fila
+  /**
+   * As filas foram esgotadas. `false` sem `partial` = parou no limite de
+   * páginas. Ausente em auditorias antigas.
+   */
+  complete?: boolean
   pagesAnalyzed: number // páginas HTML com 2xx
   siteScore: number // % de páginas analisadas sem problema major/moderate
   issueCounts: { major: number; moderate: number; minor: number }

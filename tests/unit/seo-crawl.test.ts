@@ -564,4 +564,67 @@ describe("crawlSite", () => {
       depth: 1,
     })
   })
+
+  it("só segue links na mesma porta da URL inicial", async () => {
+    const { fetcher, textFetcher, fetched } = site(
+      {
+        "https://ex.com/": {
+          html: html([
+            "https://ex.com:8443/admin",
+            "http://ex.com:22/",
+            "https://ex.com:443/ok",
+            "http://www.ex.com/b",
+          ]),
+        },
+        "https://ex.com/ok": { html: html([]) },
+        "http://www.ex.com/b": { html: html([]) },
+      },
+      {
+        "https://ex.com/sitemap.xml":
+          "<urlset><url><loc>https://ex.com:9000/s</loc></url></urlset>",
+      },
+    )
+
+    await crawlSite("https://ex.com/", {
+      deadline: future(),
+      fetcher,
+      textFetcher,
+    })
+
+    expect(fetched).toContain("https://ex.com/ok")
+    expect(fetched).toContain("http://www.ex.com/b")
+    expect(fetched.some((u) => /:(8443|22|9000)\//.test(u))).toBe(false)
+  })
+
+  it("com porta explícita na inicial, segue só essa porta", async () => {
+    const { fetcher, textFetcher, fetched } = site({
+      "https://ex.com:8443/": {
+        html: html(["/a", "https://ex.com/b"]),
+      },
+      "https://ex.com:8443/a": { html: html([]) },
+    })
+
+    await crawlSite("https://ex.com:8443/", {
+      deadline: future(),
+      fetcher,
+      textFetcher,
+    })
+
+    expect(fetched).toContain("https://ex.com:8443/a")
+    expect(fetched).not.toContain("https://ex.com/b")
+  })
+
+  it("não segue redirecionamento da inicial para outra porta", async () => {
+    const { fetcher, textFetcher, fetched } = site({
+      "https://ex.com/": { redirect: "https://ex.com:8080/" },
+    })
+
+    await crawlSite("https://ex.com/", {
+      deadline: future(),
+      fetcher,
+      textFetcher,
+    })
+
+    expect(fetched).toEqual(["https://ex.com/"])
+  })
 })

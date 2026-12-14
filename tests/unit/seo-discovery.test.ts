@@ -77,4 +77,10 @@ describe("discovery", () => {
     expect(ok("/" + "a".repeat(5000))).toBe(true)
     expect(Date.now() - start).toBeLessThan(500)
   })
+
+  it("descarta URL com mais de 2048 caracteres", () => {
+    const base = "https://ex.com/"
+    expect(normalizeUrl("/" + "a".repeat(2100), base)).toBeNull()
+    expect(normalizeUrl("/" + "a".repeat(1000), base)).not.toBeNull()
+  })
 })

@@ -126,12 +126,13 @@ type GuardedResponse = {
   response: Response
   url: URL
   controller: AbortController
-  startedAt: number
+  /** Da requisição (após a checagem de DNS) até chegarem os cabeçalhos. */
+  responseTimeMs: number
 }
 
 /**
  * Uma requisição, sem seguir redirecionamento, só para endereço público e
- * dentro do tempo. O cronômetro vale também para a leitura do corpo, feita
+ * dentro do tempo. O prazo vale também para a leitura do corpo, feita
  * dentro de `handle`.
  */
 async function guardedFetch<T>(
@@ -158,6 +159,7 @@ async function guardedFetch<T>(
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), remaining)
+  const requestedAt = Date.now()
 
   try {
     let response: Response
@@ -174,13 +176,19 @@ async function guardedFetch<T>(
     } catch {
       throw new SeoFetchError("Não foi possível acessar a URL.")
     }
-    return await handle({ response, url, controller, startedAt })
+    const responseTimeMs = Date.now() - requestedAt
+    return await handle({ response, url, controller, responseTimeMs })
   } finally {
     clearTimeout(timer)
   }
 }
 
-/** Lê o corpo como texto, recusando o que passa de `MAX_BYTES`. */
+const TOO_LARGE = "A página excede o limite de 2 MB."
+
+/**
+ * Lê o corpo como texto em pedaços, contando os bytes; passando de
+ * `MAX_BYTES`, cancela a leitura e recusa (sem baixar o resto).
+ */
 async function readCapped(
   response: Response,
   controller: AbortController,
@@ -188,13 +196,26 @@ async function readCapped(
   const contentLength = Number(response.headers.get("content-length") ?? 0)
   if (contentLength > MAX_BYTES) {
     void response.body?.cancel().catch(() => {})
-    throw new SeoFetchError("A página excede o limite de 2 MB.")
+    throw new SeoFetchError(TOO_LARGE)
   }
+  if (!response.body) return { text: "", bytes: 0 }
 
-  let text: string
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let bytes = 0
   try {
-    text = await response.text()
-  } catch {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > MAX_BYTES) {
+        void reader.cancel().catch(() => {})
+        throw new SeoFetchError(TOO_LARGE)
+      }
+      chunks.push(value)
+    }
+  } catch (error) {
+    if (error instanceof SeoFetchError) throw error
     throw new SeoFetchError(
       controller.signal.aborted
         ? "A página demorou demais para responder."
@@ -202,10 +223,7 @@ async function readCapped(
     )
   }
 
-  const bytes = Buffer.byteLength(text, "utf8")
-  if (bytes > MAX_BYTES) {
-    throw new SeoFetchError("A página excede o limite de 2 MB.")
-  }
+  const text = new TextDecoder().decode(Buffer.concat(chunks))
   return { text, bytes }
 }
 
@@ -217,7 +235,7 @@ export async function fetchOnce(
     rawUrl,
     timeoutMs,
     "text/html,application/xhtml+xml",
-    async ({ response, url, controller, startedAt }) => {
+    async ({ response, url, controller, responseTimeMs }) => {
       const headers: Record<string, string> = {}
       response.headers.forEach((value, key) => {
         headers[key] = value
@@ -246,7 +264,7 @@ export async function fetchOnce(
           ...base,
           location,
           html: null,
-          responseTimeMs: Date.now() - startedAt,
+          responseTimeMs,
           pageSizeBytes: 0,
         }
       }
@@ -257,7 +275,7 @@ export async function fetchOnce(
           ...base,
           location: null,
           html: null,
-          responseTimeMs: Date.now() - startedAt,
+          responseTimeMs,
           pageSizeBytes: 0,
         }
       }
@@ -267,7 +285,7 @@ export async function fetchOnce(
         ...base,
         location: null,
         html: text,
-        responseTimeMs: Date.now() - startedAt,
+        responseTimeMs,
         pageSizeBytes: bytes,
       }
     },
@@ -299,7 +317,6 @@ export async function fetchText(
 
 export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
   const deadline = Date.now() + TIMEOUT_MS
-  const startedAt = Date.now()
   let current: URL
 
   try {
@@ -318,6 +335,7 @@ export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), remaining)
+    const requestedAt = Date.now()
 
     let response: Response
     try {
@@ -335,8 +353,11 @@ export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
       throw new SeoFetchError("Não foi possível acessar a URL.")
     }
 
+    const responseTimeMs = Date.now() - requestedAt
+
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       clearTimeout(timer)
+      void response.body?.cancel().catch(() => {})
       const location = response.headers.get("location")
       if (!location) throw new SeoFetchError("Redirecionamento sem destino.")
       current = new URL(location, current)
@@ -346,19 +367,14 @@ export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
     try {
       const contentType = response.headers.get("content-type") ?? ""
       if (!contentType.includes("text/html")) {
+        void response.body?.cancel().catch(() => {})
         throw new SeoFetchError("A URL não retornou uma página HTML.")
       }
 
-      const contentLength = Number(response.headers.get("content-length") ?? 0)
-      if (contentLength > MAX_BYTES) {
-        throw new SeoFetchError("A página excede o limite de 2 MB.")
-      }
-
-      const html = await response.text()
-      const pageSizeBytes = Buffer.byteLength(html, "utf8")
-      if (pageSizeBytes > MAX_BYTES) {
-        throw new SeoFetchError("A página excede o limite de 2 MB.")
-      }
+      const { text: html, bytes: pageSizeBytes } = await readCapped(
+        response,
+        controller,
+      )
 
       const headers: Record<string, string> = {}
       response.headers.forEach((value, key) => {
@@ -370,7 +386,7 @@ export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
         status: response.status,
         headers,
         html,
-        responseTimeMs: Date.now() - startedAt,
+        responseTimeMs,
         pageSizeBytes,
         contentType,
       }
