@@ -15,6 +15,8 @@ describe("platform env health", () => {
     expect(byKey.copilot.ok).toBe(false)
     expect(byKey.push.ok).toBe(false)
     expect(byKey.sentry.ok).toBe(false)
+    expect(byKey.pagespeed.ok).toBe(false)
+    expect(byKey.pagespeed.required).toBe(false)
     expect(byKey.socialNative.ok).toBe(false)
   })
 

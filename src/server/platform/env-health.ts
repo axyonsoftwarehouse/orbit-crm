@@ -8,6 +8,7 @@ export type EnvHealthKey =
   | "copilot"
   | "push"
   | "sentry"
+  | "pagespeed"
   | "socialNative"
 
 export type EnvHealthCheck = {
@@ -105,6 +106,12 @@ export function getEnvHealth(
       required: false,
       ok: has(source, "NEXT_PUBLIC_SENTRY_DSN"),
       envVars: ["NEXT_PUBLIC_SENTRY_DSN"],
+    },
+    {
+      key: "pagespeed",
+      required: false,
+      ok: has(source, "PAGESPEED_API_KEY"),
+      envVars: ["PAGESPEED_API_KEY"],
     },
     {
       key: "socialNative",

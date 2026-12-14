@@ -2972,6 +2972,10 @@
           "label": "Monitoring (Sentry)",
           "hint": "Production error tracking."
         },
+        "pagespeed": {
+          "label": "Site performance (PageSpeed)",
+          "hint": "Optional: without a key the analysis works with a low quota."
+        },
         "socialNative": {
           "label": "Native social publishing",
           "hint": "SOCIAL_NATIVE_ENABLED + Meta/LinkedIn."

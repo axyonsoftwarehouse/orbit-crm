@@ -52,7 +52,8 @@ Definidas em `.env.local` (não versionado) e na Vercel:
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (server-only; ignora RLS)
 - `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `SUPER_ADMIN_EMAILS`, `CRON_SECRET`,
-  `SUPPORT_EMAIL` (opcional; contato de upgrade mostrado a owner/admin quando um limite do plano é atingido)
+  `SUPPORT_EMAIL` (opcional; contato de upgrade mostrado a owner/admin quando um limite do plano é atingido),
+  `PAGESPEED_API_KEY` (opcional; sem ela o PageSpeed Insights da análise SEO roda com cota anônima baixa)
 - `OPENROUTER_API_KEY` (server-only; sem ela a IA fica desligada), `OPENROUTER_MODEL`
   (padrão `anthropic/claude-haiku-5.5`), `OPENROUTER_ASSISTANT_MODEL` (padrão
   `anthropic/claude-opus-5.5`) e `OPENROUTER_BRIEFING_MODEL` (padrão

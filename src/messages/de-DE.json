@@ -2972,6 +2972,10 @@
           "label": "Monitoring (Sentry)",
           "hint": "Fehlererfassung in Produktion."
         },
+        "pagespeed": {
+          "label": "Website-Leistung (PageSpeed)",
+          "hint": "Optional: Ohne Schlüssel funktioniert die Analyse mit geringem Kontingent."
+        },
         "socialNative": {
           "label": "Natives Social-Publishing",
           "hint": "SOCIAL_NATIVE_ENABLED + Meta/LinkedIn."
