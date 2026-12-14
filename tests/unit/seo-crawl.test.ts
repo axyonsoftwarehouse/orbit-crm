@@ -314,6 +314,181 @@ describe("crawlSite", () => {
     })
 
     expect(result.partial).toBe(false)
+    expect(result.complete).toBe(true)
+  })
+
+  it("site pequeno rastreado por inteiro fica complete", async () => {
+    const { fetcher, textFetcher } = site(
+      {
+        "https://ex.com/": { html: html(["/a"]) },
+        "https://ex.com/a": { html: html(["/"]) },
+        "https://ex.com/s": { html: html([]) },
+      },
+      {
+        "https://ex.com/sitemap.xml": `<urlset><url><loc>https://ex.com/s</loc></url></urlset>`,
+      },
+    )
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: future(),
+      fetcher,
+      textFetcher,
+    })
+
+    expect(result.pages).toHaveLength(3)
+    expect(result).toMatchObject({ complete: true, partial: false })
+  })
+
+  it("parada em maxPages com fila restante: nem complete nem partial", async () => {
+    const { fetcher, textFetcher } = site({
+      "https://ex.com/": { html: html(["/a", "/b", "/c"]) },
+      "https://ex.com/a": { html: html([]) },
+    })
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: future(),
+      maxPages: 2,
+      fetcher,
+      textFetcher,
+    })
+
+    expect(result.pages).toHaveLength(2)
+    expect(result).toMatchObject({ complete: false, partial: false })
+  })
+
+  it("parada no prazo: partial e não complete", async () => {
+    const { fetcher, textFetcher } = site({
+      "https://ex.com/": { html: html(["/a"]) },
+    })
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: Date.now() - 1,
+      fetcher,
+      textFetcher,
+    })
+
+    expect(result).toMatchObject({ complete: false, partial: true })
+  })
+
+  it("limita sitemapUrls a 1000", async () => {
+    const xml = `<urlset>${Array.from(
+      { length: 1200 },
+      (_, i) => `<url><loc>https://ex.com/p${i}</loc></url>`,
+    ).join("")}</urlset>`
+    const { fetcher, textFetcher } = site(
+      { "https://ex.com/": { html: html([]) } },
+      { "https://ex.com/sitemap.xml": xml },
+    )
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: future(),
+      maxPages: 1,
+      fetcher,
+      textFetcher,
+    })
+
+    expect(result.sitemapUrls).toHaveLength(1000)
+    expect(result.sitemapUrls[999]).toBe("https://ex.com/p999")
+  })
+
+  it("URL do sitemap em voo alcançada por link fica com a profundidade do link", async () => {
+    // /s vem só do sitemap e demora; /a (link da inicial) termina antes e
+    // aponta para /s enquanto /s ainda está em voo.
+    let releaseS: () => void = () => {}
+    const sGate = new Promise<void>((r) => {
+      releaseS = r
+    })
+    let releaseA: () => void = () => {}
+    const aGate = new Promise<void>((r) => {
+      releaseA = r
+    })
+    const step = (url: string, body: string): FetchStep => ({
+      url,
+      status: 200,
+      location: null,
+      headers: {},
+      html: body,
+      contentType: "text/html",
+      responseTimeMs: 1,
+      pageSizeBytes: 1,
+    })
+    const fetcher = vi.fn(async (url: string): Promise<FetchStep> => {
+      if (url === "https://ex.com/") return step(url, html(["/a"]))
+      if (url === "https://ex.com/a") {
+        await aGate
+        const s = step(url, html(["/s"]))
+        // libera /s só depois que /a terminar e descobrir o link
+        setTimeout(releaseS, 0)
+        return s
+      }
+      if (url === "https://ex.com/s") {
+        releaseA()
+        await sGate
+        return step(url, html([]))
+      }
+      return step(url, html([]))
+    })
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: future(),
+      concurrency: 2,
+      fetcher,
+      textFetcher: async (url) =>
+        url.endsWith("/sitemap.xml")
+          ? `<urlset><url><loc>https://ex.com/s</loc></url></urlset>`
+          : null,
+    })
+
+    expect(fetcher.mock.calls.map((c) => c[0])).toEqual([
+      "https://ex.com/",
+      "https://ex.com/a",
+      "https://ex.com/s",
+    ])
+    expect(result.pages.find((p) => p.url === "https://ex.com/s")?.depth).toBe(
+      2,
+    )
+  })
+
+  it("filho compartilhado fica com a menor profundidade mesmo se a página rasa demorar", async () => {
+    // / → /a (lenta) → /x ; / → /b → /c → /x. /x é descoberta primeiro com
+    // depth 3 (via /c), mas o link de /a dá depth 2.
+    let releaseA: () => void = () => {}
+    const aGate = new Promise<void>((r) => {
+      releaseA = r
+    })
+    const step = (url: string, body: string): FetchStep => ({
+      url,
+      status: 200,
+      location: null,
+      headers: {},
+      html: body,
+      contentType: "text/html",
+      responseTimeMs: 1,
+      pageSizeBytes: 1,
+    })
+    const bodies: Record<string, string[]> = {
+      "https://ex.com/": ["/a", "/b"],
+      "https://ex.com/a": ["/x"],
+      "https://ex.com/b": ["/c"],
+      "https://ex.com/c": ["/x"],
+      "https://ex.com/x": [],
+    }
+    const fetcher = vi.fn(async (url: string): Promise<FetchStep> => {
+      if (url === "https://ex.com/a") await aGate
+      if (url === "https://ex.com/x") releaseA()
+      return step(url, html(bodies[url] ?? []))
+    })
+
+    const result = await crawlSite("https://ex.com/", {
+      deadline: future(),
+      concurrency: 2,
+      fetcher,
+      textFetcher: async () => null,
+    })
+
+    expect(result.pages.find((p) => p.url === "https://ex.com/x")?.depth).toBe(
+      2,
+    )
   })
 
   it("não busca a mesma página duas vezes", async () => {

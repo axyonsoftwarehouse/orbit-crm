@@ -19,6 +19,7 @@ const DEFAULT_CONCURRENCY = 4
 const MAX_START_REDIRECTS = 5
 const MAX_CHILD_SITEMAPS = 3
 const FETCH_TIMEOUT_MS = 8_000
+const MAX_SITEMAP_URLS = 1000
 
 export type CrawlOptions = {
   maxPages?: number // padrão 50
@@ -36,8 +37,14 @@ export type CrawlResult = {
   startUrl: string
   siteHost: string // host final da página inicial, após redirecionamentos
   pages: CrawledPage[]
-  sitemapUrls: string[] // normalizadas, do mesmo site
+  sitemapUrls: string[] // normalizadas, do mesmo site, no máximo 1000
+  /** O prazo acabou com páginas ainda na fila (resultado cortado pelo tempo). */
   partial: boolean
+  /**
+   * As filas de links e do sitemap foram esgotadas: nenhuma parada por
+   * `maxPages` nem pelo prazo. Só assim "nenhum link chega aqui" é confiável.
+   */
+  complete: boolean
 }
 
 type QueueItem = { url: string; depth: number }
@@ -71,6 +78,14 @@ export async function crawlSite(
   const pages: CrawledPage[] = []
   const byUrl = new Map<string, CrawledPage>()
   const seen = new Set<string>()
+  // Menor profundidade de link conhecida por URL (buscada, em voo ou não).
+  const linkDepth = new Map<string, number>()
+  const applyLinkDepth = (page: CrawledPage) => {
+    const best = linkDepth.get(page.url)
+    if (best !== undefined && (page.depth < 0 || best < page.depth)) {
+      page.depth = best
+    }
+  }
 
   const fetchPage = async (url: string, depth: number) => {
     let page: CrawledPage
@@ -79,6 +94,8 @@ export async function crawlSite(
     } catch (error) {
       page = failedPage(url, depth, errorMessage(error))
     }
+    // Um link mais raso pode ter chegado enquanto a página estava em voo.
+    applyLinkDepth(page)
     pages.push(page)
     byUrl.set(url, page)
     return page
@@ -120,6 +137,7 @@ export async function crawlSite(
   const sitemapSeen = new Set<string>()
   const addSitemapUrls = (urls: string[]) => {
     for (const raw of urls) {
+      if (sitemapUrls.length >= MAX_SITEMAP_URLS) return
       const url = normalizeUrl(raw, origin)
       if (!url || !isSameSite(url, siteHost) || sitemapSeen.has(url)) continue
       sitemapSeen.add(url)
@@ -156,10 +174,14 @@ export async function crawlSite(
   const discover = (href: string, base: string, depth: number) => {
     const url = normalizeUrl(href, base)
     if (!url || !isSameSite(url, siteHost)) return
+    if (depth >= 0) {
+      const best = linkDepth.get(url)
+      if (best === undefined || depth < best) linkDepth.set(url, depth)
+    }
     if (seen.has(url)) {
-      // Página do sitemap alcançada depois por um link: ganha a profundidade.
+      // Já buscada (ex.: veio do sitemap com -1): ganha a profundidade do link.
       const known = byUrl.get(url)
-      if (known && known.depth === -1 && depth >= 0) known.depth = depth
+      if (known) applyLinkDepth(known)
       return
     }
     if (!allowed(pathOf(url))) return
@@ -208,11 +230,10 @@ export async function crawlSite(
     await Promise.race(running)
   }
 
+  const workLeft = queue.length > 0 || sitemapQueue.some(sitemapPending)
   // Parcial = o prazo acabou com páginas ainda por buscar (não o maxPages).
-  const partial =
-    Date.now() >= deadline &&
-    pages.length < maxPages &&
-    (queue.length > 0 || sitemapQueue.some(sitemapPending))
+  const partial = Date.now() >= deadline && pages.length < maxPages && workLeft
+  const complete = !workLeft
 
-  return { startUrl: first, siteHost, pages, sitemapUrls, partial }
+  return { startUrl: first, siteHost, pages, sitemapUrls, partial, complete }
 }
