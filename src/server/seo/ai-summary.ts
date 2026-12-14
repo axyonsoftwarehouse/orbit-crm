@@ -31,7 +31,8 @@ const MAX_VALUE_CHARS = 200
 function clean(value: unknown): string {
   const text = String(value ?? "")
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
-    .replace(/<\/?dados_do_site>/gi, "")
+    .replace(/</g, "‹")
+    .replace(/>/g, "›")
     .replace(/\s+/g, " ")
     .trim()
   return text.length > MAX_VALUE_CHARS
