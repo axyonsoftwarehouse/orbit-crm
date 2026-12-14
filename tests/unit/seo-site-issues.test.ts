@@ -257,6 +257,66 @@ describe("crossPageIssues", () => {
       ),
     ).toEqual([])
   })
+
+  it("duplicados limitam otherUrls a 5 e informam count", () => {
+    const pages = Array.from({ length: 8 }, (_, i) =>
+      page({ url: `https://ex.com/p${i}`, title: "Mesmo título aqui" }),
+    )
+    const issues = crossPageIssues(crawl(pages)).filter(
+      (i) => i.type === "duplicate-title",
+    )
+    expect(issues).toHaveLength(8)
+    for (const i of issues) {
+      expect(i.details?.otherUrls).toHaveLength(5)
+      expect(i.details?.count).toBe(7)
+    }
+  })
+
+  it("URL do sitemap nunca rastreada não vira órfã", () => {
+    const orphans = crossPageIssues(
+      crawl([page()], {
+        sitemapUrls: ["https://ex.com/", "https://ex.com/bloqueada"],
+      }),
+    ).filter((i) => i.type === "orphan-page")
+    expect(orphans).toEqual([])
+  })
+
+  it("links não-página, âncoras, utm e www não geram link quebrado", () => {
+    const a = page({
+      url: "https://ex.com/a",
+      links: [
+        "mailto:oi@ex.com",
+        "tel:+5511999999999",
+        "#topo",
+        "/ok?utm_source=x",
+        "/ok#a",
+        "/ok#b",
+        "https://www.ex.com/ok",
+        "https://outro.com/x",
+      ],
+    })
+    const ok = page({ url: "https://ex.com/ok" })
+    const issues = crossPageIssues(crawl([a, ok]))
+    expect(issues.filter((i) => i.type === "broken-internal-link")).toEqual([])
+  })
+
+  it("dois links que só diferem por âncora contam uma vez", () => {
+    const a = page({ url: "https://ex.com/a", links: ["/x#1", "/x#2", "/x"] })
+    const x = page({ url: "https://ex.com/x", status: 404 })
+    const broken = crossPageIssues(crawl([a, x])).filter(
+      (i) => i.type === "broken-internal-link",
+    )
+    expect(broken).toHaveLength(1)
+  })
+
+  it("link www para página quebrada do site sem www é detectado", () => {
+    const a = page({ url: "https://ex.com/a", links: ["https://www.ex.com/x"] })
+    const x = page({ url: "https://ex.com/x", status: 404 })
+    const broken = crossPageIssues(crawl([a, x])).filter(
+      (i) => i.type === "broken-internal-link",
+    )
+    expect(broken).toHaveLength(1)
+  })
 })
 
 describe("buildSiteAudit", () => {

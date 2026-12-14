@@ -17,6 +17,7 @@ const SLOW_MS = 1500
 const DEEP_DEPTH = 5
 const DETAIL_TEXT_MAX = 100
 const MAX_REDIRECT_HOPS = 10
+const MAX_OTHER_URLS = 5
 
 const clip = (text: string) =>
   text.length > DETAIL_TEXT_MAX ? text.slice(0, DETAIL_TEXT_MAX) : text
@@ -149,12 +150,16 @@ function duplicateGroups(
   for (const group of groups.values()) {
     if (group.length < 2) continue
     for (const page of group) {
-      const otherUrls = group.filter((p) => p !== page).map((p) => p.url)
+      const others = group.filter((p) => p !== page).map((p) => p.url)
+      const otherUrls = others.slice(0, MAX_OTHER_URLS)
+      const count = others.length
       const text = key(page) as string
       issues.push({
         type,
         url: page.url,
-        details: label ? { [label]: clip(text), otherUrls } : { otherUrls },
+        details: label
+          ? { [label]: clip(text), otherUrls, count }
+          : { otherUrls, count },
       })
     }
   }
@@ -164,6 +169,9 @@ function duplicateGroups(
 export function crossPageIssues(crawl: CrawlResult): SiteIssue[] {
   const issues: SiteIssue[] = []
   const byUrl = new Map(crawl.pages.map((p) => [p.url, p]))
+  // Chave sem "www." para casar links www/não-www da mesma página.
+  const wk = (url: string) => url.replace(/^(https?:\/\/)www\./i, "$1")
+  const byKey = new Map(crawl.pages.map((p) => [wk(p.url), p]))
 
   // Duplicados: só páginas indexáveis e que não apontam para outra canônica.
   const comparable = crawl.pages.filter(
@@ -197,11 +205,11 @@ export function crossPageIssues(crawl: CrawlResult): SiteIssue[] {
     for (const href of page.links) {
       const target = normalizeUrl(href, page.url)
       if (!target || !isSameSite(target, crawl.siteHost)) continue
-      if (target === page.url) continue
-      linked.add(target)
+      if (wk(target) === wk(page.url)) continue
+      linked.add(wk(target))
       if (seenTargets.has(target)) continue
       seenTargets.add(target)
-      const dest = byUrl.get(target)
+      const dest = byUrl.get(target) ?? byKey.get(wk(target))
       if (dest && dest.status !== null && dest.status >= 400) {
         issues.push({
           type: "broken-internal-link",
@@ -222,7 +230,7 @@ export function crossPageIssues(crawl: CrawlResult): SiteIssue[] {
     const to = redirectTo(page)
     if (to) {
       redirectTargets.add(to)
-      linked.add(to)
+      linked.add(wk(to))
     }
   }
   const loopReported = new Set<string>()
@@ -260,9 +268,9 @@ export function crossPageIssues(crawl: CrawlResult): SiteIssue[] {
       cur = next && !home.has(next) ? next : null
     }
     for (const url of crawl.sitemapUrls) {
-      if (home.has(url) || linked.has(url)) continue
+      if (home.has(url) || linked.has(wk(url))) continue
       const p = byUrl.get(url)
-      if (p && !isAnalyzed(p)) continue
+      if (!p || !isAnalyzed(p)) continue
       issues.push({ type: "orphan-page", url })
     }
   }
