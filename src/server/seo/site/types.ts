@@ -1,6 +1,6 @@
 export type CrawledPage = {
   url: string
-  depth: number
+  depth: number // cliques a partir da inicial (0); -1 = só pelo sitemap, sem link que a alcance
   status: number | null // null = falha de rede/bloqueio
   fetchError: string | null
   redirectUrl: string | null

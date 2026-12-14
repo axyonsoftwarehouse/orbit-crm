@@ -233,6 +233,81 @@ export async function fetchOnce(
   }
 }
 
+/**
+ * Lê o corpo de texto de uma URL (robots.txt, sitemap.xml) com a mesma
+ * proteção de endereço público, tempo e limite de tamanho de `fetchOnce`.
+ * Não segue redirecionamento: fora de 2xx devolve `null`.
+ */
+export async function fetchText(
+  rawUrl: string,
+  timeoutMs: number = TIMEOUT_MS,
+): Promise<string | null> {
+  const startedAt = Date.now()
+  let current: URL
+
+  try {
+    current = new URL(rawUrl)
+  } catch {
+    throw new SeoFetchError("URL inválida.")
+  }
+
+  await assertPublicUrl(current)
+
+  const remaining = timeoutMs - (Date.now() - startedAt)
+  if (remaining <= 0) {
+    throw new SeoFetchError("A página demorou demais para responder.")
+  }
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), remaining)
+
+  try {
+    let response: Response
+    try {
+      response = await fetch(current, {
+        redirect: "manual",
+        signal: controller.signal,
+        headers: {
+          "user-agent": USER_AGENT,
+          accept: "text/plain,application/xml,text/xml,*/*;q=0.5",
+          "accept-encoding": "gzip, deflate, br",
+        },
+      })
+    } catch {
+      throw new SeoFetchError("Não foi possível acessar a URL.")
+    }
+
+    if (response.status < 200 || response.status >= 300) {
+      void response.body?.cancel().catch(() => {})
+      return null
+    }
+
+    const contentLength = Number(response.headers.get("content-length") ?? 0)
+    if (contentLength > MAX_BYTES) {
+      void response.body?.cancel().catch(() => {})
+      throw new SeoFetchError("A página excede o limite de 2 MB.")
+    }
+
+    let text: string
+    try {
+      text = await response.text()
+    } catch {
+      throw new SeoFetchError(
+        controller.signal.aborted
+          ? "A página demorou demais para responder."
+          : "Não foi possível ler a página.",
+      )
+    }
+
+    if (Buffer.byteLength(text, "utf8") > MAX_BYTES) {
+      throw new SeoFetchError("A página excede o limite de 2 MB.")
+    }
+    return text
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function fetchHtml(rawUrl: string): Promise<FetchedPage> {
   const deadline = Date.now() + TIMEOUT_MS
   const startedAt = Date.now()
