@@ -126,6 +126,30 @@ describe("analyzePage", () => {
   })
 })
 
+describe("texto visível", () => {
+  it("separa elementos adjacentes ao contar palavras", () => {
+    const page = analyzePage(step("<body><h1>A</h1><p>b c</p></body>"), 0)
+    expect(page.wordCount).toBe(3)
+  })
+
+  it("minificado e formatado geram o mesmo contentHash", () => {
+    const min = analyzePage(
+      step(
+        "<body><h1>Ola</h1><p>mundo bom</p><ul><li>um</li><li>dois</li></ul></body>",
+      ),
+      0,
+    )
+    const pretty = analyzePage(
+      step(
+        "<body>\n <h1>Ola</h1>\n <p>mundo   bom</p>\n <ul>\n<li>um</li>\n<li>dois</li>\n</ul>\n</body>",
+      ),
+      0,
+    )
+    expect(min.wordCount).toBe(5)
+    expect(min.contentHash).toBe(pretty.contentHash)
+  })
+})
+
 describe("failedPage", () => {
   it("cria página de falha", () => {
     const page = failedPage("https://ex.com/", 3, "timeout")

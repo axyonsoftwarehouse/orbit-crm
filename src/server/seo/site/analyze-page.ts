@@ -1,9 +1,29 @@
 import { createHash } from "node:crypto"
-import { parse } from "node-html-parser"
+import { parse, NodeType, type HTMLElement, type Node } from "node-html-parser"
 import type { FetchStep } from "@/server/seo/fetch-page"
 import type { CrawledPage } from "./types"
 
 const SHELL_IDS = ["root", "app", "__next", "__nuxt", "svelte"]
+const SKIPPED_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "TEMPLATE"])
+
+// Junta os nós de texto com espaço, para HTML minificado não colar palavras.
+function visibleText(node: Node): string {
+  const parts: string[] = []
+  const walk = (current: Node) => {
+    for (const child of current.childNodes) {
+      if (child.nodeType === NodeType.TEXT_NODE) {
+        parts.push(child.text)
+      } else if (
+        child.nodeType === NodeType.ELEMENT_NODE &&
+        !SKIPPED_TAGS.has((child as HTMLElement).tagName.toUpperCase())
+      ) {
+        walk(child)
+      }
+    }
+  }
+  walk(node)
+  return parts.join(" ").replace(/\s+/g, " ").trim()
+}
 
 function absolute(href: string | undefined, base: string): string | null {
   if (!href || !href.trim()) return null
@@ -108,12 +128,7 @@ export function analyzePage(step: FetchStep, depth: number): CrawledPage {
   const hasShellId = SHELL_IDS.some((id) => root.getElementById(id) !== null)
 
   const body = root.querySelector("body") ?? root
-  for (const el of body.querySelectorAll(
-    "script, style, noscript, svg, template",
-  )) {
-    el.remove()
-  }
-  const text = body.text.replace(/\s+/g, " ").trim()
+  const text = visibleText(body)
   const wordCount = text ? text.split(" ").length : 0
 
   return {
