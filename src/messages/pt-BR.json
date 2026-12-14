@@ -2207,6 +2207,159 @@
         "statusWarn": "atenção",
         "footerGeneratedBy": "Gerado por {tenant} · {date}",
         "footerPage": "Página {page} de {total}"
+      },
+      "tabs": {
+        "overview": "Visão geral",
+        "pages": "Páginas",
+        "speed": "Desempenho"
+      },
+      "site": {
+        "title": "Site inteiro",
+        "score": "Nota do site",
+        "scoreHelp": "Porcentagem das páginas analisadas sem problemas graves ou moderados.",
+        "pagesAnalyzed": "{count, plural, one {# página analisada} other {# páginas analisadas}}",
+        "partial": "A análise parou antes de ver todas as páginas (tempo ou limite de páginas). Os números valem só para as páginas analisadas.",
+        "needsNewAudit": "Esta auditoria é de antes da análise do site inteiro. Rode uma nova auditoria para ver as páginas e o desempenho.",
+        "noIssues": "Nenhum problema encontrado nas páginas analisadas.",
+        "crawlFailed": "Não foi possível percorrer as páginas do site nesta auditoria. Tente rodar de novo mais tarde.",
+        "pagesAffected": "{count, plural, one {página} other {páginas}}",
+        "viewPages": "Ver páginas"
+      },
+      "issues": {
+        "broken-page": {
+          "title": "Página não encontrada (erro 4xx)",
+          "help": "Visitantes e o Google caem numa página de erro; corrija o endereço ou redirecione para uma página que existe."
+        },
+        "server-error": {
+          "title": "Erro no servidor (5xx)",
+          "help": "A página não abre por falha do servidor; peça ao responsável pelo site para verificar."
+        },
+        "fetch-failed": {
+          "title": "Página não respondeu",
+          "help": "Não conseguimos abrir a página (bloqueio ou demora); confira se ela abre normalmente no navegador."
+        },
+        "slow-response": {
+          "title": "Resposta lenta do servidor",
+          "help": "Páginas lentas fazem visitantes desistirem; vale falar com a hospedagem ou otimizar o site."
+        },
+        "noindex-page": {
+          "title": "Página escondida do Google",
+          "help": "A página pede para não aparecer no Google; confirme se isso é de propósito."
+        },
+        "canonical-conflict": {
+          "title": "Endereço principal contraditório",
+          "help": "A página indica endereços principais diferentes, o que confunde o Google; deixe só um."
+        },
+        "canonicalized-page": {
+          "title": "Página aponta para outra como principal",
+          "help": "O Google tende a mostrar a outra página no lugar desta; confirme se é o desejado."
+        },
+        "deep-page": {
+          "title": "Página difícil de alcançar",
+          "help": "São precisos muitos cliques a partir da página inicial; coloque links mais próximos do início."
+        },
+        "javascript-rendering-suspected": {
+          "title": "Conteúdo depende de JavaScript",
+          "help": "O texto só aparece depois que o navegador roda scripts, e o Google pode não ler tudo; prefira conteúdo no próprio HTML."
+        },
+        "missing-title": {
+          "title": "Sem título",
+          "help": "O título é o que aparece no Google; escreva um título claro para cada página."
+        },
+        "title-too-short": {
+          "title": "Título muito curto",
+          "help": "Um título curto diz pouco sobre a página; descreva melhor o conteúdo."
+        },
+        "title-too-long": {
+          "title": "Título muito longo",
+          "help": "O Google corta títulos longos; deixe o mais importante no começo."
+        },
+        "missing-meta-description": {
+          "title": "Sem descrição",
+          "help": "A descrição é o texto abaixo do título no Google; escreva um resumo que convide ao clique."
+        },
+        "meta-description-too-short": {
+          "title": "Descrição muito curta",
+          "help": "Uma descrição curta aproveita pouco o espaço no Google; conte um pouco mais sobre a página."
+        },
+        "meta-description-too-long": {
+          "title": "Descrição muito longa",
+          "help": "O Google corta descrições longas; resuma em uma ou duas frases."
+        },
+        "missing-h1": {
+          "title": "Sem título principal (H1)",
+          "help": "O título principal ajuda o Google e o visitante a entender o assunto da página; inclua um."
+        },
+        "multiple-h1": {
+          "title": "Mais de um título principal (H1)",
+          "help": "Vários títulos principais confundem o assunto da página; deixe só um."
+        },
+        "heading-order-skip": {
+          "title": "Subtítulos fora de ordem",
+          "help": "Pular níveis de subtítulo atrapalha a leitura da estrutura; siga a ordem H1, H2, H3."
+        },
+        "thin-content": {
+          "title": "Pouco texto",
+          "help": "Páginas com pouco texto raramente aparecem bem no Google; acrescente informação útil."
+        },
+        "images-missing-alt": {
+          "title": "Imagens sem descrição (alt)",
+          "help": "A descrição ajuda o Google e pessoas com deficiência visual a entender a imagem; preencha o texto alternativo."
+        },
+        "duplicate-title": {
+          "title": "Título repetido em outras páginas",
+          "help": "Páginas com o mesmo título competem entre si no Google; dê um título próprio a cada uma."
+        },
+        "duplicate-meta-description": {
+          "title": "Descrição repetida em outras páginas",
+          "help": "Cada página merece uma descrição própria que explique o que ela tem de diferente."
+        },
+        "duplicate-content": {
+          "title": "Conteúdo repetido",
+          "help": "Páginas iguais dividem a atenção do Google; junte-as ou diferencie o texto."
+        },
+        "broken-internal-link": {
+          "title": "Link para página com erro",
+          "help": "A página tem um link que leva a um erro; corrija ou remova o link."
+        },
+        "orphan-page": {
+          "title": "Página sem links internos",
+          "help": "Nenhuma outra página do site aponta para esta, então é difícil encontrá-la; crie links para ela."
+        },
+        "redirect-chain": {
+          "title": "Vários redirecionamentos seguidos",
+          "help": "Cada salto deixa a página mais lenta; aponte direto para o endereço final."
+        },
+        "redirect-loop": {
+          "title": "Redirecionamento em círculo",
+          "help": "A página redireciona sem parar e nunca abre; corrija o redirecionamento."
+        }
+      },
+      "pages": {
+        "colUrl": "Endereço",
+        "colStatus": "Status",
+        "colTitle": "Título",
+        "colWords": "Palavras",
+        "colIssues": "Problemas",
+        "filterAll": "Todas",
+        "fetchFailed": "Não abriu",
+        "empty": "Nenhuma página para mostrar."
+      },
+      "speed": {
+        "score": "Nota de desempenho",
+        "lab": "Teste do Google (celular)",
+        "field": "Visitantes reais",
+        "lcp": "Carregamento do conteúdo principal",
+        "cls": "Estabilidade do layout",
+        "inp": "Resposta a cliques",
+        "ttfb": "Resposta do servidor",
+        "noField": "Sem dados de visitantes reais para esta página.",
+        "empty": "Nenhum teste de desempenho nesta auditoria.",
+        "error": {
+          "quota": "Limite de testes do Google atingido; tente de novo mais tarde.",
+          "timeout": "O teste do Google demorou demais e foi interrompido.",
+          "failed": "O teste do Google falhou para esta página."
+        }
       }
     }
   },
