@@ -1,3 +1,5 @@
+import type { SeoCheckSeverity } from "@/server/seo/audit"
+
 export type CrawledPage = {
   url: string
   depth: number // cliques a partir da inicial (0); -1 = só pelo sitemap, sem link que a alcance
@@ -19,4 +21,65 @@ export type CrawledPage = {
   javascriptShell: boolean
   contentHash: string | null // sha256 do texto visível normalizado, 16 hex
   links: string[] // hrefs crus de <a>, resolvidos depois pela Task 3
+}
+
+export const SITE_ISSUE_SEVERITY = {
+  "broken-page": "major",
+  "server-error": "major",
+  "fetch-failed": "moderate",
+  "slow-response": "moderate",
+  "noindex-page": "minor",
+  "canonical-conflict": "moderate",
+  "canonicalized-page": "minor",
+  "deep-page": "minor",
+  "javascript-rendering-suspected": "moderate",
+  "missing-title": "major",
+  "title-too-short": "moderate",
+  "title-too-long": "minor",
+  "missing-meta-description": "moderate",
+  "meta-description-too-short": "minor",
+  "meta-description-too-long": "minor",
+  "missing-h1": "moderate",
+  "multiple-h1": "minor",
+  "heading-order-skip": "minor",
+  "thin-content": "moderate",
+  "images-missing-alt": "moderate",
+  "duplicate-title": "moderate",
+  "duplicate-meta-description": "minor",
+  "duplicate-content": "moderate",
+  "broken-internal-link": "major",
+  "orphan-page": "moderate",
+  "redirect-chain": "moderate",
+  "redirect-loop": "major",
+} as const satisfies Record<string, SeoCheckSeverity>
+
+export type SiteIssueType = keyof typeof SITE_ISSUE_SEVERITY
+
+export type SiteIssue = {
+  type: SiteIssueType
+  url: string
+  details?: Record<string, string | number | string[]>
+}
+
+export type SitePageSummary = Pick<
+  CrawledPage,
+  | "url"
+  | "depth"
+  | "status"
+  | "title"
+  | "wordCount"
+  | "responseTimeMs"
+  | "redirectUrl"
+  | "isIndexable"
+  | "fetchError"
+>
+
+export type SiteAuditResult = {
+  siteHost: string
+  partial: boolean
+  pagesAnalyzed: number // páginas HTML com 2xx
+  siteScore: number // % de páginas analisadas sem problema major/moderate
+  issueCounts: { major: number; moderate: number; minor: number }
+  pages: SitePageSummary[]
+  issues: SiteIssue[]
 }
