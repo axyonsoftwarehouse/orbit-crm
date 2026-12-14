@@ -55,4 +55,26 @@ describe("discovery", () => {
     expect(specific("/")).toBe(false)
     expect(specific("/qualquer")).toBe(false)
   })
+
+  it("robots: curingas * e $ e desempate Allow", () => {
+    const ok = parseRobots(
+      "User-agent: *\nDisallow: /*.json$\nDisallow: /a*/b\nDisallow: /t\nAllow: /t",
+      "OrbitCRM-SEO",
+    )
+    expect(ok("/x/dados.json")).toBe(false)
+    expect(ok("/x/dados.json?v=1")).toBe(true)
+    expect(ok("/ab/c/b")).toBe(false)
+    expect(ok("/a/c")).toBe(true)
+    expect(ok("/t")).toBe(true)
+  })
+
+  it("robots: regra patológica não trava", () => {
+    const ok = parseRobots(
+      `User-agent: *\nDisallow: /${"*a".repeat(30)}*b`,
+      "OrbitCRM-SEO",
+    )
+    const start = Date.now()
+    expect(ok("/" + "a".repeat(5000))).toBe(true)
+    expect(Date.now() - start).toBeLessThan(500)
+  })
 })

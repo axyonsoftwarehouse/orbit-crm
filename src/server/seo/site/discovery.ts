@@ -95,11 +95,24 @@ type Rule = { allow: boolean; pattern: string }
 function ruleMatches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith("$")
   const body = anchored ? pattern.slice(0, -1) : pattern
-  const re = body
-    .split("*")
-    .map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*")
-  return new RegExp(`^${re}${anchored ? "$" : ""}`).test(path)
+  const parts = body.split("*")
+  // Primeiro trecho ancorado no início do caminho.
+  if (!path.startsWith(parts[0])) return false
+  let pos = parts[0].length
+  if (parts.length === 1) return anchored ? pos === path.length : true
+  const last = parts[parts.length - 1]
+  // Trechos do meio: busca gulosa (da esquerda para a direita), linear.
+  for (let i = 1; i < parts.length - 1; i++) {
+    if (!parts[i]) continue
+    const at = path.indexOf(parts[i], pos)
+    if (at < 0) return false
+    pos = at + parts[i].length
+  }
+  if (!anchored) {
+    return last === "" || path.indexOf(last, pos) >= 0
+  }
+  // Com "$", o último trecho precisa terminar o caminho.
+  return path.length - last.length >= pos && path.endsWith(last)
 }
 
 /** Devolve `permitido(path)` para o agente informado (cai no grupo `*`). */
