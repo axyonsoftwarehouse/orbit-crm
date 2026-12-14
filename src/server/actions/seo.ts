@@ -14,6 +14,7 @@ import { isManager } from "@/server/permissions"
 import { runSeoAudit, type SeoAuditResult } from "@/server/seo/audit"
 import { generateSeoAiSummary } from "@/server/seo/ai-summary"
 import { nextAuditAt } from "@/server/seo/scheduling"
+import { runningCutoffIso } from "@/server/seo/audit-status"
 import { getActionI18n } from "@/lib/i18n/server-action"
 import { zodErrorMap } from "@/lib/i18n/zod-errors"
 import { userMessage } from "@/lib/errors"
@@ -81,6 +82,19 @@ export async function runSeoAuditAction(formData: FormData) {
 
   if (!site) redirect("/app/seo")
 
+  // Trava contra cliques repetidos: uma auditoria em andamento há menos de
+  // 10 min bloqueia outra (as mais antigas são tratadas como falha).
+  const { data: running } = await supabase
+    .from("seo_audits")
+    .select("id")
+    .eq("site_id", site.id)
+    .eq("tenant_id", active.tenantId)
+    .eq("status", 1)
+    .gte("created_at", runningCutoffIso())
+    .limit(1)
+    .maybeSingle()
+  if (running) redirect(`/app/seo/${site.id}?error=running`)
+
   const user = await getUser()
   const { data: audit, error: insertError } = await supabase
     .from("seo_audits")
@@ -103,7 +117,7 @@ export async function runSeoAuditAction(formData: FormData) {
 
   try {
     const result = await runSeoAudit(site.url)
-    await supabase
+    const { error: updateError } = await supabase
       .from("seo_audits")
       .update({
         status: 2,
@@ -118,6 +132,23 @@ export async function runSeoAuditAction(formData: FormData) {
       })
       .eq("id", audit.id)
       .eq("tenant_id", active.tenantId)
+    if (updateError) {
+      const { t } = await getActionI18n()
+      const { error: message } = dbError(
+        "seo_audits.result",
+        updateError,
+        t("seo.auditFailed"),
+      )
+      await supabase
+        .from("seo_audits")
+        .update({
+          status: 3,
+          error: message,
+          finished_at: new Date().toISOString(),
+        })
+        .eq("id", audit.id)
+        .eq("tenant_id", active.tenantId)
+    }
   } catch (error) {
     const { t } = await getActionI18n()
     const message = userMessage(error, t("seo.auditFailed"))
@@ -178,7 +209,7 @@ export async function generateSeoAiSummaryAction(
   _prevState: SeoAiSummaryState,
   formData: FormData,
 ): Promise<SeoAiSummaryState> {
-  const { t } = await getActionI18n()
+  const { t, locale } = await getActionI18n()
   const active = await getActiveMembership()
   if (!active) return { error: t("noActiveTenant") }
 
@@ -205,7 +236,7 @@ export async function generateSeoAiSummaryAction(
     if (!user) return { error: t("notAuthenticated") }
     const summary = await generateSeoAiSummary(
       audit.result as unknown as SeoAuditResult,
-      { supabase, tenantId: active.tenantId, userId: user.id },
+      { supabase, tenantId: active.tenantId, userId: user.id, locale },
     )
     const { error } = await supabase
       .from("seo_audits")

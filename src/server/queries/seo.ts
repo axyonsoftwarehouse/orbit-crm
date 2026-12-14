@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import type { SeoAuditResult } from "@/server/seo/audit"
+import { withEffectiveStatus } from "@/server/seo/audit-status"
 
 export type SeoSite = {
   id: string
@@ -99,7 +100,9 @@ export async function listSeoSitesPage(
 
   const latestBySite = new Map<string, SeoAuditSummaryRow>()
   for (const audit of (audits ?? []) as SeoAuditSummaryRow[]) {
-    if (!latestBySite.has(audit.site_id)) latestBySite.set(audit.site_id, audit)
+    if (!latestBySite.has(audit.site_id)) {
+      latestBySite.set(audit.site_id, withEffectiveStatus(audit))
+    }
   }
 
   return {
@@ -162,7 +165,8 @@ export async function getLatestSeoAudit(
     .limit(1)
     .maybeSingle()
 
-  return (data as unknown as SeoAudit | null) ?? null
+  const audit = (data as unknown as SeoAudit | null) ?? null
+  return audit ? withEffectiveStatus(audit) : null
 }
 
 export async function listSeoAuditHistory(
@@ -181,7 +185,9 @@ export async function listSeoAuditHistory(
     .order("created_at", { ascending: false })
     .limit(limit)
 
-  return (data ?? []) as SeoAuditSummaryRow[]
+  return ((data ?? []) as SeoAuditSummaryRow[]).map((audit) =>
+    withEffectiveStatus(audit),
+  )
 }
 
 export type SeoAuditExportRow = SeoAuditSummaryRow & {
@@ -220,7 +226,7 @@ export async function listSeoAuditsForExport(
 
   return ((audits ?? []) as Omit<SeoAuditExportRow, "site_label">[]).map(
     (audit) => ({
-      ...audit,
+      ...withEffectiveStatus(audit),
       site_label: labels.get(audit.site_id) ?? audit.url,
     }),
   )

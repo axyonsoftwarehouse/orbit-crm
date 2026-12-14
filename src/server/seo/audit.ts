@@ -1,5 +1,16 @@
 ﻿import { parse, type HTMLElement } from "node-html-parser"
 import { fetchHtml, type FetchedPage } from "./fetch-page"
+import { crawlSite } from "./site/crawl"
+import { buildSiteAudit } from "./site/issues"
+import type { SiteAuditResult } from "./site/types"
+import {
+  fetchPageSpeed,
+  pickPageSpeedUrls,
+  type PageSpeedResult,
+} from "./pagespeed"
+
+/** Prazo padrão do rastreamento, a partir do início da auditoria. */
+export const CRAWL_BUDGET_MS = 150_000
 
 export type SeoCheckStatus = "pass" | "warn" | "fail"
 export type SeoCheckSeverity = "major" | "moderate" | "minor"
@@ -28,7 +39,7 @@ export type SeoAuditSummary = {
   issuesTotal: number
 }
 
-export type SeoAuditResult = {
+export type SeoAuditResultV1 = {
   version: 1
   url: string
   finalUrl: string
@@ -38,6 +49,20 @@ export type SeoAuditResult = {
   pageSizeBytes: number
   checks: SeoCheck[]
   summary: SeoAuditSummary
+}
+
+export type SeoAuditResultV2 = Omit<SeoAuditResultV1, "version"> & {
+  version: 2
+  site: SiteAuditResult | null // null se o rastreamento falhar por inteiro
+  pageSpeed: PageSpeedResult[]
+}
+
+export type SeoAuditResult = SeoAuditResultV1 | SeoAuditResultV2
+
+export function isSiteAudit(
+  result: SeoAuditResult,
+): result is SeoAuditResultV2 {
+  return result.version === 2
 }
 
 const WEIGHTS: Record<SeoCheckSeverity, number> = {
@@ -602,13 +627,41 @@ export function summarize(checks: SeoCheck[]): SeoAuditSummary {
   }
 }
 
-export async function runSeoAudit(url: string): Promise<SeoAuditResult> {
+/**
+ * Tempo máximo (pior caso): página inicial (`fetchHtml`, até 8 s) +
+ * rastreamento até `CRAWL_BUDGET_MS` (150 s) + PageSpeed de até 3 páginas
+ * (a inicial e mais duas), todas em paralelo depois do rastreamento (até
+ * 60 s). Total < 8 s + 150 s + 60 s ≈ 220 s, abaixo de `maxDuration = 300`.
+ * O PageSpeed só começa depois do rastreamento para não disputar o site.
+ */
+export async function runSeoAudit(
+  url: string,
+  options: { deadline?: number } = {},
+): Promise<SeoAuditResultV2> {
+  const startedAt = Date.now()
   const page = await fetchHtml(url)
   const checks = buildChecks(page)
   const summary = summarize(checks)
+  const deadline = options.deadline ?? startedAt + CRAWL_BUDGET_MS
+  const apiKey = process.env.PAGESPEED_API_KEY || undefined
+
+  let site: SiteAuditResult | null = null
+  try {
+    const crawl = await crawlSite(page.finalUrl, { deadline })
+    site = buildSiteAudit(crawl)
+  } catch {
+    site = null
+  }
+
+  const speedUrls = site
+    ? pickPageSpeedUrls(page.finalUrl, site.pages)
+    : [page.finalUrl]
+  const pageSpeed = await Promise.all(
+    speedUrls.map((u) => fetchPageSpeed(u, { apiKey })),
+  )
 
   return {
-    version: 1,
+    version: 2,
     url,
     finalUrl: page.finalUrl,
     statusCode: page.status,
@@ -617,5 +670,7 @@ export async function runSeoAudit(url: string): Promise<SeoAuditResult> {
     pageSizeBytes: page.pageSizeBytes,
     checks,
     summary,
+    site,
+    pageSpeed,
   }
 }

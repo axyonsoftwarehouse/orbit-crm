@@ -2167,6 +2167,7 @@
         "executedAt": "Ausgeführt am {date}.",
         "runningTitle": "Audit läuft",
         "runningDescription": "Die Seite wird analysiert. Laden Sie in Kürze neu.",
+        "alreadyRunning": "Für diese Website läuft bereits ein Audit. Bitte warten Sie, bis es abgeschlossen ist, bevor Sie ein neues starten.",
         "score": "Score",
         "of100": "von 100 Punkten",
         "checks": "Prüfungen",
@@ -2207,6 +2208,160 @@
         "statusWarn": "Hinweis",
         "footerGeneratedBy": "Erstellt von {tenant} · {date}",
         "footerPage": "Seite {page} von {total}"
+      },
+      "tabs": {
+        "overview": "Übersicht",
+        "pages": "Seiten",
+        "speed": "Leistung"
+      },
+      "site": {
+        "title": "Gesamte Website",
+        "score": "Website-Bewertung",
+        "scoreHelp": "Anteil der analysierten Seiten ohne schwere oder mittlere Probleme.",
+        "pagesAnalyzed": "{count, plural, one {# Seite analysiert} other {# Seiten analysiert}}",
+        "partial": "Die Analyse wurde aus Zeitgründen beendet, bevor alle Seiten geprüft waren. Die Zahlen gelten nur für die analysierten Seiten.",
+        "pageLimit": "Die Analyse wurde bei der Obergrenze von 50 Seiten beendet. Die Zahlen gelten nur für die analysierten Seiten.",
+        "needsNewAudit": "Dieses Audit stammt aus der Zeit vor der Analyse der gesamten Website. Führen Sie ein neues Audit aus, um Seiten und Leistung zu sehen.",
+        "noIssues": "Auf den analysierten Seiten wurden keine Probleme gefunden.",
+        "crawlFailed": "Die Seiten der Website konnten in diesem Audit nicht durchlaufen werden. Versuchen Sie es später erneut.",
+        "pagesAffected": "{count, plural, one {Seite} other {Seiten}}",
+        "viewPages": "Seiten anzeigen"
+      },
+      "issues": {
+        "broken-page": {
+          "title": "Seite nicht gefunden (Fehler 4xx)",
+          "help": "Besucher und Google landen auf einer Fehlerseite; korrigieren Sie die Adresse oder leiten Sie auf eine bestehende Seite um."
+        },
+        "server-error": {
+          "title": "Serverfehler (5xx)",
+          "help": "Die Seite öffnet sich wegen eines Serverfehlers nicht; lassen Sie dies vom Verantwortlichen der Website prüfen."
+        },
+        "fetch-failed": {
+          "title": "Seite hat nicht geantwortet",
+          "help": "Die Seite ließ sich nicht öffnen (Sperre oder Zeitüberschreitung); prüfen Sie, ob sie im Browser normal lädt."
+        },
+        "slow-response": {
+          "title": "Langsame Serverantwort",
+          "help": "Langsame Seiten lassen Besucher abspringen; sprechen Sie mit Ihrem Hoster oder optimieren Sie die Website."
+        },
+        "noindex-page": {
+          "title": "Seite vor Google verborgen",
+          "help": "Die Seite bittet darum, nicht bei Google zu erscheinen; prüfen Sie, ob das gewollt ist."
+        },
+        "canonical-conflict": {
+          "title": "Widersprüchliche Hauptadresse",
+          "help": "Die Seite nennt unterschiedliche Hauptadressen, was Google verwirrt; behalten Sie nur eine."
+        },
+        "canonicalized-page": {
+          "title": "Seite verweist auf eine andere als Hauptseite",
+          "help": "Google zeigt dann eher die andere Seite an; prüfen Sie, ob das gewünscht ist."
+        },
+        "deep-page": {
+          "title": "Seite schwer erreichbar",
+          "help": "Von der Startseite aus sind viele Klicks nötig; setzen Sie Links näher an den Anfang."
+        },
+        "javascript-rendering-suspected": {
+          "title": "Inhalt hängt von JavaScript ab",
+          "help": "Der Text erscheint erst nach dem Ausführen von Skripten, und Google liest ihn eventuell nicht vollständig; stellen Sie Inhalte direkt im HTML bereit."
+        },
+        "missing-title": {
+          "title": "Kein Titel",
+          "help": "Der Titel erscheint bei Google; geben Sie jeder Seite einen klaren Titel."
+        },
+        "title-too-short": {
+          "title": "Titel zu kurz",
+          "help": "Ein kurzer Titel sagt wenig über die Seite aus; beschreiben Sie den Inhalt genauer."
+        },
+        "title-too-long": {
+          "title": "Titel zu lang",
+          "help": "Google kürzt lange Titel; stellen Sie das Wichtigste an den Anfang."
+        },
+        "missing-meta-description": {
+          "title": "Keine Beschreibung",
+          "help": "Die Beschreibung ist der Text unter dem Titel bei Google; schreiben Sie eine Zusammenfassung, die zum Klicken einlädt."
+        },
+        "meta-description-too-short": {
+          "title": "Beschreibung zu kurz",
+          "help": "Eine kurze Beschreibung nutzt den Platz bei Google kaum; erzählen Sie etwas mehr über die Seite."
+        },
+        "meta-description-too-long": {
+          "title": "Beschreibung zu lang",
+          "help": "Google kürzt lange Beschreibungen; fassen Sie sich in ein oder zwei Sätzen."
+        },
+        "missing-h1": {
+          "title": "Keine Hauptüberschrift (H1)",
+          "help": "Die Hauptüberschrift hilft Google und Besuchern, das Thema der Seite zu verstehen; fügen Sie eine hinzu."
+        },
+        "multiple-h1": {
+          "title": "Mehrere Hauptüberschriften (H1)",
+          "help": "Mehrere Hauptüberschriften verwischen das Thema der Seite; behalten Sie nur eine."
+        },
+        "heading-order-skip": {
+          "title": "Zwischenüberschriften in falscher Reihenfolge",
+          "help": "Übersprungene Ebenen erschweren das Erfassen der Struktur; halten Sie die Reihenfolge H1, H2, H3 ein."
+        },
+        "thin-content": {
+          "title": "Wenig Text",
+          "help": "Seiten mit wenig Text erscheinen selten weit oben bei Google; ergänzen Sie nützliche Informationen."
+        },
+        "images-missing-alt": {
+          "title": "Bilder ohne Beschreibung (alt)",
+          "help": "Die Beschreibung hilft Google und sehbehinderten Menschen, das Bild zu verstehen; füllen Sie den Alternativtext aus."
+        },
+        "duplicate-title": {
+          "title": "Titel auf anderen Seiten wiederholt",
+          "help": "Seiten mit gleichem Titel konkurrieren bei Google miteinander; geben Sie jeder einen eigenen Titel."
+        },
+        "duplicate-meta-description": {
+          "title": "Beschreibung auf anderen Seiten wiederholt",
+          "help": "Jede Seite verdient eine eigene Beschreibung, die erklärt, was sie besonders macht."
+        },
+        "duplicate-content": {
+          "title": "Wiederholter Inhalt",
+          "help": "Gleiche Seiten teilen sich die Aufmerksamkeit von Google; führen Sie sie zusammen oder unterscheiden Sie den Text."
+        },
+        "broken-internal-link": {
+          "title": "Link auf eine fehlerhafte Seite",
+          "help": "Die Seite enthält einen Link, der zu einem Fehler führt; korrigieren oder entfernen Sie den Link."
+        },
+        "orphan-page": {
+          "title": "Seite ohne interne Links",
+          "help": "Keine andere Seite der Website verlinkt hierher, daher ist sie schwer zu finden; setzen Sie Links auf diese Seite."
+        },
+        "redirect-chain": {
+          "title": "Mehrere Weiterleitungen hintereinander",
+          "help": "Jeder Zwischenschritt macht die Seite langsamer; leiten Sie direkt auf die Zieladresse weiter."
+        },
+        "redirect-loop": {
+          "title": "Weiterleitung im Kreis",
+          "help": "Die Seite leitet endlos weiter und öffnet sich nie; korrigieren Sie die Weiterleitung."
+        }
+      },
+      "pages": {
+        "colUrl": "Adresse",
+        "colStatus": "Status",
+        "colTitle": "Titel",
+        "colWords": "Wörter",
+        "colIssues": "Probleme",
+        "filterAll": "Alle",
+        "fetchFailed": "Nicht geöffnet",
+        "empty": "Keine Seiten anzuzeigen."
+      },
+      "speed": {
+        "score": "Leistungsbewertung",
+        "lab": "Google-Test (Smartphone)",
+        "field": "Echte Besucher",
+        "lcp": "Laden des Hauptinhalts",
+        "cls": "Layout-Stabilität",
+        "inp": "Reaktion auf Klicks",
+        "ttfb": "Serverantwort",
+        "noField": "Keine Daten von echten Besuchern für diese Seite.",
+        "empty": "Kein Leistungstest in diesem Audit.",
+        "error": {
+          "quota": "Das Testlimit von Google ist erreicht; versuchen Sie es später erneut.",
+          "timeout": "Der Google-Test hat zu lange gedauert und wurde abgebrochen.",
+          "failed": "Der Google-Test ist für diese Seite fehlgeschlagen."
+        }
       }
     }
   },
@@ -2971,6 +3126,10 @@
         "sentry": {
           "label": "Monitoring (Sentry)",
           "hint": "Fehlererfassung in Produktion."
+        },
+        "pagespeed": {
+          "label": "Website-Leistung (PageSpeed)",
+          "hint": "Optional: Ohne Schlüssel funktioniert die Analyse mit geringem Kontingent."
         },
         "socialNative": {
           "label": "Natives Social-Publishing",

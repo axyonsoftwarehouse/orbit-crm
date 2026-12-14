@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger"
 import { runScheduledSeoAudits } from "@/server/seo/scheduled"
 
 export const dynamic = "force-dynamic"
+export const maxDuration = 300
 
 function safeEqual(a: string, b: string) {
   const bufferA = Buffer.from(a)
