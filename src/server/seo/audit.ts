@@ -628,10 +628,11 @@ export function summarize(checks: SeoCheck[]): SeoAuditSummary {
 }
 
 /**
- * Tempo máximo (pior caso): página inicial (fetchHtml) + rastreamento até
- * `CRAWL_BUDGET_MS` (150 s), com o PageSpeed da inicial rodando em paralelo
- * (até 60 s) e, depois do rastreamento, as outras duas medições em paralelo
- * (até 60 s). Total < 150 s + 60 s + inicial, bem abaixo de `maxDuration = 300`.
+ * Tempo máximo (pior caso): página inicial (`fetchHtml`, até 8 s) +
+ * rastreamento até `CRAWL_BUDGET_MS` (150 s) + PageSpeed de até 3 páginas
+ * (a inicial e mais duas), todas em paralelo depois do rastreamento (até
+ * 60 s). Total < 8 s + 150 s + 60 s ≈ 220 s, abaixo de `maxDuration = 300`.
+ * O PageSpeed só começa depois do rastreamento para não disputar o site.
  */
 export async function runSeoAudit(
   url: string,
@@ -644,8 +645,6 @@ export async function runSeoAudit(
   const deadline = options.deadline ?? startedAt + CRAWL_BUDGET_MS
   const apiKey = process.env.PAGESPEED_API_KEY || undefined
 
-  const homeSpeed = fetchPageSpeed(page.finalUrl, { apiKey })
-
   let site: SiteAuditResult | null = null
   try {
     const crawl = await crawlSite(page.finalUrl, { deadline })
@@ -654,15 +653,12 @@ export async function runSeoAudit(
     site = null
   }
 
-  const others = site
-    ? pickPageSpeedUrls(page.finalUrl, site.pages).filter(
-        (u) => u !== page.finalUrl,
-      )
-    : []
-  const pageSpeed = await Promise.all([
-    homeSpeed,
-    ...others.map((u) => fetchPageSpeed(u, { apiKey })),
-  ])
+  const speedUrls = site
+    ? pickPageSpeedUrls(page.finalUrl, site.pages)
+    : [page.finalUrl]
+  const pageSpeed = await Promise.all(
+    speedUrls.map((u) => fetchPageSpeed(u, { apiKey })),
+  )
 
   return {
     version: 2,

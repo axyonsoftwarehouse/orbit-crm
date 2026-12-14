@@ -15,6 +15,8 @@ O módulo de SEO deixa a equipe **cadastrar o site de um cliente** (`seo_sites`)
 > 4. `src/server/seo/pagespeed.ts` mede até 3 páginas no PageSpeed Insights. A variável `PAGESPEED_API_KEY` é opcional; sem ela vale a cota anônima.
 >
 > O resumo por IA (`src/server/seo/ai-summary.ts`) segue regras de escrita e responde no idioma de quem pede. O texto que vem do site entra no prompt isolado em `<dados_do_site>` e sem `<`/`>`. A página `src/app/app/seo/[id]/page.tsx` ganhou as abas Visão geral, Páginas e Desempenho (`?tab=`), com os componentes `site-tabs.tsx`, `site-issues-list.tsx`, `site-pages-table.tsx` e `pagespeed-panel.tsx`. A página, a lista e o cron usam `maxDuration = 300`. O portal e o PDF não mudaram. Desenho em `docs/superpowers/specs/2026-12-14-seo-analise-design.md`.
+>
+> O resumo por IA fica gravado em `seo_audits.ai_summary` no idioma de quem o pediu; quem abre a auditoria em outro idioma vê esse mesmo texto.
 
 Permissões: qualquer membro do tenant cria site, audita, muda o intervalo e gera o resumo; **só `owner`/`admin` excluem** (action `src/server/actions/seo.ts:217` e policy de DELETE em `0045_seo_audits.sql:76`). A exclusão pela action é soft delete (`deleted_at`), então as auditorias continuam no banco.
 

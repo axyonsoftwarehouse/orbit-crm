@@ -68,7 +68,9 @@ function siteBlock(site: SiteAuditResult): string[] {
     "",
     "Análise do site inteiro:",
     `pagesAnalyzed: ${site.pagesAnalyzed}`,
-    `Nota do site: ${site.siteScore}/100 (estimativa: % de páginas sem problema grave ou moderado)`,
+    site.pagesAnalyzed > 0
+      ? `Nota do site: ${site.siteScore}/100 (estimativa: % de páginas sem problema grave ou moderado)`
+      : "Nenhuma página do site foi analisada (sem nota do site).",
     `Problemas: ${site.issueCounts.major} graves, ${site.issueCounts.moderate} moderados, ${site.issueCounts.minor} leves`,
     ...(site.partial
       ? [

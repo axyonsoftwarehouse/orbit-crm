@@ -140,4 +140,27 @@ describe("runSeoAudit v2", () => {
     expect(isSiteAudit(v2)).toBe(true)
     expect(isSiteAudit(v1)).toBe(false)
   })
+
+  it("o PageSpeed (inclusive da inicial) só começa depois do rastreamento", async () => {
+    let crawlDone = false
+    mocks.crawlSite.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 20))
+      crawlDone = true
+      return crawlResult()
+    })
+    const startedAfterCrawl: boolean[] = []
+    mocks.fetchPageSpeed.mockImplementation(async (url: string) => {
+      startedAfterCrawl.push(crawlDone)
+      return psi(url)
+    })
+    await runSeoAudit("https://example.com")
+    expect(startedAfterCrawl.length).toBeGreaterThan(0)
+    expect(startedAfterCrawl.every(Boolean)).toBe(true)
+  })
+
+  it("guarda complete do rastreamento no resultado do site", async () => {
+    mocks.crawlSite.mockResolvedValue({ ...crawlResult(), complete: false })
+    const result = await runSeoAudit("https://example.com")
+    expect(result.site?.complete).toBe(false)
+  })
 })

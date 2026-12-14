@@ -58,9 +58,11 @@ export async function fetchPageSpeed(
 
     const body = obj(await res.json())
     const lighthouse = obj(body?.lighthouseResult)
-    const audits = obj(lighthouse?.audits)
+    // 200 sem resultado do Lighthouse: a medição não aconteceu.
+    if (!lighthouse) return empty(url, "failed")
+    const audits = obj(lighthouse.audits)
     const audit = (id: string) => num(obj(audits?.[id])?.numericValue)
-    const score = num(obj(obj(lighthouse?.categories)?.performance)?.score)
+    const score = num(obj(obj(lighthouse.categories)?.performance)?.score)
 
     const experience = obj(body?.loadingExperience)
     const metrics = obj(experience?.metrics)

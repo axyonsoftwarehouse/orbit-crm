@@ -103,6 +103,14 @@ describe("fetchPageSpeed", () => {
     spy.mockRestore()
     warn.mockRestore()
   })
+
+  it("200 sem lighthouseResult vira falha", async () => {
+    mockFetch(() => json({ loadingExperience: SAMPLE.loadingExperience }))
+    const r = await fetchPageSpeed("https://example.com/")
+    expect(r.error).toBe("failed")
+    expect(r.performanceScore).toBeNull()
+    expect(r.field).toBeNull()
+  })
 })
 
 function page(over: Partial<SitePageSummary>): SitePageSummary {

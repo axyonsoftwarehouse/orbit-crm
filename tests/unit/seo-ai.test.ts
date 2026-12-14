@@ -307,4 +307,16 @@ describe("SEO AI summary", () => {
     expect(content.split("<dados_do_site>")).toHaveLength(2)
     expect(content).toContain("‹/dados_do_site›")
   })
+
+  it("sem páginas analisadas não manda nota 0/100", async () => {
+    const model = modelState.model as MockLanguageModelV4
+    const r = resultV2()
+    r.site!.pagesAnalyzed = 0
+    r.site!.siteScore = 0
+    await generateSeoAiSummary(r, context)
+    const prompt = promptOf(model)
+    expect(prompt).not.toContain("Nota do site")
+    expect(prompt).not.toContain("0/100")
+    expect(prompt).toContain("Nenhuma página do site foi analisada")
+  })
 })
