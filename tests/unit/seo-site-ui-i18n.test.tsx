@@ -7,7 +7,10 @@ import enMessages from "@/messages/en.json"
 import { SITE_ISSUE_SEVERITY } from "@/server/seo/site/types"
 import type { SiteAuditResult } from "@/server/seo/site/types"
 import type { PageSpeedResult } from "@/server/seo/pagespeed"
-import { SiteIssuesList } from "@/app/app/seo/[id]/site-issues-list"
+import {
+  SiteCrawlNotice,
+  SiteIssuesList,
+} from "@/app/app/seo/[id]/site-issues-list"
 import { SitePagesTable } from "@/app/app/seo/[id]/site-pages-table"
 import { PageSpeedPanel } from "@/app/app/seo/[id]/pagespeed-panel"
 
@@ -163,6 +166,45 @@ describe("SEO do site: abas e componentes i18n (de-DE e en)", () => {
         expect(issues?.[type]?.title, type).toBeTruthy()
         expect(issues?.[type]?.help, type).toBeTruthy()
       }
+    }
+  })
+
+  it("SiteCrawlNotice separa limite de tempo e limite de páginas", () => {
+    const { rerender, container } = render(
+      <NextIntlClientProvider locale="de-DE" messages={deMessages}>
+        <SiteCrawlNotice site={{ ...site, partial: true, complete: false }} />
+      </NextIntlClientProvider>,
+    )
+    expect(
+      screen.getByText(deMessages.supportSeo.seo.site.partial),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(deMessages.supportSeo.seo.site.pageLimit),
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SiteCrawlNotice site={{ ...site, partial: false, complete: false }} />
+      </NextIntlClientProvider>,
+    )
+    expect(
+      screen.getByText(enMessages.supportSeo.seo.site.pageLimit),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(enMessages.supportSeo.seo.site.partial),
+    ).not.toBeInTheDocument()
+
+    // Dados antigos sem "complete" e rastreamento completo: nenhum aviso.
+    rerender(
+      <NextIntlClientProvider locale="pt-BR" messages={ptMessages}>
+        <SiteCrawlNotice site={site} />
+      </NextIntlClientProvider>,
+    )
+    expect(container.textContent).toBe("")
+    for (const m of [ptMessages, deMessages, enMessages]) {
+      expect(m.supportSeo.seo.site.partial).not.toMatch(
+        /limite de páginas|Seitenlimit|page limit/i,
+      )
     }
   })
 })

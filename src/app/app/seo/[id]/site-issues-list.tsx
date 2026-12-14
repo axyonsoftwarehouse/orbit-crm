@@ -24,7 +24,7 @@ export type SiteIssueGroup = {
 export function groupSiteIssues(site: SiteAuditResult): SiteIssueGroup[] {
   const byType = new Map<SiteIssueType, Set<string>>()
   for (const issue of site.issues) {
-    if (!(issue.type in SITE_ISSUE_SEVERITY)) continue
+    if (!Object.hasOwn(SITE_ISSUE_SEVERITY, issue.type)) continue
     const urls = byType.get(issue.type) ?? new Set<string>()
     urls.add(issue.url)
     byType.set(issue.type, urls)
@@ -85,4 +85,21 @@ export function SiteIssuesList({ site }: { site: SiteAuditResult }) {
       ))}
     </ul>
   )
+}
+
+const NOTICE_CLASS =
+  "rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"
+
+/**
+ * Aviso de rastreamento incompleto: `partial` = acabou o tempo; sem
+ * `partial` e com `complete === false` = parou no limite de páginas.
+ * Auditorias antigas não têm `complete` e só mostram o aviso de tempo.
+ */
+export function SiteCrawlNotice({ site }: { site: SiteAuditResult }) {
+  const t = useTranslations("supportSeo.seo")
+  if (site.partial) return <p className={NOTICE_CLASS}>{t("site.partial")}</p>
+  if (site.complete === false) {
+    return <p className={NOTICE_CLASS}>{t("site.pageLimit")}</p>
+  }
+  return null
 }

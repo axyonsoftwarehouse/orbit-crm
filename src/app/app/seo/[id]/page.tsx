@@ -41,7 +41,7 @@ import { RunAuditButton } from "../run-audit-button"
 import { isSiteAudit } from "@/server/seo/audit"
 import { GenerateAiSummaryButton } from "./generate-ai-summary-button"
 import { PageSpeedPanel } from "./pagespeed-panel"
-import { SiteIssuesList } from "./site-issues-list"
+import { SiteCrawlNotice, SiteIssuesList } from "./site-issues-list"
 import { parseSiteIssueFilter, SitePagesTable } from "./site-pages-table"
 import { parseSiteTab, SiteTabs } from "./site-tabs"
 
@@ -60,7 +60,11 @@ export default async function SeoDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ tab?: string | string[]; issue?: string | string[] }>
+  searchParams: Promise<{
+    tab?: string | string[]
+    issue?: string | string[]
+    error?: string | string[]
+  }>
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams])
   const memberships = await getMemberships()
@@ -145,6 +149,12 @@ export default async function SeoDetailPage({
           {isManager(active.role) ? <DeleteSeoSiteButton id={site.id} /> : null}
         </div>
       </div>
+
+      {query.error === "running" ? (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          {t("detail.alreadyRunning")}
+        </div>
+      ) : null}
 
       {hasTabs ? <SiteTabs siteId={site.id} active={tab} /> : null}
 
@@ -307,11 +317,7 @@ export default async function SeoDetailPage({
                         <p className="text-muted-foreground text-xs">
                           {t("site.scoreHelp")}
                         </p>
-                        {siteAudit.site.partial ? (
-                          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
-                            {t("site.partial")}
-                          </p>
-                        ) : null}
+                        <SiteCrawlNotice site={siteAudit.site} />
                         <SiteIssuesList site={siteAudit.site} />
                       </>
                     ) : (

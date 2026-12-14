@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { Json } from "@/lib/database.types"
 import { logger } from "@/lib/logger"
+import { dbError } from "@/lib/db-error"
 import { runSeoAudit } from "./audit"
 import { nextAuditAt } from "./scheduling"
 import { userMessage } from "@/lib/errors"
@@ -61,7 +62,7 @@ export async function runScheduledSeoAudits(
         auditId = audit.id
 
         const result = await runSeoAudit(site.url)
-        await admin
+        const { error: updateError } = await admin
           .from("seo_audits")
           .update({
             status: 2,
@@ -76,6 +77,10 @@ export async function runScheduledSeoAudits(
           })
           .eq("id", audit.id)
           .eq("tenant_id", site.tenant_id)
+        if (updateError) {
+          // Registra o erro do banco; o catch grava a auditoria como falha.
+          throw new Error(dbError("seo_audits.result", updateError).error)
+        }
 
         await admin
           .from("seo_sites")
